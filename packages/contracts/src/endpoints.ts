@@ -1,0 +1,81 @@
+import { z } from "zod";
+import {
+  PhoneModel,
+  PhoneModelListResponse,
+  Product,
+  ProductListQuery,
+  ProductListResponse,
+} from "./catalog.ts";
+import { CartQuote, CartQuoteRequest, CheckoutRequest, CheckoutResponse, OrderTracking } from "./orders.ts";
+import { ChatRequest, ChatStreamEvent } from "./chat.ts";
+
+/**
+ * Mapa de rutas públicas de la API v1. Front (cliente + mocks MSW) y back (rutas Fastify)
+ * importan este objeto para no desalinearse. Cambiarlo = anotar en docs/CONTRACT-CHANGELOG.md.
+ *
+ * `stream: true` significa respuesta Server-Sent Events con eventos del esquema `response`.
+ * Las rutas de administración (/v1/admin/*) se agregan cuando el back las defina (API-07/08).
+ */
+export const endpoints = {
+  health: {
+    method: "GET",
+    path: "/health",
+    response: z.object({ ok: z.literal(true) }),
+  },
+  listProducts: {
+    method: "GET",
+    path: "/v1/products",
+    query: ProductListQuery,
+    response: ProductListResponse,
+  },
+  getProduct: {
+    method: "GET",
+    path: "/v1/products/:slug",
+    response: Product,
+  },
+  listPhoneModels: {
+    method: "GET",
+    path: "/v1/phone-models",
+    response: PhoneModelListResponse,
+  },
+  getPhoneModel: {
+    method: "GET",
+    path: "/v1/phone-models/:slug",
+    response: PhoneModel,
+  },
+  quoteCart: {
+    method: "POST",
+    path: "/v1/cart/quote",
+    body: CartQuoteRequest,
+    response: CartQuote,
+  },
+  checkout: {
+    method: "POST",
+    path: "/v1/checkout",
+    body: CheckoutRequest,
+    response: CheckoutResponse,
+  },
+  trackOrder: {
+    method: "GET",
+    path: "/v1/orders/track/:code",
+    response: OrderTracking,
+  },
+  chat: {
+    method: "POST",
+    path: "/v1/chat",
+    body: ChatRequest,
+    response: ChatStreamEvent,
+    stream: true,
+  },
+} as const;
+
+export type EndpointName = keyof typeof endpoints;
+
+/** Rellena los parámetros de una ruta: buildPath("/v1/products/:slug", { slug: "x" }). */
+export function buildPath(path: string, params: Record<string, string> = {}): string {
+  return path.replace(/:([a-zA-Z]+)/g, (_, key: string) => {
+    const value = params[key];
+    if (value === undefined) throw new Error(`Falta el parámetro "${key}" para ${path}`);
+    return encodeURIComponent(value);
+  });
+}

@@ -1,0 +1,22 @@
+{
+  "name": "@tienda-cel/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Contrato compartido front/back: esquemas zod, tipos, rutas de la API y datos de ejemplo.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./fixtures": "./src/fixtures.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test \"test/**/*.test.ts\""
+  },
+  "dependencies": {
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}

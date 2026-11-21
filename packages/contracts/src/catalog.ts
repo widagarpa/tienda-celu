@@ -1,0 +1,158 @@
+import { z } from "zod";
+import { Cop, Id, IsoDate, Pagination, Slug, paginated } from "./primitives.ts";
+
+// ---------------------------------------------------------------------------
+// Enumeraciones del catálogo
+// Las etiquetas visibles (ej. "Forros") las pone el front; aquí van claves estables.
+// ---------------------------------------------------------------------------
+
+/** Categorías nombradas como busca la gente en Colombia (ver docs/PALABRAS-CLAVE.md). */
+export const Category = z.enum([
+  "celulares",
+  "forros",
+  "vidrios",
+  "cargadores",
+  "audio",
+  "gaming",
+  "accesorios",
+]);
+
+/** Calidad del accesorio. No aplica a celulares. */
+export const Quality = z.enum(["original", "aaa", "generico"]);
+
+/** Grado estético de un celular reacondicionado. */
+export const Grade = z.enum(["A", "B", "C"]);
+
+/**
+ * Condición de una variante vendible.
+ * - nuevo: sellado / sin uso.
+ * - reacondicionado: usado revisado; lleva grado y salud de batería (0-100 %).
+ */
+export const Condition = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("nuevo") }),
+  z.object({
+    type: z.literal("reacondicionado"),
+    grade: Grade,
+    batteryHealth: z.number().int().min(0).max(100),
+  }),
+]);
+
+export const ConditionType = z.enum(["nuevo", "reacondicionado"]);
+
+// ---------------------------------------------------------------------------
+// Modelos de celular (para el selector "¿Cuál es tu celular?")
+// ---------------------------------------------------------------------------
+
+export const PhoneModel = z.object({
+  id: Id,
+  slug: Slug,
+  brand: z.string().min(1), // "Apple", "Samsung", "Xiaomi", "Motorola"...
+  name: z.string().min(1), // "iPhone 13", "Galaxy A55"
+  /** Formas en que la gente lo escribe: "ip 13", "iphone13", "a55". Ayudan a la búsqueda. */
+  aliases: z.array(z.string()).default([]),
+  releaseYear: z.number().int().min(2010).max(2100).optional(),
+});
+
+// ---------------------------------------------------------------------------
+// Productos
+// ---------------------------------------------------------------------------
+
+export const ProductImage = z.object({
+  url: z.url(),
+  alt: z.string().default(""),
+});
+
+/** Unidad vendible (SKU). Un iPhone 13 128 GB grado A con 89 % de batería es una variante. */
+export const Variant = z.object({
+  id: Id,
+  sku: z.string().min(1).max(64),
+  /** Texto corto visible: "128 GB · Negro · Grado A". */
+  label: z.string().min(1),
+  /** Atributos libres: color, capacidad, tipo de vidrio ("9D", "privacidad"), potencia ("25W"). */
+  attributes: z.record(z.string(), z.string()).default({}),
+  priceCop: Cop,
+  /** Precio antes del descuento, si hay oferta. */
+  compareAtPriceCop: Cop.optional(),
+  stock: z.number().int().nonnegative(),
+  condition: Condition,
+  /** Fotos propias de esta unidad (clave en reacondicionados). Si está vacío se usan las del producto. */
+  images: z.array(ProductImage).default([]),
+});
+
+export const Product = z.object({
+  id: Id,
+  slug: Slug,
+  name: z.string().min(1),
+  description: z.string().default(""),
+  category: Category,
+  brand: z.string().min(1),
+  /** Solo accesorios. */
+  quality: Quality.optional(),
+  /** Si el producto ES un celular, a qué modelo corresponde. */
+  phoneModelId: Id.optional(),
+  /** Si el producto es un accesorio, con qué modelos es compatible. Vacío = universal. */
+  compatibleModelIds: z.array(Id).default([]),
+  warrantyMonths: z.number().int().min(0).max(36).default(0),
+  images: z.array(ProductImage).min(1),
+  variants: z.array(Variant).min(1),
+  tags: z.array(z.string()).default([]),
+  isFeatured: z.boolean().default(false),
+  createdAt: IsoDate,
+});
+
+/** Versión liviana para listados y tarjetas. */
+export const ProductSummary = z.object({
+  id: Id,
+  slug: Slug,
+  name: z.string(),
+  category: Category,
+  brand: z.string(),
+  quality: Quality.optional(),
+  imageUrl: z.url(),
+  minPriceCop: Cop,
+  compareAtPriceCop: Cop.optional(),
+  inStock: z.boolean(),
+  conditions: z.array(ConditionType).min(1),
+  isFeatured: z.boolean(),
+});
+
+// ---------------------------------------------------------------------------
+// Consultas
+// ---------------------------------------------------------------------------
+
+export const ProductSort = z.enum(["relevancia", "precio_asc", "precio_desc", "recientes"]);
+
+/** Query string de GET /v1/products. Los números llegan como texto y se convierten. */
+export const ProductListQuery = Pagination.extend({
+  q: z.string().trim().max(100).optional(),
+  category: Category.optional(),
+  brand: z.string().optional(),
+  condition: ConditionType.optional(),
+  quality: Quality.optional(),
+  /** Filtra a productos compatibles con este modelo (y celulares de ese modelo). */
+  phoneModelId: Id.optional(),
+  minPriceCop: z.coerce.number().int().nonnegative().optional(),
+  maxPriceCop: z.coerce.number().int().nonnegative().optional(),
+  inStockOnly: z.coerce.boolean().optional(),
+  sort: ProductSort.default("relevancia"),
+});
+
+export const ProductListResponse = paginated(ProductSummary);
+
+export const PhoneModelListResponse = z.object({ items: z.array(PhoneModel) });
+
+// Tipos (mismo nombre que el esquema)
+export type Category = z.output<typeof Category>;
+export type Quality = z.output<typeof Quality>;
+export type Grade = z.output<typeof Grade>;
+export type Condition = z.output<typeof Condition>;
+export type ConditionType = z.output<typeof ConditionType>;
+export type PhoneModel = z.output<typeof PhoneModel>;
+export type ProductImage = z.output<typeof ProductImage>;
+export type Variant = z.output<typeof Variant>;
+export type Product = z.output<typeof Product>;
+export type ProductSummary = z.output<typeof ProductSummary>;
+export type ProductSort = z.output<typeof ProductSort>;
+export type ProductListQuery = z.input<typeof ProductListQuery>;
+export type ProductListResponse = z.output<typeof ProductListResponse>;
+export type PhoneModelListResponse = z.output<typeof PhoneModelListResponse>;

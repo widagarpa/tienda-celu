@@ -1,0 +1,98 @@
+# Roadmap — Tienda Cel
+
+> Espejo del **Feature Map** de Notion ("Tienda Cel — Hub del proyecto"). Al terminar una feature,
+> cambia su Estado aquí **y** en Notion. Estados: `Por hacer` · `En progreso` · `Bloqueado` · `Listo`.
+> Orden de trabajo: Fase (MVP → V1 → V2) y luego Prioridad (P0 → P1 → P2).
+
+## INFRA
+
+| ID | Feature | Fase | Prio | Estado | Chat | Origen x(MAX) |
+|---|---|---|---|---|---|---|
+| INFRA-01 | Repo git monorepo + ramas por chat + docker-compose Postgres | MVP | P0 | En progreso | Front | Nuevo |
+| INFRA-02 | packages/contracts: esquemas zod compartidos (Producto/Carrito/Pedido/Chat) | MVP | P0 | Listo | Front | Nuevo |
+
+> INFRA-01: repo, ramas y docker-compose creados; falta probar `npm run db:up` (Docker Desktop estaba apagado).
+| INFRA-03 | Deploy (Vercel front / Railway back) + dominio | V1 | P1 | Por hacer | Back | INFRA-01 |
+| INFRA-04 | Monitoreo de errores (Sentry) | V2 | P2 | Por hacer | Back | INFRA-08 |
+
+## FRONT
+
+| ID | Feature | Fase | Prio | Estado | Chat | Origen x(MAX) |
+|---|---|---|---|---|---|---|
+| WEB-01 | Setup Next.js + TS + Tailwind + shadcn/ui mobile-first + PWA | MVP | P0 | Por hacer | Front | CORE-05 |
+| WEB-02 | Design system: marca / colores / tipografía / tema claro-oscuro | MVP | P0 | Por hacer | Front | CORE-13 / STORE-24 |
+| WEB-03 | Home: hero / categorías / destacados / ofertas | MVP | P0 | Por hacer | Front | Nuevo |
+| WEB-04 | Catálogo con filtros (categoría / marca / condición / calidad / precio) | MVP | P0 | Por hacer | Front | STORE-01 |
+| WEB-05 | Selector "¿Cuál es tu celular?" → solo accesorios compatibles | MVP | P0 | Por hacer | Front | Nuevo |
+| WEB-06 | Ficha de producto: galería / variantes / grado y batería (usados) / garantía | MVP | P0 | Por hacer | Front | STORE-13 / STORE-30 |
+| WEB-07 | Búsqueda con sugerencias | MVP | P1 | Por hacer | Front | STORE-02 |
+| WEB-08 | Carrito persistente + mini-carrito | MVP | P0 | Por hacer | Front | STORE-03 |
+| WEB-09 | Checkout móvil 1 página (WhatsApp obligatorio / email opcional) | MVP | P0 | Por hacer | Front | STORE-04 / STORE-05 |
+| WEB-10 | Botón "Pedir por WhatsApp" con carrito prellenado | MVP | P0 | Por hacer | Front | WEB-07 |
+| WEB-11 | Widget de chatbot (UI flotante + streaming) | MVP | P1 | Por hacer | Front | WEB-06 |
+| WEB-12 | Rastreo de pedido por código | MVP | P1 | Por hacer | Front | STORE-08 |
+| WEB-13 | Panel admin (UI): productos / stock / pedidos | MVP | P1 | Por hacer | Front | ADMIN-02/03/04 |
+| WEB-14 | Subir comprobante de pago (Nequi / Bre-B) | V1 | P1 | Por hacer | Front | STORE-16 |
+| WEB-15 | Favoritos | V1 | P2 | Por hacer | Front | STORE-10 |
+| WEB-16 | SEO: metadatos / Open Graph / JSON-LD Product | V1 | P1 | Por hacer | Front | MKT-03 |
+| WEB-17 | Comparador de celulares | V2 | P2 | Por hacer | Front | Nuevo |
+| WEB-18 | Reseñas de producto | V2 | P2 | Por hacer | Front | STORE-09 |
+
+## BACK
+
+| ID | Feature | Fase | Prio | Estado | Chat | Origen x(MAX) |
+|---|---|---|---|---|---|---|
+| API-01 | Setup Fastify + Prisma + Postgres (Docker) + healthcheck | MVP | P0 | Por hacer | Back | xmax-payments |
+| API-02 | Modelo de datos: Producto / Variante / ModeloCelular / Compatibilidad / Condición | MVP | P0 | Por hacer | Back | Nuevo |
+| API-03 | Endpoints catálogo: listar / filtrar / detalle / búsqueda | MVP | P0 | Por hacer | Back | STORE-01/02 |
+| API-04 | Endpoint compatibilidad: accesorios por modelo de celular | MVP | P0 | Por hacer | Back | Nuevo |
+| API-05 | Checkout: crear pedido + validación de stock atómica | MVP | P0 | Por hacer | Back | STORE-07 |
+| API-06 | Pedidos: estados + código de rastreo | MVP | P0 | Por hacer | Back | STORE-08 |
+| API-07 | Auth admin/staff con bloqueo por intentos | MVP | P1 | Por hacer | Back | AUTH-01/05 |
+| API-08 | CRUD admin productos + imágenes (Cloudinary) + import CSV | MVP | P1 | Por hacer | Back | ADMIN-02/11 |
+| API-09 | Inventario: alertas de stock bajo + IMEI/serial para usados | MVP | P1 | Por hacer | Back | ADMIN-03 |
+| API-10 | Seed de catálogo inicial | MVP | P0 | Por hacer | Back | seed_template.py |
+| API-11 | Pagos: Wompi / Mercado Pago + transferencia con comprobante + contraentrega | V1 | P1 | Por hacer | Back | PAY-05 / STORE-16 |
+| API-12 | Cupones | V1 | P2 | Por hacer | Back | STORE-06 |
+| API-13 | Envíos por zonas | V1 | P1 | Por hacer | Back | STORE-18 |
+| API-14 | Rate limiting + headers de seguridad | MVP | P1 | Por hacer | Back | CORE-07/08 |
+
+## IA
+
+| ID | Feature | Fase | Prio | Estado | Chat | Origen x(MAX) |
+|---|---|---|---|---|---|---|
+| IA-01 | Endpoint /chat con Claude Haiku (claude-haiku-5-5) + streaming | MVP | P1 | Por hacer | IA-WhatsApp | CHAT-01 |
+| IA-02 | Contexto del bot: catálogo / compatibilidad / envíos / garantías / pagos | MVP | P1 | Por hacer | IA-WhatsApp | CHAT-02 |
+| IA-03 | Prompt anti-alucinación + paso a humano por WhatsApp | MVP | P1 | Por hacer | IA-WhatsApp | CHAT-05 |
+| IA-04 | Límites de uso y control de costos del bot | MVP | P1 | Por hacer | IA-WhatsApp | CHAT-03 |
+| IA-05 | Bot recomienda productos como tarjetas con link | V1 | P2 | Por hacer | IA-WhatsApp | CHAT-08 |
+
+## WHATSAPP
+
+| ID | Feature | Fase | Prio | Estado | Chat | Origen x(MAX) |
+|---|---|---|---|---|---|---|
+| WA-01 | Links wa.me prellenados (pedido / producto / soporte) | MVP | P0 | Por hacer | IA-WhatsApp | WEB-07 |
+| WA-02 | Plantillas de mensajes: confirmación / envío / postventa | V1 | P1 | Por hacer | IA-WhatsApp | ADMIN-28 |
+| WA-03 | WhatsApp Business API: notificaciones de estado del pedido | V2 | P2 | Por hacer | IA-WhatsApp | STORE-26 |
+| WA-04 | Mismo chatbot respondiendo dentro de WhatsApp | V2 | P2 | Por hacer | IA-WhatsApp | whatsapp_bot.py |
+
+## REVOPS
+
+| ID | Feature | Fase | Prio | Estado | Chat | Origen x(MAX) |
+|---|---|---|---|---|---|---|
+| OPS-01 | Analytics: GA4 + Meta Pixel con eventos de ecommerce | V1 | P1 | Por hacer | IA-WhatsApp | MKT-01/02 |
+| OPS-02 | Carritos abandonados → recuperación por WhatsApp | V1 | P1 | Por hacer | IA-WhatsApp | STORE-11 / ADMIN-17 |
+| OPS-03 | UTM en pedidos (de dónde vienen las ventas) | V1 | P1 | Por hacer | IA-WhatsApp | MKT-07 |
+| OPS-04 | Dashboard ventas y margen por categoría | V1 | P2 | Por hacer | IA-WhatsApp | ADMIN-01/12 |
+| OPS-05 | Segmentación de clientes (nuevo / recurrente / inactivo) | V2 | P2 | Por hacer | IA-WhatsApp | CRM-01 |
+
+## NEGOCIO
+
+| ID | Feature | Fase | Prio | Estado | Chat | Origen x(MAX) |
+|---|---|---|---|---|---|---|
+| BIZ-01 | Nombre / logo / dominio de la tienda | MVP | P0 | Por hacer | Negocio | Nuevo |
+| BIZ-02 | Catálogo inicial: fotos / precios / stock / compatibilidades | MVP | P0 | Por hacer | Negocio | Nuevo |
+| BIZ-03 | Políticas: garantía usados / devoluciones / envíos / privacidad | MVP | P0 | Por hacer | Negocio | xmax-website legal |
+| BIZ-04 | Número de WhatsApp Business de la tienda | MVP | P0 | Por hacer | Negocio | Nuevo |
+| BIZ-05 | Cuenta en pasarela (Wompi o Mercado Pago) | V1 | P1 | Por hacer | Negocio | PAY-05 |
+| BIZ-06 | Google Business Profile (búsquedas "celulares cerca de mí") | V1 | P1 | Por hacer | Negocio | MKT-05 |
