@@ -71,3 +71,31 @@ test("buildPath rellena parámetros y falla si falta uno", () => {
   assert.equal(buildPath(endpoints.getProduct.path, { slug: "control-ps5" }), "/v1/products/control-ps5");
   assert.throws(() => buildPath(endpoints.trackOrder.path));
 });
+
+test("0.2.0: ProductSummary acepta phoneModelId y compatibleModelIds opcionales", async () => {
+  const { ProductSummary } = await import("../src/index.ts");
+  const base = {
+    id: "p1",
+    slug: "forro-x",
+    name: "Forro",
+    category: "forros",
+    brand: "Genérico",
+    imageUrl: "https://placehold.co/1.png",
+    minPriceCop: 25000,
+    inStock: true,
+    conditions: ["nuevo"],
+    isFeatured: false,
+  };
+  assert.equal(ProductSummary.safeParse(base).success, true); // sigue siendo retrocompatible
+  assert.equal(ProductSummary.safeParse({ ...base, compatibleModelIds: ["pm_iphone13"] }).success, true);
+});
+
+test("admin: login normaliza el correo y los booleanos de query se leen bien", async () => {
+  const { AdminLoginRequest, InventoryQuery, AdminProductUpdate, adminEndpoints } = await import("../src/index.ts");
+  assert.equal(AdminLoginRequest.parse({ email: "  Admin@Tienda.CO ", password: "x" }).email, "admin@tienda.co");
+  assert.equal(InventoryQuery.parse({ lowStockOnly: "false" }).lowStockOnly, false);
+  assert.equal(InventoryQuery.parse({ lowStockOnly: "true" }).lowStockOnly, true);
+  // PATCH parcial: lo que no llega no aparece (no se pisa con defaults)
+  assert.deepEqual(AdminProductUpdate.parse({ name: "Nuevo nombre" }), { name: "Nuevo nombre" });
+  for (const e of Object.values(adminEndpoints)) assert.match(e.path, /^\/v1\/admin\//);
+});

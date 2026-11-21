@@ -1,0 +1,36 @@
+{
+  "name": "@tienda-cel/api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "API de Tienda Cel: Fastify + Prisma + PostgreSQL.",
+  "type": "module",
+  "scripts": {
+    "postinstall": "prisma generate",
+    "dev": "node scripts/with-env.ts node --watch src/server.ts",
+    "start": "node scripts/with-env.ts node src/server.ts",
+    "test": "node scripts/test.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "db:migrate": "node scripts/with-env.ts prisma migrate deploy",
+    "db:migrate:dev": "node scripts/with-env.ts prisma migrate dev",
+    "db:seed": "node scripts/with-env.ts node prisma/seed.ts",
+    "db:reset": "node scripts/with-env.ts prisma migrate reset --force",
+    "db:studio": "node scripts/with-env.ts prisma studio"
+  },
+  "dependencies": {
+    "@fastify/cors": "^11.4.3",
+    "@fastify/helmet": "^13.2.0",
+    "@fastify/rate-limit": "^11.3.0",
+    "@fastify/swagger": "^9.9.5",
+    "@fastify/swagger-ui": "^6.1.5",
+    "@prisma/client": "~6.19.3",
+    "@tienda-cel/contracts": "*",
+    "fastify": "^5.12.8",
+    "fastify-type-provider-zod": "^7.0.0",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "prisma": "~6.19.3",
+    "typescript": "^5.9.0"
+  }
+}

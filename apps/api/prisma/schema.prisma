@@ -1,0 +1,311 @@
+// Modelo de datos de Tienda Cel (API-02).
+// Dinero: enteros en COP. Las claves de los enums coinciden con @tienda-cel/contracts.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Catálogo
+// ---------------------------------------------------------------------------
+
+enum Category {
+  celulares
+  forros
+  vidrios
+  cargadores
+  audio
+  gaming
+  accesorios
+}
+
+enum Quality {
+  original
+  aaa
+  generico
+}
+
+enum ConditionType {
+  nuevo
+  reacondicionado
+}
+
+enum Grade {
+  A
+  B
+  C
+}
+
+/// Modelo de celular para el selector "¿Cuál es tu celular?".
+model PhoneModel {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  brand       String
+  name        String
+  /// Cómo lo escribe la gente: "ip 13", "a55". Se usan en la búsqueda.
+  aliases     String[] @default([])
+  releaseYear Int?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  /// Productos que SON este celular.
+  phones          Product[]
+  /// Accesorios compatibles con este modelo.
+  compatibilities ProductCompatibility[]
+
+  @@index([brand])
+}
+
+model Product {
+  id             String      @id @default(cuid())
+  slug           String      @unique
+  name           String
+  description    String      @default("")
+  category       Category
+  brand          String
+  /// Solo accesorios.
+  quality        Quality?
+  /// Si el producto ES un celular, su modelo.
+  phoneModelId   String?
+  phoneModel     PhoneModel? @relation(fields: [phoneModelId], references: [id], onDelete: SetNull)
+  warrantyMonths Int         @default(0)
+  tags           String[]    @default([])
+  isFeatured     Boolean     @default(false)
+  /// Borrado lógico: un producto inactivo no aparece en la tienda pero conserva su historial.
+  isActive       Boolean     @default(true)
+  /// Texto normalizado (minúsculas, sin tildes) para la búsqueda. Lo recalcula la API.
+  searchText     String      @default("")
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  images           ProductImage[]
+  variants         Variant[]
+  compatibleModels ProductCompatibility[]
+
+  @@index([category, isActive])
+  @@index([phoneModelId])
+}
+
+/// Accesorio ↔ modelo de celular. Un accesorio sin filas es universal (si su categoría lo permite).
+model ProductCompatibility {
+  productId    String
+  phoneModelId String
+  product      Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  phoneModel   PhoneModel @relation(fields: [phoneModelId], references: [id], onDelete: Cascade)
+
+  @@id([productId, phoneModelId])
+  @@index([phoneModelId])
+}
+
+/// Imagen por URL (Cloudinary después). Con variantId es foto propia de esa unidad.
+model ProductImage {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variantId String?
+  variant   Variant? @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  url       String
+  alt       String   @default("")
+  position  Int      @default(0)
+
+  @@index([productId, position])
+  @@index([variantId])
+}
+
+/// Unidad vendible (SKU).
+model Variant {
+  id                String        @id @default(cuid())
+  productId         String
+  product           Product       @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sku               String        @unique
+  label             String
+  /// Atributos libres: color, capacidad, tipo de vidrio, potencia.
+  attributes        Json          @default("{}")
+  priceCop          Int
+  compareAtPriceCop Int?
+  stock             Int           @default(0)
+  conditionType     ConditionType @default(nuevo)
+  /// Solo reacondicionados.
+  grade             Grade?
+  batteryHealth     Int?
+  /// Datos internos (nunca salen en la API pública).
+  imei              String?
+  serial            String?
+  /// Alerta de stock bajo cuando stock <= este valor.
+  lowStockThreshold Int           @default(2)
+  isActive          Boolean       @default(true)
+  position          Int           @default(0)
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  images     ProductImage[]
+  orderItems OrderItem[]
+  movements  InventoryMovement[]
+
+  @@index([productId, position])
+}
+
+enum MovementReason {
+  venta
+  cancelacion
+  ajuste
+  ingreso
+}
+
+/// Bitácora de inventario: cada cambio de stock queda registrado.
+model InventoryMovement {
+  id         String         @id @default(cuid())
+  variantId  String
+  variant    Variant        @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  delta      Int
+  stockAfter Int
+  reason     MovementReason
+  note       String?
+  orderId    String?
+  userId     String?
+  createdAt  DateTime       @default(now())
+
+  @@index([variantId, createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// Clientes y pedidos
+// ---------------------------------------------------------------------------
+
+enum PaymentMethod {
+  wompi
+  mercadopago
+  transferencia
+  contraentrega
+}
+
+enum OrderStatus {
+  pendiente
+  pago_en_revision
+  pagado
+  enviado
+  entregado
+  cancelado
+}
+
+/// Cliente identificado por su WhatsApp (10 dígitos).
+model Customer {
+  id        String   @id @default(cuid())
+  whatsapp  String   @unique
+  name      String
+  email     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  orders Order[]
+}
+
+model Order {
+  id               String        @id @default(cuid())
+  /// Código público de rastreo, ej. "TC-7K3P9Q".
+  code             String        @unique
+  status           OrderStatus   @default(pendiente)
+  paymentMethod    PaymentMethod
+  customerId       String
+  customer         Customer      @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  // Datos del cliente tal como los dio en ESTE pedido.
+  customerName     String
+  customerWhatsapp String
+  customerEmail    String?
+  // Envío
+  department       String
+  city             String
+  address          String
+  neighborhood     String?
+  shippingNotes    String?
+  // Totales congelados
+  subtotalCop      Int
+  shippingCop      Int
+  discountCop      Int           @default(0)
+  totalCop         Int
+  couponCode       String?
+  utm              Json?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  items         OrderItem[]
+  statusHistory OrderStatusChange[]
+
+  @@index([status, createdAt])
+  @@index([customerId])
+}
+
+/// Línea del pedido con precio y nombres congelados al momento de comprar.
+model OrderItem {
+  id           String  @id @default(cuid())
+  orderId      String
+  order        Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variantId    String
+  variant      Variant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  sku          String
+  productName  String
+  variantLabel String
+  unitPriceCop Int
+  quantity     Int
+
+  @@index([orderId])
+  @@index([variantId])
+}
+
+model OrderStatusChange {
+  id      String      @id @default(cuid())
+  orderId String
+  order   Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status  OrderStatus
+  note    String?
+  /// Usuario del panel que hizo el cambio (null = la tienda en línea / sistema).
+  userId  String?
+  at      DateTime    @default(now())
+
+  @@index([orderId, at])
+}
+
+// ---------------------------------------------------------------------------
+// Administración
+// ---------------------------------------------------------------------------
+
+enum StaffRole {
+  admin
+  staff
+}
+
+model StaffUser {
+  id               String    @id @default(cuid())
+  email            String    @unique
+  name             String
+  role             StaffRole @default(staff)
+  /// scrypt: "scrypt$N$r$p$salt$hash" (base64).
+  passwordHash     String
+  isActive         Boolean   @default(true)
+  failedLoginCount Int       @default(0)
+  firstFailedAt    DateTime?
+  lockedUntil      DateTime?
+  lastLoginAt      DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  sessions StaffSession[]
+}
+
+/// Sesión del panel. Se guarda solo el hash SHA-256 del token.
+model StaffSession {
+  id        String    @id @default(cuid())
+  userId    String
+  user      StaffUser @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+  ip        String?
+
+  @@index([userId])
+}

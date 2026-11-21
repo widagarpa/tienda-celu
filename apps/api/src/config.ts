@@ -1,0 +1,56 @@
+/**
+ * Configuración desde variables de entorno (ver .env.example en la raíz).
+ * Los montos de envío son PROVISIONALES hasta que el negocio confirme (API-13 traerá zonas).
+ */
+const int = (name: string, fallback: number): number => {
+  const raw = process.env[name];
+  if (raw === undefined || raw === "") return fallback;
+  const n = Number(raw);
+  if (!Number.isInteger(n) || n < 0) throw new Error(`La variable ${name} debe ser un entero >= 0 (llegó "${raw}")`);
+  return n;
+};
+/** Lista separada por comas. Vacía o ausente = valor por defecto (el .env.example las trae vacías). */
+const list = (name: string, fallback: string): string[] =>
+  (process.env[name]?.trim() || fallback)
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+export type Config = ReturnType<typeof loadConfig>;
+
+export function loadConfig() {
+  const env = process.env.NODE_ENV ?? "development";
+  return {
+    env,
+    isProduction: env === "production",
+    isTest: env === "test",
+    port: int("API_PORT", 4000),
+    host: process.env.API_HOST ?? "0.0.0.0",
+    corsOrigins: list("API_CORS_ORIGIN", "http://localhost:3000"),
+    /** IPs/CIDR de proxies confiables (ej. el servidor de Next) para leer X-Forwarded-For. */
+    trustProxy: list("API_TRUST_PROXY", "127.0.0.1,::1"),
+    rateLimit: {
+      /** Peticiones por minuto por IP (global). */
+      max: int("RATE_LIMIT_MAX", 300),
+      checkoutMax: int("RATE_LIMIT_CHECKOUT_MAX", 10),
+      loginMax: int("RATE_LIMIT_LOGIN_MAX", 10),
+      /** IPs sin límite (por defecto el propio equipo: el servidor de Next en desarrollo). */
+      allowList: list("RATE_LIMIT_ALLOWLIST", env === "production" ? "" : "127.0.0.1,::1,::ffff:127.0.0.1"),
+    },
+    shipping: {
+      flatCop: int("SHIPPING_FLAT_COP", 12_000),
+      freeFromCop: int("FREE_SHIPPING_FROM_COP", 200_000),
+    },
+    store: {
+      /** WhatsApp de la tienda, internacional sin "+": 573001234567. Puede ir vacío. */
+      whatsappNumber: (process.env.STORE_WHATSAPP_NUMBER ?? "").replace(/\D/g, ""),
+      /** Texto con las cuentas Nequi / Bre-B / Bancolombia (decisión del negocio). */
+      transferAccounts: process.env.STORE_TRANSFER_ACCOUNTS?.trim() ?? "",
+    },
+    admin: {
+      sessionHours: int("ADMIN_SESSION_HOURS", 12),
+      maxFailedLogins: 5,
+      lockMinutes: 15,
+    },
+  };
+}

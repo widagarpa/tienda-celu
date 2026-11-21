@@ -1,0 +1,73 @@
+import { PrismaClient } from "@prisma/client";
+import type { FastifyInstance, InjectOptions } from "fastify";
+import { buildApp } from "../src/app.ts";
+import { loadConfig, type Config } from "../src/config.ts";
+import { hashPassword } from "../src/modules/admin/password.ts";
+import { seedAdmin, seedCatalog, truncateAll } from "../src/seed/index.ts";
+
+export const ADMIN = { email: "admin@test.co", password: "clave-de-prueba-123" };
+export const STAFF = { email: "staff@test.co", password: "clave-de-staff-456" };
+
+let db: PrismaClient | undefined;
+
+/** Cliente de la base de TEST. Se niega a correr contra la base de desarrollo. */
+export function testDb(): PrismaClient {
+  const url = process.env.DATABASE_URL ?? "";
+  if (!url.includes("schema=test") && !process.env.TEST_DATABASE_URL) {
+    throw new Error("Los tests deben correr con `npm test -w apps/api` (usa el schema \"test\", no tus datos).");
+  }
+  db ??= new PrismaClient();
+  return db;
+}
+
+/** Base limpia con el catálogo del seed, un admin y un staff. */
+export async function resetDb(): Promise<PrismaClient> {
+  const client = testDb();
+  await truncateAll(client);
+  await seedCatalog(client);
+  await seedAdmin(client, { ...ADMIN, production: false });
+  await client.staffUser.create({
+    data: { email: STAFF.email, name: "Vendedora", role: "staff", passwordHash: await hashPassword(STAFF.password) },
+  });
+  return client;
+}
+
+export async function makeApp(overrides: (c: Config) => Config = (c) => c): Promise<FastifyInstance> {
+  const app = await buildApp({ db: testDb(), config: overrides(loadConfig()), logger: false });
+  await app.ready();
+  return app;
+}
+
+export async function closeAll(...apps: FastifyInstance[]): Promise<void> {
+  for (const a of apps) await a.close();
+  await db?.$disconnect();
+  db = undefined;
+}
+
+/** inject + JSON. */
+export async function call<T = any>(app: FastifyInstance, opts: InjectOptions | string) {
+  const res = await app.inject(opts);
+  let body: T;
+  try {
+    body = JSON.parse(res.body) as T;
+  } catch {
+    body = res.body as T;
+  }
+  return { status: res.statusCode, body, headers: res.headers };
+}
+
+export async function loginAs(app: FastifyInstance, who: { email: string; password: string }): Promise<string> {
+  const res = await call(app, { method: "POST", url: "/v1/admin/auth/login", payload: who });
+  if (res.status !== 200) throw new Error(`login falló: ${res.status} ${JSON.stringify(res.body)}`);
+  return res.body.token as string;
+}
+
+export const auth = (token: string) => ({ authorization: `Bearer ${token}` });
+
+export const validCheckout = (items: { variantId: string; quantity: number }[], paymentMethod = "contraentrega") => ({
+  customer: { name: "Laura Gómez", whatsapp: "+57 300 123 4567", email: "laura@example.com" },
+  shipping: { department: "Antioquia", city: "Medellín", address: "Calle 10 # 43-20", neighborhood: "El Poblado" },
+  items,
+  paymentMethod,
+  acceptsTerms: true,
+});

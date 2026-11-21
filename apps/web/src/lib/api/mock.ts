@@ -81,7 +81,7 @@ function searchText(p: Product): string {
     [p.name, p.brand, p.category, p.description, ...p.tags, ...p.variants.map((v) => v.label), ...modelNames, ...conditions]
       .join(" ")
       // "ps5" también debe encontrar "ps 5" y viceversa
-      .replace(/([a-z])(\d)/gi, "$1$2 $1 $2"),
+      .replace(/([a-z])(\d+)/gi, "$1$2 $1 $2"), // \d+ como la API: "a15" → "a15 a 15"
   );
 }
 

@@ -21,12 +21,37 @@ Versión inicial.
 
 Pendiente de definir por el Chat BACK: rutas `/v1/admin/*` (auth, CRUD de productos, pedidos).
 
-## Propuestas abiertas (sin aplicar)
+## 0.2.0 — 2026-11-21 (Chat BACK) — retrocompatible
 
-- **Front → Back (2026-11-21):** la home y la búsqueda filtran por "¿Cuál es tu celular?". Hoy el front
-  pide el detalle de cada producto para saber su compatibilidad. Propuesta retrocompatible: agregar a
-  `ProductSummary` los campos opcionales `phoneModelId` y `compatibleModelIds`. El front ya los usaría
-  sin cambios grandes (`apps/web/src/lib/api/index.ts` → `listCatalogForHome`).
-- **Búsqueda (q):** el mock del front aplica sinónimos de cómo busca la gente (funda/estuche/carcasa→forro, mica/protector→vidrio, mando→control, play→ps, usado/segunda→reacondicionado), ignora tildes y busca también en los nombres de los modelos compatibles. El back debería replicarlo en `GET /v1/products?q=` (lista en `apps/web/src/lib/api/mock.ts`, `SYNONYMS`).
-- **Envío:** el mock del front usa una regla provisional ($12.000, gratis desde $200.000). La regla
-  real por zonas la define el back (API-13) y la devuelve `CartQuote.shippingCop`.
+Nada existente cambia de forma; el front no necesita ajustes para seguir funcionando.
+
+- **`ProductSummary`**: nuevos campos OPCIONALES `phoneModelId` y `compatibleModelIds` (propuesta del
+  Chat FRONT). La API ya los envía en `GET /v1/products`, así el front puede dejar de pedir el detalle
+  de cada producto para saber su compatibilidad (`listCatalogForHome`).
+- **Admin (`src/admin.ts`, exportado desde el índice)**: `adminEndpoints` con las rutas `/v1/admin/*`
+  (auth login/logout/me, productos, variantes, ajuste de stock y bitácora, inventario, pedidos y su
+  estado, modelos de celular) y sus esquemas: `StaffRole`, `StaffUser`, `AdminLoginRequest/Response`,
+  `AdminProduct`, `AdminVariant`, `AdminProductCreate/Update`, `AdminVariantCreate/Update`,
+  `AdminProductListQuery/Response`, `StockAdjustment(Response)`, `InventoryQuery/Item/Response`,
+  `InventoryMovement`, `AdminOrderListQuery/Summary/ListResponse`, `AdminOrder`
+  (= `Order` + `allowedNextStatuses`), `UpdateOrderStatusRequest`, `AdminPhoneModelCreate/Update`,
+  `OkResponse`, `QueryBoolean`. Los esquemas de entrada no llevan `.default()` para que un PATCH
+  parcial no pise campos. Para el Chat FRONT (WEB-13, panel admin).
+
+Notas para el Chat FRONT (comportamiento de la API real, sin cambios de contrato):
+- `checkout` responde **201** (el cliente usa `res.ok`, así que no cambia nada).
+- `inStockOnly=false` en la query se trata como "sin filtro" (con `z.coerce.boolean` el texto
+  `"false"` sería `true`; la API lo corrige antes de validar).
+- Búsqueda: el mock separaba "ps5" → "ps 5" con `/([a-z])(\d)/`, que convertía "a15" en "a1 a 15".
+  La API usa `\d+`. **Arreglado también en el mock** al unir las ramas.
+- `phoneModelId` acepta también el slug del modelo (`?phoneModelId=iphone-13`).
+
+## Propuestas: estado
+
+- ✅ **Compatibilidad en `ProductSummary`** (Front → Back): aplicada en 0.2.0.
+- ✅ **Sinónimos de búsqueda** (funda/estuche/carcasa→forro, mica/protector→vidrio, mando→control,
+  play→ps, usado/segunda→reacondicionado, sin tildes, por nombres de modelos compatibles): aplicados en
+  la API (`apps/api/src/modules/catalog/search.ts`), los mismos del mock del front.
+- ⏳ **Envío por zonas** (API-13): hoy regla provisional configurable (`SHIPPING_FLAT_COP` /
+  `FREE_SHIPPING_FROM_COP` = 12.000 / 200.000) hasta que el negocio confirme montos. La API devuelve
+  el valor en `CartQuote.shippingCop`.

@@ -9,3 +9,4 @@ export * from "./orders.ts";
 export * from "./chat.ts";
 export * from "./errors.ts";
 export * from "./endpoints.ts";
+export * from "./admin.ts";

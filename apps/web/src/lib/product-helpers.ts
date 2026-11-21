@@ -1,7 +1,9 @@
 import type { Product, ProductSummary, Variant } from "@tienda-cel/contracts";
 
 /** Datos que necesita una tarjeta de producto (resumen + compatibilidad + variante por defecto). */
-export type CardProduct = ProductSummary & {
+// Desde el contrato 0.2.0 ProductSummary trae phoneModelId/compatibleModelIds opcionales;
+// la tarjeta los exige siempre (null / [] cuando no aplican), por eso se redefinen aquí.
+export type CardProduct = Omit<ProductSummary, "phoneModelId" | "compatibleModelIds"> & {
   /** "Reacondicionado · Grado A · 89 % batería", o null. */
   conditionText: string | null;
   phoneModelId: string | null;
