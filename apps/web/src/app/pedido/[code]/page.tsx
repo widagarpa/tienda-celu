@@ -131,7 +131,7 @@ function StatusSteps({ order }: { order: OrderTracking }) {
   }
 
   const current = RANK[order.status];
-  const when = (s: OrderStatus) => order.statusHistory.findLast((h) => h.status === s)?.at;
+  const entry = (s: OrderStatus) => order.statusHistory.findLast((h) => h.status === s);
 
   return (
     <div className="rounded-xl border bg-card p-4">
@@ -141,7 +141,9 @@ function StatusSteps({ order }: { order: OrderTracking }) {
           const done = i < current || (i === current && order.status === "entregado");
           const now = i === current && !done;
           const Icon = step.icon;
-          const at = when(step.status);
+          const h = entry(step.status);
+          // Notas del admin útiles para el cliente (ej. "Guía Servientrega 123456"); el paso 1 ya tiene su texto.
+          const note = i > 0 ? h?.note : undefined;
           return (
             <li key={step.status} className="relative flex gap-3 pb-5 last:pb-0" aria-current={now ? "step" : undefined}>
               {i < STEPS.length - 1 && (
@@ -165,7 +167,8 @@ function StatusSteps({ order }: { order: OrderTracking }) {
                   {step.label}
                   {now && order.status === "pago_en_revision" && " · revisando pago"}
                 </p>
-                {at && <p className="text-xs text-muted-foreground">{formatDate(at)}</p>}
+                {h && <p className="text-xs text-muted-foreground">{formatDate(h.at)}</p>}
+                {note && <p className="mt-0.5 text-[13px] font-medium">{note}</p>}
               </div>
             </li>
           );
