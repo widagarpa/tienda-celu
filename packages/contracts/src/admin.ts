@@ -1,0 +1,307 @@
+/**
+ * Contrato del panel de administración (/v1/admin/*). Agregado en 0.2.0 (API-07/08/09).
+ *
+ * Autenticación: `POST /v1/admin/auth/login` devuelve un token opaco que se envía como
+ * `Authorization: Bearer <token>` en el resto de rutas admin. Roles:
+ * - admin: todo (productos, precios, modelos de celular, inventario, pedidos).
+ * - staff: ve todo, ajusta stock y cambia estados de pedidos; no crea ni edita productos.
+ *
+ * Los esquemas de entrada NO tienen `.default()` a propósito: en un PATCH un campo ausente
+ * significa "no cambiar". En la creación, la API aplica los mismos defaults que `Product`.
+ */
+import { z } from "zod";
+import { Category, Condition, ConditionType, PhoneModel, Product, ProductImage, Quality, Variant } from "./catalog.ts";
+import { Order, OrderStatus, PaymentMethod } from "./orders.ts";
+import { Cop, Id, IsoDate, Pagination, Slug, paginated } from "./primitives.ts";
+
+/** Booleano en query string: "true"/"1" → true, "false"/"0" → false. */
+export const QueryBoolean = z.enum(["true", "false", "1", "0"]).transform((v) => v === "true" || v === "1");
+
+// ---------------------------------------------------------------------------
+// Autenticación
+// ---------------------------------------------------------------------------
+
+export const StaffRole = z.enum(["admin", "staff"]);
+
+export const StaffUser = z.object({
+  id: Id,
+  email: z.email(),
+  name: z.string(),
+  role: StaffRole,
+});
+
+export const AdminLoginRequest = z.object({
+  email: z.string().trim().toLowerCase().pipe(z.email("Correo inválido")),
+  password: z.string().min(1).max(200),
+});
+
+export const AdminLoginResponse = z.object({
+  /** Token opaco para `Authorization: Bearer`. */
+  token: z.string().min(20),
+  expiresAt: IsoDate,
+  user: StaffUser,
+});
+
+export const OkResponse = z.object({ ok: z.literal(true) });
+
+// ---------------------------------------------------------------------------
+// Productos y variantes (vista admin: incluye inactivos y datos internos)
+// ---------------------------------------------------------------------------
+
+export const AdminVariant = Variant.extend({
+  /** IMEI / serial internos (reacondicionados). Nunca salen en la API pública. */
+  imei: z.string().optional(),
+  serial: z.string().optional(),
+  lowStockThreshold: z.number().int().nonnegative(),
+  isLowStock: z.boolean(),
+  isActive: z.boolean(),
+});
+
+export const AdminProduct = Product.extend({
+  variants: z.array(AdminVariant).min(1),
+  isActive: z.boolean(),
+  updatedAt: IsoDate,
+});
+
+export const AdminProductListQuery = Pagination.extend({
+  q: z.string().trim().max(100).optional(),
+  category: Category.optional(),
+  /** Por defecto se listan también los inactivos. */
+  isActive: QueryBoolean.optional(),
+});
+
+export const AdminProductSummary = z.object({
+  id: Id,
+  slug: Slug,
+  name: z.string(),
+  category: Category,
+  brand: z.string(),
+  imageUrl: z.url(),
+  minPriceCop: Cop,
+  totalStock: z.number().int().nonnegative(),
+  variantCount: z.number().int().nonnegative(),
+  lowStockVariants: z.number().int().nonnegative(),
+  isActive: z.boolean(),
+  isFeatured: z.boolean(),
+  updatedAt: IsoDate,
+});
+
+export const AdminProductListResponse = paginated(AdminProductSummary);
+
+const ImageInput = ProductImage.extend({ alt: z.string().max(200).optional() });
+
+/** Campos editables de una variante (sin defaults: ver nota arriba). */
+export const AdminVariantFields = z.object({
+  sku: z.string().trim().min(1).max(64),
+  label: z.string().trim().min(1).max(120),
+  attributes: z.record(z.string(), z.string()).optional(),
+  priceCop: Cop,
+  /** null = quitar el precio anterior (fin de la oferta). */
+  compareAtPriceCop: Cop.nullable().optional(),
+  stock: z.number().int().nonnegative().optional(),
+  condition: Condition,
+  imei: z.string().trim().max(32).nullable().optional(),
+  serial: z.string().trim().max(64).nullable().optional(),
+  lowStockThreshold: z.number().int().nonnegative().max(1000).optional(),
+  images: z.array(ImageInput).max(20).optional(),
+  isActive: z.boolean().optional(),
+});
+
+export const AdminVariantCreate = AdminVariantFields;
+export const AdminVariantUpdate = AdminVariantFields.partial();
+
+/** Campos editables de un producto (sin variantes ni defaults). */
+export const AdminProductFields = z.object({
+  /** Si no llega, se genera a partir del nombre. */
+  slug: Slug.optional(),
+  name: z.string().trim().min(2).max(120),
+  description: z.string().max(4000).optional(),
+  category: Category,
+  brand: z.string().trim().min(1).max(60),
+  /** null = sin calidad (celulares). */
+  quality: Quality.nullable().optional(),
+  phoneModelId: Id.nullable().optional(),
+  compatibleModelIds: z.array(Id).max(200).optional(),
+  warrantyMonths: z.number().int().min(0).max(36).optional(),
+  images: z.array(ImageInput).min(1).max(20),
+  tags: z.array(z.string().trim().min(1).max(40)).max(30).optional(),
+  isFeatured: z.boolean().optional(),
+  isActive: z.boolean().optional(),
+});
+
+export const AdminProductCreate = AdminProductFields.extend({
+  variants: z.array(AdminVariantCreate).min(1).max(50),
+});
+
+export const AdminProductUpdate = AdminProductFields.partial();
+
+/** Ajuste de stock: suma/resta unidades (ingreso de mercancía, conteo, daño). */
+export const StockAdjustment = z.object({
+  delta: z
+    .number()
+    .int()
+    .refine((n) => n !== 0, "El ajuste no puede ser 0"),
+  reason: z.enum(["ingreso", "ajuste"]),
+  note: z.string().trim().max(200).optional(),
+});
+
+// ---------------------------------------------------------------------------
+// Inventario
+// ---------------------------------------------------------------------------
+
+export const InventoryQuery = Pagination.extend({
+  q: z.string().trim().max(100).optional(),
+  category: Category.optional(),
+  lowStockOnly: QueryBoolean.optional(),
+});
+
+export const InventoryItem = z.object({
+  variantId: Id,
+  productId: Id,
+  productName: z.string(),
+  productSlug: Slug,
+  category: Category,
+  sku: z.string(),
+  label: z.string(),
+  priceCop: Cop,
+  stock: z.number().int().nonnegative(),
+  lowStockThreshold: z.number().int().nonnegative(),
+  isLowStock: z.boolean(),
+  condition: ConditionType,
+  imei: z.string().optional(),
+  serial: z.string().optional(),
+  isActive: z.boolean(),
+});
+
+export const InventoryResponse = paginated(InventoryItem).extend({
+  /** Variantes activas con stock en o bajo su umbral (para la alerta del panel). */
+  lowStockCount: z.number().int().nonnegative(),
+});
+
+export const InventoryMovement = z.object({
+  id: Id,
+  delta: z.number().int(),
+  stockAfter: z.number().int(),
+  reason: z.enum(["venta", "cancelacion", "ajuste", "ingreso"]),
+  note: z.string().optional(),
+  orderCode: z.string().optional(),
+  at: IsoDate,
+});
+
+export const StockAdjustmentResponse = z.object({
+  variant: AdminVariant,
+  movement: InventoryMovement,
+});
+
+// ---------------------------------------------------------------------------
+// Pedidos
+// ---------------------------------------------------------------------------
+
+export const AdminOrderListQuery = Pagination.extend({
+  status: OrderStatus.optional(),
+  /** Código, nombre o WhatsApp del cliente. */
+  q: z.string().trim().max(100).optional(),
+});
+
+export const AdminOrderSummary = z.object({
+  id: Id,
+  code: z.string(),
+  status: OrderStatus,
+  paymentMethod: PaymentMethod,
+  customerName: z.string(),
+  customerWhatsapp: z.string(),
+  city: z.string(),
+  itemCount: z.number().int().nonnegative(),
+  totalCop: Cop,
+  createdAt: IsoDate,
+  updatedAt: IsoDate,
+});
+
+export const AdminOrderListResponse = paginated(AdminOrderSummary);
+
+export const UpdateOrderStatusRequest = z.object({
+  status: OrderStatus,
+  /** Nota visible en el rastreo, ej. "Guía Servientrega 123456". */
+  note: z.string().trim().max(200).optional(),
+});
+
+/** Detalle admin = pedido completo + qué estados siguen. */
+export const AdminOrder = Order.extend({
+  allowedNextStatuses: z.array(OrderStatus),
+});
+
+// ---------------------------------------------------------------------------
+// Modelos de celular
+// ---------------------------------------------------------------------------
+
+export const AdminPhoneModelCreate = z.object({
+  slug: Slug.optional(),
+  brand: z.string().trim().min(1).max(40),
+  name: z.string().trim().min(1).max(60),
+  aliases: z.array(z.string().trim().min(1).max(40)).max(20).optional(),
+  releaseYear: z.number().int().min(2010).max(2100).nullable().optional(),
+});
+export const AdminPhoneModelUpdate = AdminPhoneModelCreate.partial();
+
+// ---------------------------------------------------------------------------
+// Rutas
+// ---------------------------------------------------------------------------
+
+/** Rutas del panel. Todas (salvo login) exigen `Authorization: Bearer <token>`. */
+export const adminEndpoints = {
+  login: { method: "POST", path: "/v1/admin/auth/login", body: AdminLoginRequest, response: AdminLoginResponse },
+  logout: { method: "POST", path: "/v1/admin/auth/logout", response: OkResponse },
+  me: { method: "GET", path: "/v1/admin/auth/me", response: StaffUser },
+
+  listProducts: { method: "GET", path: "/v1/admin/products", query: AdminProductListQuery, response: AdminProductListResponse },
+  getProduct: { method: "GET", path: "/v1/admin/products/:id", response: AdminProduct },
+  createProduct: { method: "POST", path: "/v1/admin/products", body: AdminProductCreate, response: AdminProduct, role: "admin" },
+  updateProduct: { method: "PATCH", path: "/v1/admin/products/:id", body: AdminProductUpdate, response: AdminProduct, role: "admin" },
+  /** Borrado lógico (isActive=false). */
+  deleteProduct: { method: "DELETE", path: "/v1/admin/products/:id", response: OkResponse, role: "admin" },
+
+  createVariant: { method: "POST", path: "/v1/admin/products/:id/variants", body: AdminVariantCreate, response: AdminProduct, role: "admin" },
+  updateVariant: { method: "PATCH", path: "/v1/admin/variants/:id", body: AdminVariantUpdate, response: AdminProduct, role: "admin" },
+  /** Borrado lógico de la variante. */
+  deleteVariant: { method: "DELETE", path: "/v1/admin/variants/:id", response: AdminProduct, role: "admin" },
+  adjustStock: { method: "POST", path: "/v1/admin/variants/:id/stock", body: StockAdjustment, response: StockAdjustmentResponse },
+  listMovements: { method: "GET", path: "/v1/admin/variants/:id/movements", response: z.object({ items: z.array(InventoryMovement) }) },
+
+  inventory: { method: "GET", path: "/v1/admin/inventory", query: InventoryQuery, response: InventoryResponse },
+
+  listOrders: { method: "GET", path: "/v1/admin/orders", query: AdminOrderListQuery, response: AdminOrderListResponse },
+  getOrder: { method: "GET", path: "/v1/admin/orders/:code", response: AdminOrder },
+  updateOrderStatus: { method: "PATCH", path: "/v1/admin/orders/:code/status", body: UpdateOrderStatusRequest, response: AdminOrder },
+
+  createPhoneModel: { method: "POST", path: "/v1/admin/phone-models", body: AdminPhoneModelCreate, response: PhoneModel, role: "admin" },
+  updatePhoneModel: { method: "PATCH", path: "/v1/admin/phone-models/:id", body: AdminPhoneModelUpdate, response: PhoneModel, role: "admin" },
+} as const;
+
+export type AdminEndpointName = keyof typeof adminEndpoints;
+
+// Tipos
+export type StaffRole = z.output<typeof StaffRole>;
+export type StaffUser = z.output<typeof StaffUser>;
+export type AdminLoginRequest = z.input<typeof AdminLoginRequest>;
+export type AdminLoginResponse = z.output<typeof AdminLoginResponse>;
+export type AdminVariant = z.output<typeof AdminVariant>;
+export type AdminProduct = z.output<typeof AdminProduct>;
+export type AdminProductListQuery = z.input<typeof AdminProductListQuery>;
+export type AdminProductSummary = z.output<typeof AdminProductSummary>;
+export type AdminProductListResponse = z.output<typeof AdminProductListResponse>;
+export type AdminVariantCreate = z.input<typeof AdminVariantCreate>;
+export type AdminVariantUpdate = z.input<typeof AdminVariantUpdate>;
+export type AdminProductCreate = z.input<typeof AdminProductCreate>;
+export type AdminProductUpdate = z.input<typeof AdminProductUpdate>;
+export type StockAdjustment = z.input<typeof StockAdjustment>;
+export type InventoryQuery = z.input<typeof InventoryQuery>;
+export type InventoryItem = z.output<typeof InventoryItem>;
+export type InventoryResponse = z.output<typeof InventoryResponse>;
+export type InventoryMovement = z.output<typeof InventoryMovement>;
+export type AdminOrderListQuery = z.input<typeof AdminOrderListQuery>;
+export type AdminOrderSummary = z.output<typeof AdminOrderSummary>;
+export type AdminOrderListResponse = z.output<typeof AdminOrderListResponse>;
+export type UpdateOrderStatusRequest = z.input<typeof UpdateOrderStatusRequest>;
+export type AdminOrder = z.output<typeof AdminOrder>;
+export type AdminPhoneModelCreate = z.input<typeof AdminPhoneModelCreate>;
+export type AdminPhoneModelUpdate = z.input<typeof AdminPhoneModelUpdate>;

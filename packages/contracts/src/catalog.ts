@@ -114,6 +114,10 @@ export const ProductSummary = z.object({
   inStock: z.boolean(),
   conditions: z.array(ConditionType).min(1),
   isFeatured: z.boolean(),
+  /** (0.2.0, opcional) Si el producto ES un celular, su modelo. */
+  phoneModelId: Id.optional(),
+  /** (0.2.0, opcional) Modelos compatibles del accesorio. Vacío = universal (según categoría). */
+  compatibleModelIds: z.array(Id).optional(),
 });
 
 // ---------------------------------------------------------------------------
