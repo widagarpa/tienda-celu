@@ -1,16 +1,215 @@
 import type { Metadata } from "next";
-import { Search } from "lucide-react";
-import { ComingSoon } from "@/components/shell/coming-soon";
+import { Suspense } from "react";
+import Link from "next/link";
+import { SearchX, X } from "lucide-react";
+import type { Product } from "@tienda-cel/contracts";
+import { ProductCard } from "@/components/catalog/product-card";
+import { FiltersPanel } from "@/components/search/filters-panel";
+import { SearchBox } from "@/components/search/search-box";
+import { FiltersSheet, MyPhoneSuggestion, SortSelect } from "@/components/search/search-controls";
+import { buttonVariants } from "@/components/ui/button";
+import { getProduct, listCatalogForHome, listPhoneModels, listProducts } from "@/lib/api";
+import { categoryMeta, qualityLabel } from "@/lib/categories";
+import { formatCop } from "@/lib/format";
+import { toCard } from "@/lib/product-helpers";
+import { hasFilters, parseSearchParams, searchHref, type SearchState } from "@/lib/search-params";
+import { whatsappLink } from "@/lib/whatsapp";
 
-export const metadata: Metadata = { title: "Buscar" };
+export const metadata: Metadata = {
+  title: "Buscar celulares, forros y accesorios",
+  description: "Busca por modelo, marca o producto: iPhone, Samsung, Xiaomi, forros, vidrio templado, cargadores y controles para Play.",
+};
 
-export default function BuscarPage() {
+const PAGE_SIZE = 24;
+
+/** WEB-04 (catálogo con filtros) + WEB-07 (búsqueda con sugerencias). */
+export default function BuscarPage({ searchParams }: PageProps<"/buscar">) {
   return (
-    <ComingSoon
-      icon={Search}
-      title="Buscar"
-      text="Aquí vas a poder buscar por modelo, marca o producto: iPhone 13, forro, vidrio templado, control play 5…"
-      feature="WEB-04 / WEB-07"
-    />
+    <div className="mx-auto w-full max-w-6xl px-4 pt-4 sm:pt-6">
+      <Suspense fallback={<SearchSkeleton />}>
+        {searchParams.then((raw) => (
+          <SearchResults state={parseSearchParams(raw)} />
+        ))}
+      </Suspense>
+    </div>
+  );
+}
+
+async function SearchResults({ state }: { state: SearchState }) {
+  const [models, catalog] = await Promise.all([listPhoneModels(), listCatalogForHome(60)]);
+  const model = models.items.find((m) => m.slug === state.modelo);
+
+  const result = await listProducts({
+    q: state.q,
+    category: state.categoria,
+    brand: state.marca,
+    condition: state.condicion,
+    quality: state.calidad,
+    phoneModelId: model?.id,
+    minPriceCop: state.min,
+    maxPriceCop: state.max,
+    inStockOnly: state.disponible,
+    sort: state.orden,
+    page: state.pagina ?? 1,
+    pageSize: PAGE_SIZE,
+  });
+  // Las tarjetas necesitan variante por defecto y condición: se pide el detalle (cacheado).
+  const full = (await Promise.all(result.items.map((s) => getProduct(s.slug)))).filter((p): p is Product => !!p);
+  const cards = full.map(toCard);
+
+  const brands = [...new Set(catalog.map((p) => p.brand))].filter((b) => b !== "Genérico").sort();
+  const modelOptions = models.items.map(({ id, slug, name }) => ({ id, slug, name }));
+  const suggestions = [...models.items.map((m) => m.name), ...catalog.map((p) => p.name)];
+  const active = activeFilters(state, model?.name);
+  const page = state.pagina ?? 1;
+  const pages = Math.max(1, Math.ceil(result.total / PAGE_SIZE));
+
+  return (
+    <>
+      <SearchBox key={state.q ?? ""} state={state} suggestions={suggestions} autoFocus={!state.q && !hasFilters(state)} />
+
+      <div className="mt-4 md:grid md:grid-cols-[230px_1fr] md:gap-8">
+        <aside className="hidden md:block" aria-label="Filtros">
+          <FiltersPanel state={state} brands={brands} models={modelOptions} />
+        </aside>
+
+        <section aria-labelledby="resultados" className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <FiltersSheet state={state} brands={brands} models={modelOptions} activeCount={active.length} total={result.total} />
+            <SortSelect state={state} />
+            <MyPhoneSuggestion state={state} models={modelOptions} />
+          </div>
+
+          {active.length > 0 && (
+            <ul className="mt-3 flex flex-wrap gap-2" aria-label="Filtros activos">
+              {active.map((f) => (
+                <li key={f.label}>
+                  <Link
+                    href={searchHref(state, f.remove)}
+                    replace
+                    scroll={false}
+                    className="inline-flex h-8 items-center gap-1 rounded-full border border-primary/30 bg-accent pr-2 pl-3 text-xs font-semibold text-accent-foreground"
+                  >
+                    {f.label}
+                    <X className="size-3.5" aria-label="Quitar filtro" />
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <Link
+                  href={searchHref({ q: state.q, orden: state.orden })}
+                  replace
+                  scroll={false}
+                  className="inline-flex h-8 items-center px-2 text-xs font-semibold text-muted-foreground underline-offset-2 hover:underline"
+                >
+                  Limpiar todo
+                </Link>
+              </li>
+            </ul>
+          )}
+
+          <h1 id="resultados" className="mt-4 mb-3 text-base font-bold sm:text-lg">
+            {state.q ? <>Resultados para “{state.q}”</> : model ? <>Para tu {model.name}</> : "Todos los productos"}
+            <span className="ml-2 text-sm font-semibold text-muted-foreground">
+              {result.total} {result.total === 1 ? "producto" : "productos"}
+            </span>
+          </h1>
+
+          {cards.length > 0 ? (
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
+              {cards.map((p) => (
+                <ProductCard key={p.id} p={p} />
+              ))}
+            </div>
+          ) : (
+            <EmptyState state={state} />
+          )}
+
+          {pages > 1 && (
+            <nav className="mt-6 flex items-center justify-center gap-3" aria-label="Páginas">
+              {page > 1 && (
+                <Link href={searchHref(state, { pagina: page - 1 })} className={buttonVariants({ variant: "outline", className: "h-10 rounded-full px-5" })}>
+                  Anterior
+                </Link>
+              )}
+              <span className="text-sm text-muted-foreground">
+                Página {page} de {pages}
+              </span>
+              {page < pages && (
+                <Link href={searchHref(state, { pagina: page + 1 })} className={buttonVariants({ variant: "outline", className: "h-10 rounded-full px-5" })}>
+                  Siguiente
+                </Link>
+              )}
+            </nav>
+          )}
+        </section>
+      </div>
+    </>
+  );
+}
+
+function EmptyState({ state }: { state: SearchState }) {
+  const what = state.q ? `“${state.q}”` : "productos con esos filtros";
+  return (
+    <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed bg-card px-6 py-10 text-center">
+      <SearchX className="size-10 text-muted-foreground" aria-hidden />
+      <p className="font-bold">No encontramos {what}</p>
+      <p className="max-w-sm text-sm text-muted-foreground">
+        Prueba con otras palabras o quita algún filtro. Si no lo tenemos, escríbenos: muchas veces te lo conseguimos.
+      </p>
+      <div className="mt-1 flex flex-wrap justify-center gap-2">
+        {hasFilters(state) && (
+          <Link href={searchHref({ q: state.q })} className={buttonVariants({ variant: "outline", className: "h-10 rounded-full px-5" })}>
+            Quitar filtros
+          </Link>
+        )}
+        <a
+          href={whatsappLink(`¡Hola! Estoy buscando ${state.q ? `"${state.q}"` : "un producto"} y no lo encontré en la tienda. ¿Lo tienen?`)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex h-10 items-center rounded-full bg-whatsapp px-5 text-sm font-bold text-whatsapp-foreground"
+        >
+          Preguntar por WhatsApp
+        </a>
+      </div>
+    </div>
+  );
+}
+
+/** Chips de filtros activos, cada uno con el cambio que lo quita. */
+function activeFilters(s: SearchState, modelName?: string): { label: string; remove: Partial<SearchState> }[] {
+  const out: { label: string; remove: Partial<SearchState> }[] = [];
+  if (s.modelo) out.push({ label: modelName ?? s.modelo, remove: { modelo: undefined } });
+  if (s.categoria) out.push({ label: categoryMeta[s.categoria].label, remove: { categoria: undefined } });
+  if (s.condicion) out.push({ label: s.condicion === "nuevo" ? "Nuevo" : "Reacondicionado", remove: { condicion: undefined } });
+  if (s.calidad) out.push({ label: qualityLabel[s.calidad], remove: { calidad: undefined } });
+  if (s.marca) out.push({ label: s.marca, remove: { marca: undefined } });
+  if (s.min !== undefined || s.max !== undefined) {
+    const label =
+      s.min !== undefined && s.max !== undefined
+        ? `${formatCop(s.min)} – ${formatCop(s.max)}`
+        : s.max !== undefined
+          ? `Hasta ${formatCop(s.max)}`
+          : `Desde ${formatCop(s.min!)}`;
+    out.push({ label, remove: { min: undefined, max: undefined } });
+  }
+  if (s.disponible) out.push({ label: "Disponibles", remove: { disponible: undefined } });
+  return out;
+}
+
+function SearchSkeleton() {
+  return (
+    <div className="animate-pulse" aria-busy="true" aria-label="Cargando búsqueda">
+      <div className="h-12 rounded-full bg-muted" />
+      <div className="mt-4 flex gap-2">
+        <div className="h-10 w-24 rounded-full bg-muted" />
+        <div className="h-10 w-36 rounded-full bg-muted" />
+      </div>
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {Array.from({ length: 6 }, (_, i) => (
+          <div key={i} className="aspect-[3/4] rounded-xl bg-muted" />
+        ))}
+      </div>
+    </div>
   );
 }

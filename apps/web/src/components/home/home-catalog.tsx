@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { X } from "lucide-react";
 import type { Category } from "@tienda-cel/contracts";
 import { ProductCard } from "@/components/catalog/product-card";
@@ -118,9 +119,12 @@ export function HomeCatalog({ products, phoneModels }: { products: CardProduct[]
           <h2 id="productos-title" className="text-base font-bold sm:text-lg">
             {heading}
           </h2>
-          <span className="text-xs font-semibold text-muted-foreground">
-            {visible.length} {visible.length === 1 ? "producto" : "productos"}
-          </span>
+          <Link
+            href={category ? `/buscar?categoria=${category}` : "/buscar"}
+            className="text-[13px] font-semibold text-primary underline-offset-2 hover:underline"
+          >
+            Ver todo
+          </Link>
         </div>
         {visible.length > 0 ? (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">

@@ -27,5 +27,6 @@ Pendiente de definir por el Chat BACK: rutas `/v1/admin/*` (auth, CRUD de produc
   pide el detalle de cada producto para saber su compatibilidad. Propuesta retrocompatible: agregar a
   `ProductSummary` los campos opcionales `phoneModelId` y `compatibleModelIds`. El front ya los usaría
   sin cambios grandes (`apps/web/src/lib/api/index.ts` → `listCatalogForHome`).
+- **Búsqueda (q):** el mock del front aplica sinónimos de cómo busca la gente (funda/estuche/carcasa→forro, mica/protector→vidrio, mando→control, play→ps, usado/segunda→reacondicionado), ignora tildes y busca también en los nombres de los modelos compatibles. El back debería replicarlo en `GET /v1/products?q=` (lista en `apps/web/src/lib/api/mock.ts`, `SYNONYMS`).
 - **Envío:** el mock del front usa una regla provisional ($12.000, gratis desde $200.000). La regla
   real por zonas la define el back (API-13) y la devuelve `CartQuote.shippingCop`.

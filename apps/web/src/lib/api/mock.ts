@@ -37,9 +37,62 @@ export async function listPhoneModels(): Promise<PhoneModelListResponse> {
   return { items: models };
 }
 
+/** Minúsculas y sin tildes: "Vidrio Templado" → "vidrio templado". */
+const normalize = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+
+/**
+ * Sinónimos de cómo busca la gente (docs/PALABRAS-CLAVE.md) → palabra que sí aparece en el catálogo.
+ * El back debería replicar esto en su búsqueda (ver CONTRACT-CHANGELOG, propuestas).
+ */
+const SYNONYMS: Record<string, string> = {
+  estuche: "forro",
+  estuches: "forro",
+  funda: "forro",
+  fundas: "forro",
+  carcasa: "forro",
+  carcasas: "forro",
+  forros: "forro",
+  case: "forro",
+  mica: "vidrio",
+  micas: "vidrio",
+  protector: "vidrio",
+  vidrios: "vidrio",
+  mando: "control",
+  joystick: "control",
+  controles: "control",
+  play: "ps",
+  playstation: "ps",
+  cargadores: "cargador",
+  celulares: "celular",
+  usado: "reacondicionado",
+  usados: "reacondicionado",
+  segunda: "reacondicionado",
+  audifonos: "audio",
+};
+const STOPWORDS = new Set(["de", "para", "el", "la", "los", "las", "un", "una", "con", "y"]);
+
+/** Texto donde se busca: nombre, marca, categoría, tags, descripción, variantes y modelos compatibles. */
+function searchText(p: Product): string {
+  const modelNames = [p.phoneModelId, ...p.compatibleModelIds]
+    .map((id) => models.find((m) => m.id === id))
+    .flatMap((m) => (m ? [m.name, ...m.aliases] : []));
+  const conditions = p.variants.map((v) => (v.condition.type === "reacondicionado" ? "reacondicionado usado" : "nuevo"));
+  return normalize(
+    [p.name, p.brand, p.category, p.description, ...p.tags, ...p.variants.map((v) => v.label), ...modelNames, ...conditions]
+      .join(" ")
+      // "ps5" también debe encontrar "ps 5" y viceversa
+      .replace(/([a-z])(\d)/gi, "$1$2 $1 $2"),
+  );
+}
+
 export async function listProducts(query: ProductListQuery = {}): Promise<ProductListResponse> {
   const q = ProductListQuerySchema.parse(query);
-  const text = q.q?.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+  const words = q.q
+    ? normalize(q.q)
+        .split(/[^a-z0-9]+/)
+        .filter((w) => w && !STOPWORDS.has(w))
+        .map((w) => SYNONYMS[w] ?? w)
+    : [];
   let items = products.filter((p) => {
     if (q.category && p.category !== q.category) return false;
     if (q.brand && p.brand.toLowerCase() !== q.brand.toLowerCase()) return false;
@@ -50,13 +103,9 @@ export async function listProducts(query: ProductListQuery = {}): Promise<Produc
     const min = Math.min(...p.variants.map((v) => v.priceCop));
     if (q.minPriceCop !== undefined && min < q.minPriceCop) return false;
     if (q.maxPriceCop !== undefined && min > q.maxPriceCop) return false;
-    if (text) {
-      const haystack = [p.name, p.brand, p.category, ...p.tags, p.description]
-        .join(" ")
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/\p{M}/gu, "");
-      if (!text.split(/\s+/).every((w) => haystack.includes(w))) return false;
+    if (words.length) {
+      const haystack = searchText(p);
+      if (!words.every((w) => haystack.includes(w))) return false;
     }
     return true;
   });

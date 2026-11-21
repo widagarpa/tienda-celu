@@ -37,7 +37,9 @@ Oscuro automático con `prefers-color-scheme`. Fuente: Plus Jakarta Sans.
 ## Estructura
 
 ```
-src/app/                 rutas (/, /p/[slug], /carrito, /buscar, /mi-celu) + not-found
+src/app/                 rutas (/, /buscar, /p/[slug], /carrito, /checkout, /mi-celu) + not-found
+src/components/search/   buscador con sugerencias, filtros, orden
+src/components/checkout/ formulario y confirmación del pedido
 src/components/shell/    header, barra inferior, botón WhatsApp, pantalla "en construcción"
 src/components/home/     banner, sellos de confianza, catálogo interactivo de la home
 src/components/catalog/  tarjeta y foto de producto
