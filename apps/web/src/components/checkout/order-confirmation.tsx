@@ -48,7 +48,12 @@ export function OrderConfirmation({ result }: { result: CheckoutResponse }) {
             {copied ? <CopyCheck className="size-5 text-success" aria-hidden /> : <Copy className="size-5" aria-hidden />}
           </button>
         </div>
-        <p className="mt-1 text-xs text-muted-foreground">Guárdalo para consultar el estado de tu pedido.</p>
+        <Link
+          href={`/pedido/${order.code}`}
+          className="mt-1 inline-block text-xs font-semibold text-primary underline underline-offset-2"
+        >
+          Ver el estado de mi pedido
+        </Link>
       </div>
 
       {/* Cómo pagar */}

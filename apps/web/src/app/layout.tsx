@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { SiteHeader } from "@/components/shell/site-header";
+import { SiteFooter } from "@/components/shell/site-footer";
 import { BottomNav, BottomNavView } from "@/components/shell/bottom-nav";
 import { WhatsAppFab } from "@/components/shell/whatsapp-fab";
 import "./globals.css";
@@ -38,7 +39,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="es-CO" className={`${jakarta.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
         <SiteHeader />
-        <main className="pb-safe-nav flex flex-1 flex-col md:pb-12">{children}</main>
+        <main className="flex flex-1 flex-col">{children}</main>
+        <SiteFooter />
         <Suspense fallback={<BottomNavView />}>
           <WhatsAppFab />
           <BottomNav />

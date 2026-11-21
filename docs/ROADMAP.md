@@ -23,14 +23,14 @@
 | WEB-02 | Design system: marca / colores / tipografía / tema claro-oscuro | MVP | P0 | Listo | Front | CORE-13 / STORE-24 |
 | WEB-03 | Home: hero / categorías / destacados / ofertas | MVP | P0 | Listo | Front | Nuevo |
 | WEB-04 | Catálogo con filtros (categoría / marca / condición / calidad / precio) | MVP | P0 | Listo | Front | STORE-01 |
-| WEB-05 | Selector "¿Cuál es tu celular?" → solo accesorios compatibles | MVP | P0 | En progreso | Front | Nuevo |
+| WEB-05 | Selector "¿Cuál es tu celular?" → solo accesorios compatibles | MVP | P0 | Listo | Front | Nuevo |
 | WEB-06 | Ficha de producto: galería / variantes / grado y batería (usados) / garantía | MVP | P0 | Listo | Front | STORE-13 / STORE-30 |
 | WEB-07 | Búsqueda con sugerencias | MVP | P1 | Listo | Front | STORE-02 |
 | WEB-08 | Carrito persistente + mini-carrito | MVP | P0 | Listo | Front | STORE-03 |
 | WEB-09 | Checkout móvil 1 página (WhatsApp obligatorio / email opcional) | MVP | P0 | Listo | Front | STORE-04 / STORE-05 |
 | WEB-10 | Botón "Pedir por WhatsApp" con carrito prellenado | MVP | P0 | Listo | Front | WEB-07 |
 | WEB-11 | Widget de chatbot (UI flotante + streaming) | MVP | P1 | Por hacer | Front | WEB-06 |
-| WEB-12 | Rastreo de pedido por código | MVP | P1 | Por hacer | Front | STORE-08 |
+| WEB-12 | Rastreo de pedido por código | MVP | P1 | Listo | Front | STORE-08 |
 | WEB-13 | Panel admin (UI): productos / stock / pedidos | MVP | P1 | Por hacer | Front | ADMIN-02/03/04 |
 | WEB-14 | Subir comprobante de pago (Nequi / Bre-B) | V1 | P1 | Por hacer | Front | STORE-16 |
 | WEB-15 | Favoritos | V1 | P2 | Por hacer | Front | STORE-10 |
@@ -44,12 +44,12 @@ Notas del FRONT:
 - **WEB-02:** elegido **Vitrina** (2026-11-21). Tokens en `apps/web/src/app/globals.css`, claro/oscuro según el sistema, fuente Plus Jakarta Sans.
 - **WEB-03:** home con buscador, banner, sellos de confianza, "¿Cuál es tu celular?", categorías y productos.
 - **WEB-04:** `/buscar` con filtros en la URL (modelo, categoría, estado, calidad, marca, precio, disponibles), orden, chips de filtros activos, panel inferior en celular y lateral en escritorio, paginación y estado vacío con WhatsApp. Capa de datos en `apps/web/src/lib/api` (mock o API real con `NEXT_PUBLIC_USE_MOCKS`).
-- **WEB-05:** el selector filtra y se recuerda (`useMyPhoneModel`), y `/buscar` sugiere "Solo para mi …". Falta la página `/mi-celu`.
+- **WEB-05:** el selector filtra y se recuerda (`useMyPhoneModel`), y `/buscar` sugiere "Solo para mi …". `/mi-celu`: elegir modelo (búsqueda por alias, agrupado por marca) y ver forros, vidrios y cargadores compatibles por categoría.
 - **WEB-06:** `/p/[slug]` con variantes, grado explicado, batería, garantía, compatibilidad y accesorios sugeridos. Galería real cuando haya fotos.
 - **WEB-07:** buscador con "lo más buscado", sugerencias de modelos/productos, teclado (↑ ↓ Enter Esc). Sinónimos en el mock (funda/estuche→forro, mica→vidrio, usado→reacondicionado, play→ps).
 - **WEB-08:** carrito en el navegador + contador en header y barra inferior + página con precios del servidor, avisos de stock y envío gratis desde $200.000 (regla provisional).
 - **WEB-09:** `/checkout` en 1 página (datos, envío, pago) con la validación del contrato, datos recordados, confirmación con código TC-XXXXXX, instrucciones de pago y aviso por WhatsApp. Activos: contraentrega y transferencia; tarjeta/PSE con la pasarela (API-11 / BIZ-05). En modo mock los pedidos viven en memoria.
-- **WEB-10:** "Pedir por WhatsApp" arma el pedido completo con totales. Falta el número real de la tienda (BIZ-04).
+- **WEB-12:** `/pedido` (escribir código, acepta "tc 9m4hhw") y `/pedido/[código]` con línea de tiempo (recibido → pago → en camino → entregado, o cancelado), hora de Bogotá, productos y total, sin datos personales. Enlazado desde la confirmación y el footer. "Pedir por WhatsApp" arma el pedido completo con totales. Falta el número real de la tienda (BIZ-04).
 
 ## BACK
 
