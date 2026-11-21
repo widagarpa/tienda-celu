@@ -20,6 +20,7 @@ z.config(z.locales.es());
 import { loadConfig, type Config } from "./config.ts";
 import { createDb } from "./db.ts";
 import { AppError } from "./errors.ts";
+import { adminRoutes } from "./modules/admin/routes.ts";
 import { catalogRoutes } from "./modules/catalog/routes.ts";
 import { orderRoutes } from "./modules/orders/routes.ts";
 
@@ -182,6 +183,7 @@ export async function buildApp(opts: BuildOptions = {}): Promise<FastifyInstance
   );
   await app.register(catalogRoutes);
   await app.register(orderRoutes);
+  await app.register(adminRoutes);
   // El módulo /v1/chat lo implementa el Chat IA (apps/api/src/modules/chat).
 
   return app;

@@ -106,6 +106,8 @@ describe("OpenAPI en /docs", () => {
       "/v1/cart/quote",
       "/v1/checkout",
       "/v1/orders/track/{code}",
+      "/v1/admin/auth/login",
+      "/v1/admin/orders/{code}/status",
     ]) {
       assert.ok(paths.includes(p), `falta ${p} en OpenAPI`);
     }

@@ -1,8 +1,79 @@
 # apps/api — API (Back)
 
 Dueño: **Chat BACK** (rama `feat/back`). Los módulos `src/modules/{chat,whatsapp,analytics}`
-son del **Chat IA & WhatsApp & RevOps** (rama `feat/ia-whatsapp`).
+y la ruta `/v1/chat` son del **Chat IA & WhatsApp & RevOps** (rama `feat/ia-whatsapp`).
 
-Fastify + Prisma + PostgreSQL (`npm run db:up` levanta Postgres en el puerto 5433).
-Se crea en la feature `API-01` del roadmap. Valida todas las entradas y salidas con
-`@tienda-cel/contracts` y respeta las rutas definidas en `packages/contracts/src/endpoints.ts`.
+Fastify 5 + Prisma 6 + PostgreSQL 17 + zod 4. Valida **entrada y salida** con los esquemas de
+`@tienda-cel/contracts` y respeta las rutas de `packages/contracts/src/endpoints.ts` (públicas) y
+`packages/contracts/src/admin.ts` (panel). Corre TypeScript directo con Node 24 (sin compilar).
+
+## Arrancar
+
+```bash
+# desde la raíz del monorepo
+cp .env.example .env          # opcional: sin .env se usan los valores de desarrollo
+npm install
+npm run db:up                 # Postgres en localhost:5433 (Docker Desktop abierto)
+npm run db:migrate            # aplica prisma/migrations
+npm run db:seed               # catálogo inicial (45 productos, 16 modelos) + primer admin
+npm run dev:api               # http://localhost:4000  ·  OpenAPI en http://localhost:4000/docs
+```
+
+Panel admin en desarrollo: `admin@tiendacel.local` / `tiendacel-dev-2026` (o lo que pongas en
+`ADMIN_EMAIL` / `ADMIN_PASSWORD` **antes** del primer seed). En producción son obligatorios.
+
+## Probar el front contra la API real
+
+En `.env` de la raíz: `NEXT_PUBLIC_USE_MOCKS=false` y `NEXT_PUBLIC_API_URL=http://localhost:4000`,
+luego `npm run dev:api` y `npm run dev:web`. Los ids del seed son los mismos de los fixtures, así
+que un carrito armado con los mocks sigue funcionando.
+
+## Scripts (`npm run <script> -w apps/api`)
+
+| Script | Qué hace |
+|---|---|
+| `dev` | API con recarga (`node --watch`) |
+| `start` | API sin recarga |
+| `test` | Tests de integración contra Postgres en el schema `test` (no toca tus datos) |
+| `typecheck` | `tsc` sin emitir |
+| `db:migrate` | `prisma migrate deploy` |
+| `db:migrate:dev` | Crear una migración nueva tras cambiar `prisma/schema.prisma` |
+| `db:seed` | Seed idempotente (no pisa el stock de lo que ya existe) |
+| `db:studio` | Prisma Studio |
+
+Todos cargan `../../.env` con `scripts/with-env.ts`.
+
+## Rutas
+
+Públicas (contrato `endpoints`): `GET /health`, `GET /v1/products`, `GET /v1/products/:slug`,
+`GET /v1/phone-models`, `GET /v1/phone-models/:slug`, `POST /v1/cart/quote`, `POST /v1/checkout`,
+`GET /v1/orders/track/:code`. Extra: `GET /health/db`.
+
+Admin (contrato `adminEndpoints`, `Authorization: Bearer <token>`): login/logout/me, CRUD de
+productos y variantes, compatibilidad, modelos de celular, ajuste de stock con bitácora,
+inventario con alerta de stock bajo, pedidos (listar, detalle, cambiar estado). Roles: `admin`
+(todo) y `staff` (ve todo, ajusta stock y cambia estados; no edita productos ni precios).
+
+## Decisiones
+
+- **Errores**: siempre `{ error: { code, message, details? } }`, mensajes en español (zod con
+  locale `es`). Sin stock → `409 OUT_OF_STOCK` con `details: { variantId, available }`.
+- **Stock atómico**: el checkout descuenta con `UPDATE … WHERE stock >= cantidad` dentro de una
+  transacción; dos compras de la última unidad → una gana, la otra recibe 409. Cada cambio de stock
+  queda en `InventoryMovement` (venta, cancelación, ajuste, ingreso). Cancelar un pedido devuelve el stock.
+- **Búsqueda**: `Product.searchText` normalizado (sin tildes) con nombre, marca, categoría,
+  variantes, condición y nombres/aliases de los modelos compatibles. Sinónimos de
+  `src/modules/catalog/search.ts` (los mismos del mock del front). Se recalcula al editar
+  productos, variantes o modelos.
+- **Compatibilidad**: `phoneModelId` (id o slug) = el celular + accesorios que lo listan +
+  universales (cargadores, audio y accesorios sin modelos listados; gaming no es universal).
+- **Envío provisional**: `SHIPPING_FLAT_COP` / `FREE_SHIPPING_FROM_COP` (12.000 / 200.000).
+- **Pagos**: transferencia y contraentrega. Wompi / Mercado Pago → 400 hasta API-11.
+- **Login**: scrypt, token opaco (se guarda solo su SHA-256), 5 intentos fallidos en 15 min
+  bloquean la cuenta 15 min, mismo mensaje exista o no el correo.
+- **Seguridad**: helmet, CORS solo para `API_CORS_ORIGIN`, rate limit global (300/min/IP),
+  checkout (10/min) y login (10/min). Localhost está en la lista blanca en desarrollo porque el
+  servidor de Next hace muchas consultas; en producción configura `RATE_LIMIT_ALLOWLIST` /
+  `API_TRUST_PROXY` con la IP del servidor del front.
+- **Orden del catálogo en memoria**: "precio desde" es un agregado de variantes; con cientos de
+  productos se filtra en SQL y se ordena/pagina en memoria. Si pasa de miles, desnormalizar `minPriceCop`.

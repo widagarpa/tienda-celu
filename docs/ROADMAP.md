@@ -42,20 +42,24 @@
 
 | ID | Feature | Fase | Prio | Estado | Chat | Origen x(MAX) |
 |---|---|---|---|---|---|---|
-| API-01 | Setup Fastify + Prisma + Postgres (Docker) + healthcheck | MVP | P0 | Por hacer | Back | xmax-payments |
-| API-02 | Modelo de datos: Producto / Variante / ModeloCelular / Compatibilidad / Condición | MVP | P0 | Por hacer | Back | Nuevo |
-| API-03 | Endpoints catálogo: listar / filtrar / detalle / búsqueda | MVP | P0 | Por hacer | Back | STORE-01/02 |
-| API-04 | Endpoint compatibilidad: accesorios por modelo de celular | MVP | P0 | Por hacer | Back | Nuevo |
-| API-05 | Checkout: crear pedido + validación de stock atómica | MVP | P0 | Por hacer | Back | STORE-07 |
-| API-06 | Pedidos: estados + código de rastreo | MVP | P0 | Por hacer | Back | STORE-08 |
-| API-07 | Auth admin/staff con bloqueo por intentos | MVP | P1 | Por hacer | Back | AUTH-01/05 |
-| API-08 | CRUD admin productos + imágenes (Cloudinary) + import CSV | MVP | P1 | Por hacer | Back | ADMIN-02/11 |
-| API-09 | Inventario: alertas de stock bajo + IMEI/serial para usados | MVP | P1 | Por hacer | Back | ADMIN-03 |
-| API-10 | Seed de catálogo inicial | MVP | P0 | Por hacer | Back | seed_template.py |
-| API-11 | Pagos: Wompi / Mercado Pago + transferencia con comprobante + contraentrega | V1 | P1 | Por hacer | Back | PAY-05 / STORE-16 |
+| API-01 | Setup Fastify + Prisma + Postgres (Docker) + healthcheck | MVP | P0 | Listo | Back | xmax-payments |
+| API-02 | Modelo de datos: Producto / Variante / ModeloCelular / Compatibilidad / Condición | MVP | P0 | Listo | Back | Nuevo |
+| API-03 | Endpoints catálogo: listar / filtrar / detalle / búsqueda | MVP | P0 | Listo | Back | STORE-01/02 |
+| API-04 | Endpoint compatibilidad: accesorios por modelo de celular | MVP | P0 | Listo | Back | Nuevo |
+| API-05 | Checkout: crear pedido + validación de stock atómica | MVP | P0 | Listo | Back | STORE-07 |
+| API-06 | Pedidos: estados + código de rastreo | MVP | P0 | Listo | Back | STORE-08 |
+| API-07 | Auth admin/staff con bloqueo por intentos | MVP | P1 | Listo | Back | AUTH-01/05 |
+| API-08 | CRUD admin productos + imágenes (Cloudinary) + import CSV | MVP | P1 | En progreso | Back | ADMIN-02/11 |
+| API-09 | Inventario: alertas de stock bajo + IMEI/serial para usados | MVP | P1 | Listo | Back | ADMIN-03 |
+| API-10 | Seed de catálogo inicial | MVP | P0 | Listo | Back | seed_template.py |
+| API-11 | Pagos: Wompi / Mercado Pago + transferencia con comprobante + contraentrega | V1 | P1 | Bloqueado | Back | PAY-05 / STORE-16 |
 | API-12 | Cupones | V1 | P2 | Por hacer | Back | STORE-06 |
-| API-13 | Envíos por zonas | V1 | P1 | Por hacer | Back | STORE-18 |
-| API-14 | Rate limiting + headers de seguridad | MVP | P1 | Por hacer | Back | CORE-07/08 |
+| API-13 | Envíos por zonas | V1 | P1 | Bloqueado | Back | STORE-18 |
+| API-14 | Rate limiting + headers de seguridad | MVP | P1 | Listo | Back | CORE-07/08 |
+
+> API-08: CRUD de productos/variantes/compatibilidad/modelos con imágenes por URL listo; faltan Cloudinary (subir archivos) e import CSV.
+> API-11: transferencia y contraentrega listas; Wompi / Mercado Pago bloqueados hasta tener la cuenta de la pasarela (BIZ-05). Falta subir comprobante (WEB-14).
+> API-13: envío provisional configurable por env ($12.000, gratis desde $200.000); bloqueado hasta que el negocio defina zonas y montos.
 
 ## IA
 
