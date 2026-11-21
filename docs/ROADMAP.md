@@ -32,7 +32,7 @@
 | WEB-06 | Ficha de producto: galería / variantes / grado y batería (usados) / garantía | MVP | P0 | Listo | Front | STORE-13 / STORE-30 |
 | WEB-07 | Búsqueda con sugerencias | MVP | P1 | Por hacer | Front | STORE-02 |
 | WEB-08 | Carrito persistente + mini-carrito | MVP | P0 | Listo | Front | STORE-03 |
-| WEB-09 | Checkout móvil 1 página (WhatsApp obligatorio / email opcional) | MVP | P0 | Por hacer | Front | STORE-04 / STORE-05 |
+| WEB-09 | Checkout móvil 1 página (WhatsApp obligatorio / email opcional) | MVP | P0 | Listo | Front | STORE-04 / STORE-05 |
 | WEB-10 | Botón "Pedir por WhatsApp" con carrito prellenado | MVP | P0 | Listo | Front | WEB-07 |
 | WEB-11 | Widget de chatbot (UI flotante + streaming) | MVP | P1 | Por hacer | Front | WEB-06 |
 | WEB-12 | Rastreo de pedido por código | MVP | P1 | Por hacer | Front | STORE-08 |

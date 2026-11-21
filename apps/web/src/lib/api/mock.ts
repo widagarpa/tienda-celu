@@ -1,9 +1,17 @@
 import "server-only";
+import { randomInt, randomUUID } from "node:crypto";
 import {
   PhoneModel,
   Product,
+  CheckoutRequest as CheckoutRequestSchema,
+  CheckoutResponse as CheckoutResponseSchema,
+  Order as OrderSchema,
   type CartQuote,
   type CartQuoteRequest,
+  type CheckoutRequest,
+  type CheckoutResponse,
+  type Order,
+  type OrderTracking,
   type PhoneModelListResponse,
   type ProductListQuery,
   type ProductListResponse,
@@ -11,7 +19,11 @@ import {
 } from "@tienda-cel/contracts";
 import { phoneModels as rawModels, products as rawProducts } from "@tienda-cel/contracts/fixtures";
 import { isCompatible } from "@/lib/compat";
+import { formatCop } from "@/lib/format";
+import { paymentLabel } from "@/lib/payment";
 import { toSummary } from "@/lib/product-helpers";
+import { whatsappLink } from "@/lib/whatsapp";
+import type { CheckoutResult } from "./types";
 import { shippingFor } from "./shipping";
 
 /**
@@ -75,6 +87,113 @@ export async function getProduct(slug: string): Promise<Product | null> {
 
 export async function getPhoneModel(slug: string): Promise<PhoneModel | null> {
   return models.find((m) => m.slug === slug) ?? null;
+}
+
+// ---------------------------------------------------------------------------
+// Pedidos (en memoria del servidor de desarrollo: se pierden al reiniciarlo)
+// ---------------------------------------------------------------------------
+
+const orders = new Map<string, Order>();
+const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // sin O/0/I/1 para que se dicten fácil
+
+function newOrderCode(): string {
+  let code: string;
+  do {
+    code = "TC-" + Array.from({ length: 6 }, () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]).join("");
+  } while (orders.has(code));
+  return code;
+}
+
+export async function checkout(input: CheckoutRequest): Promise<CheckoutResult> {
+  const req = CheckoutRequestSchema.parse(input);
+  const quote = await quoteCart({ items: req.items });
+
+  if (quote.lines.length !== req.items.length) {
+    return { ok: false, error: { code: "NOT_FOUND", message: "Un producto de tu carrito ya no existe. Revisa el carrito." } };
+  }
+  const short = quote.lines.find((l) => l.quantity > l.available);
+  if (short) {
+    return {
+      ok: false,
+      error: {
+        code: "OUT_OF_STOCK",
+        message:
+          short.available === 0
+            ? `${short.productName} (${short.variantLabel}) se agotó. Quítalo del carrito para continuar.`
+            : `Solo quedan ${short.available} de ${short.productName} (${short.variantLabel}).`,
+        details: { variantId: short.variantId, available: short.available },
+      },
+    };
+  }
+
+  const now = new Date().toISOString();
+  const order = OrderSchema.parse({
+    id: `ord_${randomUUID()}`,
+    code: newOrderCode(),
+    status: "pendiente",
+    items: quote.lines.map((l) => ({
+      variantId: l.variantId,
+      productName: l.productName,
+      variantLabel: l.variantLabel,
+      unitPriceCop: l.unitPriceCop,
+      quantity: l.quantity,
+    })),
+    subtotalCop: quote.subtotalCop,
+    shippingCop: quote.shippingCop,
+    discountCop: quote.discountCop,
+    totalCop: quote.totalCop,
+    paymentMethod: req.paymentMethod,
+    customer: req.customer,
+    shipping: req.shipping,
+    utm: req.utm,
+    statusHistory: [{ status: "pendiente", at: now, note: "Pedido creado en la tienda en línea" }],
+    createdAt: now,
+  });
+  orders.set(order.code, order);
+
+  const total = formatCop(order.totalCop);
+  const payment: CheckoutResponse["payment"] =
+    req.paymentMethod === "transferencia"
+      ? {
+          method: "transferencia",
+          instructions: `Transfiere ${total} por Nequi o Bre-B a la cuenta de la tienda y envíanos el comprobante por WhatsApp con tu código ${order.code}. Despachamos cuando confirmemos el pago.`,
+          uploadProofUrl: `/pedido/${order.code}`,
+        }
+      : req.paymentMethod === "contraentrega"
+        ? {
+            method: "contraentrega",
+            instructions: `Pagas ${total} en efectivo cuando recibas el pedido. Te escribimos por WhatsApp para confirmar antes de despacharlo.`,
+          }
+        : { method: req.paymentMethod, redirectUrl: `https://example.com/pago-de-prueba/${order.code}` };
+
+  const lines = order.items.map((i) => `• ${i.quantity} × ${i.productName} (${i.variantLabel})`);
+  const whatsappUrl = whatsappLink(
+    [
+      `¡Hola! Acabo de hacer el pedido *${order.code}* en la tienda en línea.`,
+      "",
+      ...lines,
+      "",
+      `*Total: ${total}* · Pago: ${paymentLabel[req.paymentMethod]}`,
+      `Envío a: ${req.shipping.city}, ${req.shipping.department}`,
+      `A nombre de: ${req.customer.name}`,
+    ].join("\n"),
+  );
+
+  return { ok: true, data: CheckoutResponseSchema.parse({ order, payment, whatsappUrl }) };
+}
+
+export async function trackOrder(code: string): Promise<OrderTracking | null> {
+  const o = orders.get(code.toUpperCase());
+  if (!o) return null;
+  return {
+    code: o.code,
+    status: o.status,
+    statusHistory: o.statusHistory,
+    items: o.items.map(({ productName, variantLabel, quantity }) => ({ productName, variantLabel, quantity })),
+    totalCop: o.totalCop,
+    city: o.shipping.city,
+    createdAt: o.createdAt,
+  };
 }
 
 export async function quoteCart(req: CartQuoteRequest): Promise<CartQuote> {

@@ -1,42 +1,17 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
-import { AlertTriangle, Loader2, Minus, Plus, ShoppingBag, Trash2, Truck } from "lucide-react";
-import type { CartQuote } from "@tienda-cel/contracts";
-import { quoteCartAction } from "@/app/carrito/actions";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { cart, useCartItems } from "@/lib/cart";
+import { AlertTriangle, ArrowRight, Loader2, Minus, Plus, ShoppingBag, Trash2, Truck } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
+import { cart } from "@/lib/cart";
+import { useCartQuote } from "@/lib/use-cart-quote";
 import { formatCop } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { orderMessage, whatsappLink } from "@/lib/whatsapp";
 
 /** Carrito (WEB-08) + pedir por WhatsApp (WEB-10). Precios siempre del servidor. */
 export function CartView({ freeShippingFromCop }: { freeShippingFromCop: number }) {
-  const items = useCartItems();
-  const [quote, setQuote] = useState<CartQuote | null>(null);
-  const [error, setError] = useState(false);
-  const [pending, startTransition] = useTransition();
-
-  // Recotizar cada vez que cambia el carrito (cantidades, ítems).
-  useEffect(() => {
-    if (items.length === 0) return;
-    let cancelled = false;
-    startTransition(async () => {
-      try {
-        const q = await quoteCartAction({ items });
-        if (!cancelled) {
-          setQuote(q);
-          setError(false);
-        }
-      } catch {
-        if (!cancelled) setError(true);
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [items]);
+  const { items, quote, error, pending } = useCartQuote();
 
   if (items.length === 0) {
     return (
@@ -174,10 +149,15 @@ export function CartView({ freeShippingFromCop }: { freeShippingFromCop: number 
           </p>
         )}
 
-        {/* El checkout en la web llega con WEB-09 */}
-        <Button className="h-12 w-full rounded-full text-[15px] font-bold" disabled title="Muy pronto">
-          Pagar en línea · pronto
-        </Button>
+        <Link
+          href="/checkout"
+          aria-disabled={unavailable}
+          className={buttonVariants({
+            className: cn("h-12 w-full rounded-full text-[15px] font-bold", unavailable && "pointer-events-none opacity-50"),
+          })}
+        >
+          Continuar con la compra <ArrowRight className="size-4" aria-hidden />
+        </Link>
         <a
           href={whatsappLink(orderMessage(quote, formatCop))}
           target="_blank"

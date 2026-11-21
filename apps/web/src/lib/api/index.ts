@@ -1,7 +1,10 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import {
+  ApiError,
   CartQuote,
+  CheckoutResponse,
+  OrderTracking,
   PhoneModel,
   PhoneModelListResponse,
   Product,
@@ -9,10 +12,12 @@ import {
   buildPath,
   endpoints,
   type CartQuoteRequest,
+  type CheckoutRequest,
   type ProductListQuery,
 } from "@tienda-cel/contracts";
 import type { z } from "zod";
 import * as mock from "./mock";
+import type { CheckoutResult } from "./types";
 
 /**
  * Capa de datos del front. Todas las páginas leen de aquí, nunca de los fixtures directo.
@@ -110,4 +115,31 @@ export async function listCatalogForHome(limit = 24): Promise<Product[]> {
 export async function quoteCart(req: CartQuoteRequest): Promise<CartQuote> {
   if (USE_MOCKS) return mock.quoteCart(req);
   return request(CartQuote, endpoints.quoteCart.path, { method: "POST", body: JSON.stringify(req) });
+}
+
+// ---------------------------------------------------------------------------
+// Pedidos (sin caché)
+// ---------------------------------------------------------------------------
+
+export async function checkout(req: CheckoutRequest): Promise<CheckoutResult> {
+  if (USE_MOCKS) return mock.checkout(req);
+  const res = await fetch(new URL(endpoints.checkout.path, API_URL), {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(req),
+  });
+  const body: unknown = await res.json().catch(() => null);
+  if (res.ok) return { ok: true, data: CheckoutResponse.parse(body) };
+  const parsed = ApiError.safeParse(body);
+  return {
+    ok: false,
+    error: parsed.success
+      ? parsed.data.error
+      : { code: "INTERNAL_ERROR", message: "No pudimos crear el pedido. Inténtalo de nuevo." },
+  };
+}
+
+export async function trackOrder(code: string): Promise<OrderTracking | null> {
+  if (USE_MOCKS) return mock.trackOrder(code);
+  return requestOrNull(OrderTracking, buildPath(endpoints.trackOrder.path, { code }));
 }
