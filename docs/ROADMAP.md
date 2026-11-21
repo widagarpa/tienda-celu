@@ -19,14 +19,14 @@
 
 | ID | Feature | Fase | Prio | Estado | Chat | Origen x(MAX) |
 |---|---|---|---|---|---|---|
-| WEB-01 | Setup Next.js + TS + Tailwind + shadcn/ui mobile-first + PWA | MVP | P0 | En progreso | Front | CORE-05 |
-| WEB-02 | Design system: marca / colores / tipografía / tema claro-oscuro | MVP | P0 | Bloqueado | Front | CORE-13 / STORE-24 |
+| WEB-01 | Setup Next.js + TS + Tailwind + shadcn/ui mobile-first + PWA | MVP | P0 | Listo | Front | CORE-05 |
+| WEB-02 | Design system: marca / colores / tipografía / tema claro-oscuro | MVP | P0 | Listo | Front | CORE-13 / STORE-24 |
 
 > WEB-01: Next.js 16 + Tailwind 4 + shadcn/ui (base-nova) + manifest PWA instalable. El service worker (modo offline) queda para V1.
 > WEB-02: elegido **Vitrina** (2026-11-21). Tokens en `apps/web/src/app/globals.css`, claro/oscuro según el sistema, fuente Plus Jakarta Sans.
 > WEB-03: home con buscador, banner, sellos de confianza, "¿Cuál es tu celular?", categorías y productos. Datos de los fixtures hasta WEB-04.
 > WEB-05: el selector ya filtra y se recuerda (`useMyPhoneModel`); falta la página `/mi-celu`.
-| WEB-03 | Home: hero / categorías / destacados / ofertas | MVP | P0 | Por hacer | Front | Nuevo |
+| WEB-03 | Home: hero / categorías / destacados / ofertas | MVP | P0 | Listo | Front | Nuevo |
 | WEB-04 | Catálogo con filtros (categoría / marca / condición / calidad / precio) | MVP | P0 | Por hacer | Front | STORE-01 |
 | WEB-05 | Selector "¿Cuál es tu celular?" → solo accesorios compatibles | MVP | P0 | En progreso | Front | Nuevo |
 | WEB-06 | Ficha de producto: galería / variantes / grado y batería (usados) / garantía | MVP | P0 | Por hacer | Front | STORE-13 / STORE-30 |
