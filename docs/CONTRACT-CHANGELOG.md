@@ -20,3 +20,12 @@ Versión inicial.
 - **Fixtures**: 4 modelos de celular y 6 productos de ejemplo (`@tienda-cel/contracts/fixtures`).
 
 Pendiente de definir por el Chat BACK: rutas `/v1/admin/*` (auth, CRUD de productos, pedidos).
+
+## Propuestas abiertas (sin aplicar)
+
+- **Front → Back (2026-11-21):** la home y la búsqueda filtran por "¿Cuál es tu celular?". Hoy el front
+  pide el detalle de cada producto para saber su compatibilidad. Propuesta retrocompatible: agregar a
+  `ProductSummary` los campos opcionales `phoneModelId` y `compatibleModelIds`. El front ya los usaría
+  sin cambios grandes (`apps/web/src/lib/api/index.ts` → `listCatalogForHome`).
+- **Envío:** el mock del front usa una regla provisional ($12.000, gratis desde $200.000). La regla
+  real por zonas la define el back (API-13) y la devuelve `CartQuote.shippingCop`.

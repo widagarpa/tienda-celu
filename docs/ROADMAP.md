@@ -27,13 +27,13 @@
 > WEB-03: home con buscador, banner, sellos de confianza, "¿Cuál es tu celular?", categorías y productos. Datos de los fixtures hasta WEB-04.
 > WEB-05: el selector ya filtra y se recuerda (`useMyPhoneModel`); falta la página `/mi-celu`.
 | WEB-03 | Home: hero / categorías / destacados / ofertas | MVP | P0 | Listo | Front | Nuevo |
-| WEB-04 | Catálogo con filtros (categoría / marca / condición / calidad / precio) | MVP | P0 | Por hacer | Front | STORE-01 |
+| WEB-04 | Catálogo con filtros (categoría / marca / condición / calidad / precio) | MVP | P0 | En progreso | Front | STORE-01 |
 | WEB-05 | Selector "¿Cuál es tu celular?" → solo accesorios compatibles | MVP | P0 | En progreso | Front | Nuevo |
-| WEB-06 | Ficha de producto: galería / variantes / grado y batería (usados) / garantía | MVP | P0 | Por hacer | Front | STORE-13 / STORE-30 |
+| WEB-06 | Ficha de producto: galería / variantes / grado y batería (usados) / garantía | MVP | P0 | Listo | Front | STORE-13 / STORE-30 |
 | WEB-07 | Búsqueda con sugerencias | MVP | P1 | Por hacer | Front | STORE-02 |
-| WEB-08 | Carrito persistente + mini-carrito | MVP | P0 | Por hacer | Front | STORE-03 |
+| WEB-08 | Carrito persistente + mini-carrito | MVP | P0 | Listo | Front | STORE-03 |
 | WEB-09 | Checkout móvil 1 página (WhatsApp obligatorio / email opcional) | MVP | P0 | Por hacer | Front | STORE-04 / STORE-05 |
-| WEB-10 | Botón "Pedir por WhatsApp" con carrito prellenado | MVP | P0 | Por hacer | Front | WEB-07 |
+| WEB-10 | Botón "Pedir por WhatsApp" con carrito prellenado | MVP | P0 | Listo | Front | WEB-07 |
 | WEB-11 | Widget de chatbot (UI flotante + streaming) | MVP | P1 | Por hacer | Front | WEB-06 |
 | WEB-12 | Rastreo de pedido por código | MVP | P1 | Por hacer | Front | STORE-08 |
 | WEB-13 | Panel admin (UI): productos / stock / pedidos | MVP | P1 | Por hacer | Front | ADMIN-02/03/04 |

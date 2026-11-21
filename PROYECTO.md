@@ -45,7 +45,7 @@ Por qué este stack: Fastify + Prisma ya lo conocen de `xmax-payments`; Next.js 
 
 1. Cada chat trabaja en **su rama** (`feat/front`, `feat/back`, `feat/ia-whatsapp`), en **su propio worktree** (copia aislada del repo) y **solo en su carpeta**.
 2. `packages/contracts` es territorio compartido: cualquier cambio se anota en `docs/CONTRACT-CHANGELOG.md`.
-3. El front usa mocks (MSW) que cumplen el contrato → cuando el back está listo, se cambia la URL base y listo.
+3. El front usa una capa de datos con mock en memoria que cumple el contrato → cuando el back está listo, `NEXT_PUBLIC_USE_MOCKS=false` y listo.
 4. Al terminar una feature: commit en su rama + marcar **Listo** en Notion y en `docs/ROADMAP.md`.
 5. Unión: merge de las 3 ramas a `main` cuando cada una pase su checklist.
 

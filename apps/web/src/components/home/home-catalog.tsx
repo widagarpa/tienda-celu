@@ -3,7 +3,8 @@
 import { useMemo, useState } from "react";
 import { X } from "lucide-react";
 import type { Category } from "@tienda-cel/contracts";
-import { ProductCard, type CardProduct } from "@/components/catalog/product-card";
+import { ProductCard } from "@/components/catalog/product-card";
+import type { CardProduct } from "@/lib/product-helpers";
 import { categoryMeta, categoryOrder } from "@/lib/categories";
 import { isCompatible } from "@/lib/compat";
 import { useMyPhoneModel } from "@/lib/my-phone";

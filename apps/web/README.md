@@ -37,15 +37,17 @@ Oscuro automático con `prefers-color-scheme`. Fuente: Plus Jakarta Sans.
 ## Estructura
 
 ```
-src/app/                 rutas (/, /buscar, /mi-celu, /carrito)
+src/app/                 rutas (/, /p/[slug], /carrito, /buscar, /mi-celu) + not-found
 src/components/shell/    header, barra inferior, botón WhatsApp, pantalla "en construcción"
 src/components/home/     banner, sellos de confianza, catálogo interactivo de la home
-src/components/catalog/  tarjeta de producto
+src/components/catalog/  tarjeta y foto de producto
+src/components/product/  compra en la ficha (variantes, batería, cantidad)
+src/components/cart/     botón agregar, contador, vista del carrito
 src/components/ui/       componentes shadcn
-src/lib/                 catálogo (fixtures), compatibilidad, formato COP, WhatsApp, "mi celu"
+src/lib/api/             capa de datos (mock o API real) + regla de envío provisional
+src/lib/                 carrito, "mi celu", compatibilidad, formato COP, WhatsApp, helpers de producto
 ```
 
 ## Datos
 
-Por ahora `src/lib/catalog.ts` lee los fixtures de `@tienda-cel/contracts` (validados con zod).
-Siguiente paso (WEB-04): cliente de API + MSW con `NEXT_PUBLIC_USE_MOCKS=true`.
+Todas las páginas leen de `src/lib/api` (nunca de los fixtures directo):

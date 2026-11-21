@@ -1,16 +1,14 @@
 import type { Metadata } from "next";
-import { ShoppingBag } from "lucide-react";
-import { ComingSoon } from "@/components/shell/coming-soon";
+import { CartView } from "@/components/cart/cart-view";
+import { FREE_SHIPPING_FROM_COP } from "@/lib/api/shipping";
 
-export const metadata: Metadata = { title: "Carrito" };
+export const metadata: Metadata = { title: "Carrito", robots: { index: false } };
 
 export default function CarritoPage() {
   return (
-    <ComingSoon
-      icon={ShoppingBag}
-      title="Tu carrito"
-      text="Aquí verás lo que agregaste y podrás pagar en línea o enviar el pedido por WhatsApp."
-      feature="WEB-08 / WEB-09"
-    />
+    <div className="mx-auto w-full max-w-3xl px-4 pt-4 sm:pt-6">
+      <h1 className="text-2xl font-extrabold">Tu carrito</h1>
+      <CartView freeShippingFromCop={FREE_SHIPPING_FROM_COP} />
+    </div>
   );
 }

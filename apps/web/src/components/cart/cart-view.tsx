@@ -1,0 +1,199 @@
+"use client";
+
+import { useEffect, useState, useTransition } from "react";
+import Link from "next/link";
+import { AlertTriangle, Loader2, Minus, Plus, ShoppingBag, Trash2, Truck } from "lucide-react";
+import type { CartQuote } from "@tienda-cel/contracts";
+import { quoteCartAction } from "@/app/carrito/actions";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cart, useCartItems } from "@/lib/cart";
+import { formatCop } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import { orderMessage, whatsappLink } from "@/lib/whatsapp";
+
+/** Carrito (WEB-08) + pedir por WhatsApp (WEB-10). Precios siempre del servidor. */
+export function CartView({ freeShippingFromCop }: { freeShippingFromCop: number }) {
+  const items = useCartItems();
+  const [quote, setQuote] = useState<CartQuote | null>(null);
+  const [error, setError] = useState(false);
+  const [pending, startTransition] = useTransition();
+
+  // Recotizar cada vez que cambia el carrito (cantidades, ítems).
+  useEffect(() => {
+    if (items.length === 0) return;
+    let cancelled = false;
+    startTransition(async () => {
+      try {
+        const q = await quoteCartAction({ items });
+        if (!cancelled) {
+          setQuote(q);
+          setError(false);
+        }
+      } catch {
+        if (!cancelled) setError(true);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [items]);
+
+  if (items.length === 0) {
+    return (
+      <div className="mt-10 flex flex-col items-center gap-3 text-center">
+        <span className="grid size-16 place-items-center rounded-2xl bg-accent text-accent-foreground">
+          <ShoppingBag className="size-8" aria-hidden />
+        </span>
+        <p className="text-lg font-bold">Tu carrito está vacío</p>
+        <p className="max-w-xs text-sm text-muted-foreground">
+          Elige tu celular en la página de inicio y te mostramos forros, vidrios y cargadores que le sirven.
+        </p>
+        <Link href="/" className={buttonVariants({ className: "mt-2 h-11 rounded-full px-6" })}>
+          Ver productos
+        </Link>
+      </div>
+    );
+  }
+
+  if (!quote) {
+    return (
+      <div className="mt-10 flex items-center justify-center gap-2 text-sm text-muted-foreground" role="status">
+        {error ? (
+          "No pudimos cargar tu carrito. Revisa tu conexión e inténtalo de nuevo."
+        ) : (
+          <>
+            <Loader2 className="size-4 animate-spin" aria-hidden /> Cargando tu carrito…
+          </>
+        )}
+      </div>
+    );
+  }
+
+  const unavailable = quote.lines.some((l) => l.available === 0 || l.quantity > l.available);
+  const missingForFree = freeShippingFromCop - quote.subtotalCop;
+
+  return (
+    <div className={cn("mt-4 grid gap-5 md:grid-cols-[1fr_320px] md:items-start", pending && "opacity-80 transition-opacity")}>
+      <div className="space-y-3">
+        {quote.warnings.length > 0 && (
+          <div className="flex gap-2 rounded-xl border border-sale/30 bg-sale/8 p-3 text-sm" role="alert">
+            <AlertTriangle className="mt-0.5 size-4 shrink-0 text-sale" aria-hidden />
+            <ul className="space-y-0.5">
+              {quote.warnings.map((w) => (
+                <li key={w}>{w}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <ul className="divide-y rounded-xl border bg-card">
+          {quote.lines.map((l) => (
+            <li
+              key={l.variantId}
+              className={cn("flex gap-3 p-3", (l.available === 0 || l.quantity > l.available) && "bg-sale/5")}
+            >
+              <div className="grid size-20 shrink-0 place-items-center rounded-lg bg-gradient-to-b from-muted to-secondary">
+                <ShoppingBag className="size-7 text-muted-foreground/60" strokeWidth={1.5} aria-hidden />
+              </div>
+              <div className="flex min-w-0 flex-1 flex-col">
+                <p className="line-clamp-2 text-sm leading-snug font-bold">{l.productName}</p>
+                <p className="text-xs text-muted-foreground">{l.variantLabel}</p>
+                <p className="mt-0.5 text-xs text-muted-foreground">{formatCop(l.unitPriceCop)} c/u</p>
+                {l.available === 0 ? (
+                  <p className="mt-0.5 text-xs font-bold text-sale">Agotado · quítalo para continuar</p>
+                ) : l.quantity > l.available ? (
+                  <p className="mt-0.5 text-xs font-bold text-sale">Solo quedan {l.available}</p>
+                ) : null}
+                <div className="mt-auto flex items-center justify-between gap-2 pt-2">
+                  <div className="flex items-center rounded-full border">
+                    <button
+                      type="button"
+                      aria-label={`Quitar una unidad de ${l.productName}`}
+                      onClick={() => cart.setQuantity(l.variantId, l.quantity - 1)}
+                      className="grid size-9 place-items-center rounded-full"
+                    >
+                      {l.quantity === 1 ? <Trash2 className="size-4" aria-hidden /> : <Minus className="size-4" aria-hidden />}
+                    </button>
+                    <span className="w-7 text-center text-sm font-bold tabular-nums">{l.quantity}</span>
+                    <button
+                      type="button"
+                      aria-label={`Agregar una unidad de ${l.productName}`}
+                      disabled={l.quantity >= l.available}
+                      onClick={() => cart.setQuantity(l.variantId, l.quantity + 1)}
+                      className="grid size-9 place-items-center rounded-full disabled:opacity-40"
+                    >
+                      <Plus className="size-4" aria-hidden />
+                    </button>
+                  </div>
+                  <p className="text-[15px] font-extrabold whitespace-nowrap">{formatCop(l.lineTotalCop)}</p>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <button
+          type="button"
+          onClick={() => cart.clear()}
+          className="text-xs font-semibold text-muted-foreground underline-offset-2 hover:underline"
+        >
+          Vaciar carrito
+        </button>
+      </div>
+
+      {/* Resumen */}
+      <aside className="space-y-3 rounded-xl border bg-card p-4 md:sticky md:top-20" aria-label="Resumen del pedido">
+        <dl className="space-y-1.5 text-sm">
+          <div className="flex justify-between">
+            <dt className="text-muted-foreground">Subtotal</dt>
+            <dd className="font-semibold">{formatCop(quote.subtotalCop)}</dd>
+          </div>
+          <div className="flex justify-between">
+            <dt className="text-muted-foreground">Envío (estimado)</dt>
+            <dd className="font-semibold">{quote.shippingCop === 0 ? "Gratis" : formatCop(quote.shippingCop)}</dd>
+          </div>
+          {quote.discountCop > 0 && (
+            <div className="flex justify-between text-success">
+              <dt>Descuento</dt>
+              <dd className="font-semibold">-{formatCop(quote.discountCop)}</dd>
+            </div>
+          )}
+          <div className="flex justify-between border-t pt-2 text-base">
+            <dt className="font-bold">Total</dt>
+            <dd className="font-extrabold">{formatCop(quote.totalCop)}</dd>
+          </div>
+        </dl>
+
+        {missingForFree > 0 ? (
+          <p className="flex items-center gap-2 rounded-lg bg-accent px-3 py-2 text-xs font-semibold text-accent-foreground">
+            <Truck className="size-4 shrink-0" aria-hidden />
+            Te faltan {formatCop(missingForFree)} para el envío gratis
+          </p>
+        ) : (
+          <p className="flex items-center gap-2 rounded-lg bg-success/10 px-3 py-2 text-xs font-semibold text-success">
+            <Truck className="size-4 shrink-0" aria-hidden /> ¡Tienes envío gratis!
+          </p>
+        )}
+
+        {/* El checkout en la web llega con WEB-09 */}
+        <Button className="h-12 w-full rounded-full text-[15px] font-bold" disabled title="Muy pronto">
+          Pagar en línea · pronto
+        </Button>
+        <a
+          href={whatsappLink(orderMessage(quote, formatCop))}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-disabled={unavailable}
+          className={cn(
+            "flex h-12 w-full items-center justify-center gap-2 rounded-full bg-whatsapp text-[15px] font-bold text-whatsapp-foreground transition-transform active:scale-[0.98]",
+            unavailable && "pointer-events-none opacity-50",
+          )}
+        >
+          Pedir por WhatsApp
+        </a>
+        {unavailable && (
+          <p className="text-center text-xs text-muted-foreground">Ajusta las cantidades marcadas para continuar.</p>
+        )}
+      </aside>
+    </div>
+  );
+}

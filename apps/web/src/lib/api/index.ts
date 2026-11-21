@@ -1,0 +1,113 @@
+import "server-only";
+import { cacheLife, cacheTag } from "next/cache";
+import {
+  CartQuote,
+  PhoneModel,
+  PhoneModelListResponse,
+  Product,
+  ProductListResponse,
+  buildPath,
+  endpoints,
+  type CartQuoteRequest,
+  type ProductListQuery,
+} from "@tienda-cel/contracts";
+import type { z } from "zod";
+import * as mock from "./mock";
+
+/**
+ * Capa de datos del front. Todas las páginas leen de aquí, nunca de los fixtures directo.
+ *
+ *   NEXT_PUBLIC_USE_MOCKS=true  (por defecto) → datos en memoria (./mock.ts)
+ *   NEXT_PUBLIC_USE_MOCKS=false               → API real en NEXT_PUBLIC_API_URL
+ *
+ * Las respuestas de la API se validan con los esquemas del contrato: si el back cambia
+ * algo sin avisar, falla aquí con un error claro y no en medio de la UI.
+ */
+const USE_MOCKS = process.env.NEXT_PUBLIC_USE_MOCKS !== "false";
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+
+async function request<T extends z.ZodType>(
+  schema: T,
+  path: string,
+  init?: RequestInit & { query?: Record<string, unknown> },
+): Promise<z.output<T>> {
+  const url = new URL(path, API_URL);
+  for (const [k, v] of Object.entries(init?.query ?? {})) {
+    if (v !== undefined && v !== null && v !== "") url.searchParams.set(k, String(v));
+  }
+  const res = await fetch(url, {
+    ...init,
+    headers: { "content-type": "application/json", ...init?.headers },
+  });
+  if (!res.ok) throw new Error(`API ${init?.method ?? "GET"} ${path} → ${res.status}`);
+  return schema.parse(await res.json());
+}
+
+async function requestOrNull<T extends z.ZodType>(schema: T, path: string): Promise<z.output<T> | null> {
+  try {
+    return await request(schema, path);
+  } catch (e) {
+    if (e instanceof Error && e.message.endsWith("→ 404")) return null;
+    throw e;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Catálogo (cacheado unos minutos; se invalida con la etiqueta "catalogo")
+// ---------------------------------------------------------------------------
+
+export async function listPhoneModels() {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("catalogo");
+  if (USE_MOCKS) return mock.listPhoneModels();
+  return request(PhoneModelListResponse, endpoints.listPhoneModels.path);
+}
+
+export async function listProducts(query: ProductListQuery = {}) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("catalogo");
+  if (USE_MOCKS) return mock.listProducts(query);
+  return request(ProductListResponse, endpoints.listProducts.path, { query });
+}
+
+export async function getProduct(slug: string): Promise<Product | null> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("catalogo");
+  if (USE_MOCKS) return mock.getProduct(slug);
+  return requestOrNull(Product, buildPath(endpoints.getProduct.path, { slug }));
+}
+
+export async function getPhoneModel(slug: string): Promise<PhoneModel | null> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("catalogo");
+  if (USE_MOCKS) return mock.getPhoneModel(slug);
+  return requestOrNull(PhoneModel, buildPath(endpoints.getPhoneModel.path, { slug }));
+}
+
+/**
+ * Productos completos para la home (las tarjetas necesitan compatibilidades).
+ * Con API real: lista resumida + detalle de cada uno. Cuando el catálogo crezca,
+ * el back debería exponer compatibleModelIds en ProductSummary (anotar en el CHANGELOG).
+ */
+export async function listCatalogForHome(limit = 24): Promise<Product[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("catalogo");
+  if (USE_MOCKS) return (await mock.listFullProducts()).slice(0, limit);
+  const list = await listProducts({ pageSize: limit });
+  const full = await Promise.all(list.items.map((s) => getProduct(s.slug)));
+  return full.filter((p): p is Product => p !== null);
+}
+
+// ---------------------------------------------------------------------------
+// Carrito (sin caché: precios y stock al momento)
+// ---------------------------------------------------------------------------
+
+export async function quoteCart(req: CartQuoteRequest): Promise<CartQuote> {
+  if (USE_MOCKS) return mock.quoteCart(req);
+  return request(CartQuote, endpoints.quoteCart.path, { method: "POST", body: JSON.stringify(req) });
+}

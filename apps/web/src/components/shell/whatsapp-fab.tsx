@@ -1,7 +1,15 @@
+"use client";
+
+import { usePathname } from "next/navigation";
 import { whatsappLink } from "@/lib/whatsapp";
+
+/** Rutas que ya tienen su propio botón de WhatsApp: ahí el flotante estorba. */
+const HIDDEN_ON = ["/carrito"];
 
 /** Botón flotante de WhatsApp. En celular queda encima de la barra inferior. */
 export function WhatsAppFab() {
+  const pathname = usePathname();
+  if (HIDDEN_ON.some((p) => pathname.startsWith(p))) return null;
   return (
     <a
       href={whatsappLink("¡Hola! Vengo de la tienda en línea y tengo una pregunta.")}

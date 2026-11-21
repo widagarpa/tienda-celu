@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Search, ShoppingBag } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
+import { CartCount } from "@/components/cart/cart-count";
 import { navItems } from "./nav-items";
 
 export function SiteHeader() {
@@ -33,9 +34,10 @@ export function SiteHeader() {
           <Link
             href="/carrito"
             aria-label="Carrito"
-            className="grid size-10 place-items-center rounded-full transition-colors hover:bg-accent"
+            className="relative grid size-10 place-items-center rounded-full transition-colors hover:bg-accent"
           >
             <ShoppingBag className="size-5" aria-hidden />
+            <CartCount className="absolute top-0.5 right-0" />
           </Link>
         </div>
       </div>

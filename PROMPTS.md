@@ -53,7 +53,7 @@ OBJETIVO: Construir apps/web, features WEB-01 … WEB-18 del roadmap, en orden d
 - Fichas de usados muestran grado, batería y garantía con claridad (genera confianza).
 - Checkout de 1 página: WhatsApp obligatorio, email opcional; y alternativa
   "Pedir por WhatsApp" con el carrito prellenado (wa.me).
-- Usa MSW con datos de prueba que cumplan packages/contracts hasta que el back esté listo;
+- Usa la capa de datos apps/web/src/lib/api (mock en memoria que cumple packages/contracts) hasta que el back esté listo;
   la URL de la API va en NEXT_PUBLIC_API_URL.
 - Deja un espacio para el widget de chatbot (lo conecta el chat de IA).
 - Antes de diseñar, propón 2-3 direcciones visuales (paleta, tipografía, estilo) para elegir.
@@ -145,7 +145,7 @@ apps/web/components/chat (solo ese componente).
 
 ```
 Une las ramas feat/back, feat/ia-whatsapp y feat/front en main (en ese orden), resuelve conflictos
-respetando packages/contracts, apaga los mocks de MSW, levanta todo con npm run db:up + npm run dev:api + npm run dev:web,
+respetando packages/contracts, pon NEXT_PUBLIC_USE_MOCKS=false, levanta todo con npm run db:up + npm run dev:api + npm run dev:web,
 y prueba de punta a punta en móvil: elegir modelo → agregar estuche → checkout → pedido en el admin
 → link de WhatsApp → pregunta al chatbot. Reporta qué falló.
 ```

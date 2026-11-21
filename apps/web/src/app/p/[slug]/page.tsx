@@ -1,0 +1,165 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ChevronLeft, ShieldCheck, Smartphone } from "lucide-react";
+import { ProductCard } from "@/components/catalog/product-card";
+import { ProductThumb } from "@/components/catalog/product-thumb";
+import { ProductPurchase } from "@/components/product/product-purchase";
+import { Badge } from "@/components/ui/badge";
+import { getProduct, listCatalogForHome, listPhoneModels, listProducts } from "@/lib/api";
+import { categoryMeta, qualityLabel } from "@/lib/categories";
+import { isCompatible } from "@/lib/compat";
+import { toCard } from "@/lib/product-helpers";
+
+export async function generateStaticParams() {
+  const { items } = await listProducts({ pageSize: 60 });
+  return items.map((p) => ({ slug: p.slug }));
+}
+
+export async function generateMetadata({ params }: PageProps<"/p/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const p = await getProduct(slug);
+  if (!p) return { title: "Producto no encontrado" };
+  return { title: p.name, description: p.description || `${p.name} — ${p.brand}. Compra en línea o por WhatsApp.` };
+}
+
+/**
+ * El "Volver" es parte del App Shell (igual para todo producto); lo que depende del
+ * slug va dentro de Suspense para que la navegación sea instantánea (Next 16).
+ */
+export default function ProductPage({ params }: PageProps<"/p/[slug]">) {
+  return (
+    <div className="mx-auto w-full max-w-6xl px-4 pt-3 sm:pt-6">
+      <Link
+        href="/"
+        className="-ml-2 inline-flex h-9 items-center gap-1 rounded-full px-2 text-sm font-semibold text-muted-foreground hover:bg-accent"
+      >
+        <ChevronLeft className="size-4" aria-hidden /> Volver
+      </Link>
+      <Suspense fallback={<ProductSkeleton />}>
+        {params.then(({ slug }) => (
+          <ProductDetails slug={slug} />
+        ))}
+      </Suspense>
+    </div>
+  );
+}
+
+function ProductSkeleton() {
+  return (
+    <div className="mt-2 grid animate-pulse gap-5 md:grid-cols-2 md:gap-10" aria-busy="true" aria-label="Cargando producto">
+      <div className="aspect-[4/3] rounded-xl bg-muted md:aspect-square" />
+      <div className="space-y-4">
+        <div className="h-4 w-1/3 rounded bg-muted" />
+        <div className="h-8 w-3/4 rounded bg-muted" />
+        <div className="h-10 w-1/2 rounded bg-muted" />
+        <div className="h-24 rounded-xl bg-muted" />
+        <div className="h-12 rounded-full bg-muted" />
+      </div>
+    </div>
+  );
+}
+
+async function ProductDetails({ slug }: { slug: string }) {
+  const [product, models, catalog] = await Promise.all([getProduct(slug), listPhoneModels(), listCatalogForHome()]);
+  if (!product) notFound();
+
+  const modelName = new Map(models.items.map((m) => [m.id, m.name]));
+  const compatibleNames = product.compatibleModelIds.map((id) => modelName.get(id)).filter(Boolean) as string[];
+  const isPhone = product.category === "celulares";
+
+  // Para un celular: accesorios que le sirven. Para un accesorio: más de la misma categoría.
+  const related = catalog
+    .filter((p) => p.id !== product.id)
+    .filter((p) =>
+      isPhone && product.phoneModelId
+        ? p.category !== "celulares" && p.category !== "gaming" && isCompatible(p, product.phoneModelId)
+        : p.category === product.category,
+    )
+    .slice(0, 4)
+    .map(toCard);
+
+  return (
+    <>
+      <div className="mt-2 grid gap-5 md:grid-cols-2 md:gap-10">
+        {/* Foto */}
+        <div className="overflow-hidden rounded-xl border bg-card md:sticky md:top-20 md:self-start">
+          <ProductThumb category={product.category} className="aspect-[4/3] md:aspect-square" iconClassName="size-24 md:size-28" />
+        </div>
+
+        {/* Info y compra */}
+        <div className="space-y-5">
+          <div>
+            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-muted-foreground">
+              <span>{product.brand}</span>
+              <span aria-hidden>·</span>
+              <span>{categoryMeta[product.category].label}</span>
+              {product.quality && (
+                <Badge variant="secondary" className="rounded-full text-[10px] font-bold uppercase">
+                  {qualityLabel[product.quality]}
+                </Badge>
+              )}
+            </div>
+            <h1 className="mt-1 text-2xl leading-tight font-extrabold sm:text-3xl">{product.name}</h1>
+          </div>
+
+          <ProductPurchase product={product} />
+
+          {/* Garantía */}
+          <div className="flex items-start gap-3 rounded-xl border bg-card p-4">
+            <ShieldCheck className="mt-0.5 size-5 shrink-0 text-success" aria-hidden />
+            <div className="text-sm">
+              <p className="font-bold">
+                {product.warrantyMonths > 0
+                  ? `${product.warrantyMonths} ${product.warrantyMonths === 1 ? "mes" : "meses"} de garantía`
+                  : "Garantía por defectos de fábrica"}
+              </p>
+              <p className="text-muted-foreground">
+                {isPhone
+                  ? "Probado antes de entregarlo. Si algo falla, te respondemos por WhatsApp."
+                  : "Si llega con defecto, te lo cambiamos."}
+              </p>
+            </div>
+          </div>
+
+          {/* Compatibilidad */}
+          {!isPhone && compatibleNames.length > 0 && (
+            <div className="rounded-xl border bg-card p-4">
+              <p className="flex items-center gap-2 text-sm font-bold">
+                <Smartphone className="size-4 text-primary" aria-hidden /> Compatible con
+              </p>
+              <ul className="mt-2 flex flex-wrap gap-2">
+                {compatibleNames.map((n) => (
+                  <li key={n} className="rounded-full bg-secondary px-3 py-1 text-[13px] font-semibold">
+                    {n}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {product.description && (
+            <div>
+              <h2 className="text-sm font-bold">Descripción</h2>
+              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{product.description}</p>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {related.length > 0 && (
+        <section className="mt-10" aria-labelledby="related-title">
+          <h2 id="related-title" className="mb-3 text-base font-bold sm:text-lg">
+            {isPhone ? "Protégelo desde el primer día" : "También te puede servir"}
+          </h2>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+            {related.map((p) => (
+              <ProductCard key={p.id} p={p} />
+            ))}
+          </div>
+        </section>
+      )}
+    </>
+  );
+}

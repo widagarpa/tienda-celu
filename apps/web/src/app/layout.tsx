@@ -39,8 +39,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-full flex-col">
         <SiteHeader />
         <main className="pb-safe-nav flex flex-1 flex-col md:pb-12">{children}</main>
-        <WhatsAppFab />
         <Suspense fallback={<BottomNavView />}>
+          <WhatsAppFab />
           <BottomNav />
         </Suspense>
       </body>

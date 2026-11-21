@@ -3,18 +3,11 @@ import { Search } from "lucide-react";
 import { HomeCatalog } from "@/components/home/home-catalog";
 import { Hero } from "@/components/home/hero";
 import { TrustStrip } from "@/components/home/trust-strip";
-import type { CardProduct } from "@/components/catalog/product-card";
-import { conditionLabel, phoneModels, products, toSummary } from "@/lib/catalog";
+import { listCatalogForHome, listPhoneModels } from "@/lib/api";
+import { toCard } from "@/lib/product-helpers";
 
-export default function Home() {
-  // Datos de los fixtures del contrato; se cambian por la API en WEB-04.
-  const cards: CardProduct[] = products.map((p) => ({
-    ...toSummary(p),
-    conditionText: conditionLabel(p),
-    phoneModelId: p.phoneModelId ?? null,
-    compatibleModelIds: p.compatibleModelIds,
-  }));
-  const models = phoneModels.map(({ id, name, brand }) => ({ id, name, brand }));
+export default async function Home() {
+  const [catalog, models] = await Promise.all([listCatalogForHome(), listPhoneModels()]);
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 px-4 pt-4 sm:pt-6">
@@ -28,7 +21,10 @@ export default function Home() {
 
       <Hero />
       <TrustStrip />
-      <HomeCatalog products={cards} phoneModels={models} />
+      <HomeCatalog
+        products={catalog.map(toCard)}
+        phoneModels={models.items.map(({ id, name, brand }) => ({ id, name, brand }))}
+      />
     </div>
   );
 }
