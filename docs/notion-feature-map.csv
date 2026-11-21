@@ -1,4 +1,4 @@
-﻿ID,Feature,Área,Fase,Prioridad,Estado,Chat,Origen x(MAX)
+ID,Feature,Área,Fase,Prioridad,Estado,Chat,Origen x(MAX)
 INFRA-01,Repo git monorepo + ramas por chat + docker-compose Postgres,INFRA,MVP,P0,Por hacer,Front,Nuevo
 INFRA-02,packages/contracts: esquemas zod compartidos (Producto/Carrito/Pedido/Chat),INFRA,MVP,P0,Por hacer,Front,Nuevo
 INFRA-03,Deploy (Vercel front / Railway back) + dominio,INFRA,V1,P1,Por hacer,Back,INFRA-01

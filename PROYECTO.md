@@ -1,4 +1,4 @@
-﻿# Tienda Cel (nombre provisional) — Brief del proyecto
+# Tienda Cel (nombre provisional) — Brief del proyecto
 
 > Proyecto **independiente de x(MAX)**. Código, repo, base de datos y despliegue nuevos.
 > De x(MAX) solo tomamos ideas, patrones y aprendizajes (lectura, nunca importar código directo).

@@ -1,4 +1,4 @@
-﻿# Prompts y loops por chat — Tienda Cel
+# Prompts y loops por chat — Tienda Cel
 
 Orden recomendado:
 1. ✅ **Paso 0 hecho** (21 nov 2026): monorepo, `packages/contracts`, `docs/ROADMAP.md`, docker-compose.

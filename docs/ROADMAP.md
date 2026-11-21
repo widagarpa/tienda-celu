@@ -19,8 +19,11 @@
 
 | ID | Feature | Fase | Prio | Estado | Chat | Origen x(MAX) |
 |---|---|---|---|---|---|---|
-| WEB-01 | Setup Next.js + TS + Tailwind + shadcn/ui mobile-first + PWA | MVP | P0 | Por hacer | Front | CORE-05 |
-| WEB-02 | Design system: marca / colores / tipografía / tema claro-oscuro | MVP | P0 | Por hacer | Front | CORE-13 / STORE-24 |
+| WEB-01 | Setup Next.js + TS + Tailwind + shadcn/ui mobile-first + PWA | MVP | P0 | En progreso | Front | CORE-05 |
+| WEB-02 | Design system: marca / colores / tipografía / tema claro-oscuro | MVP | P0 | Bloqueado | Front | CORE-13 / STORE-24 |
+
+> WEB-01: Next.js 16 + Tailwind 4 + manifest PWA + contrato conectados. Falta shadcn/ui (se instala con los tokens del estilo elegido) y service worker.
+> WEB-02: 3 propuestas en `/estilos` (Vitrina, Neón, Barrio). Esperando que el negocio elija.
 | WEB-03 | Home: hero / categorías / destacados / ofertas | MVP | P0 | Por hacer | Front | Nuevo |
 | WEB-04 | Catálogo con filtros (categoría / marca / condición / calidad / precio) | MVP | P0 | Por hacer | Front | STORE-01 |
 | WEB-05 | Selector "¿Cuál es tu celular?" → solo accesorios compatibles | MVP | P0 | Por hacer | Front | Nuevo |
