@@ -1,0 +1,229 @@
+/** API-03 / API-04 / API-10: catálogo, búsqueda, compatibilidad y seed. */
+import assert from "node:assert/strict";
+import { after, before, describe, test } from "node:test";
+import { PhoneModel, PhoneModelListResponse, Product, ProductListResponse } from "@tienda-cel/contracts";
+import type { FastifyInstance } from "fastify";
+import { buildSearchText, searchWords } from "../src/modules/catalog/search.ts";
+import { call, closeAll, makeApp, resetDb } from "./helpers.ts";
+
+let app: FastifyInstance;
+
+before(async () => {
+  await resetDb();
+  app = await makeApp();
+});
+after(() => closeAll(app));
+
+const list = async (query: string) => {
+  const res = await call(app, `/v1/products?pageSize=60&${query}`);
+  assert.equal(res.status, 200, JSON.stringify(res.body));
+  return ProductListResponse.parse(res.body);
+};
+const slugs = async (query: string) => (await list(query)).items.map((p) => p.slug);
+
+describe("seed (API-10)", () => {
+  test("≈40 productos de todas las categorías y ≥10 modelos", async () => {
+    const all = await list("");
+    assert.ok(all.total >= 40, `total ${all.total}`);
+    const categories = new Set(all.items.map((p) => p.category));
+    for (const c of ["celulares", "forros", "vidrios", "cargadores", "audio", "gaming", "accesorios"]) {
+      assert.ok(categories.has(c as never), `falta ${c}`);
+    }
+    const models = PhoneModelListResponse.parse((await call(app, "/v1/phone-models")).body);
+    assert.ok(models.items.length >= 10);
+    for (const name of ["iPhone 11", "iPhone 16", "Galaxy A15", "Galaxy S24", "Redmi Note 13", "Moto G54"]) {
+      assert.ok(models.items.some((m) => m.name === name), `falta ${name}`);
+    }
+  });
+
+  test("conserva los ids de los fixtures (carritos del mock siguen sirviendo)", async () => {
+    const p = Product.parse((await call(app, "/v1/products/iphone-13-reacondicionado")).body);
+    assert.equal(p.id, "prd_iphone13_reac");
+    assert.deepEqual(
+      p.variants.map((v) => v.id),
+      ["var_ip13_128_negro_a", "var_ip13_128_azul_b"],
+    );
+  });
+});
+
+describe("listado y filtros (API-03)", () => {
+  test("pagina con total", async () => {
+    const page1 = (await call(app, "/v1/products?pageSize=10&page=1")).body;
+    const page2 = (await call(app, "/v1/products?pageSize=10&page=2")).body;
+    assert.equal(page1.items.length, 10);
+    assert.equal(page1.total, page2.total);
+    assert.equal(page2.page, 2);
+    const overlap = page1.items.filter((a: { id: string }) => page2.items.some((b: { id: string }) => b.id === a.id));
+    assert.equal(overlap.length, 0);
+  });
+
+  test("relevancia sin búsqueda: destacados primero", async () => {
+    const { items } = await list("");
+    const firstNotFeatured = items.findIndex((p) => !p.isFeatured);
+    assert.ok(items.slice(firstNotFeatured).every((p) => !p.isFeatured));
+  });
+
+  test("categoría, marca (sin importar mayúsculas), calidad y condición", async () => {
+    assert.ok((await list("category=forros")).items.every((p) => p.category === "forros"));
+    assert.ok((await list("brand=samsung")).items.every((p) => p.brand === "Samsung"));
+    assert.ok((await list("quality=original")).items.every((p) => p.quality === "original"));
+    const reac = await list("condition=reacondicionado");
+    assert.ok(reac.items.length >= 5);
+    assert.ok(reac.items.every((p) => p.conditions.includes("reacondicionado")));
+    // El S24 tiene una variante nueva y una reacondicionada: aparece en los dos filtros.
+    assert.ok(reac.items.some((p) => p.slug === "samsung-galaxy-s24"));
+    assert.ok((await slugs("condition=nuevo")).includes("samsung-galaxy-s24"));
+  });
+
+  test("rango de precio sobre el precio 'desde' y orden por precio", async () => {
+    const r = await list("minPriceCop=20000&maxPriceCop=30000&sort=precio_asc");
+    assert.ok(r.items.length > 0);
+    const prices = r.items.map((p) => p.minPriceCop);
+    assert.ok(prices.every((x) => x >= 20000 && x <= 30000));
+    assert.deepEqual(prices, prices.toSorted((a, b) => a - b));
+    const desc = (await list("sort=precio_desc")).items.map((p) => p.minPriceCop);
+    assert.deepEqual(desc, desc.toSorted((a, b) => b - a));
+  });
+
+  test("inStockOnly=true oculta agotados; inStockOnly=false no filtra", async () => {
+    const all = await list("");
+    const inStock = await list("inStockOnly=true");
+    const notFiltered = await list("inStockOnly=false");
+    assert.ok(inStock.items.every((p) => p.inStock));
+    assert.ok(!inStock.items.some((p) => p.slug === "motorola-moto-g24-nuevo")); // stock 0
+    assert.ok(all.items.some((p) => p.slug === "motorola-moto-g24-nuevo"));
+    assert.equal(notFiltered.total, all.total);
+  });
+
+  test("query inválida → 400 VALIDATION_ERROR en español", async () => {
+    const res = await call(app, "/v1/products?category=televisores");
+    assert.equal(res.status, 400);
+    assert.equal(res.body.error.code, "VALIDATION_ERROR");
+    assert.match(res.body.error.message, /Revisa/);
+  });
+
+  test("detalle cumple el contrato y no expone IMEI ni datos internos", async () => {
+    const res = await call(app, "/v1/products/iphone-11-reacondicionado");
+    assert.equal(res.status, 200);
+    const p = Product.parse(res.body);
+    assert.equal(p.variants.length, 3);
+    assert.deepEqual(p.variants[0]!.condition, { type: "reacondicionado", grade: "B", batteryHealth: 82 });
+    const raw = JSON.stringify(res.body);
+    assert.doesNotMatch(raw, /imei|serial|lowStockThreshold|356789/i);
+  });
+
+  test("producto inexistente → 404 con ApiError", async () => {
+    const res = await call(app, "/v1/products/no-existe");
+    assert.equal(res.status, 404);
+    assert.equal(res.body.error.code, "NOT_FOUND");
+    assert.equal((await call(app, "/v1/products/MAL_SLUG")).status, 404);
+  });
+
+  test("modelos de celular: detalle por slug y 404", async () => {
+    const res = await call(app, "/v1/phone-models/galaxy-a55");
+    assert.equal(res.status, 200);
+    assert.equal(PhoneModel.parse(res.body).name, "Galaxy A55");
+    assert.equal((await call(app, "/v1/phone-models/nokia-1100")).status, 404);
+  });
+
+  test("ProductSummary trae phoneModelId y compatibleModelIds (0.2.0)", async () => {
+    const { items } = await list("category=vidrios");
+    const ceramico = items.find((p) => p.slug === "vidrio-ceramico-iphone-15-16")!;
+    assert.deepEqual(ceramico.compatibleModelIds?.toSorted(), ["pm_iphone15", "pm_iphone16"]);
+    const phone = (await list("category=celulares")).items.find((p) => p.slug === "iphone-15-nuevo")!;
+    assert.equal(phone.phoneModelId, "pm_iphone15");
+  });
+});
+
+describe("búsqueda (q)", () => {
+  test("sinónimos de cómo busca la gente", async () => {
+    assert.ok((await slugs("q=funda iphone 13")).includes("forro-silicona-iphone-13"));
+    assert.ok((await slugs("q=estuche")).every((s) => s.startsWith("forro")));
+    assert.ok((await slugs("q=carcasa a15")).includes("forro-antichoque-galaxy-a15"));
+    assert.ok((await slugs("q=mica a15")).includes("vidrio-templado-9d-galaxy-a15-a25"));
+    assert.ok((await slugs("q=protector iphone 11")).includes("vidrio-templado-9d-iphone-11"));
+    assert.ok((await slugs("q=control play 5")).includes("control-ps5-dualsense"));
+    assert.ok((await slugs("q=mando play 4")).includes("control-ps4-inalambrico"));
+    assert.ok((await slugs("q=joystick")).includes("control-xbox-series-inalambrico"));
+    const usados = await slugs("q=iphone usado");
+    assert.ok(usados.includes("iphone-11-reacondicionado"));
+    assert.ok(!usados.includes("iphone-15-nuevo"));
+    assert.ok((await slugs("q=celular de segunda")).includes("samsung-galaxy-s24"));
+    assert.ok((await slugs("q=audífonos")).includes("audifonos-inalambricos-bluetooth"));
+    assert.ok((await slugs("q=cargador tipo c")).includes("cargador-carga-rapida-25w-tipo-c"));
+  });
+
+  test("ignora tildes y mayúsculas", async () => {
+    assert.deepEqual(await slugs("q=VIDRIO CERÁMICO"), ["vidrio-ceramico-iphone-15-16"]);
+    assert.deepEqual(await slugs("q=vidrio ceramico"), ["vidrio-ceramico-iphone-15-16"]);
+  });
+
+  test("todas las palabras deben coincidir", async () => {
+    const r = await slugs("q=forro iphone 15");
+    assert.ok(r.includes("forro-silicona-iphone-15"));
+    assert.ok(!r.includes("forro-silicona-iphone-13"));
+    assert.deepEqual(await slugs("q=forro nokia"), []);
+  });
+
+  test("busca por aliases de modelos compatibles (ip 13, a55, ps 5 / ps5)", async () => {
+    assert.ok((await slugs("q=vidrio ip 13")).includes("vidrio-templado-9d-iphone-13-14"));
+    assert.ok((await slugs("q=forro a55")).includes("forro-silicona-galaxy-a55"));
+    assert.ok((await slugs("q=ps 5")).includes("control-ps5-dualsense"));
+    assert.ok((await slugs("q=ps5")).includes("base-carga-doble-control-ps5"));
+  });
+
+  test("relevancia: lo que tiene las palabras en el nombre va primero", async () => {
+    const r = await slugs("q=iphone 15");
+    assert.equal(r[0], "iphone-15-nuevo");
+  });
+
+  test("funciones puras: palabras y texto de búsqueda", () => {
+    assert.deepEqual(searchWords("Fundas para el iPhone 13"), ["forro", "iphone", "13"]);
+    assert.deepEqual(searchWords("  "), []);
+    const text = buildSearchText({
+      name: "Vidrio Cerámico",
+      brand: "Genérico",
+      category: "vidrios",
+      description: "",
+      tags: [],
+      variants: [{ label: "Mate", conditionType: "nuevo" }],
+      models: [{ name: "Galaxy A15", aliases: ["a15"] }],
+    });
+    assert.match(text, /vidrio ceramico/);
+    assert.match(text, /a15 a 15/);
+    assert.match(text, /generico/);
+  });
+});
+
+describe("compatibilidad '¿Cuál es tu celular?' (API-04)", () => {
+  test("iPhone 13: su celular, sus accesorios y los universales; nada de otros modelos ni gaming", async () => {
+    const r = await slugs("phoneModelId=pm_iphone13");
+    for (const s of [
+      "iphone-13-reacondicionado",
+      "forro-silicona-iphone-13",
+      "vidrio-templado-9d-iphone-13-14",
+      "cargador-iphone-20w-cable-lightning", // lista iPhone 11–14
+      "cargador-carga-rapida-25w-tipo-c", // universal
+      "audifonos-inalambricos-bluetooth", // universal
+      "soporte-celular-carro-magnetico", // universal
+    ]) {
+      assert.ok(r.includes(s), `debería incluir ${s}`);
+    }
+    for (const s of ["forro-silicona-iphone-15", "iphone-15-nuevo", "control-ps5-dualsense", "vidrio-templado-9d-iphone-11"]) {
+      assert.ok(!r.includes(s), `no debería incluir ${s}`);
+    }
+  });
+
+  test("acepta el slug del modelo y combina con categoría y búsqueda", async () => {
+    assert.deepEqual(await slugs("phoneModelId=iphone-13"), await slugs("phoneModelId=pm_iphone13"));
+    const forros = await slugs("phoneModelId=pm_galaxya15&category=vidrios");
+    assert.deepEqual(forros, ["vidrio-templado-9d-galaxy-a15-a25"]);
+    assert.deepEqual(await slugs("phoneModelId=pm_galaxya25&q=mica"), ["vidrio-templado-9d-galaxy-a15-a25"]);
+  });
+
+  test("un modelo sin accesorios propios ve solo su celular y universales", async () => {
+    const r = await list("phoneModelId=pm_galaxya05s");
+    assert.ok(r.items.some((p) => p.slug === "samsung-galaxy-a05s-nuevo"));
+    assert.ok(r.items.every((p) => p.slug === "samsung-galaxy-a05s-nuevo" || ["cargadores", "audio", "accesorios"].includes(p.category)));
+  });
+});

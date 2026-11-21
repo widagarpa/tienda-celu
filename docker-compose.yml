@@ -1,5 +1,8 @@
 # Base de datos local para desarrollo.
 # Puerto 5433 para no chocar con otros Postgres (p. ej. x(MAX)).
+# Nombre fijo del proyecto: el mismo contenedor y volumen desde cualquier worktree.
+name: tienda-cel
+
 services:
   db:
     image: postgres:17-alpine
