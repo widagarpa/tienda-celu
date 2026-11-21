@@ -33,9 +33,20 @@ export function compatibleWith(phoneModelId: string): Product[] {
   return products.filter((p) => isCompatible(p, phoneModelId));
 }
 
-/** Texto corto de condición para tarjetas: "Reacondicionado · Grado A · 89 % batería". */
+/**
+ * Texto corto de condición para tarjetas.
+ * - Una unidad:    "Reacondicionado · Grado A · 89 % batería"
+ * - Varias:        "Reacondicionado · Grado A y B" (el detalle va en la ficha, WEB-06)
+ * Así el texto nunca contradice el precio "desde".
+ */
 export function conditionLabel(p: Product): string | null {
-  const v = p.variants.find((x) => x.condition.type === "reacondicionado");
-  if (!v || v.condition.type !== "reacondicionado") return null;
-  return `Reacondicionado · Grado ${v.condition.grade} · ${v.condition.batteryHealth} % batería`;
+  const refurbished = p.variants.flatMap((v) => (v.condition.type === "reacondicionado" ? [v.condition] : []));
+  if (refurbished.length === 0) return null;
+  if (refurbished.length === 1) {
+    const c = refurbished[0]!;
+    return `Reacondicionado · Grado ${c.grade} · ${c.batteryHealth} % batería`;
+  }
+  const grades = [...new Set(refurbished.map((c) => c.grade))].sort();
+  const list = grades.length === 1 ? grades[0] : `${grades.slice(0, -1).join(", ")} y ${grades.at(-1)}`;
+  return `Reacondicionado · Grado ${list}`;
 }

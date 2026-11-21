@@ -1,9 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Geist } from "next/font/google";
+import { Suspense } from "react";
+import { Plus_Jakarta_Sans } from "next/font/google";
+import { SiteHeader } from "@/components/shell/site-header";
+import { BottomNav, BottomNavView } from "@/components/shell/bottom-nav";
+import { WhatsAppFab } from "@/components/shell/whatsapp-fab";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const jakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
   subsets: ["latin"],
 });
 
@@ -24,15 +28,22 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+    { media: "(prefers-color-scheme: light)", color: "#f4f6f9" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b1220" },
   ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es-CO" className={`${geistSans.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="es-CO" className={`${jakarta.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col">
+        <SiteHeader />
+        <main className="pb-safe-nav flex flex-1 flex-col md:pb-12">{children}</main>
+        <WhatsAppFab />
+        <Suspense fallback={<BottomNavView />}>
+          <BottomNav />
+        </Suspense>
+      </body>
     </html>
   );
 }

@@ -1,6 +1,7 @@
 # apps/web — Tienda (Front)
 
-Dueño: **Chat FRONT** (rama `feat/front`). Next.js 16 (App Router) + TypeScript + Tailwind 4, mobile-first, PWA.
+Dueño: **Chat FRONT** (rama `feat/front`). Next.js 16 (App Router, Cache Components) + TypeScript +
+Tailwind 4 + shadcn/ui (`base-nova`, Base UI). Mobile-first, PWA.
 
 > Next.js 16 trae cambios grandes. Antes de usar una API, revisa la guía en
 > `node_modules/next/dist/docs/` (ver `AGENTS.md`).
@@ -9,18 +10,42 @@ Dueño: **Chat FRONT** (rama `feat/front`). Next.js 16 (App Router) + TypeScript
 
 ```
 npm run dev:web                 # http://localhost:3000
-npm run typecheck -w apps/web
+npm run typecheck -w apps/web   # genera tipos de rutas + tsc
+npm run lint -w apps/web
 npm run build -w apps/web
+npx shadcn@latest add <componente> -c apps/web
 ```
 
-## Rutas
+## Design system "Vitrina"
 
-| Ruta | Qué es |
+Tokens en `src/app/globals.css`. Usa siempre clases de token, nunca colores sueltos:
+
+| Token | Uso |
 |---|---|
-| `/` | Home (provisional) |
-| `/estilos` | Comparador de direcciones visuales (WEB-02). Se borra al elegir el diseño. |
+| `bg-background` / `bg-card` | fondo de página / tarjetas |
+| `bg-primary` `text-primary` | azul eléctrico: botones, activo, enlaces |
+| `text-muted-foreground` | texto secundario |
+| `bg-accent` | hover y seleccionado suave |
+| `text-success` | en stock, garantía, info de reacondicionado |
+| `bg-sale` | descuentos |
+| `bg-whatsapp` | botón de WhatsApp |
+| `from-hero-from to-hero-to` | banner principal |
+
+Radios: `rounded-xl` (16 px) tarjetas, `rounded-lg` (12 px) inputs/botones, `rounded-full` chips.
+Oscuro automático con `prefers-color-scheme`. Fuente: Plus Jakarta Sans.
+
+## Estructura
+
+```
+src/app/                 rutas (/, /buscar, /mi-celu, /carrito)
+src/components/shell/    header, barra inferior, botón WhatsApp, pantalla "en construcción"
+src/components/home/     banner, sellos de confianza, catálogo interactivo de la home
+src/components/catalog/  tarjeta de producto
+src/components/ui/       componentes shadcn
+src/lib/                 catálogo (fixtures), compatibilidad, formato COP, WhatsApp, "mi celu"
+```
 
 ## Datos
 
-Consume `@tienda-cel/contracts`. Mientras el back no esté listo, usa los fixtures del contrato
-(`@tienda-cel/contracts/fixtures`); luego MSW (`NEXT_PUBLIC_USE_MOCKS=true`) y por último la API real.
+Por ahora `src/lib/catalog.ts` lee los fixtures de `@tienda-cel/contracts` (validados con zod).
+Siguiente paso (WEB-04): cliente de API + MSW con `NEXT_PUBLIC_USE_MOCKS=true`.

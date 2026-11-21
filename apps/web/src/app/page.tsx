@@ -1,19 +1,34 @@
 import Link from "next/link";
+import { Search } from "lucide-react";
+import { HomeCatalog } from "@/components/home/home-catalog";
+import { Hero } from "@/components/home/hero";
+import { TrustStrip } from "@/components/home/trust-strip";
+import type { CardProduct } from "@/components/catalog/product-card";
+import { conditionLabel, phoneModels, products, toSummary } from "@/lib/catalog";
 
-// Home provisional hasta definir el diseño (WEB-02) y construir la home real (WEB-03).
 export default function Home() {
+  // Datos de los fixtures del contrato; se cambian por la API en WEB-04.
+  const cards: CardProduct[] = products.map((p) => ({
+    ...toSummary(p),
+    conditionText: conditionLabel(p),
+    phoneModelId: p.phoneModelId ?? null,
+    compatibleModelIds: p.compatibleModelIds,
+  }));
+  const models = phoneModels.map(({ id, name, brand }) => ({ id, name, brand }));
+
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 px-4 py-16">
-      <p className="text-sm font-medium text-neutral-500">Tienda Cel · en construcción</p>
-      <h1 className="text-3xl font-semibold tracking-tight">
-        Celulares, forros y accesorios — en línea o por WhatsApp.
-      </h1>
+    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 pt-4 sm:pt-6">
       <Link
-        href="/estilos"
-        className="inline-flex h-12 items-center justify-center rounded-xl bg-neutral-900 px-5 font-medium text-white dark:bg-white dark:text-neutral-900"
+        href="/buscar"
+        className="flex h-12 items-center gap-2.5 rounded-lg border bg-card px-4 text-[14px] text-muted-foreground transition-colors hover:border-primary/40"
       >
-        Ver propuestas de diseño
+        <Search className="size-[18px] shrink-0" aria-hidden />
+        <span className="truncate">Busca: iPhone 13, forro, control play 5…</span>
       </Link>
-    </main>
+
+      <Hero />
+      <TrustStrip />
+      <HomeCatalog products={cards} phoneModels={models} />
+    </div>
   );
 }

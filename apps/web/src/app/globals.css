@@ -1,38 +1,204 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
 /*
- * Tokens base provisionales. El design system definitivo (WEB-02) se fija
- * cuando se elija una dirección en /estilos.
+ * ===================================================================
+ *  Design system "Vitrina" (WEB-02) — elegido el 2026-11-21
+ *  Clara, limpia y confiable: blanco, azul eléctrico, fotos protagonistas.
+ *  Tema oscuro automático según el sistema del celular.
+ *  Usa SIEMPRE estos tokens (bg-primary, text-muted-foreground, bg-success…),
+ *  nunca colores sueltos en los componentes.
+ * ===================================================================
  */
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+
+/* `dark:` sigue la preferencia del sistema (no hay selector manual todavía) */
+@custom-variant dark {
+  @media (prefers-color-scheme: dark) {
+    @slot;
+  }
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+:root {
+  --radius: 1rem; /* 16px: tarjetas; botones y chips usan derivados */
+
+  /* Superficies */
+  --background: #f4f6f9; /* fondo de página */
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --popover: #ffffff;
+  --popover-foreground: #0f172a;
+
+  /* Marca */
+  --primary: #2459e8; /* azul eléctrico: CTA, precios destacados, activo */
+  --primary-foreground: #ffffff;
+  --secondary: #eef2f7; /* chips, fondos suaves */
+  --secondary-foreground: #0f172a;
+  --muted: #eef2f7;
+  --muted-foreground: #5b6b80;
+  --accent: #e8eefc; /* hover / seleccionado suave (azul muy claro) */
+  --accent-foreground: #1e40af;
+
+  /* Estados */
+  --destructive: #e11d48;
+  --success: #0e9f6e; /* en stock, garantía, info de reacondicionado */
+  --success-foreground: #ffffff;
+  --sale: #e11d48; /* descuentos */
+  --sale-foreground: #ffffff;
+  --whatsapp: #25d366;
+  --whatsapp-foreground: #ffffff;
+
+  /* Bordes y foco */
+  --border: #e3e8ef;
+  --input: #e3e8ef;
+  --ring: #2459e8;
+
+  /* Banner principal */
+  --hero-from: #1e40af;
+  --hero-to: #2459e8;
+  --hero-foreground: #ffffff;
+
+  /* Gráficas (dashboard admin) */
+  --chart-1: #2459e8;
+  --chart-2: #0e9f6e;
+  --chart-3: #f59e0b;
+  --chart-4: #e11d48;
+  --chart-5: #7c3aed;
+
+  /* Sidebar (panel admin) */
+  --sidebar: #ffffff;
+  --sidebar-foreground: #0f172a;
+  --sidebar-primary: #2459e8;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e8eefc;
+  --sidebar-accent-foreground: #1e40af;
+  --sidebar-border: #e3e8ef;
+  --sidebar-ring: #2459e8;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #0b1220;
+    --foreground: #e7ecf4;
+    --card: #111a2b;
+    --card-foreground: #e7ecf4;
+    --popover: #111a2b;
+    --popover-foreground: #e7ecf4;
+
+    --primary: #3d6df5;
+    --primary-foreground: #ffffff;
+    --secondary: #1a2539;
+    --secondary-foreground: #e7ecf4;
+    --muted: #1a2539;
+    --muted-foreground: #93a3ba;
+    --accent: #1b2a4a;
+    --accent-foreground: #b9cbff;
+
+    --destructive: #fb7185;
+    --success: #34d399;
+    --success-foreground: #04261a;
+    --sale: #fb7185;
+    --sale-foreground: #2a0610;
+
+    --border: #233049;
+    --input: #233049;
+    --ring: #5b8cff;
+
+    --hero-from: #1e3a8a;
+    --hero-to: #2459e8;
+
+    --sidebar: #111a2b;
+    --sidebar-foreground: #e7ecf4;
+    --sidebar-accent: #1b2a4a;
+    --sidebar-accent-foreground: #b9cbff;
+    --sidebar-border: #233049;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), system-ui, sans-serif;
-  -webkit-tap-highlight-color: transparent;
+@theme inline {
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  --font-heading: var(--font-jakarta), system-ui, sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-sale: var(--sale);
+  --color-sale-foreground: var(--sale-foreground);
+  --color-whatsapp: var(--whatsapp);
+  --color-whatsapp-foreground: var(--whatsapp-foreground);
+  --color-hero-from: var(--hero-from);
+  --color-hero-to: var(--hero-to);
+  --color-hero-foreground: var(--hero-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: calc(var(--radius) * 0.5); /* 8px */
+  --radius-md: calc(var(--radius) * 0.625); /* 10px */
+  --radius-lg: calc(var(--radius) * 0.75); /* 12px: botones, inputs */
+  --radius-xl: var(--radius); /* 16px: tarjetas */
+  --radius-2xl: calc(var(--radius) * 1.25); /* 20px */
+  --radius-3xl: calc(var(--radius) * 1.5);
+  --radius-4xl: calc(var(--radius) * 2);
 }
 
-/* Barras de scroll horizontales discretas (chips, carruseles) */
-.no-scrollbar {
-  scrollbar-width: none;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    color-scheme: light dark;
+  }
+  body {
+    @apply bg-background text-foreground;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
 }
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Espacio para la barra inferior y el notch del iPhone */
+@utility pb-safe-nav {
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+}
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
 }
