@@ -12,7 +12,8 @@
 | INFRA-02 | packages/contracts: esquemas zod compartidos (Producto/Carrito/Pedido/Chat) | MVP | P0 | Listo | Front | Nuevo |
 
 > INFRA-01: repo, ramas y docker-compose listos; Postgres verificado (migraciones, seed y 64 tests de integración). Ramas del front y del back unidas en `main` el 2026-11-21.
-| INFRA-03 | Deploy (Vercel front / Railway back) + dominio | V1 | P1 | Por hacer | Back | INFRA-01 |
+| INFRA-03 | Deploy en Railway (base, API y web) + dominio | V1 | P1 | En progreso | Front | INFRA-01 |
+> INFRA-03: todo en Railway (`.railway/railway.ts`, guía en `docs/DEPLOY-RAILWAY.md`). Falta: cuenta y plan Hobby (negocio), subir a GitHub (aprobación), límite de peticiones por IP detrás del proxy (Back + Front, bloqueante para abrir), bucket para comprobantes y dominio (BIZ-01).
 | INFRA-04 | Monitoreo de errores (Sentry) | V2 | P2 | Por hacer | Back | INFRA-08 |
 
 ## FRONT

@@ -1,0 +1,116 @@
+/**
+ * Tienda Celu en Railway (Infrastructure as Code). Un solo archivo para todo el proyecto:
+ * base de datos, API y tienda web. Ver docs/DEPLOY-RAILWAY.md.
+ *
+ *   railway config plan    → muestra qué va a cambiar (no toca nada)
+ *   railway config apply   → aplica después de confirmar
+ *
+ * Reglas:
+ * - Aquí NO van claves ni datos privados: esos se ponen en el panel de Railway y aquí quedan
+ *   como preserve() ("deja el valor que ya está en Railway").
+ * - Lo que se quite de este archivo, `apply` lo borra en Railway (servicios y variables).
+ *   Revisa siempre el plan antes de aplicar.
+ * - Región: Virginia (us-east4), la más cercana a Colombia.
+ */
+import { defineRailway, group, postgres, preserve, project, service } from "railway/iac";
+
+export default defineRailway(() => {
+  const region = { "us-east4-eqdc4a": 1 };
+
+  /** Comunes a los dos servicios de Node. */
+  const node = {
+    NODE_ENV: "production",
+    // engines dice ">=24": se fija 24 (LTS) para que Railway no tome una versión más nueva.
+    RAILPACK_NODE_VERSION: "24",
+    NPM_CONFIG_UPDATE_NOTIFIER: "false",
+  };
+
+  // -------------------------------------------------------------------------
+  // Base de datos (Postgres administrado por Railway, con backups)
+  // -------------------------------------------------------------------------
+  const db = postgres("postgres");
+
+  // -------------------------------------------------------------------------
+  // API (apps/api: Fastify + Prisma). Pública: la usa la web y recibe los avisos de Wompi.
+  // Node 24 ejecuta TypeScript directo: no hay paso de compilación, solo verificación de tipos.
+  // -------------------------------------------------------------------------
+  const api = service("api", {
+    // Cuando el código esté en GitHub (con tu aprobación), descomenta para desplegar solo al hacer push:
+    // source: github("widagarpa/tienda-celu", { branch: "main" }),
+    build: "npm run typecheck -w packages/contracts && npm run typecheck -w apps/api",
+    start: "npm run start -w apps/api",
+    // Migraciones de Prisma antes de cada despliegue; si fallan, el despliegue no sale.
+    preDeploy: "npm run db:migrate -w apps/api",
+    healthcheck: "/health/db",
+    healthcheckTimeout: 120,
+    replicas: region,
+    env: {
+      ...node,
+      PORT: "8080",
+      API_PORT: "8080",
+      // "::" escucha en IPv4 e IPv6 (la red privada de Railway es IPv6).
+      API_HOST: "::",
+      DATABASE_URL: db.env.DATABASE_URL,
+      API_CORS_ORIGIN: "https://${{web.RAILWAY_PUBLIC_DOMAIN}}",
+      // Wompi devuelve al cliente a <PUBLIC_WEB_URL>/pedido/<código> (API-11).
+      PUBLIC_WEB_URL: "https://${{web.RAILWAY_PUBLIC_DOMAIN}}",
+      WOMPI_ORDER_TTL_MINUTES: "60",
+
+      // Tienda (públicos, se pueden cambiar aquí o en el panel)
+      STORE_NAME: "Tienda Celu",
+      STORE_CITY: "Pereira",
+      STORE_DEPARTMENT: "Risaralda",
+      STORE_HOURS: preserve(),
+      STORE_ADDRESS: preserve(),
+      STORE_WHATSAPP_NUMBER: preserve(),
+      STORE_TRANSFER_ACCOUNTS: preserve(),
+      TRADE_IN_ENABLED: "true",
+      SHIPPING_FLAT_COP: "12000",
+      FREE_SHIPPING_FROM_COP: "200000",
+      ADMIN_SESSION_HOURS: "12",
+
+      // Secretos: se ponen en el panel de Railway (servicio api → Variables)
+      ADMIN_EMAIL: preserve(),
+      ADMIN_PASSWORD: preserve(),
+      WOMPI_PUBLIC_KEY: preserve(),
+      WOMPI_PRIVATE_KEY: preserve(),
+      WOMPI_EVENTS_SECRET: preserve(),
+      WOMPI_INTEGRITY_SECRET: preserve(),
+      ANTHROPIC_API_KEY: preserve(),
+    },
+  });
+
+  // -------------------------------------------------------------------------
+  // Tienda web (apps/web: Next.js). Las variables NEXT_PUBLIC_* se fijan al compilar:
+  // si cambias una, hay que volver a desplegar la web.
+  // El build lee el catálogo de la API (páginas de producto y sitemap): la API debe estar arriba.
+  // -------------------------------------------------------------------------
+  const web = service("web", {
+    // source: github("widagarpa/tienda-celu", { branch: "main" }),
+    build: "npm run build -w apps/web",
+    start: "npm run start -w apps/web",
+    healthcheck: "/",
+    healthcheckTimeout: 120,
+    replicas: region,
+    env: {
+      ...node,
+      NEXT_TELEMETRY_DISABLED: "1",
+      NEXT_PUBLIC_USE_MOCKS: "false",
+      NEXT_PUBLIC_API_URL: "https://${{api.RAILWAY_PUBLIC_DOMAIN}}",
+      // Cuando haya dominio propio (BIZ-01), cambia a "https://tudominio.co".
+      NEXT_PUBLIC_SITE_URL: "https://${{RAILWAY_PUBLIC_DOMAIN}}",
+      NEXT_PUBLIC_WHATSAPP_NUMBER: preserve(),
+      NEXT_PUBLIC_INSTAGRAM_URL: preserve(),
+      NEXT_PUBLIC_FACEBOOK_URL: preserve(),
+      NEXT_PUBLIC_TIKTOK_URL: preserve(),
+      NEXT_PUBLIC_STORE_LEGAL_NAME: preserve(),
+      NEXT_PUBLIC_STORE_EMAIL: preserve(),
+      GOOGLE_SITE_VERIFICATION: preserve(),
+    },
+    // Con dominio propio: domains: ["tiendacelu.co", "www.tiendacelu.co"],
+  });
+
+  return project("tienda-celu", {
+    resources: [group("Backend", [db, api]), web],
+  });
+});
