@@ -46,6 +46,18 @@ Notas para el Chat FRONT (comportamiento de la API real, sin cambios de contrato
   La API usa `\d+`. **Arreglado también en el mock** al unir las ramas.
 - `phoneModelId` acepta también el slug del modelo (`?phoneModelId=iphone-13`).
 
+## 0.4.0 — 2026-11-22 (Chat BACK) — retrocompatible
+
+- **Empleados del panel** (`adminEndpoints`): `GET/POST /v1/admin/users` y `PATCH /v1/admin/users/:id`
+  (solo admin: crear, cambiar nombre o rol, desactivar, desbloquear, restablecer clave) y
+  `POST /v1/admin/auth/password` (cada usuario cambia su clave; cierra sus otras sesiones).
+  Esquemas: `StaffAccount`, `StaffListResponse`, `StaffCreate`, `StaffUpdate`, `ChangeOwnPassword`,
+  `StaffPassword` (mínimo 10 caracteres). Siempre queda al menos un admin activo (409 si no).
+- Comportamiento: las rutas `/v1/admin/*` ahora verifican la sesión **antes** de validar el cuerpo
+  (401/403 en vez de 400 para quien no tiene permiso).
+
+Para el Chat FRONT: pantalla "Equipo" del panel (WEB-13) y "Cambiar mi clave".
+
 ## 0.3.0 — 2026-11-22 (Chat BACK) — retrocompatible
 
 Pedido del usuario: filtro Android / iPhone, retoma (recibir el celular del cliente como parte de pago)

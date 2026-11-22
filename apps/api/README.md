@@ -53,6 +53,9 @@ Admin (contrato `adminEndpoints`, `Authorization: Bearer <token>`): login/logout
 productos y variantes, compatibilidad, modelos de celular, ajuste de stock con bitácora,
 inventario con alerta de stock bajo, pedidos (listar, detalle, cambiar estado). Roles: `admin`
 (todo) y `staff` (ve todo, ajusta stock y cambia estados; no edita productos ni precios).
+El admin gestiona el equipo en `/v1/admin/users` (crear, rol, desactivar, desbloquear, restablecer
+clave; siempre queda al menos un admin activo) y cada usuario cambia su clave en
+`POST /v1/admin/auth/password`. Las rutas admin verifican la sesión antes de validar el cuerpo.
 
 Retoma y tienda (contrato `tradeInEndpoints`, 0.3.0): `GET /v1/store`, `GET /v1/trade-in/models`,
 `POST /v1/trade-in/quote`, `POST /v1/trade-in/requests`, `GET /v1/trade-in/requests/:code`,

@@ -45,6 +45,47 @@ export const AdminLoginResponse = z.object({
 export const OkResponse = z.object({ ok: z.literal(true) });
 
 // ---------------------------------------------------------------------------
+// Empleados (0.4.0): solo el admin los gestiona
+// ---------------------------------------------------------------------------
+
+/** Mínimo 10 caracteres: en un panel con datos de clientes no vale "123456". */
+export const StaffPassword = z.string().min(10, "La clave debe tener al menos 10 caracteres").max(200);
+
+export const StaffAccount = StaffUser.extend({
+  isActive: z.boolean(),
+  /** Bloqueada por intentos fallidos hasta esta fecha. */
+  lockedUntil: IsoDate.optional(),
+  lastLoginAt: IsoDate.optional(),
+  createdAt: IsoDate,
+});
+
+export const StaffListResponse = z.object({ items: z.array(StaffAccount) });
+
+export const StaffCreate = z.object({
+  email: z.string().trim().toLowerCase().pipe(z.email("Correo inválido")),
+  name: z.string().trim().min(2).max(80),
+  role: StaffRole,
+  /** Clave inicial: el empleado la cambia al entrar (POST /v1/admin/auth/password). */
+  password: StaffPassword,
+});
+
+export const StaffUpdate = z.object({
+  name: z.string().trim().min(2).max(80).optional(),
+  role: StaffRole.optional(),
+  /** false = no puede entrar y se cierran sus sesiones. */
+  isActive: z.boolean().optional(),
+  /** Nueva clave (restablecer): cierra sus sesiones abiertas. */
+  password: StaffPassword.optional(),
+  /** true = quita el bloqueo por intentos fallidos. */
+  unlock: z.literal(true).optional(),
+});
+
+export const ChangeOwnPassword = z.object({
+  currentPassword: z.string().min(1).max(200),
+  newPassword: StaffPassword,
+});
+
+// ---------------------------------------------------------------------------
 // Productos y variantes (vista admin: incluye inactivos y datos internos)
 // ---------------------------------------------------------------------------
 
@@ -277,6 +318,13 @@ export const adminEndpoints = {
 
   createPhoneModel: { method: "POST", path: "/v1/admin/phone-models", body: AdminPhoneModelCreate, response: PhoneModel, role: "admin" },
   updatePhoneModel: { method: "PATCH", path: "/v1/admin/phone-models/:id", body: AdminPhoneModelUpdate, response: PhoneModel, role: "admin" },
+
+  /** (0.4.0) Empleados. Siempre queda al menos un admin activo. */
+  listStaff: { method: "GET", path: "/v1/admin/users", response: StaffListResponse, role: "admin" },
+  createStaff: { method: "POST", path: "/v1/admin/users", body: StaffCreate, response: StaffAccount, role: "admin" },
+  updateStaff: { method: "PATCH", path: "/v1/admin/users/:id", body: StaffUpdate, response: StaffAccount, role: "admin" },
+  /** (0.4.0) Cualquier usuario cambia su propia clave; cierra sus otras sesiones. */
+  changePassword: { method: "POST", path: "/v1/admin/auth/password", body: ChangeOwnPassword, response: OkResponse },
 } as const;
 
 export type AdminEndpointName = keyof typeof adminEndpoints;
@@ -307,3 +355,7 @@ export type UpdateOrderStatusRequest = z.input<typeof UpdateOrderStatusRequest>;
 export type AdminOrder = z.output<typeof AdminOrder>;
 export type AdminPhoneModelCreate = z.input<typeof AdminPhoneModelCreate>;
 export type AdminPhoneModelUpdate = z.input<typeof AdminPhoneModelUpdate>;
+export type StaffAccount = z.output<typeof StaffAccount>;
+export type StaffCreate = z.input<typeof StaffCreate>;
+export type StaffUpdate = z.input<typeof StaffUpdate>;
+export type ChangeOwnPassword = z.input<typeof ChangeOwnPassword>;

@@ -75,6 +75,7 @@ Notas del FRONT:
 | API-15 | Filtro por sistema operativo (Android / iOS) | V1 | P1 | Listo | Back | Nuevo |
 | API-16 | Retoma: calculadora, formulario, oferta final, descuento en checkout y panel | V1 | P1 | Listo | Back | Nuevo |
 | API-17 | Entrega: domicilio o recoger en tienda + datos de la tienda | V1 | P1 | Listo | Back | Nuevo |
+| API-18 | Gestión de empleados del panel (crear, rol, desactivar, desbloquear, clave) | MVP | P1 | Listo | Back | AUTH-01 |
 
 > API-08: CRUD de productos/variantes/compatibilidad/modelos con imágenes por URL listo; faltan Cloudinary (subir archivos) e import CSV.
 > API-11: transferencia y contraentrega listas; Wompi / Mercado Pago bloqueados hasta tener la cuenta de la pasarela (BIZ-05). Falta subir comprobante (WEB-14).
