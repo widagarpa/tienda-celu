@@ -73,6 +73,13 @@ Para el Chat BACK: usar `priceTradeIn` en `apps/api/src/modules/tradein` cuando 
 (sembrar `DEFAULT_TRADE_IN_PRICING`), guardar `newPriceCop`, `verdict`, `percentOfNew` e `imeiCheck`,
 devolver los campos nuevos y rechazar con IMEI reportado. El front ya lo usa en el mock.
 
+✅ **Implementado en la API** (Chat BACK, feat/back): la calculadora usa `priceTradeIn` cuando hay
+`settings.pricing` (sembrada por defecto) y precio nuevo de referencia (tabla `newPriceCop` o, si falta, el
+celular nuevo más barato de ese modelo y capacidad en el catálogo); si no, la calculadora anterior. La
+solicitud guarda `verdict`, `percentOfNew` y `newPriceCop`; el IMEI se valida con Luhn (`isValidImei`);
+`imeiCheck` se registra con quién y cuándo; "reportado" pasa a `rechazada`. Regla extra de protección:
+no se puede marcar `completada` sin `imeiCheck = sin_reporte` (409).
+
 ## 0.6.0 — 2026-11-22 (Chat FRONT, propuesta para el BACK; antes numerada 0.5.0) — retrocompatible
 
 Comprobante de pago por transferencia (WEB-14). Solo agrega rutas y campos opcionales.
@@ -93,6 +100,11 @@ Comprobante de pago por transferencia (WEB-14). Solo agrega rutas y campos opcio
 
 Para el Chat BACK: implementar las dos rutas y guardar el archivo (disco local en desarrollo; Cloudinary
 privado o S3 cuando exista, API-08). El front ya lo usa (mock listo).
+
+✅ **Implementado en la API** (Chat BACK, feat/back): `POST /v1/orders/:code/payment-proof` responde **201**;
+el tipo se valida por el contenido real del archivo (no por el Content-Type del navegador); archivo en una
+carpeta privada (`UPLOADS_DIR`); subir otro reemplaza y borra el anterior. `GET /v1/admin/orders/:code/payment-proof`
+lo entrega solo con sesión, en línea y con `cache-control: no-store`.
 
 ## 0.5.0 — 2026-11-22 (Chat BACK) — retrocompatible
 

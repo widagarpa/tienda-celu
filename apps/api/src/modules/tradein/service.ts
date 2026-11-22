@@ -29,6 +29,7 @@ import { osFromBrand } from "../catalog/mappers.ts";
 import { pickupEnabled } from "../orders/service.ts";
 import { enabledPaymentMethods } from "../payments/service.ts";
 import { DEFAULT_TRADE_IN_SETTINGS, calculateTradeIn } from "./calc.ts";
+import { isValidImei, priceTradeIn } from "@tienda-celu/contracts";
 
 type Db = PrismaClient | Prisma.TransactionClient;
 type QuoteInput = z.output<typeof TradeInQuoteRequestSchema>;
@@ -100,6 +101,7 @@ export async function setSettings(db: Db, data: TradeInSettings): Promise<TradeI
 }
 
 export async function listTradeInModels(db: Db): Promise<TradeInModel[]> {
+  const settings = await getSettings(db);
   const models = await db.phoneModel.findMany({
     where: { tradeInPrices: { some: { isActive: true } } },
     include: { tradeInPrices: { where: { isActive: true }, orderBy: { storageGb: "asc" } } },
@@ -111,8 +113,35 @@ export async function listTradeInModels(db: Db): Promise<TradeInModel[]> {
     brand: m.brand,
     name: m.name,
     os: m.os ?? osFromBrand(m.brand),
-    storages: m.tradeInPrices.map((p) => ({ storageGb: p.storageGb, maxValueCop: p.baseValueCop })),
+    storages: m.tradeInPrices.map((p) => ({
+      storageGb: p.storageGb,
+      maxValueCop:
+        settings.pricing && p.newPriceCop
+          ? roundDown((p.newPriceCop * (100 - settings.pricing.newPriceDiscountPct)) / 100, settings.roundToCop)
+          : p.baseValueCop,
+    })),
   }));
+}
+
+const roundDown = (n: number, to: number) => Math.max(0, Math.floor(n / to) * to);
+
+/**
+ * Precio NUEVO de referencia (BIZ-07): el de la tabla de retoma; si no hay, el más barato de ese
+ * modelo y capacidad nuevo en el catálogo de la tienda (atributo capacidad "128 GB").
+ */
+async function newPriceFor(db: Db, phoneModelId: string, storageGb: number, fromTable: number | null): Promise<number | undefined> {
+  if (fromTable) return fromTable;
+  const variants = await db.variant.findMany({
+    where: { isActive: true, conditionType: "nuevo", product: { isActive: true, phoneModelId } },
+    select: { priceCop: true, attributes: true },
+  });
+  const prices = variants
+    .filter((v) => {
+      const cap = (v.attributes as Record<string, unknown> | null)?.capacidad;
+      return typeof cap === "string" && cap.replace(/\s/g, "").toUpperCase() === `${storageGb}GB`;
+    })
+    .map((v) => v.priceCop);
+  return prices.length ? Math.min(...prices) : undefined;
 }
 
 async function priceFor(db: Db, phoneModelId: string, storageGb: number) {
@@ -126,7 +155,7 @@ async function priceFor(db: Db, phoneModelId: string, storageGb: number) {
       `Por ahora no recibimos el ${model.name} de ${storageGb} GB en retoma. Escríbenos por WhatsApp y lo revisamos.`,
     );
   }
-  return { model, baseValueCop: price.baseValueCop };
+  return { model, baseValueCop: price.baseValueCop, newPriceCop: price.newPriceCop };
 }
 
 // ---------------------------------------------------------------------------
@@ -134,8 +163,32 @@ async function priceFor(db: Db, phoneModelId: string, storageGb: number) {
 // ---------------------------------------------------------------------------
 
 export async function quoteTradeIn(db: Db, req: QuoteInput): Promise<TradeInQuote> {
-  const [{ model, baseValueCop }, settings] = await Promise.all([priceFor(db, req.phoneModelId, req.storageGb), getSettings(db)]);
-  const calc = calculateTradeIn(baseValueCop, req.answers, settings);
+  const [price, settings] = await Promise.all([priceFor(db, req.phoneModelId, req.storageGb), getSettings(db)]);
+  const { model } = price;
+  const newPriceCop = await newPriceFor(db, model.id, req.storageGb, price.newPriceCop);
+
+  // Regla del negocio (BIZ-07, sobre el precio nuevo) cuando está configurada y hay precio nuevo;
+  // si no, la calculadora anterior sobre el valor base de la tabla.
+  let calc: { acceptedOnline: boolean; reason?: string; adjustments: { label: string; amountCop: number }[]; estimateCop: number; minEstimateCop: number };
+  let baseValueCop = price.baseValueCop;
+  let rule: Pick<TradeInQuote, "newPriceCop" | "percentOfNew" | "verdict"> = {};
+  if (settings.pricing && newPriceCop) {
+    const p = priceTradeIn(newPriceCop, req.answers, settings.pricing, {
+      roundToCop: settings.roundToCop,
+      rangeSpreadPct: settings.rangeSpreadPct,
+    });
+    baseValueCop = p.baseValueCop;
+    calc = {
+      acceptedOnline: p.verdict === "comprable" && req.answers.turnsOn && req.answers.accountRemoved,
+      reason: p.reason,
+      adjustments: p.adjustments,
+      estimateCop: p.estimateCop,
+      minEstimateCop: p.minEstimateCop,
+    };
+    rule = { newPriceCop, percentOfNew: p.percentOfNew, verdict: p.verdict };
+  } else {
+    calc = calculateTradeIn(price.baseValueCop, req.answers, settings);
+  }
 
   let target: TradeInQuote["target"];
   if (req.targetVariantId) {
@@ -163,6 +216,7 @@ export async function quoteTradeIn(db: Db, req: QuoteInput): Promise<TradeInQuot
     estimateCop: calc.estimateCop,
     minEstimateCop: calc.minEstimateCop,
     target,
+    ...rule,
     disclaimer: DISCLAIMER,
     validUntil: new Date(Date.now() + settings.quoteValidDays * 86_400_000).toISOString(),
   };
@@ -250,6 +304,9 @@ export async function createTradeInRequest(db: PrismaClient, config: Config, req
       field: "handover",
     });
   }
+  if (req.imei && !isValidImei(req.imei)) {
+    throw badRequest("Ese IMEI no es válido. Márcalo con *#06# y cópialo tal cual (15 dígitos).", { field: "imei" });
+  }
   const quote = await quoteTradeIn(db, req);
   if (!quote.acceptedOnline && req.valuationMode === "en_linea") {
     throw badRequest(`${quote.reason} Elige valoración en la tienda.`, { field: "valuationMode" });
@@ -276,8 +333,12 @@ export async function createTradeInRequest(db: PrismaClient, config: Config, req
             baseValueCop: quote.baseValueCop,
             estimateCop: quote.estimateCop,
             minEstimateCop: quote.minEstimateCop,
+            verdict: quote.verdict,
+            percentOfNew: quote.percentOfNew,
+            newPriceCop: quote.newPriceCop,
             targetVariantId: req.targetVariantId,
             imei: req.imei,
+            imeiCheckStatus: req.imei ? "pendiente" : null,
             notes: req.notes,
             customerId: customer.id,
             customerName: req.customer.name,
@@ -371,6 +432,15 @@ function toAdmin(r: Row, config: Config): AdminTradeInRequest {
     targetVariantId: r.targetVariantId ?? undefined,
     orderCode: r.order?.code,
     allowedNextStatuses: allowedNext(r),
+    verdict: r.verdict ?? undefined,
+    percentOfNew: r.percentOfNew ?? undefined,
+    imeiCheck: r.imeiCheckStatus
+      ? {
+          status: r.imeiCheckStatus,
+          checkedAt: r.imeiCheckedAt?.toISOString(),
+          checkedBy: r.imeiCheckedBy ?? undefined,
+        }
+      : undefined,
   };
 }
 
@@ -434,14 +504,51 @@ export async function adminUpdateTradeIn(
   userId: string,
 ): Promise<AdminTradeInRequest> {
   const code = codeOf(rawCode);
-  if (input.status === undefined && input.finalOfferCop === undefined) {
-    throw badRequest("Indica un estado nuevo o la oferta final.");
+  if (input.status === undefined && input.finalOfferCop === undefined && input.imeiCheck === undefined) {
+    throw badRequest("Indica un estado nuevo, la oferta final o el resultado de la revisión del IMEI.");
   }
   await db.$transaction(async (tx) => {
-    const locked = await tx.$queryRaw<{ id: string; status: TradeInStatus; orderId: string | null; finalOfferCop: number | null }[]>`
-      SELECT "id", "status"::text AS "status", "orderId", "finalOfferCop" FROM "TradeInRequest" WHERE "code" = ${code} FOR UPDATE`;
+    const locked = await tx.$queryRaw<
+      { id: string; status: TradeInStatus; orderId: string | null; finalOfferCop: number | null; imei: string | null; imeiCheckStatus: string | null }[]
+    >`
+      SELECT "id", "status"::text AS "status", "orderId", "finalOfferCop", "imei", "imeiCheckStatus"::text AS "imeiCheckStatus"
+      FROM "TradeInRequest" WHERE "code" = ${code} FOR UPDATE`;
     const r = locked[0];
     if (!r) throw notFound("No existe una retoma con ese código.");
+
+    // Revisión del IMEI (manual en imeicolombia.com.co). "reportado" → no se recibe.
+    let imeiStatus = r.imeiCheckStatus;
+    if (input.imeiCheck) {
+      if (!r.imei) throw badRequest("Esta solicitud no tiene IMEI. Pídeselo al cliente (*#06#) antes de revisarlo.");
+      if (input.imeiCheck === "reportado" && r.orderId) {
+        throw conflict("Esta retoma ya se descontó en un pedido. Cancela ese pedido antes de rechazarla.");
+      }
+      const staff = await tx.staffUser.findUnique({ where: { id: userId }, select: { name: true } });
+      await tx.tradeInRequest.update({
+        where: { id: r.id },
+        data: { imeiCheckStatus: input.imeiCheck, imeiCheckedAt: new Date(), imeiCheckedBy: staff?.name ?? null },
+      });
+      imeiStatus = input.imeiCheck;
+      if (input.imeiCheck === "reportado") {
+        if (["rechazada", "completada", "cancelada"].includes(r.status)) return;
+        await tx.tradeInRequest.update({ where: { id: r.id }, data: { status: "rechazada" } });
+        await tx.tradeInStatusChange.create({
+          data: { requestId: r.id, status: "rechazada", note: input.note || "El IMEI aparece reportado: no podemos recibir este equipo.", userId },
+        });
+        return;
+      }
+      if (input.status === undefined && input.finalOfferCop === undefined) {
+        await tx.tradeInStatusChange.create({
+          data: {
+            requestId: r.id,
+            status: r.status,
+            note: input.note || (input.imeiCheck === "sin_reporte" ? "IMEI revisado: sin reporte." : "IMEI pendiente de revisión."),
+            userId,
+          },
+        });
+        return;
+      }
+    }
 
     let status: TradeInStatus;
     let finalOfferCop = r.finalOfferCop;
@@ -466,6 +573,10 @@ export async function adminUpdateTradeIn(
           allowed,
         });
       }
+    }
+    // Recibir un equipo sin revisar el IMEI es un riesgo legal (equipos hurtados).
+    if (status === "completada" && imeiStatus !== "sin_reporte") {
+      throw conflict("Antes de completar la retoma revisa el IMEI en imeicolombia.com.co y márcalo como \"sin reporte\".");
     }
     await tx.tradeInRequest.update({ where: { id: r.id }, data: { status, finalOfferCop } });
     const defaultNote =
@@ -492,7 +603,12 @@ export async function adminListPrices(db: Db): Promise<TradeInPriceRow[]> {
     phoneModelId: m.id,
     modelName: m.name,
     brand: m.brand,
-    storages: m.tradeInPrices.map((p) => ({ storageGb: p.storageGb, baseValueCop: p.baseValueCop, isActive: p.isActive })),
+    storages: m.tradeInPrices.map((p) => ({
+      storageGb: p.storageGb,
+      baseValueCop: p.baseValueCop,
+      isActive: p.isActive,
+      newPriceCop: p.newPriceCop ?? undefined,
+    })),
   }));
 }
 
@@ -506,8 +622,8 @@ export async function adminSetPrices(db: PrismaClient, phoneModelId: string, inp
     for (const s of input.storages) {
       await tx.tradeInPrice.upsert({
         where: { phoneModelId_storageGb: { phoneModelId, storageGb: s.storageGb } },
-        create: { phoneModelId, storageGb: s.storageGb, baseValueCop: s.baseValueCop, isActive: s.isActive ?? true },
-        update: { baseValueCop: s.baseValueCop, isActive: s.isActive ?? true },
+        create: { phoneModelId, storageGb: s.storageGb, baseValueCop: s.baseValueCop, isActive: s.isActive ?? true, newPriceCop: s.newPriceCop ?? null },
+        update: { baseValueCop: s.baseValueCop, isActive: s.isActive ?? true, newPriceCop: s.newPriceCop ?? null },
       });
     }
     await tx.tradeInPrice.updateMany({ where: { phoneModelId, storageGb: { notIn: sizes } }, data: { isActive: false } });

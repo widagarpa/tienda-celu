@@ -116,7 +116,10 @@ describe("calculadora de retoma (API-16)", () => {
     const { batteryHealth: _b, ...noBattery } = perfect;
     const q = TradeInQuote.parse((await quote({ phoneModelId: "galaxy-a55", storageGb: 256, answers: noBattery })).body);
     assert.equal(q.device.name, "Galaxy A55");
-    assert.equal(q.estimateCop, 800_000); // 850.000 − 5 % = 807.500 → 800.000
+    // Regla del negocio: precio nuevo 1.310.000 × (65 % − 5 puntos por batería sin dato) = 786.000 → 780.000
+    assert.equal(q.estimateCop, 780_000);
+    assert.equal(q.percentOfNew, 60);
+    assert.equal(q.verdict, "comprable");
   });
 
   test("no enciende o cuenta sin cerrar → solo en la tienda", async () => {
@@ -245,7 +248,7 @@ describe("formulario, oferta y descuento (API-16)", () => {
     assert.equal(put.status, 200);
     assert.deepEqual(put.body.storages, [
       { storageGb: 64, baseValueCop: 600_000, isActive: true },
-      { storageGb: 128, baseValueCop: 620_000, isActive: false },
+      { storageGb: 128, baseValueCop: 620_000, isActive: false, newPriceCop: 960_000 },
       { storageGb: 256, baseValueCop: 720_000, isActive: true },
     ]);
     assert.equal((await quote({ phoneModelId: "pm_iphone11", storageGb: 128, answers: perfect })).status, 404);
@@ -306,5 +309,89 @@ describe("domicilio o recoger en tienda (API-17)", () => {
     assert.equal(res.body.order.fulfillmentMethod, "domicilio");
     assert.equal(res.body.order.shipping.city, "Medellín");
     assert.equal(res.body.order.shippingCop, 12_000);
+  });
+});
+
+describe("regla del negocio sobre el precio nuevo (BIZ-07)", () => {
+  const base = { phoneModelId: "pm_iphone13", storageGb: 128 };
+
+  test("equipo perfecto = 65 % del precio nuevo; se devuelven precio nuevo, % y veredicto", async () => {
+    const q = TradeInQuote.parse((await quote({ ...base, answers: { ...perfect, batteryHealth: 95 } })).body);
+    // tabla: base 1.000.000 → precio nuevo de referencia 1.540.000 (seed) → 65 % = 1.001.000 → 1.000.000
+    assert.equal(q.newPriceCop, 1_540_000);
+    assert.equal(q.percentOfNew, 65);
+    assert.equal(q.verdict, "comprable");
+    assert.equal(q.estimateCop, 1_000_000);
+    assert.equal(q.acceptedOnline, true);
+  });
+
+  test("entre 30 % y 55 %: revisión en la tienda (no se puede valorar en línea)", async () => {
+    const answers = { ...perfect, screen: "rayones_marcados", batteryHealth: 82, opened: true }; // 8 + 6 + 5 = 19 → 46 %
+    const q = TradeInQuote.parse((await quote({ ...base, answers })).body);
+    assert.equal(q.percentOfNew, 46);
+    assert.equal(q.verdict, "revision_en_tienda");
+    assert.equal(q.acceptedOnline, false);
+    assert.ok(q.adjustments.some((a) => a.label === "Equipo abierto antes"));
+    const online = await createRequest(form({ ...base, answers }));
+    assert.equal(online.status, 400);
+    const inStore = await createRequest(form({ ...base, answers, valuationMode: "en_tienda" }));
+    assert.equal(inStore.status, 201);
+  });
+
+  test("30 % o menos: no se compra (valor 0) aunque se puede llevar a revisar", async () => {
+    const answers = { ...perfect, screen: "rota", repairs: ["placa"] }; // 20 + 15 = 35 → 30 %
+    const q = TradeInQuote.parse((await quote({ ...base, answers })).body);
+    assert.equal(q.verdict, "no_comprable");
+    assert.equal(q.estimateCop, 0);
+    assert.match(q.reason!, /no podemos recibir/);
+  });
+
+  test("sin precio en la tabla toma el del catálogo (celular nuevo que vende la tienda)", async () => {
+    await call(app, { method: "PUT", url: "/v1/admin/trade-in/prices/pm_galaxya15", headers: auth(adminToken), payload: { storages: [{ storageGb: 128, baseValueCop: 250_000 }] } });
+    const q = TradeInQuote.parse((await quote({ phoneModelId: "pm_galaxya15", storageGb: 128, answers: { ...perfect, batteryHealth: 95 } })).body);
+    assert.equal(q.newPriceCop, 649_000); // Samsung Galaxy A15 128 GB nuevo del catálogo
+    assert.equal(q.estimateCop, 420_000); // 649.000 × 65 % = 421.850 → 420.000
+  });
+
+  test("IMEI con dígito de control equivocado → 400", async () => {
+    const res = await createRequest(form({ imei: "356789100000998" }));
+    assert.equal(res.status, 400);
+    assert.match(res.body.error.message, /IMEI no es válido/);
+  });
+
+  test("revisión del IMEI: sin reporte permite completar; reportado rechaza", async () => {
+    const create = await createRequest(form({ ...base, answers: { ...perfect, batteryHealth: 95 }, imei: "356789100000999" }));
+    const code = create.body.request.code;
+    const detail = (await call(app, { url: `/v1/admin/trade-in/requests/${code}`, headers: auth(staffToken) })).body;
+    assert.equal(detail.imeiCheck.status, "pendiente");
+    assert.equal(detail.verdict, "comprable");
+    assert.equal(detail.percentOfNew, 65);
+
+    await adminPatch(code, { finalOfferCop: 950_000, status: "aceptada" });
+    const early = await adminPatch(code, { status: "completada" });
+    assert.equal(early.status, 409);
+    assert.match(early.body.error.message, /revisa el IMEI/);
+    const ok = await adminPatch(code, { imeiCheck: "sin_reporte" });
+    assert.equal(ok.status, 200);
+    assert.equal(ok.body.imeiCheck.status, "sin_reporte");
+    assert.ok(ok.body.imeiCheck.checkedBy);
+    assert.equal((await adminPatch(code, { status: "completada" })).status, 200);
+
+    const other = (await createRequest(form({ ...base, answers: { ...perfect, batteryHealth: 95 }, imei: "356789100000999" }))).body.request.code;
+    const reported = await adminPatch(other, { imeiCheck: "reportado" });
+    assert.equal(reported.status, 200);
+    assert.equal(reported.body.status, "rechazada");
+    assert.match(reported.body.statusHistory.at(-1).note, /reportado/);
+    const noImei = (await createRequest(form())).body.request.code;
+    assert.equal((await adminPatch(noImei, { imeiCheck: "sin_reporte" })).status, 400);
+  });
+
+  test("sin la regla en los ajustes vuelve a la calculadora anterior", async () => {
+    const settings = (await call(app, { url: "/v1/admin/trade-in/settings", headers: auth(staffToken) })).body;
+    const { pricing: _p, ...legacy } = settings;
+    assert.equal((await call(app, { method: "PUT", url: "/v1/admin/trade-in/settings", headers: auth(adminToken), payload: legacy })).status, 200);
+    const q = TradeInQuote.parse((await quote({ ...base, answers: { ...perfect, batteryHealth: 95 } })).body);
+    assert.equal(q.verdict, undefined);
+    assert.equal(q.estimateCop, 1_000_000); // valor base de la tabla, sin descuentos
   });
 });

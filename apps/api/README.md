@@ -81,6 +81,22 @@ Los valores y porcentajes del seed son ILUSTRATIVOS: el negocio los ajusta en el
 
 **Recoger en tienda** se activa al configurar `STORE_ADDRESS` (y ciudad y horario) en el `.env`.
 
+## Comprobante de transferencia (WEB-14)
+
+`POST /v1/orders/:code/payment-proof` (multipart: `file`, `whatsapp`, `note`): JPG, PNG, WEBP o PDF de máximo
+5 MB, validado por su contenido real. El pedido pasa a "pago en revisión". El archivo se guarda en una carpeta
+PRIVADA (`UPLOADS_DIR`, por defecto `apps/api/storage`, fuera del repo) y solo se descarga desde el panel con
+sesión (`GET /v1/admin/orders/:code/payment-proof`). En producción conviene un almacenamiento privado
+persistente (S3 / Cloudinary privado): el disco de servicios como Railway se borra en cada despliegue.
+
+## Regla de retoma del negocio (BIZ-07)
+
+Parte del precio del teléfono **nuevo** − 35 % (equipo perfecto = 65 %); cada respuesta resta puntos;
+≤ 30 % no se compra, > 55 % se compra, en medio se revisa en la tienda. La función es `priceTradeIn()` de
+`@tienda-celu/contracts` (la misma que usa el front). El precio nuevo sale de la tabla de retoma o, si falta,
+del celular nuevo de ese modelo y capacidad en el catálogo. El IMEI se valida (Luhn) y la tienda registra la
+revisión en imeicolombia.com.co: "reportado" rechaza la solicitud y no se puede completar sin "sin reporte".
+
 ## Pagos en línea con Wompi (API-11)
 
 1. **Llaves**: en el dashboard de comercios de Wompi → Desarrolladores, copia al `.env` la llave pública,

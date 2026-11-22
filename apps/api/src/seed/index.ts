@@ -134,19 +134,29 @@ export async function seedTradeIn(db: PrismaClient): Promise<number> {
   let created = 0;
   for (const row of seedTradeInPrices) {
     for (const [storageGb, baseValueCop] of row.storages) {
+      // Precio nuevo de referencia ILUSTRATIVO: el que deja el valor base en el 65 % de la regla
+      // del negocio (BIZ-07). El negocio pone los reales en el panel (Retomas → Precios).
+      const newPriceCop = Math.ceil(baseValueCop / 0.65 / 10_000) * 10_000;
       const exists = await db.tradeInPrice.findUnique({
         where: { phoneModelId_storageGb: { phoneModelId: row.phoneModelId, storageGb } },
       });
       if (!exists) {
-        await db.tradeInPrice.create({ data: { phoneModelId: row.phoneModelId, storageGb, baseValueCop } });
+        await db.tradeInPrice.create({ data: { phoneModelId: row.phoneModelId, storageGb, baseValueCop, newPriceCop } });
         created++;
+      } else if (exists.newPriceCop == null) {
+        await db.tradeInPrice.update({ where: { id: exists.id }, data: { newPriceCop } }); // solo completa lo vacío
       }
     }
   }
-  await db.tradeInSettings.upsert({
-    where: { id: "default" },
-    create: { id: "default", data: DEFAULT_TRADE_IN_SETTINGS },
-    update: {},
-  });
+  const current = await db.tradeInSettings.findUnique({ where: { id: "default" } });
+  if (!current) {
+    await db.tradeInSettings.create({ data: { id: "default", data: DEFAULT_TRADE_IN_SETTINGS } });
+  } else if (current.data && typeof current.data === "object" && !("pricing" in current.data)) {
+    // Agrega la regla del negocio sin tocar los demás ajustes que ya haya cambiado el admin.
+    await db.tradeInSettings.update({
+      where: { id: "default" },
+      data: { data: { ...(current.data as object), pricing: DEFAULT_TRADE_IN_SETTINGS.pricing } },
+    });
+  }
   return created;
 }

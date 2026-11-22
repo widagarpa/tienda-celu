@@ -340,6 +340,8 @@ model TradeInPrice {
   phoneModel   PhoneModel @relation(fields: [phoneModelId], references: [id], onDelete: Cascade)
   storageGb    Int
   baseValueCop Int
+  /// (0.7.0) Precio de ese modelo y capacidad NUEVO, base de la regla del negocio (BIZ-07).
+  newPriceCop  Int?
   isActive     Boolean    @default(true)
   updatedAt    DateTime   @updatedAt
 
@@ -361,6 +363,18 @@ enum TradeInStatus {
   rechazada
   completada
   cancelada
+}
+
+enum TradeInVerdict {
+  comprable
+  revision_en_tienda
+  no_comprable
+}
+
+enum ImeiCheckStatus {
+  pendiente
+  sin_reporte
+  reportado
 }
 
 enum TradeInValuationMode {
@@ -396,6 +410,14 @@ model TradeInRequest {
   estimateCop       Int
   minEstimateCop    Int
   finalOfferCop     Int?
+  /// (0.7.0) Resultado de la regla al crear la solicitud.
+  verdict           TradeInVerdict?
+  percentOfNew      Float?
+  newPriceCop       Int?
+  /// (0.7.0) Revisión manual del IMEI en imeicolombia.com.co.
+  imeiCheckStatus   ImeiCheckStatus?
+  imeiCheckedAt     DateTime?
+  imeiCheckedBy     String?
   targetVariantId   String?
   imei              String?
   notes             String?

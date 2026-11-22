@@ -32,7 +32,7 @@
 | WEB-11 | Widget de chatbot (UI flotante + streaming) | MVP | P1 | Por hacer | Front | WEB-06 |
 | WEB-12 | Rastreo de pedido por código | MVP | P1 | Listo | Front | STORE-08 |
 | WEB-13 | Panel admin (UI): productos / stock / pedidos | MVP | P1 | Listo | Front | ADMIN-02/03/04 |
-| WEB-14 | Subir comprobante de pago (Nequi / Bre-B) | V1 | P1 | Bloqueado | Front | STORE-16 |
+| WEB-14 | Subir comprobante de pago (Nequi / Bre-B) | V1 | P1 | Listo | Front | STORE-16 |
 | WEB-15 | Favoritos | V1 | P2 | Por hacer | Front | STORE-10 |
 | WEB-16 | SEO: metadatos / Open Graph / JSON-LD Product | V1 | P1 | Listo | Front | MKT-03 |
 | WEB-17 | Comparador de celulares | V2 | P2 | Por hacer | Front | Nuevo |
@@ -83,7 +83,7 @@ Notas del FRONT:
 | API-18 | Gestión de empleados del panel (crear, rol, desactivar, desbloquear, clave) | MVP | P1 | Listo | Back | AUTH-01 |
 
 > API-08: CRUD de productos/variantes/compatibilidad/modelos con imágenes por URL listo; faltan Cloudinary (subir archivos) e import CSV.
-> API-11: transferencia, contraentrega y **Wompi** listos (link firmado, eventos, verificación al volver, reintento y vencimiento con liberación de stock). Falta: probar con las llaves Sandbox de Wompi (BIZ-05), subir comprobante de transferencia (WEB-14) y, si se quiere, Mercado Pago.
+> API-11: transferencia (con **comprobante**: subida privada y revisión en el panel), contraentrega y **Wompi** listos (link firmado, eventos, verificación al volver, reintento y vencimiento con liberación de stock). Falta: probar con las llaves Sandbox de Wompi (BIZ-05), las pantallas de Wompi en el front y, si se quiere, Mercado Pago.
 > API-13: envío provisional configurable por env ($12.000, gratis desde $200.000); bloqueado hasta que el negocio defina zonas y montos.
 
 ## IA

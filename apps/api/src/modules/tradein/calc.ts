@@ -8,7 +8,7 @@
  * Los porcentajes se editan desde el panel (TradeInSettings). Los valores por defecto son
  * ILUSTRATIVOS: el negocio debe confirmarlos (BIZ-07).
  */
-import type { TradeInAnswers, TradeInSettings } from "@tienda-celu/contracts";
+import { DEFAULT_TRADE_IN_PRICING, type TradeInAnswers, type TradeInSettings } from "@tienda-celu/contracts";
 
 export const DEFAULT_TRADE_IN_SETTINGS: TradeInSettings = {
   screen: { perfecta: 0, rayones_leves: 5, rayones_marcados: 15, rota: 40 },
@@ -23,6 +23,8 @@ export const DEFAULT_TRADE_IN_SETTINGS: TradeInSettings = {
   rangeSpreadPct: 10,
   roundToCop: 10_000,
   quoteValidDays: 7,
+  // Regla del negocio (BIZ-07): se usa cuando hay precio nuevo de referencia.
+  pricing: DEFAULT_TRADE_IN_PRICING,
 };
 
 /** Tope de descuento acumulado: un equipo que enciende nunca vale menos del 10 % de su base. */
