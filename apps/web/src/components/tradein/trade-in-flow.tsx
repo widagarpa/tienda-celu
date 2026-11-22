@@ -11,7 +11,7 @@ import {
   type TradeInQuote,
   type TradeInValuationMode,
 } from "@tienda-celu/contracts";
-import { createTradeInAction, quoteTradeInAction } from "@/app/retoma/actions";
+import { createTradeInAction, quoteTradeInAction } from "@/actions/tradein";
 import { FieldError, Label, Segmented, TextField, inputClass, selectClass } from "@/components/form/fields";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { departments } from "@/lib/colombia";
@@ -389,7 +389,8 @@ function TradeInForm({
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [serverError, setServerError] = useState<string | null>(null);
   const [sending, startSend] = useTransition();
-  const today = useMemo(() => new Date().toISOString().slice(0, 10), []);
+  // Fecha de hoy en Colombia (toISOString daría la de UTC: después de las 7 p. m. ya sería "mañana").
+  const today = useMemo(() => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bogota" }).format(new Date()), []);
   const effectiveMode = quote.acceptedOnline ? mode : "en_tienda";
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {

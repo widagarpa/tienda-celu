@@ -1,10 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Suspense } from "react";
 import { Plus_Jakarta_Sans } from "next/font/google";
-import { SiteHeader } from "@/components/shell/site-header";
-import { SiteFooter } from "@/components/shell/site-footer";
-import { BottomNav, BottomNavView } from "@/components/shell/bottom-nav";
-import { WhatsAppFab } from "@/components/shell/whatsapp-fab";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -34,18 +29,14 @@ export const viewport: Viewport = {
   ],
 };
 
+/**
+ * Raíz: solo fuente, colores y metadatos. La tienda (app/(tienda)/layout.tsx) y el panel
+ * (app/admin) tienen cada uno su propio marco (barras, menús).
+ */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es-CO" className={`${jakarta.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col">
-        <SiteHeader />
-        <main className="flex flex-1 flex-col">{children}</main>
-        <SiteFooter />
-        <Suspense fallback={<BottomNavView />}>
-          <WhatsAppFab />
-          <BottomNav />
-        </Suspense>
-      </body>
+      <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );
 }

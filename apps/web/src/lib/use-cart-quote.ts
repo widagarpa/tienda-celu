@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import type { CartItem, CartQuote, FulfillmentMethod } from "@tienda-celu/contracts";
-import { quoteCartAction } from "@/app/carrito/actions";
+import { quoteCartAction } from "@/actions/cart";
 import { useCartItems } from "@/lib/cart";
 
 /**

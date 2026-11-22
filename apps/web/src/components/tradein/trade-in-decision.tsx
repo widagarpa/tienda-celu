@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
-import { decideTradeInAction } from "@/app/retoma/actions";
+import { decideTradeInAction } from "@/actions/tradein";
 import { TextField } from "@/components/form/fields";
 import { Button } from "@/components/ui/button";
 import { formatCop } from "@/lib/format";

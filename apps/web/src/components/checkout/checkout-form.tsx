@@ -11,8 +11,8 @@ import {
   type FulfillmentMethod,
   type PaymentMethod,
 } from "@tienda-celu/contracts";
-import { createOrderAction } from "@/app/checkout/actions";
-import { Segmented } from "@/components/form/fields";
+import { createOrderAction } from "@/actions/checkout";
+import { FieldError, Label, Segmented, TextField, selectClass } from "@/components/form/fields";
 import { Button } from "@/components/ui/button";
 import type { CheckoutStore } from "./checkout-flow";
 import { cart } from "@/lib/cart";
@@ -97,11 +97,14 @@ export function CheckoutForm({
   const [method, setMethod] = useState<PaymentMethod | null>(null);
   const [submitting, startSubmit] = useTransition();
   const [codeDraft, setCodeDraft] = useState(tradeInCode);
+  const [codeError, setCodeError] = useState<string | null>(null);
 
   const blocked = quote.lines.some((l) => l.available === 0 || l.quantity > l.available);
   const pickup = fulfillment === "recoger_en_tienda" && store.pickupEnabled;
   // La retoma no se aplicó si hay código pero no hubo descuento (la API explica por qué en warnings).
-  const tradeInProblem = tradeInCode && quote.discountCop === 0 ? quote.warnings.at(-1) : undefined;
+  // Mientras llega la cotización nueva no se juzga con la anterior.
+  const tradeInProblem =
+    tradeInCode && !refreshing && quote.discountCop === 0 ? (quote.warnings.at(-1) ?? "No pudimos aplicar esa retoma.") : undefined;
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -243,7 +246,7 @@ export function CheckoutForm({
                 aria-invalid={!!errors.department}
                 aria-describedby={errors.department ? "department-error" : undefined}
                 onChange={() => clearError("department")}
-                className={cn(inputClass, "appearance-none bg-[length:16px] bg-[right_12px_center] bg-no-repeat pr-9", selectArrow)}
+                className={selectClass}
               >
                 <option value="" disabled>
                   Elige…
@@ -367,9 +370,13 @@ export function CheckoutForm({
           <div className="space-y-2 border-t pt-3">
             {tradeInCode && !tradeInProblem ? (
               <p className="flex items-center justify-between gap-2 text-[13px]">
-                <span className="flex items-center gap-1.5 font-semibold text-success">
-                  <Repeat className="size-4" aria-hidden /> Retoma {tradeInCode} aplicada
-                </span>
+                {refreshing ? (
+                  <span className="text-muted-foreground">Aplicando retoma {tradeInCode}…</span>
+                ) : (
+                  <span className="flex items-center gap-1.5 font-semibold text-success">
+                    <Repeat className="size-4" aria-hidden /> Retoma {tradeInCode} aplicada
+                  </span>
+                )}
                 <button
                   type="button"
                   onClick={() => {
@@ -390,7 +397,10 @@ export function CheckoutForm({
                   <input
                     id="tradein"
                     value={codeDraft}
-                    onChange={(e) => setCodeDraft(e.target.value)}
+                    onChange={(e) => {
+                      setCodeDraft(e.target.value);
+                      setCodeError(null);
+                    }}
                     placeholder="RT-XXXXXX"
                     autoCapitalize="characters"
                     className="h-10 min-w-0 flex-1 rounded-lg border border-input bg-card px-3 font-mono text-sm uppercase outline-none focus:border-primary"
@@ -400,15 +410,22 @@ export function CheckoutForm({
                     variant="outline"
                     className="h-10 rounded-lg px-4"
                     onClick={() => {
-                      const raw = codeDraft.toUpperCase().replace(/[^A-Z0-9]/g, "");
-                      const body = raw.startsWith("RT") && raw.length === 8 ? raw.slice(2) : raw;
-                      onTradeInCodeChange(body ? `RT-${body}` : "");
+                      const code = parseTradeInCode(codeDraft);
+                      if (code === "") return onTradeInCodeChange("");
+                      if (!code) return setCodeError("El código es RT- y 6 letras o números, ej. RT-A5WEAV.");
+                      setCodeError(null);
+                      setCodeDraft(code);
+                      onTradeInCodeChange(code);
                     }}
                   >
                     Aplicar
                   </Button>
                 </div>
-                {tradeInProblem && <p className="text-[12.5px] font-semibold text-destructive">{tradeInProblem}</p>}
+                {(codeError ?? tradeInProblem) && (
+                  <p role="alert" className="text-[12.5px] font-semibold text-destructive">
+                    {codeError ?? tradeInProblem}
+                  </p>
+                )}
                 <p className="text-[11.5px] text-muted-foreground">
                   Usa el mismo WhatsApp con el que pediste la retoma.{" "}
                   <Link href="/retoma" className="text-primary underline">
@@ -474,12 +491,6 @@ export function CheckoutForm({
 // Piezas del formulario
 // ---------------------------------------------------------------------------
 
-const inputClass =
-  "h-12 w-full rounded-lg border border-input bg-card px-3.5 text-[15px] outline-none transition-colors placeholder:text-muted-foreground/70 focus:border-primary focus:ring-3 focus:ring-ring/25 aria-invalid:border-destructive aria-invalid:ring-destructive/20";
-
-const selectArrow =
-  "bg-[url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b6b80' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")]";
-
 function Section({ step, title, subtitle, children }: { step: number; title: string; subtitle?: string; children: ReactNode }) {
   return (
     <fieldset className="space-y-3 rounded-xl border bg-card p-4 sm:p-5">
@@ -498,45 +509,15 @@ function Section({ step, title, subtitle, children }: { step: number; title: str
   );
 }
 
-function Label({ htmlFor, children, optional }: { htmlFor: string; children: ReactNode; optional?: boolean }) {
-  return (
-    <label htmlFor={htmlFor} className="mb-1.5 block text-[13px] font-semibold">
-      {children}
-      {optional && <span className="font-normal text-muted-foreground"> (opcional)</span>}
-    </label>
-  );
-}
-
-function FieldError({ id, message }: { id: string; message?: string }) {
-  if (!message) return null;
-  return (
-    <p id={id} className="mt-1 text-[12.5px] font-semibold text-destructive">
-      {message}
-    </p>
-  );
-}
-
-function TextField({
-  name,
-  label,
-  optional,
-  error,
-  ...props
-}: { name: Field; label: string; optional?: boolean; error?: string } & React.InputHTMLAttributes<HTMLInputElement>) {
-  return (
-    <div>
-      <Label htmlFor={name} optional={optional}>
-        {label}
-      </Label>
-      <input
-        id={name}
-        name={name}
-        aria-invalid={!!error}
-        aria-describedby={error ? `${name}-error` : undefined}
-        className={inputClass}
-        {...props}
-      />
-      <FieldError id={`${name}-error`} message={error} />
-    </div>
-  );
+/**
+ * Saca el código de retoma de lo que pegue el cliente ("rt a5weav", "A5WEAV", o el mensaje de
+ * WhatsApp completo). "" si está vacío; null si no tiene forma de código.
+ */
+function parseTradeInCode(input: string): string | null {
+  const up = input.toUpperCase();
+  if (up.trim() === "") return "";
+  const inText = up.match(/\bRT[-\s]?([A-Z0-9]{6})\b/);
+  if (inText) return `RT-${inText[1]}`;
+  const raw = up.replace(/[^A-Z0-9]/g, "");
+  return /^[A-Z0-9]{6}$/.test(raw) ? `RT-${raw}` : null;
 }
