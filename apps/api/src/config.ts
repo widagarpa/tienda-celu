@@ -31,6 +31,11 @@ export function loadConfig() {
     corsOrigins: list("API_CORS_ORIGIN", "http://localhost:3000"),
     /** IPs/CIDR de proxies confiables (ej. el servidor de Next) para leer X-Forwarded-For. */
     trustProxy: list("API_TRUST_PROXY", "127.0.0.1,::1"),
+    /**
+     * Secreto compartido con la web para firmar la IP real del cliente (x-client-ip-*).
+     * Vacío = la API usa la IP de la conexión (en producción detrás de la web, defínelo en ambas).
+     */
+    clientIpSecret: process.env.CLIENT_IP_SECRET?.trim() ?? "",
     rateLimit: {
       /** Peticiones por minuto por IP (global). */
       max: int("RATE_LIMIT_MAX", 300),
