@@ -46,18 +46,20 @@ Notas para el Chat FRONT (comportamiento de la API real, sin cambios de contrato
   La API usa `\d+`. **Arreglado también en el mock** al unir las ramas.
 - `phoneModelId` acepta también el slug del modelo (`?phoneModelId=iphone-13`).
 
-## 0.8.0 — 2026-11-22 (Chat FRONT, IP real firmada) — retrocompatible
+## 0.8.0 — 2026-11-22 (Chat BACK) — retrocompatible
 
-Para que el límite de peticiones sea por cliente y no para toda la tienda (la web llama a la API desde su servidor).
-Nuevo import solo de servidor `@tienda-celu/contracts/client-ip` (no está en el índice): `signClientIp(ip, secret)` y
-`verifyClientIp(headers, secret)`. Encabezados `x-client-ip`, `x-client-ip-ts` (segundos Unix) y `x-client-ip-sig`
-(HMAC-SHA256 hex de `v1.<ip>.<ts>`), válidos 60 s, secreto `CLIENT_IP_SECRET` (mín. 32 caracteres) igual en web y API.
-La web toma la IP de `X-Real-IP` (la pone el edge de Railway). Para el Chat BACK: usar `verifyClientIp` en el
-keyGenerator del rate limit y en los logs; si devuelve null, la IP de la conexión.
+**IP real del cliente** detrás de la web (bloqueante de producción de docs/DEPLOY-RAILWAY.md). Sin esto, en
+Railway la API ve la IP del servidor de la web para todos y el límite de checkout/login sería de toda la tienda.
 
-✅ **Implementado en la API** (Chat BACK, feat/back): `verifyClientIp` en el keyGenerator del rate limit (global,
-checkout, login), en los registros (`clientIp`) y en la sesión del panel. Sin `CLIENT_IP_SECRET` la API ignora los
-encabezados. Falta: que la web los envíe (`lib/api` y `lib/admin/api`).
+- `src/client-ip.ts`: encabezados `x-client-ip`, `x-client-ip-ts`, `x-client-ip-sig`, `signClientIp(ip, ts, secreto)`
+  (HMAC-SHA256 de `"<ip>.<ts>"`, Web Crypto) y `clientIpHeaders(ip, secreto)`. Firma válida 60 s.
+- API: usa esa IP para el rate limit (y para la sesión del panel) **solo** si la firma con `CLIENT_IP_SECRET` es
+  válida, reciente y la IP es IPv4/IPv6; si no, la de la conexión. Un encabezado falso no cambia nada.
+
+Para el Chat FRONT: en el servidor de la web (nunca en el navegador), en cada fetch a la API agregar
+`await clientIpHeaders(ipDelCliente, process.env.CLIENT_IP_SECRET)` cuando el secreto exista. En Next 16 la IP
+sale de `(await headers()).get("x-forwarded-for")?.split(",")[0].trim()` (Railway pone la del cliente primero).
+`CLIENT_IP_SECRET` es el mismo valor en la web y en la API (variable compartida en Railway).
 
 ## 0.7.0 — 2026-11-22 (Chat FRONT, regla del negocio para la retoma; antes numerada 0.6.0) — retrocompatible
 

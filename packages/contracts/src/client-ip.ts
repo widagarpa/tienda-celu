@@ -1,65 +1,42 @@
 /**
- * (0.8.0) IP real del cliente firmada por la web (solo servidor: usa node:crypto).
+ * (0.8.0) IP real del cliente detrás de la web (INFRA-03).
  *
- * La web llama a la API desde su propio servidor, así que la API vería la misma IP para todos
- * los clientes y el límite de peticiones (p. ej. 10 pedidos por minuto) sería para toda la tienda.
- * La web reenvía la IP del cliente (en Railway: encabezado `X-Real-IP` del edge) firmada con un
- * secreto compartido (`CLIENT_IP_SECRET`); la API solo la usa si la firma es válida y reciente.
+ * En producción el navegador habla con la web (Next) y la web con la API: la API solo ve la IP del
+ * servidor de la web, así que el rate limit (checkout, login…) quedaría compartido por toda la tienda.
+ * La web reenvía la IP del cliente FIRMADA con un secreto que solo conocen la web y la API
+ * (CLIENT_IP_SECRET). La API la usa solo si la firma es válida y reciente; si no, usa la IP de la
+ * conexión. Así nadie puede falsificar su IP mandando el encabezado a mano.
  *
  *   x-client-ip      IP del cliente (IPv4 o IPv6)
- *   x-client-ip-ts   segundos Unix en que la web firmó
- *   x-client-ip-sig  HMAC-SHA256 en hex de "v1.<ip>.<ts>" con CLIENT_IP_SECRET
+ *   x-client-ip-ts   segundos UNIX en que la web firmó
+ *   x-client-ip-sig  HMAC-SHA256("<ip>.<ts>", CLIENT_IP_SECRET) en hexadecimal
  *
- * Import: `@tienda-celu/contracts/client-ip` (no está en el índice para que no llegue al navegador).
+ * Uso en el servidor de la web (nunca en el navegador: el secreto no puede llegar al cliente):
+ *   const headers = await clientIpHeaders(ipDelCliente, process.env.CLIENT_IP_SECRET!);
+ *   fetch(urlDeLaApi, { headers: { ...headers, ... } });
  */
-import { createHmac, timingSafeEqual } from "node:crypto";
-import { isIP } from "node:net";
 
 export const CLIENT_IP_HEADER = "x-client-ip";
 export const CLIENT_IP_TS_HEADER = "x-client-ip-ts";
 export const CLIENT_IP_SIG_HEADER = "x-client-ip-sig";
-/** Una firma vale 60 s (tolera ±60 s de diferencia de reloj). */
+/** Una firma vale 60 s (tolera relojes un poco desfasados en ambos sentidos). */
 export const CLIENT_IP_MAX_AGE_SECONDS = 60;
-/** Secreto mínimo razonable (32 caracteres, p. ej. `openssl rand -hex 32` da 64). */
-export const CLIENT_IP_MIN_SECRET_LENGTH = 32;
 
-function sign(ip: string, ts: number, secret: string): string {
-  return createHmac("sha256", secret).update(`v1.${ip}.${ts}`).digest("hex");
+const hex = (buf: ArrayBuffer) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+
+/** Firma HMAC-SHA256 de "<ip>.<ts>". Usa Web Crypto: funciona igual en Node (API y Next). */
+export async function signClientIp(ip: string, timestamp: number, secret: string): Promise<string> {
+  const enc = new TextEncoder();
+  const key = await globalThis.crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return hex(await globalThis.crypto.subtle.sign("HMAC", key, enc.encode(`${ip}.${timestamp}`)));
 }
 
-/** Encabezados que la web agrega a cada llamada a la API. Vacío si falta la IP o el secreto. */
-export function signClientIp(ip: string | null | undefined, secret: string | null | undefined, nowMs = Date.now()): Record<string, string> {
-  const clean = ip?.trim();
-  if (!clean || !isIP(clean) || !secret || secret.length < CLIENT_IP_MIN_SECRET_LENGTH) return {};
-  const ts = Math.floor(nowMs / 1000);
+/** Los tres encabezados listos para agregar a la petición de la web a la API. */
+export async function clientIpHeaders(ip: string, secret: string, now = Date.now()): Promise<Record<string, string>> {
+  const ts = Math.floor(now / 1000);
   return {
-    [CLIENT_IP_HEADER]: clean,
+    [CLIENT_IP_HEADER]: ip,
     [CLIENT_IP_TS_HEADER]: String(ts),
-    [CLIENT_IP_SIG_HEADER]: sign(clean, ts, secret),
+    [CLIENT_IP_SIG_HEADER]: await signClientIp(ip, ts, secret),
   };
-}
-
-type HeaderBag = Record<string, string | string[] | undefined> | { get(name: string): string | null };
-
-function read(h: HeaderBag, name: string): string | undefined {
-  if (typeof (h as { get?: unknown }).get === "function") return (h as { get(n: string): string | null }).get(name) ?? undefined;
-  const v = (h as Record<string, string | string[] | undefined>)[name];
-  return Array.isArray(v) ? v[0] : v;
-}
-
-/**
- * Para la API: devuelve la IP del cliente si la firma es válida y reciente; si no, null (y la API
- * usa la IP de la conexión, como siempre). Compara en tiempo constante.
- */
-export function verifyClientIp(headers: HeaderBag, secret: string | null | undefined, nowMs = Date.now()): string | null {
-  if (!secret || secret.length < CLIENT_IP_MIN_SECRET_LENGTH) return null;
-  const ip = read(headers, CLIENT_IP_HEADER)?.trim();
-  const tsRaw = read(headers, CLIENT_IP_TS_HEADER)?.trim();
-  const sig = read(headers, CLIENT_IP_SIG_HEADER)?.trim().toLowerCase();
-  if (!ip || !tsRaw || !sig || !isIP(ip) || !/^\d{1,12}$/.test(tsRaw) || !/^[0-9a-f]{64}$/.test(sig)) return null;
-  const ts = Number(tsRaw);
-  if (Math.abs(nowMs / 1000 - ts) > CLIENT_IP_MAX_AGE_SECONDS) return null;
-  const expected = Buffer.from(sign(ip, ts, secret), "hex");
-  const given = Buffer.from(sig, "hex");
-  return given.length === expected.length && timingSafeEqual(given, expected) ? ip : null;
 }

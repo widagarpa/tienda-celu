@@ -198,15 +198,13 @@ test("(0.7.0) regla de retoma: 65 % perfecto, 30 % no se compra, más de 55 % s�
   assert.equal(isValidImei("12345"), false);
 });
 
-test("(0.8.0) IP real firmada: válida 60 s y no se puede falsificar", async () => {
-  const { signClientIp, verifyClientIp } = await import("../src/client-ip.ts");
-  const secret = "s".repeat(40);
-  const now = 1_800_000_000_000;
-  const h = signClientIp("181.50.10.20", secret, now);
-  assert.equal(verifyClientIp(h, secret, now + 30_000), "181.50.10.20");
-  assert.equal(verifyClientIp(h, secret, now + 61_000), null);
-  assert.equal(verifyClientIp({ ...h, "x-client-ip": "1.2.3.4" }, secret, now), null);
-  assert.equal(verifyClientIp(h, "o".repeat(40), now), null);
-  assert.deepEqual(signClientIp("no-es-ip", secret, now), {});
-  assert.deepEqual(signClientIp("181.50.10.20", "corto", now), {});
+test("(0.8.0) IP real del cliente: firma HMAC-SHA256 de '<ip>.<ts>' en hexadecimal", async () => {
+  const { createHmac } = await import("node:crypto");
+  const { signClientIp, clientIpHeaders, CLIENT_IP_HEADER, CLIENT_IP_SIG_HEADER, CLIENT_IP_TS_HEADER } = await import("../src/index.ts");
+  const sig = await signClientIp("181.52.10.7", 1_700_000_000, "secreto");
+  assert.equal(sig, createHmac("sha256", "secreto").update("181.52.10.7.1700000000").digest("hex"));
+  const h = await clientIpHeaders("181.52.10.7", "secreto", 1_700_000_000_000);
+  assert.deepEqual(Object.keys(h).toSorted(), [CLIENT_IP_HEADER, CLIENT_IP_SIG_HEADER, CLIENT_IP_TS_HEADER].toSorted());
+  assert.equal(h[CLIENT_IP_TS_HEADER], "1700000000");
+  assert.equal(h[CLIENT_IP_SIG_HEADER], sig);
 });

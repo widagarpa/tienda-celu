@@ -147,7 +147,7 @@ describe("rate limit en el panel (API-14)", () => {
 });
 
 describe("IP real del cliente firmada por la web (INFRA-03, contrato 0.8.0)", () => {
-  const SECRET = "secreto-compartido-web-api-de-32-o-mas-caracteres";
+  const SECRET = "secreto-compartido-web-api";
   let signed: FastifyInstance;
 
   before(async () => {
@@ -155,35 +155,40 @@ describe("IP real del cliente firmada por la web (INFRA-03, contrato 0.8.0)", ()
   });
   after(() => signed.close());
 
-  const body = () => validCheckout([{ variantId: "var_vidrio9d_ip13", quantity: 1 }]);
-  const checkoutFrom = async (web: string, headers: Record<string, string>) =>
-    (await call(signed, { method: "POST", url: "/v1/checkout", payload: body(), remoteAddress: web, headers })).status;
+  test("la firma del contrato (web) y la verificación de la API coinciden", async () => {
+    const { clientIpHeaders } = await import("@tienda-celu/contracts");
+    const { verifiedClientIp } = await import("../src/lib/client-ip.ts");
+    const h = await clientIpHeaders("181.52.10.7", SECRET);
+    assert.equal(verifiedClientIp(h, SECRET), "181.52.10.7");
+    assert.equal(verifiedClientIp(await clientIpHeaders("2800:e2:1::5", SECRET), SECRET), "2800:e2:1::5");
+    assert.equal(verifiedClientIp({ ...h, "x-client-ip": "181.52.10.8" }, SECRET), null); // IP cambiada
+    assert.equal(verifiedClientIp(h, "otro-secreto"), null);
+    assert.equal(verifiedClientIp(h, ""), null); // sin secreto configurado no se confía
+    assert.equal(verifiedClientIp(await clientIpHeaders("181.52.10.7", SECRET, Date.now() - 120_000), SECRET), null); // vieja
+    assert.equal(verifiedClientIp(await clientIpHeaders("no-es-ip", SECRET), SECRET), null);
+  });
 
   test("detrás de la misma web, cada cliente tiene su propio límite de checkout", async () => {
-    const { signClientIp } = await import("@tienda-celu/contracts/client-ip");
+    const { clientIpHeaders } = await import("@tienda-celu/contracts");
     const web = "10.20.0.5"; // todas las peticiones llegan desde el servidor de la web
-    const as = (client: string) => checkoutFrom(web, signClientIp(client, SECRET));
+    const body = validCheckout([{ variantId: "var_vidrio9d_ip13", quantity: 1 }]);
+    const as = async (client: string) =>
+      (await call(signed, { method: "POST", url: "/v1/checkout", payload: body, remoteAddress: web, headers: await clientIpHeaders(client, SECRET) })).status;
     assert.deepEqual([await as("181.1.1.1"), await as("181.1.1.1"), await as("181.1.1.1")], [201, 201, 429]);
     assert.equal(await as("181.2.2.2"), 201); // otro cliente no queda bloqueado por el primero
-    assert.equal(await as("2800:e2:1::5"), 201); // IPv6
   });
 
-  test("un encabezado falso o viejo no sirve: cuenta para la IP de la conexión", async () => {
-    const { signClientIp } = await import("@tienda-celu/contracts/client-ip");
-    const web = "10.30.0.9";
-    const forged = (n: number) => ({ "x-client-ip": "9.9.9." + n, "x-client-ip-ts": String(Math.floor(Date.now() / 1000)), "x-client-ip-sig": "0".repeat(64) });
-    const stale = signClientIp("9.9.9.100", SECRET, Date.now() - 120_000);
-    const otherSecret = signClientIp("9.9.9.101", "x".repeat(40));
-    const statuses = [await checkoutFrom(web, forged(1)), await checkoutFrom(web, stale), await checkoutFrom(web, otherSecret)];
-    assert.deepEqual(statuses, [201, 201, 429]); // las tres cuentan para 10.30.0.9
-  });
-
-  test("sin CLIENT_IP_SECRET la API ignora los encabezados (como antes)", async () => {
-    const { signClientIp } = await import("@tienda-celu/contracts/client-ip");
-    const plain = await makeApp((c) => ({ ...c, clientIpSecret: "", rateLimit: { ...c.rateLimit, allowList: [], max: 100, checkoutMax: 1 } }));
-    const send = async (client: string) =>
-      (await call(plain, { method: "POST", url: "/v1/checkout", payload: body(), remoteAddress: "10.40.0.1", headers: signClientIp(client, SECRET) })).status;
-    assert.deepEqual([await send("181.3.3.3"), await send("181.4.4.4")], [201, 429]);
-    await plain.close();
+  test("un encabezado falso no sirve: cuenta para la IP de la conexión", async () => {
+    const body = validCheckout([{ variantId: "var_vidrio9d_ip13", quantity: 1 }]);
+    const forged = (n: number) => ({
+      "x-client-ip": `9.9.9.${n}`,
+      "x-client-ip-ts": String(Math.floor(Date.now() / 1000)),
+      "x-client-ip-sig": "0".repeat(64),
+    });
+    const statuses: number[] = [];
+    for (let i = 0; i < 3; i++) {
+      statuses.push((await call(signed, { method: "POST", url: "/v1/checkout", payload: body, remoteAddress: "10.30.0.9", headers: forged(i) })).status);
+    }
+    assert.deepEqual(statuses, [201, 201, 429]); // cambiar la IP falsa en cada intento no evita el límite
   });
 });
