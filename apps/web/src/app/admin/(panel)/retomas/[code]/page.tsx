@@ -90,7 +90,14 @@ async function AdminTradeInPageView({ params }: PageProps<"/admin/retomas/[code]
           locked={r.status === "completada" || r.status === "cancelada" || r.status === "rechazada"}
         />
 
-        <TradeInUpdateForm code={r.code} status={r.status} next={r.allowedNextStatuses} estimateCop={r.estimateCop} finalOfferCop={r.finalOfferCop} />
+        <TradeInUpdateForm
+          code={r.code}
+          status={r.status}
+          next={r.allowedNextStatuses}
+          estimateCop={r.estimateCop}
+          finalOfferCop={r.finalOfferCop}
+          imeiClear={r.imeiCheck?.status === "sin_reporte"}
+        />
 
         <Card>
           <CardTitle>Lo que dijo el cliente</CardTitle>

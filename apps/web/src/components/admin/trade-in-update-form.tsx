@@ -20,12 +20,15 @@ export function TradeInUpdateForm({
   next,
   estimateCop,
   finalOfferCop,
+  imeiClear,
 }: {
   code: string;
   status: TradeInStatus;
   next: TradeInStatus[];
   estimateCop: number;
   finalOfferCop?: number;
+  /** El IMEI se revisó en IMEI Colombia y no tiene reporte (la API exige esto para completar). */
+  imeiClear: boolean;
 }) {
   const canOffer = next.includes("oferta_enviada") || status === "oferta_enviada";
   const others: TradeInStatus[] = next.filter((s) => s !== "oferta_enviada");
@@ -34,6 +37,7 @@ export function TradeInUpdateForm({
   const target = picked && others.includes(picked) ? picked : others.length === 1 ? others[0] : null;
   const offer = useAdminAction();
   const change = useAdminAction();
+  const blockedByImei = target === "completada" && !imeiClear;
 
   if (!canOffer && others.length === 0) {
     return (
@@ -128,8 +132,13 @@ export function TradeInUpdateForm({
             </Label>
             <input id="statusNote" name="statusNote" maxLength={300} className={inputClass} />
           </div>
+          {blockedByImei && (
+            <p role="alert" className="rounded-lg bg-amber-100 px-3 py-2 text-[13px] font-semibold text-amber-950 dark:bg-amber-500/15 dark:text-amber-100">
+              Para completarla, primero revisa el IMEI en IMEI Colombia y márcalo como “Sin reporte” (arriba).
+            </p>
+          )}
           <FormMessage error={change.error} done={change.done} />
-          <SubmitButton pending={change.pending} variant="secondary" className="w-full">
+          <SubmitButton pending={change.pending} disabled={blockedByImei} variant="secondary" className="w-full">
             Guardar estado
           </SubmitButton>
         </form>

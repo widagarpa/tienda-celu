@@ -1,0 +1,140 @@
+# Desplegar Tienda Celu en Railway
+
+La configuración vive en **`.railway/railway.ts`** (Infrastructure as Code de Railway: un archivo para todo el
+proyecto). Los `railway.json` por servicio están obsoletos en Railway desde 2026 y dejan de leerse el 1-dic-2026.
+
+```
+Proyecto "tienda-celu"  (región Virginia, us-east4: la más cercana a Colombia)
+├── Backend
+│   ├── postgres   Postgres administrado (con backups)
+│   └── api        apps/api · Fastify + Prisma · migraciones antes de cada despliegue · /health/db
+└── web            apps/web · Next.js · lee el catálogo de la API al compilar
+```
+
+## Costo
+
+- **Plan Hobby: USD 5/mes**, que incluye USD 5 de uso. Una tienda pequeña (base + API + web, poco tráfico) debería
+  quedar cerca de ese valor. Solo se cobra extra si el uso pasa de USD 5.
+- La cuenta nueva trae **30 días de prueba con USD 5**, sin tarjeta. Para producción hace falta Hobby: el plan
+  gratis apaga los servicios cuando no hay visitas y no incluye base de datos administrada.
+- En Railway → Usage puedes poner un **límite de gasto** para que nunca cobre más de lo que decidas.
+
+## 1. Cuenta (lo haces tú)
+
+1. Entra a <https://railway.com> → **Login** → **Continuar con GitHub** (con la cuenta dueña del repo
+   `widagarpa/tienda-celu`: así después se conecta el despliegue automático).
+2. Cuando quieras salir a producción: **Account → Plans → Hobby** y agrega la tarjeta.
+3. **Usage → Usage limits**: pon un límite (por ejemplo USD 15) y un aviso por correo.
+
+## 2. Preparar el computador (una vez)
+
+```powershell
+npm install -g @railway/cli@latest
+```
+
+```powershell
+npm install -D railway
+```
+
+```powershell
+railway login
+```
+
+- La CLI instalada es la 4.31; la configuración por archivo necesita una versión reciente.
+- `railway` (el paquete) es el SDK oficial de Railway para leer `.railway/railway.ts`.
+- `railway login` abre el navegador para que entres con tu cuenta.
+
+## 3. Crear el proyecto y aplicar la configuración
+
+Desde la carpeta del proyecto:
+
+```powershell
+railway init --name tienda-celu
+```
+
+```powershell
+railway config plan
+```
+
+```powershell
+railway config apply
+```
+
+`plan` solo muestra lo que va a crear (base de datos, `api`, `web` y sus variables) sin tocar nada. Revísalo y
+luego `apply` lo crea después de confirmar.
+
+## 4. Secretos (en el panel, nunca en el código)
+
+En Railway → servicio **api** → **Variables**:
+
+| Variable | Qué poner |
+|---|---|
+| `ADMIN_EMAIL` | Correo del administrador del panel |
+| `ADMIN_PASSWORD` | Clave fuerte (mínimo 10 caracteres). Solo se usa para crear el primer admin |
+| `STORE_WHATSAPP_NUMBER` | WhatsApp de la tienda, ej. `573001234567` (BIZ-04) |
+| `STORE_ADDRESS` | Dirección de la tienda en Pereira (BIZ-08). Vacía = no se ofrece "recoger en tienda" |
+| `STORE_HOURS` | Ej. `Lun a sáb 9:00 a. m. – 7:00 p. m.` |
+| `STORE_TRANSFER_ACCOUNTS` | Cuentas Nequi / Bre-B para transferencias |
+| `WOMPI_PUBLIC_KEY`, `WOMPI_PRIVATE_KEY`, `WOMPI_INTEGRITY_SECRET`, `WOMPI_EVENTS_SECRET` | Llaves de Wompi (BIZ-05). Primero las de prueba (`pub_test_…`) |
+| `ANTHROPIC_API_KEY` | Para el chatbot (cuando esté listo) |
+
+En el servicio **web** → **Variables**: `NEXT_PUBLIC_WHATSAPP_NUMBER` (el mismo número),
+`NEXT_PUBLIC_INSTAGRAM_URL`, `NEXT_PUBLIC_STORE_LEGAL_NAME` (nombre y cédula/NIT del responsable),
+`NEXT_PUBLIC_STORE_EMAIL` y, cuando lo tengas, `GOOGLE_SITE_VERIFICATION`.
+
+## 5. Dominios de Railway y primer despliegue
+
+```powershell
+railway domain --service api
+```
+
+```powershell
+railway domain --service web
+```
+
+Cada uno da una dirección `https://….up.railway.app`. Luego, en este orden (la web lee el catálogo de la API al
+compilar):
+
+```powershell
+railway up --service api
+```
+
+Espera a que la API quede **Active** (verde) y crea el catálogo inicial y el administrador:
+
+```powershell
+railway ssh --service api -- npm run db:seed -w apps/api
+```
+
+```powershell
+railway up --service web
+```
+
+`railway up` sube el código desde tu computador: no hace falta GitHub.
+
+## 6. Probar
+
+- `https://<api>.up.railway.app/health/db` → `{"ok":true}`
+- La tienda en `https://<web>.up.railway.app`
+- El panel en `/admin` con `ADMIN_EMAIL` / `ADMIN_PASSWORD`. Cambia la clave en **Más → Mi cuenta**.
+
+## 7. Después
+
+- **GitHub (despliegue automático):** cuando apruebes subir el código, descomenta las líneas `source: github(...)`
+  en `.railway/railway.ts` y aplica. Cada push a `main` despliega solo.
+- **Dominio propio (BIZ-01):** agrega `domains: [...]` al servicio `web` (y `api.tudominio.co` al de la API), aplica
+  y crea en tu proveedor de dominio el registro CNAME que muestra Railway. Luego cambia `NEXT_PUBLIC_SITE_URL`.
+- **Wompi:** en el panel de Wompi, URL de eventos = `https://<api>/v1/payments/wompi/events`.
+- **Backups:** Railway → postgres → **Backups**: activa copias diarias.
+- **Ambiente de pruebas:** Railway → **Environments → New → staging** (copia de producción para probar antes).
+
+## Antes de abrir la tienda al público (pendientes)
+
+1. **Límite de peticiones por IP (bloqueante, Back + Front).** La web llama a la API desde su propio servidor,
+   así que la API ve la misma IP para todos los clientes: el límite de 10 pedidos por minuto sería para toda la
+   tienda. Arreglo: la web reenvía la IP real del cliente (`X-Forwarded-For` que pone Railway) en un encabezado
+   firmado con un secreto compartido, y la API usa esa IP solo si el secreto coincide.
+2. **Comprobantes de pago (WEB-14):** cuando el Back implemente la subida, guardarlos en un **bucket privado** de
+   Railway (`bucket("comprobantes")` en el archivo), no en el disco del contenedor (se borra en cada despliegue).
+3. **Catálogo real (BIZ-02):** hoy el seed crea productos de ejemplo con fotos de relleno. Para producción conviene
+   un seed que cree solo el administrador y cargar los productos reales desde el panel.
+4. **Políticas (BIZ-03)** revisadas y variables `NEXT_PUBLIC_STORE_LEGAL_NAME` / `NEXT_PUBLIC_STORE_EMAIL`.
