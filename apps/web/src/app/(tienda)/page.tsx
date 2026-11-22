@@ -3,14 +3,45 @@ import { Search } from "lucide-react";
 import { HomeCatalog } from "@/components/home/home-catalog";
 import { Hero } from "@/components/home/hero";
 import { TrustStrip } from "@/components/home/trust-strip";
-import { listCatalogForHome, listPhoneModels } from "@/lib/api";
+import type { Metadata } from "next";
+import type { StoreInfo } from "@tienda-celu/contracts";
+import { getStoreInfo, listCatalogForHome, listPhoneModels } from "@/lib/api";
 import { toCard } from "@/lib/product-helpers";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, absoluteUrl, jsonLd, socialProfiles } from "@/lib/site";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+
+/** Tienda física en Pereira para Google (búsquedas "celulares cerca de mí", BIZ-06). */
+function storeJsonLd(store: StoreInfo) {
+  const hasAddress = store.address.trim() !== "" && !/ejemplo/i.test(store.address);
+  return {
+    "@context": "https://schema.org",
+    "@type": "MobilePhoneStore",
+    name: SITE_NAME,
+    description: SITE_DESCRIPTION,
+    url: SITE_URL,
+    logo: absoluteUrl("/icon.svg"),
+    image: absoluteUrl("/opengraph-image"),
+    telephone: store.whatsappNumber ? `+${store.whatsappNumber}` : undefined,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: hasAddress ? store.address : undefined,
+      addressLocality: store.city,
+      addressRegion: store.department,
+      addressCountry: "CO",
+    },
+    areaServed: { "@type": "Country", name: "Colombia" },
+    currenciesAccepted: "COP",
+    sameAs: socialProfiles.length ? socialProfiles : undefined,
+  };
+}
 
 export default async function Home() {
-  const [catalog, models] = await Promise.all([listCatalogForHome(), listPhoneModels()]);
+  const [catalog, models, store] = await Promise.all([listCatalogForHome(), listPhoneModels(), getStoreInfo()]);
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 px-4 pt-4 sm:pt-6">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(storeJsonLd(store))} />
       <Link
         href="/buscar"
         className="flex h-12 items-center gap-2.5 rounded-lg border bg-card px-4 text-[14px] text-muted-foreground transition-colors hover:border-primary/40"

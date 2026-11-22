@@ -34,7 +34,7 @@
 | WEB-13 | Panel admin (UI): productos / stock / pedidos | MVP | P1 | Listo | Front | ADMIN-02/03/04 |
 | WEB-14 | Subir comprobante de pago (Nequi / Bre-B) | V1 | P1 | Por hacer | Front | STORE-16 |
 | WEB-15 | Favoritos | V1 | P2 | Por hacer | Front | STORE-10 |
-| WEB-16 | SEO: metadatos / Open Graph / JSON-LD Product | V1 | P1 | Por hacer | Front | MKT-03 |
+| WEB-16 | SEO: metadatos / Open Graph / JSON-LD Product | V1 | P1 | Listo | Front | MKT-03 |
 | WEB-17 | Comparador de celulares | V2 | P2 | Por hacer | Front | Nuevo |
 | WEB-18 | Reseñas de producto | V2 | P2 | Por hacer | Front | STORE-09 |
 | WEB-19 | Filtro "Android / iPhone" en catálogo y selector | V1 | P1 | Listo | Front | Nuevo |
@@ -54,6 +54,7 @@ Notas del FRONT:
 - **WEB-09:** `/checkout` en 1 página (datos, envío, pago) con la validación del contrato, datos recordados, confirmación con código TC-XXXXXX, instrucciones de pago y aviso por WhatsApp. Activos: contraentrega y transferencia; tarjeta/PSE con la pasarela (API-11 / BIZ-05). En modo mock los pedidos viven en memoria.
 - **WEB-12:** `/pedido` (escribir código, acepta "tc 9m4hhw") y `/pedido/[código]` con línea de tiempo (recibido → pago → en camino → entregado, o cancelado), hora de Bogotá, productos y total, sin datos personales. Enlazado desde la confirmación y el footer. "Pedir por WhatsApp" arma el pedido completo con totales. Falta el número real de la tienda (BIZ-04).
 - **WEB-13:** `/admin` hecho para el celular (barra inferior: Inicio, Pedidos, Productos, Retomas, Más). Sesión en cookie httpOnly (el token nunca llega al JavaScript del navegador). Inicio con lo urgente (pagos por revisar, por despachar, retomas nuevas, pocas unidades). Pedidos: buscar, filtrar, detalle y cambio de estado con nota. Productos: crear con variantes, editar datos, precios, oferta, condición, IMEI, fotos por link y celulares compatibles; ajustar stock con motivo y ver movimientos. Inventario con alerta de pocas unidades. Retomas: solicitudes, oferta final, estados y tabla de precios. Equipo (solo admin): crear, rol, restablecer clave, quitar acceso, desbloquear. Mi cuenta: cambiar clave. El rol "staff" solo ve y ajusta stock (no edita productos ni precios). Necesita la API real (`NEXT_PUBLIC_USE_MOCKS=false`). Fotos: subir archivos llega con Cloudinary (API-08).
+- **WEB-16:** título y descripción por página (producto con precio "desde" y garantía), URL canónica, vista previa al compartir (imagen de la tienda y una por producto con nombre, precio y condición), `/sitemap.xml` (páginas, categorías y productos), `/robots.txt` (fuera: panel, carrito, checkout, estados de pedido y retoma), datos estructurados Product (precio COP, disponibilidad, nuevo/reacondicionado) y MobilePhoneStore (Pereira). Redes en el footer. Variables: `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_INSTAGRAM_URL` (+ Facebook/TikTok), `GOOGLE_SITE_VERIFICATION`. Falta el dominio real (BIZ-01) para dar de alta en Search Console.
 
 ## BACK
 

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
+import { GOOGLE_SITE_VERIFICATION, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -8,13 +9,17 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "Tienda Celu — Celulares, forros y accesorios",
+    default: "Tienda Celu — Celulares, forros y accesorios en Pereira",
     template: "%s · Tienda Celu",
   },
-  description:
-    "Celulares nuevos y reacondicionados con garantía, forros, vidrio templado, cargadores y controles para Play. Compra en línea o por WhatsApp.",
-  applicationName: "Tienda Celu",
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  // Vista previa al compartir el link (WhatsApp, Instagram, Facebook). La imagen sale de opengraph-image.
+  openGraph: { type: "website", locale: "es_CO", siteName: SITE_NAME, description: SITE_DESCRIPTION },
+  twitter: { card: "summary_large_image" },
+  verification: GOOGLE_SITE_VERIFICATION ? { google: GOOGLE_SITE_VERIFICATION } : undefined,
   appleWebApp: { capable: true, title: "Tienda Celu", statusBarStyle: "default" },
   formatDetection: { telephone: false },
 };
