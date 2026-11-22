@@ -57,9 +57,15 @@ Railway la API ve la IP del servidor de la web para todos y el límite de checko
   válida, reciente y la IP es IPv4/IPv6; si no, la de la conexión. Un encabezado falso no cambia nada.
 
 Para el Chat FRONT: en el servidor de la web (nunca en el navegador), en cada fetch a la API agregar
-`await clientIpHeaders(ipDelCliente, process.env.CLIENT_IP_SECRET)` cuando el secreto exista. En Next 16 la IP
-sale de `(await headers()).get("x-forwarded-for")?.split(",")[0].trim()` (Railway pone la del cliente primero).
+`await clientIpHeaders(ipDelCliente, process.env.CLIENT_IP_SECRET)` cuando el secreto exista. La IP sale de
+**`X-Real-IP`** (la pone el edge de Railway) y, si falta, del **último** valor de `X-Forwarded-For`. Nunca del
+primero: ese lo puede inventar el propio cliente.
 `CLIENT_IP_SECRET` es el mismo valor en la web y en la API (variable compartida en Railway).
+
+✅ **Web lista** (Chat FRONT, 4fa5040): envía la IP firmada en todas las llamadas sin caché (cotización, checkout,
+comprobante, rastreo, retoma y panel); Railway con `CLIENT_IP_SECRET` compartido y volumen en `/data`
+(`UPLOADS_DIR=/data/uploads`). En local, la lista blanca por defecto (127.0.0.1) deja exento al propio
+computador; para probar el límite usa `RATE_LIMIT_ALLOWLIST=192.0.2.1`.
 
 ## 0.7.0 — 2026-11-22 (Chat FRONT, regla del negocio para la retoma; antes numerada 0.6.0) — retrocompatible
 
