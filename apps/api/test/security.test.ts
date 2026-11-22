@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { ApiError } from "@tienda-celu/contracts";
 import type { FastifyInstance } from "fastify";
-import { call, closeAll, makeApp, resetDb, validCheckout } from "./helpers.ts";
+import { STAFF, auth, call, closeAll, loginAs, makeApp, resetDb, validCheckout } from "./helpers.ts";
 
 let app: FastifyInstance;
 let limited: FastifyInstance;
@@ -114,5 +114,34 @@ describe("OpenAPI en /docs", () => {
     const checkout = res.body.paths["/v1/checkout"].post;
     assert.ok(checkout.requestBody.content["application/json"].schema.properties.customer);
     assert.equal((await call(app, "/docs")).status, 200);
+  });
+});
+
+describe("rate limit en el panel (API-14)", () => {
+  test("las peticiones rechazadas por sesión (401) o rol (403) también cuentan para el límite", async () => {
+    const ip = "10.0.0.77";
+    const statuses: number[] = [];
+    for (let i = 0; i < 6; i++) {
+      const res = await call(limited, {
+        url: "/v1/admin/orders",
+        headers: { authorization: "Bearer token-falso-token-falso-token-falso" },
+        remoteAddress: ip,
+      });
+      statuses.push(res.status);
+    }
+    assert.deepEqual(statuses, [401, 401, 401, 401, 401, 429]);
+
+    const staffToken = await loginAs(limited, STAFF);
+    const other = "10.0.0.78";
+    const forbidden: number[] = [];
+    for (let i = 0; i < 6; i++) {
+      forbidden.push((await call(limited, { url: "/v1/admin/users", headers: auth(staffToken), remoteAddress: other })).status);
+    }
+    assert.deepEqual(forbidden, [403, 403, 403, 403, 403, 429]);
+  });
+
+  test("sin sesión sigue respondiendo 401 antes de validar el cuerpo", async () => {
+    const res = await call(app, { method: "POST", url: "/v1/admin/users", payload: { email: "malo" } });
+    assert.equal(res.status, 401);
   });
 });

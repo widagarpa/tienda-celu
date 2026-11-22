@@ -53,7 +53,7 @@ export const adminRoutes: FastifyPluginAsyncZod = async (app) => {
   );
   app.post(
     e.logout.path,
-    { schema: { tags, security, summary: "Cerrar sesión", response: { 200: e.logout.response, ...errors } }, onRequest: anyStaff },
+    { schema: { tags, security, summary: "Cerrar sesión", response: { 200: e.logout.response, ...errors } }, preValidation: anyStaff },
     async (req) => {
       await logout(db, req.staff!.sessionId);
       return { ok: true as const };
@@ -61,7 +61,7 @@ export const adminRoutes: FastifyPluginAsyncZod = async (app) => {
   );
   app.get(
     e.me.path,
-    { schema: { tags, security, summary: "Usuario de la sesión", response: { 200: e.me.response, ...errors } }, onRequest: anyStaff },
+    { schema: { tags, security, summary: "Usuario de la sesión", response: { 200: e.me.response, ...errors } }, preValidation: anyStaff },
     async (req) => {
       const { sessionId: _sessionId, ...user } = req.staff!;
       return user;
@@ -73,20 +73,20 @@ export const adminRoutes: FastifyPluginAsyncZod = async (app) => {
     e.listProducts.path,
     {
       schema: { tags, security, summary: "Listar productos (incluye inactivos)", querystring: e.listProducts.query, response: { 200: e.listProducts.response, ...errors } },
-      onRequest: anyStaff,
+      preValidation: anyStaff,
     },
     async (req) => listAdminProducts(db, req.query),
   );
   app.get(
     e.getProduct.path,
-    { schema: { tags, security, summary: "Detalle admin de un producto", params: IdParams, response: { 200: e.getProduct.response, ...errors } }, onRequest: anyStaff },
+    { schema: { tags, security, summary: "Detalle admin de un producto", params: IdParams, response: { 200: e.getProduct.response, ...errors } }, preValidation: anyStaff },
     async (req) => getAdminProduct(db, req.params.id),
   );
   app.post(
     e.createProduct.path,
     {
       schema: { tags, security, summary: "Crear producto con variantes (solo admin)", body: e.createProduct.body, response: { 201: e.createProduct.response, ...errors } },
-      onRequest: adminOnly,
+      preValidation: adminOnly,
     },
     async (req, reply) => reply.status(201).send(await createProduct(db, req.body, userId(req))),
   );
@@ -94,13 +94,13 @@ export const adminRoutes: FastifyPluginAsyncZod = async (app) => {
     e.updateProduct.path,
     {
       schema: { tags, security, summary: "Editar producto, fotos y compatibilidad (solo admin)", params: IdParams, body: e.updateProduct.body, response: { 200: e.updateProduct.response, ...errors } },
-      onRequest: adminOnly,
+      preValidation: adminOnly,
     },
     async (req) => updateProduct(db, req.params.id, req.body),
   );
   app.delete(
     e.deleteProduct.path,
-    { schema: { tags, security, summary: "Desactivar producto (solo admin)", params: IdParams, response: { 200: e.deleteProduct.response, ...errors } }, onRequest: adminOnly },
+    { schema: { tags, security, summary: "Desactivar producto (solo admin)", params: IdParams, response: { 200: e.deleteProduct.response, ...errors } }, preValidation: adminOnly },
     async (req) => {
       await deactivateProduct(db, req.params.id);
       return { ok: true as const };
@@ -112,7 +112,7 @@ export const adminRoutes: FastifyPluginAsyncZod = async (app) => {
     e.createVariant.path,
     {
       schema: { tags, security, summary: "Agregar variante (solo admin)", params: IdParams, body: e.createVariant.body, response: { 201: e.createVariant.response, ...errors } },
-      onRequest: adminOnly,
+      preValidation: adminOnly,
     },
     async (req, reply) => reply.status(201).send(await createVariant(db, req.params.id, req.body, userId(req))),
   );
@@ -120,33 +120,33 @@ export const adminRoutes: FastifyPluginAsyncZod = async (app) => {
     e.updateVariant.path,
     {
       schema: { tags, security, summary: "Editar variante: precio, condición, IMEI… (solo admin)", params: IdParams, body: e.updateVariant.body, response: { 200: e.updateVariant.response, ...errors } },
-      onRequest: adminOnly,
+      preValidation: adminOnly,
     },
     async (req) => updateVariant(db, req.params.id, req.body, userId(req)),
   );
   app.delete(
     e.deleteVariant.path,
-    { schema: { tags, security, summary: "Desactivar variante (solo admin)", params: IdParams, response: { 200: e.deleteVariant.response, ...errors } }, onRequest: adminOnly },
+    { schema: { tags, security, summary: "Desactivar variante (solo admin)", params: IdParams, response: { 200: e.deleteVariant.response, ...errors } }, preValidation: adminOnly },
     async (req) => deactivateVariant(db, req.params.id),
   );
   app.post(
     e.adjustStock.path,
     {
       schema: { tags, security, summary: "Ajustar stock (ingreso o conteo)", params: IdParams, body: e.adjustStock.body, response: { 200: e.adjustStock.response, ...errors } },
-      onRequest: anyStaff,
+      preValidation: anyStaff,
     },
     async (req) => adjustStock(db, req.params.id, req.body, userId(req)),
   );
   app.get(
     e.listMovements.path,
-    { schema: { tags, security, summary: "Bitácora de inventario de una variante", params: IdParams, response: { 200: e.listMovements.response, ...errors } }, onRequest: anyStaff },
+    { schema: { tags, security, summary: "Bitácora de inventario de una variante", params: IdParams, response: { 200: e.listMovements.response, ...errors } }, preValidation: anyStaff },
     async (req) => ({ items: await listMovements(db, req.params.id) }),
   );
   app.get(
     e.inventory.path,
     {
       schema: { tags, security, summary: "Inventario con alerta de stock bajo", querystring: e.inventory.query, response: { 200: e.inventory.response, ...errors } },
-      onRequest: anyStaff,
+      preValidation: anyStaff,
     },
     async (req) => inventory(db, req.query),
   );
@@ -156,20 +156,20 @@ export const adminRoutes: FastifyPluginAsyncZod = async (app) => {
     e.listOrders.path,
     {
       schema: { tags, security, summary: "Listar pedidos", querystring: e.listOrders.query, response: { 200: e.listOrders.response, ...errors } },
-      onRequest: anyStaff,
+      preValidation: anyStaff,
     },
     async (req) => listOrders(db, req.query),
   );
   app.get(
     e.getOrder.path,
-    { schema: { tags, security, summary: "Detalle de un pedido", params: CodeParams, response: { 200: e.getOrder.response, ...errors } }, onRequest: anyStaff },
+    { schema: { tags, security, summary: "Detalle de un pedido", params: CodeParams, response: { 200: e.getOrder.response, ...errors } }, preValidation: anyStaff },
     async (req) => getOrder(db, req.params.code),
   );
   app.patch(
     e.updateOrderStatus.path,
     {
       schema: { tags, security, summary: "Cambiar el estado de un pedido", params: CodeParams, body: e.updateOrderStatus.body, response: { 200: e.updateOrderStatus.response, ...errors } },
-      onRequest: anyStaff,
+      preValidation: anyStaff,
     },
     async (req) => updateOrderStatus(db, req.params.code, req.body, userId(req)),
   );
@@ -179,7 +179,7 @@ export const adminRoutes: FastifyPluginAsyncZod = async (app) => {
     e.createPhoneModel.path,
     {
       schema: { tags, security, summary: "Crear modelo de celular (solo admin)", body: e.createPhoneModel.body, response: { 201: e.createPhoneModel.response, ...errors } },
-      onRequest: adminOnly,
+      preValidation: adminOnly,
     },
     async (req, reply) => reply.status(201).send(await createPhoneModel(db, req.body)),
   );
@@ -187,7 +187,7 @@ export const adminRoutes: FastifyPluginAsyncZod = async (app) => {
     e.updatePhoneModel.path,
     {
       schema: { tags, security, summary: "Editar modelo de celular (solo admin)", params: IdParams, body: e.updatePhoneModel.body, response: { 200: e.updatePhoneModel.response, ...errors } },
-      onRequest: adminOnly,
+      preValidation: adminOnly,
     },
     async (req) => updatePhoneModel(db, req.params.id, req.body),
   );
@@ -195,14 +195,14 @@ export const adminRoutes: FastifyPluginAsyncZod = async (app) => {
   // --- Empleados (0.4.0) ---------------------------------------------------------
   app.get(
     e.listStaff.path,
-    { schema: { tags, security, summary: "Listar empleados (solo admin)", response: { 200: e.listStaff.response, ...errors } }, onRequest: adminOnly },
+    { schema: { tags, security, summary: "Listar empleados (solo admin)", response: { 200: e.listStaff.response, ...errors } }, preValidation: adminOnly },
     async () => ({ items: await listStaff(db) }),
   );
   app.post(
     e.createStaff.path,
     {
       schema: { tags, security, summary: "Crear empleado (solo admin)", body: e.createStaff.body, response: { 201: e.createStaff.response, ...errors } },
-      onRequest: adminOnly,
+      preValidation: adminOnly,
     },
     async (req, reply) => reply.status(201).send(await createStaff(db, req.body)),
   );
@@ -217,7 +217,7 @@ export const adminRoutes: FastifyPluginAsyncZod = async (app) => {
         body: e.updateStaff.body,
         response: { 200: e.updateStaff.response, ...errors },
       },
-      onRequest: adminOnly,
+      preValidation: adminOnly,
     },
     async (req) => updateStaff(db, req.params.id, req.body),
   );
@@ -225,11 +225,11 @@ export const adminRoutes: FastifyPluginAsyncZod = async (app) => {
     e.changePassword.path,
     {
       schema: { tags, security, summary: "Cambiar mi clave", body: e.changePassword.body, response: { 200: e.changePassword.response, ...errors } },
-      onRequest: anyStaff,
+      preValidation: anyStaff,
       config: { rateLimit: { max: app.config.rateLimit.loginMax, timeWindow: "1 minute" } },
     },
     async (req) => {
-      await changeOwnPassword(db, req.staff!.id, req.staff!.sessionId, req.body);
+      await changeOwnPassword(db, app.config, req.staff!.id, req.staff!.sessionId, req.body);
       return { ok: true as const };
     },
   );

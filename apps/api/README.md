@@ -55,7 +55,9 @@ inventario con alerta de stock bajo, pedidos (listar, detalle, cambiar estado). 
 (todo) y `staff` (ve todo, ajusta stock y cambia estados; no edita productos ni precios).
 El admin gestiona el equipo en `/v1/admin/users` (crear, rol, desactivar, desbloquear, restablecer
 clave; siempre queda al menos un admin activo) y cada usuario cambia su clave en
-`POST /v1/admin/auth/password`. Las rutas admin verifican la sesión antes de validar el cuerpo.
+`POST /v1/admin/auth/password` (una clave actual equivocada cuenta como intento fallido: 5 en 15 min
+bloquean la cuenta y cierran sus sesiones). Las rutas admin verifican la sesión en `preValidation`:
+después del rate limit (los 401/403 también cuentan) y antes de validar el cuerpo.
 
 Retoma y tienda (contrato `tradeInEndpoints`, 0.3.0): `GET /v1/store`, `GET /v1/trade-in/models`,
 `POST /v1/trade-in/quote`, `POST /v1/trade-in/requests`, `GET /v1/trade-in/requests/:code`,
