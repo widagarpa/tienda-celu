@@ -3,7 +3,8 @@
 Tienda online **mobile-first** (Colombia, COP) de celulares nuevos y reacondicionados, forros,
 vidrios templados, cargadores y accesorios gaming. Negocio familiar. Nombre: **"Tienda Celu"** (elegido el 2026-11-21; antes "Tienda Cel").
 Carpeta local: `C:\Users\widag\Proyectos\tienda-celu`. Repo privado: https://github.com/widagarpa/tienda-celu.
-El código de pedido sigue siendo `TC-XXXXXX`.
+El código de pedido sigue siendo `TC-XXXXXX`. La tienda está en **Pereira (Risaralda)**: domicilios locales
+(posible aliado: Pacarito, BIZ-10) y envíos nacionales al resto del país.
 Proyecto **independiente de x(MAX)**: se puede LEER `C:\Users\widag\Claude\xmax-*` como referencia,
 nunca importar su código ni modificar esos repos.
 
