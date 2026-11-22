@@ -1,12 +1,23 @@
 import type { Metadata } from "next";
 import { CheckoutFlow } from "@/components/checkout/checkout-flow";
+import { getStoreInfo } from "@/lib/api";
 
 export const metadata: Metadata = { title: "Finalizar compra", robots: { index: false } };
 
-export default function CheckoutPage() {
+export default async function CheckoutPage() {
+  const store = await getStoreInfo();
   return (
     <div className="mx-auto w-full max-w-5xl px-4 pt-4 sm:pt-6">
-      <CheckoutFlow />
+      <CheckoutFlow
+        store={{
+          pickupEnabled: store.pickupEnabled,
+          tradeInEnabled: store.tradeInEnabled,
+          address: store.address,
+          city: store.city,
+          department: store.department,
+          hours: store.hours,
+        }}
+      />
     </div>
   );
 }

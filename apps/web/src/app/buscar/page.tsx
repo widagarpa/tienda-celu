@@ -44,6 +44,7 @@ async function SearchResults({ state }: { state: SearchState }) {
     category: state.categoria,
     brand: state.marca,
     condition: state.condicion,
+    os: state.sistema,
     quality: state.calidad,
     phoneModelId: model?.id,
     minPriceCop: state.min,
@@ -109,7 +110,15 @@ async function SearchResults({ state }: { state: SearchState }) {
           )}
 
           <h1 id="resultados" className="mt-4 mb-3 text-base font-bold sm:text-lg">
-            {state.q ? <>Resultados para “{state.q}”</> : model ? <>Para tu {model.name}</> : "Todos los productos"}
+            {state.q ? (
+              <>Resultados para “{state.q}”</>
+            ) : model ? (
+              <>Para tu {model.name}</>
+            ) : state.sistema ? (
+              state.sistema === "ios" ? "Para iPhone" : "Para Android"
+            ) : (
+              "Todos los productos"
+            )}
             <span className="ml-2 text-sm font-semibold text-muted-foreground">
               {result.total} {result.total === 1 ? "producto" : "productos"}
             </span>
@@ -179,6 +188,7 @@ function EmptyState({ state }: { state: SearchState }) {
 /** Chips de filtros activos, cada uno con el cambio que lo quita. */
 function activeFilters(s: SearchState, modelName?: string): { label: string; remove: Partial<SearchState> }[] {
   const out: { label: string; remove: Partial<SearchState> }[] = [];
+  if (s.sistema) out.push({ label: s.sistema === "ios" ? "iPhone" : "Android", remove: { sistema: undefined } });
   if (s.modelo) out.push({ label: modelName ?? s.modelo, remove: { modelo: undefined } });
   if (s.categoria) out.push({ label: categoryMeta[s.categoria].label, remove: { categoria: undefined } });
   if (s.condicion) out.push({ label: s.condicion === "nuevo" ? "Nuevo" : "Reacondicionado", remove: { condicion: undefined } });

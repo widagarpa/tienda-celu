@@ -25,13 +25,25 @@ import { toSummary } from "@/lib/product-helpers";
 import { whatsappLink } from "@/lib/whatsapp";
 import type { CheckoutResult } from "./types";
 import { shippingFor } from "./shipping";
+import { mockMarkTradeInUsed, mockStore, mockUsableTradeIn } from "./mock-tradein";
 
 /**
  * Implementación en memoria del contrato, sobre los fixtures.
  * Imita lo que hará apps/api para que el front pueda avanzar sin back.
  */
-const models = rawModels.map((m) => PhoneModel.parse(m));
+// Los fixtures no traen `os` (0.3.0): se deduce de la marca, como hace la API.
+const models = rawModels.map((m) =>
+  PhoneModel.parse({ ...m, os: m.brand.toLowerCase() === "apple" ? "ios" : "android" }),
+);
 const products = rawProducts.map((p) => Product.parse(p));
+
+/** ¿El producto sirve para ese sistema? Celulares de ese sistema + accesorios de algún modelo de ese sistema + universales. */
+function matchesOs(p: Product, os: "ios" | "android"): boolean {
+  const osModelIds = models.filter((m) => m.os === os).map((m) => m.id);
+  if (p.category === "celulares") return !!p.phoneModelId && osModelIds.includes(p.phoneModelId);
+  if (p.compatibleModelIds.length === 0) return isCompatible(p, osModelIds[0] ?? "");
+  return p.compatibleModelIds.some((id) => osModelIds.includes(id));
+}
 
 export async function listPhoneModels(): Promise<PhoneModelListResponse> {
   return { items: models };
@@ -99,6 +111,7 @@ export async function listProducts(query: ProductListQuery = {}): Promise<Produc
     if (q.quality && p.quality !== q.quality) return false;
     if (q.condition && !p.variants.some((v) => v.condition.type === q.condition)) return false;
     if (q.phoneModelId && !isCompatible(p, q.phoneModelId)) return false;
+    if (q.os && !matchesOs(p, q.os)) return false;
     if (q.inStockOnly && !p.variants.some((v) => v.stock > 0)) return false;
     const min = Math.min(...p.variants.map((v) => v.priceCop));
     if (q.minPriceCop !== undefined && min < q.minPriceCop) return false;
@@ -155,7 +168,21 @@ function newOrderCode(): string {
 
 export async function checkout(input: CheckoutRequest): Promise<CheckoutResult> {
   const req = CheckoutRequestSchema.parse(input);
-  const quote = await quoteCart({ items: req.items });
+  const pickup = req.fulfillmentMethod === "recoger_en_tienda";
+  if (pickup && !mockStore.pickupEnabled) {
+    return { ok: false, error: { code: "VALIDATION_ERROR", message: "Recoger en tienda aún no está disponible. Elige envío a domicilio." } };
+  }
+  if (req.tradeInCode) {
+    const t = mockUsableTradeIn(req.tradeInCode);
+    if (!t.ok) return { ok: false, error: { code: "VALIDATION_ERROR", message: t.error } };
+    if (t.whatsapp !== req.customer.whatsapp) {
+      return {
+        ok: false,
+        error: { code: "VALIDATION_ERROR", message: "La retoma está a nombre de otro WhatsApp. Usa el mismo número con el que la solicitaste." },
+      };
+    }
+  }
+  const quote = await quoteCart({ items: req.items, fulfillmentMethod: req.fulfillmentMethod, tradeInCode: req.tradeInCode });
 
   if (quote.lines.length !== req.items.length) {
     return { ok: false, error: { code: "NOT_FOUND", message: "Un producto de tu carrito ya no existe. Revisa el carrito." } };
@@ -192,13 +219,19 @@ export async function checkout(input: CheckoutRequest): Promise<CheckoutResult> 
     discountCop: quote.discountCop,
     totalCop: quote.totalCop,
     paymentMethod: req.paymentMethod,
+    fulfillmentMethod: pickup ? "recoger_en_tienda" : "domicilio",
+    tradeInCode: req.tradeInCode,
     customer: req.customer,
-    shipping: req.shipping,
+    // Con recoger en tienda se guarda la dirección de la tienda (igual que la API).
+    shipping: pickup
+      ? { department: mockStore.department, city: mockStore.city, address: mockStore.address }
+      : req.shipping,
     utm: req.utm,
     statusHistory: [{ status: "pendiente", at: now, note: "Pedido creado en la tienda en línea" }],
     createdAt: now,
   });
   orders.set(order.code, order);
+  if (req.tradeInCode) mockMarkTradeInUsed(req.tradeInCode, order.code);
 
   const total = formatCop(order.totalCop);
   const payment: CheckoutResponse["payment"] =
@@ -223,7 +256,8 @@ export async function checkout(input: CheckoutRequest): Promise<CheckoutResult> 
       ...lines,
       "",
       `*Total: ${total}* · Pago: ${paymentLabel[req.paymentMethod]}`,
-      `Envío a: ${req.shipping.city}, ${req.shipping.department}`,
+      pickup ? "Lo recojo en la tienda" : `Envío a: ${req.shipping.city}, ${req.shipping.department}`,
+      ...(req.tradeInCode ? [`Retoma aplicada: ${req.tradeInCode} (−${formatCop(order.discountCop)})`] : []),
       `A nombre de: ${req.customer.name}`,
     ].join("\n"),
   );
@@ -241,6 +275,7 @@ export async function trackOrder(code: string): Promise<OrderTracking | null> {
     items: o.items.map(({ productName, variantLabel, quantity }) => ({ productName, variantLabel, quantity })),
     totalCop: o.totalCop,
     city: o.shipping.city,
+    fulfillmentMethod: o.fulfillmentMethod,
     createdAt: o.createdAt,
   };
 }
@@ -273,6 +308,15 @@ export async function quoteCart(req: CartQuoteRequest): Promise<CartQuote> {
 
   const subtotalCop = lines.reduce((s, l) => s + l.lineTotalCop, 0);
   if (req.couponCode) warnings.push("Los cupones llegan pronto.");
-  const shippingCop = lines.length ? shippingFor(subtotalCop) : 0;
-  return { lines, subtotalCop, shippingCop, discountCop: 0, totalCop: subtotalCop + shippingCop, warnings };
+  // 0.3.0: recoger en tienda → envío $0
+  const pickup = req.fulfillmentMethod === "recoger_en_tienda" && mockStore.pickupEnabled;
+  const shippingCop = pickup || !lines.length ? 0 : shippingFor(subtotalCop);
+  // 0.3.0: retoma aceptada → descuento (la validación del WhatsApp se hace en el checkout)
+  let discountCop = 0;
+  if (req.tradeInCode) {
+    const t = mockUsableTradeIn(req.tradeInCode);
+    if (t.ok) discountCop = Math.min(t.value, subtotalCop);
+    else warnings.push(t.error);
+  }
+  return { lines, subtotalCop, shippingCop, discountCop, totalCop: subtotalCop + shippingCop - discountCop, warnings };
 }

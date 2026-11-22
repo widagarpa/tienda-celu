@@ -11,13 +11,23 @@ import {
   ProductListResponse,
   buildPath,
   endpoints,
+  StoreInfo,
+  TradeInCreateResponse,
+  TradeInModelListResponse,
+  TradeInQuote,
+  TradeInRequestView,
+  tradeInEndpoints,
   type CartQuoteRequest,
   type CheckoutRequest,
   type ProductListQuery,
+  type TradeInCreateRequest,
+  type TradeInDecisionRequest,
+  type TradeInQuoteRequest,
 } from "@tienda-celu/contracts";
 import type { z } from "zod";
 import * as mock from "./mock";
-import type { CheckoutResult } from "./types";
+import * as mockTradeIn from "./mock-tradein";
+import type { CheckoutResult, Result } from "./types";
 
 /**
  * Capa de datos del front. Todas las páginas leen de aquí, nunca de los fixtures directo.
@@ -142,4 +152,62 @@ export async function checkout(req: CheckoutRequest): Promise<CheckoutResult> {
 export async function trackOrder(code: string): Promise<OrderTracking | null> {
   if (USE_MOCKS) return mock.trackOrder(code);
   return requestOrNull(OrderTracking, buildPath(endpoints.trackOrder.path, { code }));
+}
+
+// ---------------------------------------------------------------------------
+// Tienda y retoma (0.3.0)
+// ---------------------------------------------------------------------------
+
+/** POST que devuelve los errores esperados de la API (ApiError) como resultado, no como excepción. */
+async function post<T extends z.ZodType>(schema: T, path: string, body: unknown): Promise<Result<z.output<T>>> {
+  const res = await fetch(new URL(path, API_URL), {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const json: unknown = await res.json().catch(() => null);
+  if (res.ok) return { ok: true, data: schema.parse(json) };
+  const parsed = ApiError.safeParse(json);
+  return {
+    ok: false,
+    error: parsed.success ? parsed.data.error : { code: "INTERNAL_ERROR", message: "Algo falló. Inténtalo de nuevo." },
+  };
+}
+
+/** Dirección, horario y si se puede recoger en tienda / hacer retoma. */
+export async function getStoreInfo(): Promise<StoreInfo> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("tienda");
+  if (USE_MOCKS) return mockTradeIn.mockStore;
+  return request(StoreInfo, tradeInEndpoints.store.path);
+}
+
+export async function listTradeInModels(): Promise<z.output<typeof TradeInModelListResponse>> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("retoma");
+  if (USE_MOCKS) return mockTradeIn.mockTradeInModels();
+  return request(TradeInModelListResponse, tradeInEndpoints.listModels.path);
+}
+
+export async function quoteTradeIn(req: TradeInQuoteRequest): Promise<Result<TradeInQuote>> {
+  if (USE_MOCKS) return mockTradeIn.mockTradeInQuote(req);
+  return post(TradeInQuote, tradeInEndpoints.quote.path, req);
+}
+
+export async function createTradeIn(req: TradeInCreateRequest): Promise<Result<TradeInCreateResponse>> {
+  if (USE_MOCKS) return mockTradeIn.mockCreateTradeIn(req);
+  return post(TradeInCreateResponse, tradeInEndpoints.createRequest.path, req);
+}
+
+/** Sin caché: el estado cambia cuando la tienda revisa el equipo. */
+export async function getTradeIn(code: string): Promise<TradeInRequestView | null> {
+  if (USE_MOCKS) return mockTradeIn.mockGetTradeIn(code);
+  return requestOrNull(TradeInRequestView, buildPath(tradeInEndpoints.getRequest.path, { code }));
+}
+
+export async function decideTradeIn(code: string, req: TradeInDecisionRequest): Promise<Result<TradeInRequestView>> {
+  if (USE_MOCKS) return mockTradeIn.mockDecideTradeIn(code, req);
+  return post(TradeInRequestView, buildPath(tradeInEndpoints.decide.path, { code }), req);
 }

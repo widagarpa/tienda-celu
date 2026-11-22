@@ -1,4 +1,4 @@
-import { Category, ConditionType, ProductSort, Quality } from "@tienda-celu/contracts";
+import { Category, ConditionType, OperatingSystem, ProductSort, Quality } from "@tienda-celu/contracts";
 
 /**
  * Filtros de /buscar en la URL, con nombres en español para que los links
@@ -9,6 +9,8 @@ export type SearchState = {
   categoria?: Category;
   marca?: string;
   condicion?: ConditionType;
+  /** "ios" (iPhone) o "android" (0.3.0) */
+  sistema?: OperatingSystem;
   calidad?: Quality;
   min?: number;
   max?: number;
@@ -38,6 +40,7 @@ export function parseSearchParams(raw: RawParams): SearchState {
     categoria: pick(Category, first(raw.categoria)),
     marca: first(raw.marca),
     condicion: pick(ConditionType, first(raw.condicion)),
+    sistema: pick(OperatingSystem, first(raw.sistema)),
     calidad: pick(Quality, first(raw.calidad)),
     min: int(first(raw.min)),
     max: int(first(raw.max)),
@@ -66,7 +69,7 @@ export function searchHref(state: SearchState, patch: Partial<SearchState> = {})
 
 /** ¿Hay algún filtro aparte del texto y el orden? */
 export function hasFilters(s: SearchState): boolean {
-  return !!(s.categoria || s.marca || s.condicion || s.calidad || s.min !== undefined || s.max !== undefined || s.disponible || s.modelo);
+  return !!(s.categoria || s.sistema || s.marca || s.condicion || s.calidad || s.min !== undefined || s.max !== undefined || s.disponible || s.modelo);
 }
 
 /** Rangos de precio predefinidos (más fáciles en el celular que escribir números). */

@@ -3,18 +3,30 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, Loader2 } from "lucide-react";
-import type { CheckoutResponse } from "@tienda-celu/contracts";
+import type { CheckoutResponse, FulfillmentMethod } from "@tienda-celu/contracts";
 import { buttonVariants } from "@/components/ui/button";
 import { useCartQuote } from "@/lib/use-cart-quote";
 import { CheckoutForm } from "./checkout-form";
 import { OrderConfirmation } from "./order-confirmation";
 
-/** Página de checkout: formulario → confirmación (WEB-09). */
-export function CheckoutFlow() {
-  const { items, quote, error, pending } = useCartQuote();
+export type CheckoutStore = {
+  pickupEnabled: boolean;
+  tradeInEnabled: boolean;
+  address: string;
+  city: string;
+  department: string;
+  hours: string;
+};
+
+/** Página de checkout: formulario → confirmación (WEB-09, WEB-21). */
+export function CheckoutFlow({ store }: { store: CheckoutStore }) {
+  // Forma de entrega y retoma viven aquí porque cambian la cotización (envío y descuento).
+  const [fulfillment, setFulfillment] = useState<FulfillmentMethod>("domicilio");
+  const [tradeInCode, setTradeInCode] = useState("");
+  const { items, quote, error, pending } = useCartQuote({ fulfillmentMethod: fulfillment, tradeInCode });
   const [done, setDone] = useState<CheckoutResponse | null>(null);
 
-  if (done) return <OrderConfirmation result={done} />;
+  if (done) return <OrderConfirmation result={done} store={store} />;
 
   if (items.length === 0) {
     return (
@@ -38,7 +50,17 @@ export function CheckoutFlow() {
       </Link>
       <h1 className="mt-1 text-2xl font-extrabold">Finalizar compra</h1>
       {quote ? (
-        <CheckoutForm items={items} quote={quote} refreshing={pending} onDone={setDone} />
+        <CheckoutForm
+          items={items}
+          quote={quote}
+          refreshing={pending}
+          onDone={setDone}
+          store={store}
+          fulfillment={fulfillment}
+          onFulfillmentChange={setFulfillment}
+          tradeInCode={tradeInCode}
+          onTradeInCodeChange={setTradeInCode}
+        />
       ) : (
         <p className="mt-10 flex items-center justify-center gap-2 text-sm text-muted-foreground" role="status">
           {error ? (
