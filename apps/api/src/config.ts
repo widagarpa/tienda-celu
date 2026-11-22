@@ -1,3 +1,5 @@
+import { fileURLToPath } from "node:url";
+
 /**
  * Configuración desde variables de entorno (ver .env.example en la raíz).
  * Los montos de envío son PROVISIONALES hasta que el negocio confirme (API-13 traerá zonas).
@@ -55,6 +57,8 @@ export function loadConfig() {
       /** Retoma (recibir celulares como parte de pago). Se apaga con TRADE_IN_ENABLED=false. */
       tradeInEnabled: process.env.TRADE_IN_ENABLED?.trim() !== "false",
     },
+    /** Carpeta PRIVADA para archivos subidos (comprobantes). Fuera del repo y nunca servida en público. */
+    uploadsDir: process.env.UPLOADS_DIR?.trim() || fileURLToPath(new URL("../storage", import.meta.url)),
     /** URL pública del front (Wompi devuelve al cliente a <publicWebUrl>/pedido/<código>). */
     publicWebUrl: (process.env.PUBLIC_WEB_URL?.trim() || "http://localhost:3000").replace(/\/+$/, ""),
     /**

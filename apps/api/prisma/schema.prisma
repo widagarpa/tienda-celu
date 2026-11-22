@@ -251,6 +251,7 @@ model Order {
 
   tradeIn       TradeInRequest?
   payments      PaymentAttempt[]
+  paymentProof  PaymentProof?
   items         OrderItem[]
   statusHistory OrderStatusChange[]
 
@@ -464,4 +465,22 @@ model PaymentAttempt {
   updatedAt         DateTime      @updatedAt
 
   @@index([orderId, createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// Comprobante de transferencia (0.6.0, WEB-14): uno por pedido; subir otro lo reemplaza
+// ---------------------------------------------------------------------------
+
+/// El archivo vive fuera de la base (disco privado del servidor; luego almacenamiento privado).
+/// Nunca se publica en una URL: el panel lo descarga con sesión.
+model PaymentProof {
+  id          String   @id @default(cuid())
+  orderId     String   @unique
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  /// Ruta relativa dentro de UPLOADS_DIR, ej. "payment-proofs/clx…-a1b2.jpg".
+  storageKey  String
+  contentType String
+  sizeBytes   Int
+  note        String?
+  uploadedAt  DateTime @default(now())
 }

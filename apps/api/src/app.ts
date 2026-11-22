@@ -1,5 +1,7 @@
 import cors from "@fastify/cors";
 import helmet from "@fastify/helmet";
+import multipart from "@fastify/multipart";
+import { PAYMENT_PROOF_MAX_BYTES } from "@tienda-celu/contracts";
 import rateLimit from "@fastify/rate-limit";
 import swagger from "@fastify/swagger";
 import swaggerUi from "@fastify/swagger-ui";
@@ -103,6 +105,11 @@ export async function buildApp(opts: BuildOptions = {}): Promise<FastifyInstance
       });
       return err;
     },
+  });
+
+  // Archivos (comprobantes de pago): un archivo por petición, máximo 5 MB, en memoria.
+  await app.register(multipart, {
+    limits: { fileSize: PAYMENT_PROOF_MAX_BYTES, files: 1, fields: 5, fieldSize: 1024, parts: 8 },
   });
 
   // --- OpenAPI en /docs ------------------------------------------------------

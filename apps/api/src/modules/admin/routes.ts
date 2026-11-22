@@ -3,6 +3,7 @@ import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { login, logout, requireStaff } from "./auth.ts";
 import { getOrder, listOrders, updateOrderStatus } from "./orders.ts";
+import { readPaymentProof } from "../orders/payment-proof.ts";
 import { changeOwnPassword, createStaff, listStaff, updateStaff } from "./staff.ts";
 import {
   adjustStock,
@@ -164,6 +165,22 @@ export const adminRoutes: FastifyPluginAsyncZod = async (app) => {
     e.getOrder.path,
     { schema: { tags, security, summary: "Detalle de un pedido", params: CodeParams, response: { 200: e.getOrder.response, ...errors } }, preValidation: anyStaff },
     async (req) => getOrder(db, req.params.code),
+  );
+  // (0.6.0) Archivo del comprobante: solo con sesión del panel; se muestra en línea, nunca en caché.
+  app.get(
+    e.getPaymentProof.path,
+    {
+      schema: { tags, security, summary: "Descargar el comprobante de pago de un pedido (archivo)", params: CodeParams },
+      preValidation: anyStaff,
+    },
+    async (req, reply) => {
+      const proof = await readPaymentProof(db, app.config, req.params.code);
+      return reply
+        .type(proof.contentType)
+        .header("content-disposition", `inline; filename="${proof.filename}"`)
+        .header("x-content-type-options", "nosniff")
+        .send(proof.data);
+    },
   );
   app.patch(
     e.updateOrderStatus.path,

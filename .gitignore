@@ -24,3 +24,6 @@ Thumbs.db
 # Logs
 *.log
 npm-debug.log*
+
+# Archivos subidos (comprobantes de pago): datos personales, nunca al repo
+apps/api/storage/

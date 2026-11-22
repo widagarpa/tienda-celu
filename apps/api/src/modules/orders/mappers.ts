@@ -11,6 +11,7 @@ export const orderInclude = {
   statusHistory: { orderBy: [{ at: "asc" }, { id: "asc" }] },
   tradeIn: { select: { code: true } },
   payments: { orderBy: { createdAt: "desc" }, take: 1 },
+  paymentProof: { select: { contentType: true, sizeBytes: true, uploadedAt: true, note: true } },
 } satisfies Prisma.OrderInclude;
 
 export type OrderRow = Prisma.OrderGetPayload<{ include: typeof orderInclude }>;
@@ -87,5 +88,7 @@ export function toTracking(o: OrderRow): OrderTracking {
     createdAt: o.createdAt.toISOString(),
     fulfillmentMethod: o.fulfillmentMethod,
     payment: paymentSummary(o.payments[0]),
+    paymentMethod: o.paymentMethod,
+    hasPaymentProof: o.paymentProof !== null,
   };
 }

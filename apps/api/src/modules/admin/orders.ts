@@ -51,6 +51,14 @@ const DEFAULT_NOTE: Partial<Record<OrderStatus, string>> = {
 const toAdminOrder = (o: OrderRow): AdminOrder => ({
   ...toOrder(o),
   allowedNextStatuses: allowedNextStatuses(o.status, o.paymentMethod),
+  paymentProof: o.paymentProof
+    ? {
+        contentType: o.paymentProof.contentType as "image/jpeg" | "image/png" | "image/webp" | "application/pdf",
+        sizeBytes: o.paymentProof.sizeBytes,
+        uploadedAt: o.paymentProof.uploadedAt.toISOString(),
+        note: o.paymentProof.note ?? undefined,
+      }
+    : undefined,
 });
 
 const codeOf = (raw: string) => raw.trim().toUpperCase();
