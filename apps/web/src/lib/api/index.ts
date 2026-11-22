@@ -14,7 +14,7 @@ import {
   type CartQuoteRequest,
   type CheckoutRequest,
   type ProductListQuery,
-} from "@tienda-cel/contracts";
+} from "@tienda-celu/contracts";
 import type { z } from "zod";
 import * as mock from "./mock";
 import type { CheckoutResult } from "./types";

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Check } from "lucide-react";
-import type { Category } from "@tienda-cel/contracts";
+import type { Category } from "@tienda-celu/contracts";
 import { categoryMeta, categoryOrder, qualityLabel } from "@/lib/categories";
 import { priceRanges, searchHref, type SearchState } from "@/lib/search-params";
 import { cn } from "@/lib/utils";

@@ -1,4 +1,4 @@
-import type { Category } from "@tienda-cel/contracts";
+import type { Category } from "@tienda-celu/contracts";
 import { categoryMeta } from "@/lib/categories";
 import { cn } from "@/lib/utils";
 

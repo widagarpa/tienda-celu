@@ -1,11 +1,11 @@
 /**
- * Catálogo inicial (API-10). Parte de `@tienda-cel/contracts/fixtures` (mismos ids, para que los
+ * Catálogo inicial (API-10). Parte de `@tienda-celu/contracts/fixtures` (mismos ids, para que los
  * carritos guardados con los mocks del front sigan sirviendo) y lo amplía con productos realistas.
  * Precios ilustrativos en COP (nov. 2026): el negocio los reemplaza desde el panel (BIZ-02).
  * Los IMEI/seriales son de EJEMPLO (no corresponden a equipos reales).
  */
-import type { PhoneModel, Product } from "@tienda-cel/contracts";
-import { phoneModels as fixtureModels, products as fixtureProducts } from "@tienda-cel/contracts/fixtures";
+import type { PhoneModel, Product } from "@tienda-celu/contracts";
+import { phoneModels as fixtureModels, products as fixtureProducts } from "@tienda-celu/contracts/fixtures";
 import type { z } from "zod";
 
 type ProductIn = z.input<typeof Product>;

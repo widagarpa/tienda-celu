@@ -4,7 +4,7 @@ Dueño: **Chat BACK** (rama `feat/back`). Los módulos `src/modules/{chat,whatsa
 y la ruta `/v1/chat` son del **Chat IA & WhatsApp & RevOps** (rama `feat/ia-whatsapp`).
 
 Fastify 5 + Prisma 6 + PostgreSQL 17 + zod 4. Valida **entrada y salida** con los esquemas de
-`@tienda-cel/contracts` y respeta las rutas de `packages/contracts/src/endpoints.ts` (públicas) y
+`@tienda-celu/contracts` y respeta las rutas de `packages/contracts/src/endpoints.ts` (públicas) y
 `packages/contracts/src/admin.ts` (panel). Corre TypeScript directo con Node 24 (sin compilar).
 
 ## Arrancar
@@ -19,7 +19,7 @@ npm run db:seed               # catálogo inicial (45 productos, 16 modelos) + p
 npm run dev:api               # http://localhost:4000  ·  OpenAPI en http://localhost:4000/docs
 ```
 
-Panel admin en desarrollo: `admin@tiendacel.local` / `tiendacel-dev-2026` (o lo que pongas en
+Panel admin en desarrollo: `admin@tiendacelu.local` / `tiendacelu-dev-2026` (o lo que pongas en
 `ADMIN_EMAIL` / `ADMIN_PASSWORD` **antes** del primer seed). En producción son obligatorios.
 
 ## Probar el front contra la API real

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Banknote, CircleCheck, Copy, CopyCheck, Smartphone } from "lucide-react";
-import type { CheckoutResponse } from "@tienda-cel/contracts";
+import type { CheckoutResponse } from "@tienda-celu/contracts";
 import { buttonVariants } from "@/components/ui/button";
 import { formatCop } from "@/lib/format";
 import { paymentLabel } from "@/lib/payment";

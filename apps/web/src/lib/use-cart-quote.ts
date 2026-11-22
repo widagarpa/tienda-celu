@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import type { CartItem, CartQuote } from "@tienda-cel/contracts";
+import type { CartItem, CartQuote } from "@tienda-celu/contracts";
 import { quoteCartAction } from "@/app/carrito/actions";
 import { useCartItems } from "@/lib/cart";
 

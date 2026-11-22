@@ -1,4 +1,4 @@
-# Prompts y loops por chat — Tienda Cel
+# Prompts y loops por chat — Tienda Celu
 
 Orden recomendado:
 1. ✅ **Paso 0 hecho** (21 nov 2026): monorepo, `packages/contracts`, `docs/ROADMAP.md`, docker-compose.
@@ -6,7 +6,7 @@ Orden recomendado:
    (copia aislada del repo en su rama). Así nunca se pisan cambiando de rama en la misma carpeta.
 3. Cada chat puede correr su `/loop` para avanzar solo por el roadmap.
 
-> Repo: `C:\Users\widag\Proyectos\tienda-cel` (acceso directo "Tienda Cel" en el Escritorio).
+> Repo: `C:\Users\widag\Proyectos\tienda-cel` (acceso directo "Tienda Celu" en el Escritorio).
 > Las reglas completas para cualquier chat están en `CLAUDE.md` (se cargan solas).
 
 ---
@@ -31,7 +31,7 @@ CONTEXTO DEL PROYECTO
   2. Si necesitas cambiar packages/contracts: hazlo de forma retrocompatible y anótalo en
      docs/CONTRACT-CHANGELOG.md (fecha, qué cambió, quién lo usa).
   3. Al terminar cada feature: commit en tu rama, marca "Listo" en docs/ROADMAP.md y en el
-     Feature Map de Notion ("Tienda Cel — Hub del proyecto").
+     Feature Map de Notion ("Tienda Celu — Hub del proyecto").
   4. Responde en español, explica decisiones en corto, pregunta solo lo que sea decisión de negocio.
 ```
 

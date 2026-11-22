@@ -5,7 +5,7 @@ import swagger from "@fastify/swagger";
 import swaggerUi from "@fastify/swagger-ui";
 import type { PrismaClient } from "@prisma/client";
 import { Prisma } from "@prisma/client";
-import { endpoints, type ApiError } from "@tienda-cel/contracts";
+import { endpoints, type ApiError } from "@tienda-celu/contracts";
 import Fastify, { type FastifyError, type FastifyInstance } from "fastify";
 import {
   createJsonSchemaTransform,
@@ -108,10 +108,10 @@ export async function buildApp(opts: BuildOptions = {}): Promise<FastifyInstance
     openapi: {
       openapi: "3.1.0",
       info: {
-        title: "Tienda Cel API",
+        title: "Tienda Celu API",
         version: "0.2.0",
         description:
-          "API de la tienda en línea. Esquemas generados desde `@tienda-cel/contracts` (zod). Errores con la forma `{ error: { code, message, details? } }`.",
+          "API de la tienda en línea. Esquemas generados desde `@tienda-celu/contracts` (zod). Errores con la forma `{ error: { code, message, details? } }`.",
       },
       components: {
         securitySchemes: { bearer: { type: "http", scheme: "bearer", description: "Token de /v1/admin/auth/login" } },

@@ -1,7 +1,7 @@
 /** API-01 / API-14: salud, CORS, headers de seguridad, rate limiting, errores y OpenAPI. */
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
-import { ApiError } from "@tienda-cel/contracts";
+import { ApiError } from "@tienda-celu/contracts";
 import type { FastifyInstance } from "fastify";
 import { call, closeAll, makeApp, resetDb, validCheckout } from "./helpers.ts";
 

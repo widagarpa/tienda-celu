@@ -8,7 +8,7 @@ import {
   SmartphoneNfc,
   type LucideIcon,
 } from "lucide-react";
-import type { Category } from "@tienda-cel/contracts";
+import type { Category } from "@tienda-celu/contracts";
 
 /** Etiquetas visibles con el lenguaje que usa la gente (ver docs/PALABRAS-CLAVE.md). */
 export const categoryMeta: Record<Category, { label: string; icon: LucideIcon }> = {

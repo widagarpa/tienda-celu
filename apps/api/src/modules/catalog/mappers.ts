@@ -8,7 +8,7 @@ import type {
   Product,
   ProductSummary,
   Variant,
-} from "@tienda-cel/contracts";
+} from "@tienda-celu/contracts";
 
 /** Categorías que, sin modelos listados, le sirven a cualquier celular. Gaming NO es universal. */
 export const UNIVERSAL_CATEGORIES: readonly Category[] = ["cargadores", "audio", "accesorios"];

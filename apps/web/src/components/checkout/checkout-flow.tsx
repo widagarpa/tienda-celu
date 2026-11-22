@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, Loader2 } from "lucide-react";
-import type { CheckoutResponse } from "@tienda-cel/contracts";
+import type { CheckoutResponse } from "@tienda-celu/contracts";
 import { buttonVariants } from "@/components/ui/button";
 import { useCartQuote } from "@/lib/use-cart-quote";
 import { CheckoutForm } from "./checkout-form";

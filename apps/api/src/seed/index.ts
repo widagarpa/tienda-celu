@@ -1,5 +1,5 @@
 import type { PrismaClient } from "@prisma/client";
-import { PhoneModel, Product } from "@tienda-cel/contracts";
+import { PhoneModel, Product } from "@tienda-celu/contracts";
 import { reindexProducts } from "../modules/catalog/service.ts";
 import { hashPassword } from "../modules/admin/password.ts";
 import { seedPhoneModels, seedProducts, type SeedProduct } from "./data.ts";
@@ -103,8 +103,8 @@ export async function seedAdmin(
   db: PrismaClient,
   opts: { email?: string; password?: string; name?: string; production: boolean },
 ): Promise<{ email: string; created: boolean } | null> {
-  const email = (opts.email ?? (opts.production ? "" : "admin@tiendacel.local")).trim().toLowerCase();
-  const password = opts.password ?? (opts.production ? "" : "tiendacel-dev-2026");
+  const email = (opts.email ?? (opts.production ? "" : "admin@tiendacelu.local")).trim().toLowerCase();
+  const password = opts.password ?? (opts.production ? "" : "tiendacelu-dev-2026");
   if (!email || !password) return null;
   if (opts.production && password.length < 12) throw new Error("ADMIN_PASSWORD debe tener al menos 12 caracteres.");
   const existing = await db.staffUser.findUnique({ where: { email } });

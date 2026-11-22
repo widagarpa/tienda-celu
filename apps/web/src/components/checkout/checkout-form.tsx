@@ -9,7 +9,7 @@ import {
   type CartQuote,
   type CheckoutResponse,
   type PaymentMethod,
-} from "@tienda-cel/contracts";
+} from "@tienda-celu/contracts";
 import { createOrderAction } from "@/app/checkout/actions";
 import { Button } from "@/components/ui/button";
 import { cart } from "@/lib/cart";

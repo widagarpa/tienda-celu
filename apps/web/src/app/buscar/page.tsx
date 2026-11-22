@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { SearchX, X } from "lucide-react";
-import type { Product } from "@tienda-cel/contracts";
+import type { Product } from "@tienda-celu/contracts";
 import { ProductCard } from "@/components/catalog/product-card";
 import { FiltersPanel } from "@/components/search/filters-panel";
 import { SearchBox } from "@/components/search/search-box";

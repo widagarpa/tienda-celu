@@ -1,4 +1,4 @@
-import type { CartQuote } from "@tienda-cel/contracts";
+import type { CartQuote } from "@tienda-celu/contracts";
 
 /**
  * Links wa.me de la tienda. El número sale de NEXT_PUBLIC_WHATSAPP_NUMBER

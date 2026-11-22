@@ -1,4 +1,4 @@
-import { ApiError, adminEndpoints as e } from "@tienda-cel/contracts";
+import { ApiError, adminEndpoints as e } from "@tienda-celu/contracts";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { login, logout, requireStaff } from "./auth.ts";

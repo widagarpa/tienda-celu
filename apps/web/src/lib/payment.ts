@@ -1,4 +1,4 @@
-import type { PaymentMethod } from "@tienda-cel/contracts";
+import type { PaymentMethod } from "@tienda-celu/contracts";
 
 export const paymentLabel: Record<PaymentMethod, string> = {
   contraentrega: "Contraentrega (efectivo)",

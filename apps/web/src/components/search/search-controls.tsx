@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { SlidersHorizontal, Smartphone } from "lucide-react";
-import type { ProductSort } from "@tienda-cel/contracts";
+import type { ProductSort } from "@tienda-celu/contracts";
 import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { useMyPhoneModel } from "@/lib/my-phone";

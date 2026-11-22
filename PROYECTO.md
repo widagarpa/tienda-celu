@@ -1,4 +1,4 @@
-# Tienda Cel (nombre provisional) — Brief del proyecto
+# Tienda Celu — Brief del proyecto
 
 > Proyecto **independiente de x(MAX)**. Código, repo, base de datos y despliegue nuevos.
 > De x(MAX) solo tomamos ideas, patrones y aprendizajes (lectura, nunca importar código directo).
@@ -26,7 +26,7 @@ Idea clave de UX: **"¿Cuál es tu celular?"** — el cliente elige su modelo un
 ## 3. Arquitectura (monorepo)
 
 ```
-tienda-cel/
+tienda-celu/
 ├── apps/
 │   ├── web/          # Next.js (App Router) + TypeScript + Tailwind + shadcn/ui + PWA   → Chat FRONT
 │   └── api/          # Fastify + Prisma + PostgreSQL (Docker)                           → Chat BACK
@@ -66,7 +66,7 @@ Por qué este stack: Fastify + Prisma ya lo conocen de `xmax-payments`; Next.js 
 
 ## 5. Espacio en Notion (estructura)
 
-Página raíz: **📱 Tienda Cel — Hub del proyecto**
+Página raíz: **📱 Tienda Celu — Hub del proyecto**
 
 - **Resumen**: visión, stack, links (repo, local, Notion), responsables.
 - **Base de datos "Feature Map"** (ya creada; copia en `docs/notion-feature-map.csv`), propiedades:

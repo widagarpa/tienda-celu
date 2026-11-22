@@ -16,8 +16,8 @@ import {
   type ProductListQuery,
   type ProductListResponse,
   ProductListQuery as ProductListQuerySchema,
-} from "@tienda-cel/contracts";
-import { phoneModels as rawModels, products as rawProducts } from "@tienda-cel/contracts/fixtures";
+} from "@tienda-celu/contracts";
+import { phoneModels as rawModels, products as rawProducts } from "@tienda-celu/contracts/fixtures";
 import { isCompatible } from "@/lib/compat";
 import { formatCop } from "@/lib/format";
 import { paymentLabel } from "@/lib/payment";

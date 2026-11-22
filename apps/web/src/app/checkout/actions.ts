@@ -1,6 +1,6 @@
 "use server";
 
-import { CheckoutRequest } from "@tienda-cel/contracts";
+import { CheckoutRequest } from "@tienda-celu/contracts";
 import { checkout } from "@/lib/api";
 import type { CheckoutResult } from "@/lib/api/types";
 

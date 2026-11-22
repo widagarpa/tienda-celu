@@ -14,13 +14,13 @@ const jakarta = Plus_Jakarta_Sans({
 
 export const metadata: Metadata = {
   title: {
-    default: "Tienda Cel — Celulares, forros y accesorios",
-    template: "%s · Tienda Cel",
+    default: "Tienda Celu — Celulares, forros y accesorios",
+    template: "%s · Tienda Celu",
   },
   description:
     "Celulares nuevos y reacondicionados con garantía, forros, vidrio templado, cargadores y controles para Play. Compra en línea o por WhatsApp.",
-  applicationName: "Tienda Cel",
-  appleWebApp: { capable: true, title: "Tienda Cel", statusBarStyle: "default" },
+  applicationName: "Tienda Celu",
+  appleWebApp: { capable: true, title: "Tienda Celu", statusBarStyle: "default" },
   formatDetection: { telephone: false },
 };
 

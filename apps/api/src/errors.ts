@@ -1,4 +1,4 @@
-import type { ErrorCode } from "@tienda-cel/contracts";
+import type { ErrorCode } from "@tienda-celu/contracts";
 
 const STATUS: Record<ErrorCode, number> = {
   VALIDATION_ERROR: 400,

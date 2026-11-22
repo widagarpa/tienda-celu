@@ -1,6 +1,6 @@
-# Roadmap — Tienda Cel
+# Roadmap — Tienda Celu
 
-> Espejo del **Feature Map** de Notion ("Tienda Cel — Hub del proyecto"). Al terminar una feature,
+> Espejo del **Feature Map** de Notion ("Tienda Celu — Hub del proyecto"). Al terminar una feature,
 > cambia su Estado aquí **y** en Notion. Estados: `Por hacer` · `En progreso` · `Bloqueado` · `Listo`.
 > Orden de trabajo: Fase (MVP → V1 → V2) y luego Prioridad (P0 → P1 → P2).
 

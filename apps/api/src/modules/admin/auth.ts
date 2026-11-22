@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import type { PrismaClient, StaffRole } from "@prisma/client";
-import type { AdminLoginResponse, StaffUser } from "@tienda-cel/contracts";
+import type { AdminLoginResponse, StaffUser } from "@tienda-celu/contracts";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { Config } from "../../config.ts";
 import { AppError } from "../../errors.ts";

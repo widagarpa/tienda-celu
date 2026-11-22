@@ -38,7 +38,7 @@ export function SiteFooter() {
             ))}
           </ul>
         </nav>
-        <p className="text-[11.5px] text-muted-foreground sm:col-span-2">Tienda Cel · Hecho en Colombia</p>
+        <p className="text-[11.5px] text-muted-foreground sm:col-span-2">Tienda Celu · Hecho en Colombia</p>
       </div>
     </footer>
   );

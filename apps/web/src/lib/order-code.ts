@@ -1,4 +1,4 @@
-import { OrderCode } from "@tienda-cel/contracts";
+import { OrderCode } from "@tienda-celu/contracts";
 
 /**
  * Normaliza lo que escribe el cliente: "tc uz6xjr", "UZ6XJR", "tc-uz6xjr" → "TC-UZ6XJR".

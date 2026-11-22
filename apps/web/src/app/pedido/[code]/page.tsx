@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { Ban, Check, ChevronLeft, Clock, PackageCheck, Truck, Wallet } from "lucide-react";
-import type { OrderStatus, OrderTracking } from "@tienda-cel/contracts";
+import type { OrderStatus, OrderTracking } from "@tienda-celu/contracts";
 import { TrackForm } from "@/components/order/track-form";
 import { trackOrder } from "@/lib/api";
 import { formatCop } from "@/lib/format";

@@ -1,7 +1,8 @@
-# CLAUDE.md — Tienda Cel
+# CLAUDE.md — Tienda Celu
 
 Tienda online **mobile-first** (Colombia, COP) de celulares nuevos y reacondicionados, forros,
-vidrios templados, cargadores y accesorios gaming. Negocio familiar. Nombre provisional: "Tienda Cel".
+vidrios templados, cargadores y accesorios gaming. Negocio familiar. Nombre: **"Tienda Celu"** (elegido el 2026-11-21; antes "Tienda Cel").
+La carpeta local y el repo de GitHub aún se llaman `tienda-cel`. El código de pedido sigue siendo `TC-XXXXXX`.
 Proyecto **independiente de x(MAX)**: se puede LEER `C:\Users\widag\Claude\xmax-*` como referencia,
 nunca importar su código ni modificar esos repos.
 
@@ -34,7 +35,7 @@ Copia `.env.example` → `.env`. Nunca subas `.env` ni claves reales.
 
 1. Cada chat trabaja en **su rama y su propio worktree**, y solo edita **su carpeta**.
 2. `packages/contracts` es la **fuente de verdad** de la API:
-   - Front y back importan de `@tienda-cel/contracts`; rutas en `src/endpoints.ts`.
+   - Front y back importan de `@tienda-celu/contracts`; rutas en `src/endpoints.ts`.
    - Cambios **retrocompatibles** (agregar campos opcionales, nuevas rutas). Un cambio que rompe
      requiere avisar al usuario antes.
    - Todo cambio se anota en `docs/CONTRACT-CHANGELOG.md` y debe pasar `npm test -w packages/contracts`.

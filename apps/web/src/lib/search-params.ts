@@ -1,4 +1,4 @@
-import { Category, ConditionType, ProductSort, Quality } from "@tienda-cel/contracts";
+import { Category, ConditionType, ProductSort, Quality } from "@tienda-celu/contracts";
 
 /**
  * Filtros de /buscar en la URL, con nombres en español para que los links

@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import type { CartItem } from "@tienda-cel/contracts";
+import type { CartItem } from "@tienda-celu/contracts";
 
 /**
  * Carrito del navegador (WEB-08). Solo guarda { variantId, quantity }:

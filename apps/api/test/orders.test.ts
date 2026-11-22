@@ -1,7 +1,7 @@
 /** API-05 / API-06: cotización, checkout (stock atómico) y rastreo. */
 import assert from "node:assert/strict";
 import { after, before, beforeEach, describe, test } from "node:test";
-import { CartQuote, CheckoutResponse, OrderTracking } from "@tienda-cel/contracts";
+import { CartQuote, CheckoutResponse, OrderTracking } from "@tienda-celu/contracts";
 import type { PrismaClient } from "@prisma/client";
 import type { FastifyInstance } from "fastify";
 import { call, closeAll, makeApp, resetDb, validCheckout } from "./helpers.ts";

@@ -52,4 +52,4 @@ y Google Trends (consultas relacionadas). Consultado el 21 nov 2026.
 - **CeluPasaje**
 - **Celu Plaza**
 - **Tu Celu Store**
-- **Tienda Cel** — nombre provisional del proyecto.
+- **Tienda Celu** — ✅ nombre elegido (2026-11-21). Usa "celu", la palabra coloquial que más se busca.

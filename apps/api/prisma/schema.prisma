@@ -1,5 +1,5 @@
-// Modelo de datos de Tienda Cel (API-02).
-// Dinero: enteros en COP. Las claves de los enums coinciden con @tienda-cel/contracts.
+// Modelo de datos de Tienda Celu (API-02).
+// Dinero: enteros en COP. Las claves de los enums coinciden con @tienda-celu/contracts.
 
 generator client {
   provider = "prisma-client-js"

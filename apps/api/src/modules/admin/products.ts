@@ -15,7 +15,7 @@ import type {
   AdminVariantUpdate as AdminVariantUpdateSchema,
   InventoryQuery as InventoryQuerySchema,
   StockAdjustment as StockAdjustmentSchema,
-} from "@tienda-cel/contracts";
+} from "@tienda-celu/contracts";
 import type { z } from "zod";
 import { AppError, badRequest, conflict, notFound } from "../../errors.ts";
 import { normalize, slugify } from "../../lib/text.ts";

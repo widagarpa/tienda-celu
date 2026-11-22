@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, Search, Smartphone } from "lucide-react";
-import type { Category } from "@tienda-cel/contracts";
+import type { Category } from "@tienda-celu/contracts";
 import { ProductCard } from "@/components/catalog/product-card";
 import { Button } from "@/components/ui/button";
 import { categoryMeta, categoryOrder } from "@/lib/categories";

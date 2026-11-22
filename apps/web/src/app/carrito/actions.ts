@@ -1,6 +1,6 @@
 "use server";
 
-import { CartQuoteRequest, type CartQuote } from "@tienda-cel/contracts";
+import { CartQuoteRequest, type CartQuote } from "@tienda-celu/contracts";
 import { quoteCart } from "@/lib/api";
 
 /**

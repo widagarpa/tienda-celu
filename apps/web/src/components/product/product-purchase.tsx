@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { BatteryMedium, Check, Minus, Plus, ShoppingBag } from "lucide-react";
-import type { Product, Variant } from "@tienda-cel/contracts";
+import type { Product, Variant } from "@tienda-celu/contracts";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cart } from "@/lib/cart";
 import { discountPercent, formatCop } from "@/lib/format";

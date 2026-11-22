@@ -1,4 +1,4 @@
-import type { Product, ProductSummary, Variant } from "@tienda-cel/contracts";
+import type { Product, ProductSummary, Variant } from "@tienda-celu/contracts";
 
 /** Datos que necesita una tarjeta de producto (resumen + compatibilidad + variante por defecto). */
 // Desde el contrato 0.2.0 ProductSummary trae phoneModelId/compatibleModelIds opcionales;

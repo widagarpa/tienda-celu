@@ -17,7 +17,7 @@ Versión inicial.
 - **Errores**: `ApiError` con `ErrorCode`.
 - **Rutas**: `endpoints` + `buildPath()` — health, products, phone-models, cart/quote, checkout,
   orders/track, chat.
-- **Fixtures**: 4 modelos de celular y 6 productos de ejemplo (`@tienda-cel/contracts/fixtures`).
+- **Fixtures**: 4 modelos de celular y 6 productos de ejemplo (`@tienda-celu/contracts/fixtures`).
 
 Pendiente de definir por el Chat BACK: rutas `/v1/admin/*` (auth, CRUD de productos, pedidos).
 

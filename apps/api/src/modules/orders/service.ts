@@ -7,7 +7,7 @@ import type {
   PaymentInstructions,
   CartQuoteRequest as CartQuoteRequestSchema,
   CheckoutRequest as CheckoutRequestSchema,
-} from "@tienda-cel/contracts";
+} from "@tienda-celu/contracts";
 import type { z } from "zod";
 import type { Config } from "../../config.ts";
 import { AppError, badRequest } from "../../errors.ts";

@@ -1,4 +1,4 @@
-import type { Category } from "@tienda-cel/contracts";
+import type { Category } from "@tienda-celu/contracts";
 
 /** Categorías que, sin modelos listados, sirven para cualquier celular (cargador USB-C, audífonos...). */
 const UNIVERSAL_CATEGORIES: ReadonlySet<Category> = new Set(["cargadores", "audio", "accesorios"]);

@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 /** URL de desarrollo del docker-compose de la raíz (puerto 5433). */
-export const DEV_DATABASE_URL = "postgresql://tiendacel:tiendacel_dev@localhost:5433/tiendacel";
+export const DEV_DATABASE_URL = "postgresql://tiendacelu:tiendacelu_dev@localhost:5433/tiendacelu";
 
 /** Carga ../../.env si existe (sin pisar variables ya definidas) y pone defaults de desarrollo. */
 export function loadEnv(): void {

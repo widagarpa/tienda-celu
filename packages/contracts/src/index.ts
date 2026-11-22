@@ -1,5 +1,5 @@
 // Cada módulo exporta el esquema zod y un tipo TS con el mismo nombre:
-//   import { Product } from "@tienda-cel/contracts";
+//   import { Product } from "@tienda-celu/contracts";
 //   Product.parse(data)            → valida (esquema)
 //   const p: Product = ...         → tipa (forma ya validada, con defaults)
 // Para cuerpos de petición (lo que se envía) se exportan como z.input.

@@ -3,8 +3,8 @@ import type { MetadataRoute } from "next";
 // PWA: permite "Agregar a la pantalla de inicio". Colores del design system Vitrina.
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Tienda Cel",
-    short_name: "Tienda Cel",
+    name: "Tienda Celu",
+    short_name: "Tienda Celu",
     description: "Celulares, forros, vidrio templado y accesorios. Compra en línea o por WhatsApp.",
     lang: "es-CO",
     start_url: "/",

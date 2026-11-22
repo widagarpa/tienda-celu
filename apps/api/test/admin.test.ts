@@ -1,7 +1,7 @@
 /** API-07 / API-08 / API-09: login con bloqueo, CRUD, inventario y estados de pedidos. */
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
-import { AdminOrder, AdminProduct, InventoryResponse, OrderTracking } from "@tienda-cel/contracts";
+import { AdminOrder, AdminProduct, InventoryResponse, OrderTracking } from "@tienda-celu/contracts";
 import type { PrismaClient } from "@prisma/client";
 import type { FastifyInstance } from "fastify";
 import { ADMIN, STAFF, auth, call, closeAll, loginAs, makeApp, resetDb, validCheckout } from "./helpers.ts";

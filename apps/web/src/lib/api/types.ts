@@ -1,4 +1,4 @@
-import type { ApiError, CheckoutResponse } from "@tienda-cel/contracts";
+import type { ApiError, CheckoutResponse } from "@tienda-celu/contracts";
 
 /**
  * Resultado de crear un pedido. No se lanza excepción en errores esperados (sin stock,

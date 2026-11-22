@@ -4,7 +4,7 @@ import type {
   Product,
   ProductListResponse,
   ProductListQuery as ProductListQuerySchema,
-} from "@tienda-cel/contracts";
+} from "@tienda-celu/contracts";
 import type { z } from "zod";
 import { normalize } from "../../lib/text.ts";
 import {

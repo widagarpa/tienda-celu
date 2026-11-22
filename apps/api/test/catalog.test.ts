@@ -1,7 +1,7 @@
 /** API-03 / API-04 / API-10: catálogo, búsqueda, compatibilidad y seed. */
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
-import { PhoneModel, PhoneModelListResponse, Product, ProductListResponse } from "@tienda-cel/contracts";
+import { PhoneModel, PhoneModelListResponse, Product, ProductListResponse } from "@tienda-celu/contracts";
 import type { FastifyInstance } from "fastify";
 import { buildSearchText, searchWords } from "../src/modules/catalog/search.ts";
 import { call, closeAll, makeApp, resetDb } from "./helpers.ts";

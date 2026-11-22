@@ -1,5 +1,5 @@
 import type { Prisma } from "@prisma/client";
-import type { Order, OrderStatus, OrderTracking, PaymentMethod, Utm } from "@tienda-cel/contracts";
+import type { Order, OrderStatus, OrderTracking, PaymentMethod, Utm } from "@tienda-celu/contracts";
 
 export const orderInclude = {
   items: { orderBy: { id: "asc" } },

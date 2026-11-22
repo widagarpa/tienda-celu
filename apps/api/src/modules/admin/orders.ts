@@ -5,7 +5,7 @@ import type {
   AdminOrderListResponse,
   AdminOrderListQuery as AdminOrderListQuerySchema,
   UpdateOrderStatusRequest as UpdateOrderStatusSchema,
-} from "@tienda-cel/contracts";
+} from "@tienda-celu/contracts";
 import type { z } from "zod";
 import { AppError, notFound } from "../../errors.ts";
 import { orderInclude, statusLabel, toOrder, type OrderRow } from "../orders/mappers.ts";

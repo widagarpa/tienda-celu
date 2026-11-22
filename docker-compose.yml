@@ -1,26 +1,26 @@
 # Base de datos local para desarrollo.
 # Puerto 5433 para no chocar con otros Postgres (p. ej. x(MAX)).
 # Nombre fijo del proyecto: el mismo contenedor y volumen desde cualquier worktree.
-name: tienda-cel
+name: tienda-celu
 
 services:
   db:
     image: postgres:17-alpine
-    container_name: tienda-cel-db
+    container_name: tienda-celu-db
     restart: unless-stopped
     environment:
-      POSTGRES_USER: tiendacel
-      POSTGRES_PASSWORD: tiendacel_dev
-      POSTGRES_DB: tiendacel
+      POSTGRES_USER: tiendacelu
+      POSTGRES_PASSWORD: tiendacelu_dev
+      POSTGRES_DB: tiendacelu
     ports:
       - "5433:5432"
     volumes:
-      - tienda-cel-pgdata:/var/lib/postgresql/data
+      - tienda-celu-pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U tiendacel -d tiendacel"]
+      test: ["CMD-SHELL", "pg_isready -U tiendacelu -d tiendacelu"]
       interval: 5s
       timeout: 3s
       retries: 10
 
 volumes:
-  tienda-cel-pgdata:
+  tienda-celu-pgdata:
