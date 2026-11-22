@@ -26,6 +26,7 @@ import {
   StockAdjustmentResponse,
   TradeInPriceRow,
   TradeInPriceUpdate,
+  TradeInSettings,
   UpdateOrderStatusRequest,
   adminEndpoints as e,
   buildPath,
@@ -144,6 +145,10 @@ export async function adjustStockAction(variantId: string, input: unknown) {
 
 export async function updateTradeInAction(code: string, input: unknown) {
   return send(input, AdminTradeInUpdate, AdminTradeInRequest, buildPath(t.adminUpdate.path, { code }), "PATCH");
+}
+
+export async function setTradeInSettingsAction(input: unknown) {
+  return send(input, TradeInSettings, TradeInSettings, t.adminSetSettings.path, "PUT", ["retoma"]);
 }
 
 export async function setTradeInPricesAction(phoneModelId: string, input: unknown) {

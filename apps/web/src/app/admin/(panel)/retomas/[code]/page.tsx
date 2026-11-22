@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MessageCircle } from "lucide-react";
 import { AdminTradeInRequest, buildPath, tradeInEndpoints } from "@tienda-celu/contracts";
+import { ImeiCheck } from "@/components/admin/imei-check";
 import { TradeInUpdateForm } from "@/components/admin/trade-in-update-form";
 import { Card, CardTitle, PageHeader, Row, StatusPill, PageSkeleton } from "@/components/admin/ui";
 import { adminGetOrNull } from "@/lib/admin/api";
@@ -15,6 +16,12 @@ export const metadata: Metadata = { title: "Retoma" };
 const screen = { perfecta: "Perfecta", rayones_leves: "Rayones leves", rayones_marcados: "Rayones marcados", rota: "Rota" } as const;
 const body = { perfecto: "Perfecto", marcas_leves: "Marcas leves", golpes: "Golpes", rota: "Rota" } as const;
 const yesNo = (b: boolean | undefined) => (b === undefined ? "—" : b ? "Sí" : "No");
+const REPAIR = { pantalla: "Pantalla", bateria: "Batería", camara: "Cámara", placa: "Placa", otra: "Otra" } as const;
+const VERDICT = {
+  comprable: { label: "Se compra", tone: "ok" },
+  revision_en_tienda: { label: "Revisión en tienda", tone: "warn" },
+  no_comprable: { label: "No se compra", tone: "bad" },
+} as const;
 
 export default function AdminTradeInPage(props: PageProps<"/admin/retomas/[code]">) {
   return (
@@ -49,6 +56,14 @@ async function AdminTradeInPageView({ params }: PageProps<"/admin/retomas/[code]
               {formatCop(r.minEstimateCop)} – {formatCop(r.estimateCop)}
             </Row>
             {r.finalOfferCop !== undefined && <Row label="Oferta final">{formatCop(r.finalOfferCop)}</Row>}
+            {r.verdict && (
+              <Row label="Calculadora">
+                <StatusPill tone={VERDICT[r.verdict].tone}>
+                  {VERDICT[r.verdict].label}
+                  {r.percentOfNew !== undefined && ` · ${r.percentOfNew} % del nuevo`}
+                </StatusPill>
+              </Row>
+            )}
             <Row label="Valoración">{r.valuationMode === "en_linea" ? "En línea (fotos por WhatsApp)" : "En la tienda"}</Row>
             <Row label="Entrega">{r.handover === "domicilio" ? "Se lo recogemos" : "Lo trae a la tienda"}</Row>
             {r.preferredDate && (
@@ -68,6 +83,13 @@ async function AdminTradeInPageView({ params }: PageProps<"/admin/retomas/[code]
           </dl>
         </Card>
 
+        <ImeiCheck
+          code={r.code}
+          imei={r.imei}
+          check={r.imeiCheck}
+          locked={r.status === "completada" || r.status === "cancelada" || r.status === "rechazada"}
+        />
+
         <TradeInUpdateForm code={r.code} status={r.status} next={r.allowedNextStatuses} estimateCop={r.estimateCop} finalOfferCop={r.finalOfferCop} />
 
         <Card>
@@ -80,9 +102,15 @@ async function AdminTradeInPageView({ params }: PageProps<"/admin/retomas/[code]
             <Row label="Face ID / huella">{yesNo(a.biometricsWork)}</Row>
             <Row label="Cámaras">{yesNo(a.camerasWork)}</Row>
             <Row label="Cuenta cerrada">{yesNo(a.accountRemoved)}</Row>
+            {a.opened !== undefined && <Row label="Lo han abierto">{yesNo(a.opened)}</Row>}
+            {a.repairs !== undefined && (
+              <Row label="Reparaciones">{a.repairs.length ? a.repairs.map((x) => REPAIR[x]).join(", ") : "Ninguna"}</Row>
+            )}
+            {a.partWarnings !== undefined && (
+              <Row label="Avisos de pieza no original">{a.partWarnings.length ? a.partWarnings.map((x) => REPAIR[x]).join(", ") : "Ninguno"}</Row>
+            )}
             <Row label="Caja">{yesNo(a.hasBox)}</Row>
             <Row label="Cargador">{yesNo(a.hasCharger)}</Row>
-            {r.imei && <Row label="IMEI">{r.imei}</Row>}
           </dl>
           {r.adjustments.length > 0 && (
             <ul className="mt-2 space-y-1 border-t pt-2 text-[13px]">

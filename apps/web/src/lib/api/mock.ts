@@ -12,6 +12,7 @@ import {
   type CheckoutResponse,
   type Order,
   type OrderTracking,
+  type PaymentProofReceipt,
   type PhoneModelListResponse,
   type ProductListQuery,
   type ProductListResponse,
@@ -23,7 +24,7 @@ import { formatCop } from "@/lib/format";
 import { paymentLabel } from "@/lib/payment";
 import { toSummary } from "@/lib/product-helpers";
 import { whatsappLink } from "@/lib/whatsapp";
-import type { CheckoutResult } from "./types";
+import type { CheckoutResult, Result } from "./types";
 import { shippingFor } from "./shipping";
 import { mockMarkTradeInUsed, mockStore, mockUsableTradeIn } from "./mock-tradein";
 
@@ -276,8 +277,38 @@ export async function trackOrder(code: string): Promise<OrderTracking | null> {
     totalCop: o.totalCop,
     city: o.shipping.city,
     fulfillmentMethod: o.fulfillmentMethod,
+    paymentMethod: o.paymentMethod,
+    hasPaymentProof: proofs.has(o.code),
     createdAt: o.createdAt,
   };
+}
+
+// Comprobantes (0.5.0): en el mock solo se guarda que llegó, no el archivo.
+const proofs = new Map<string, { at: string; contentType: string; sizeBytes: number }>();
+
+/** Mismas reglas que la API: WhatsApp del pedido, solo transferencia, pendiente o en revisión. */
+export async function uploadPaymentProof(
+  code: string,
+  whatsapp: string,
+  file: { type: string; size: number },
+): Promise<Result<PaymentProofReceipt>> {
+  const o = orders.get(code.toUpperCase());
+  if (!o || o.customer.whatsapp !== whatsapp) {
+    return { ok: false, error: { code: "NOT_FOUND", message: "No encontramos un pedido con ese código y ese WhatsApp." } };
+  }
+  if (o.paymentMethod !== "transferencia") {
+    return { ok: false, error: { code: "CONFLICT", message: "Este pedido no es por transferencia: no necesita comprobante." } };
+  }
+  if (o.status !== "pendiente" && o.status !== "pago_en_revision") {
+    return { ok: false, error: { code: "CONFLICT", message: "Este pedido ya no espera el pago." } };
+  }
+  const at = new Date().toISOString();
+  proofs.set(o.code, { at, contentType: file.type, sizeBytes: file.size });
+  if (o.status === "pendiente") {
+    o.status = "pago_en_revision";
+    o.statusHistory.push({ status: "pago_en_revision", at, note: "Recibimos tu comprobante; lo estamos revisando." });
+  }
+  return { ok: true, data: { code: o.code, status: o.status, receivedAt: at } };
 }
 
 export async function quoteCart(req: CartQuoteRequest): Promise<CartQuote> {

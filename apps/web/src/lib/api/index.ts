@@ -5,6 +5,7 @@ import {
   CartQuote,
   CheckoutResponse,
   OrderTracking,
+  PaymentProofReceipt,
   PhoneModel,
   PhoneModelListResponse,
   Product,
@@ -146,6 +147,29 @@ export async function checkout(req: CheckoutRequest): Promise<CheckoutResult> {
     error: parsed.success
       ? parsed.data.error
       : { code: "INTERNAL_ERROR", message: "No pudimos crear el pedido. Inténtalo de nuevo." },
+  };
+}
+
+/**
+ * (WEB-14) Sube el comprobante de transferencia. `form` lleva file + whatsapp (+ note), igual que
+ * espera la API (multipart). El archivo nunca queda en una URL pública.
+ */
+export async function uploadPaymentProof(code: string, form: FormData): Promise<Result<PaymentProofReceipt>> {
+  if (USE_MOCKS) {
+    const file = form.get("file") as File;
+    return mock.uploadPaymentProof(code, String(form.get("whatsapp")), { type: file.type, size: file.size });
+  }
+  const res = await fetch(new URL(buildPath(endpoints.uploadPaymentProof.path, { code }), API_URL), { method: "POST", body: form });
+  const json: unknown = await res.json().catch(() => null);
+  if (res.ok) return { ok: true, data: PaymentProofReceipt.parse(json) };
+  const parsed = ApiError.safeParse(json);
+  if (res.status === 404 && (!parsed.success || /no existe la ruta/i.test(parsed.data.error.message))) {
+    // La API todavía no tiene la ruta (WEB-14 depende del back).
+    return { ok: false, error: { code: "NOT_FOUND", message: "Todavía no podemos recibir archivos aquí. Envíanos el comprobante por WhatsApp." } };
+  }
+  return {
+    ok: false,
+    error: parsed.success ? parsed.data.error : { code: "INTERNAL_ERROR", message: "No pudimos subir el comprobante. Inténtalo de nuevo." },
   };
 }
 

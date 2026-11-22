@@ -198,6 +198,46 @@ export const OrderTracking = z.object({
   fulfillmentMethod: FulfillmentMethod.optional(),
   /** (0.5.0, opcional) Pago en línea: estado del último intento (para "reintentar pago"). */
   payment: PaymentSummary.optional(),
+  /** (0.6.0, opcional) Para mostrar "subir comprobante" solo en pedidos por transferencia. */
+  paymentMethod: PaymentMethod.optional(),
+  /** (0.6.0, opcional) true si ya llegó un comprobante de pago. */
+  hasPaymentProof: z.boolean().optional(),
+});
+
+// ---------------------------------------------------------------------------
+// (0.6.0) Comprobante de pago por transferencia (WEB-14)
+// ---------------------------------------------------------------------------
+
+/** Tipos de archivo aceptados: foto o captura de pantalla, o el PDF que da el banco. */
+export const PaymentProofMime = z.enum(["image/jpeg", "image/png", "image/webp", "application/pdf"]);
+/** Tamaño máximo del archivo (5 MB). */
+export const PAYMENT_PROOF_MAX_BYTES = 5 * 1024 * 1024;
+
+/**
+ * POST /v1/orders/:code/payment-proof — cuerpo multipart/form-data:
+ *   file      (obligatorio) el archivo, uno de PaymentProofMime, máximo PAYMENT_PROOF_MAX_BYTES
+ *   whatsapp  (obligatorio) el mismo WhatsApp del pedido: prueba que es el cliente
+ *   note      (opcional) ej. "Pagué desde la cuenta de mi esposo"
+ * Este esquema valida los campos de texto (el archivo lo valida la API por tipo y tamaño).
+ */
+export const PaymentProofFields = z.object({
+  whatsapp: ColombianMobile,
+  note: z.string().trim().max(200).optional(),
+});
+
+/** Respuesta: el pedido pasa a "pago_en_revision" (si estaba "pendiente"). */
+export const PaymentProofReceipt = z.object({
+  code: OrderCode,
+  status: OrderStatus,
+  receivedAt: IsoDate,
+});
+
+/** Datos del comprobante para el panel (el archivo se descarga aparte, con sesión). */
+export const PaymentProofInfo = z.object({
+  contentType: PaymentProofMime,
+  sizeBytes: z.number().int().positive(),
+  uploadedAt: IsoDate,
+  note: z.string().optional(),
 });
 
 // Tipos (mismo nombre que el esquema)
@@ -221,3 +261,7 @@ export type Order = z.output<typeof Order>;
 export type PaymentInstructions = z.output<typeof PaymentInstructions>;
 export type CheckoutResponse = z.output<typeof CheckoutResponse>;
 export type OrderTracking = z.output<typeof OrderTracking>;
+export type PaymentProofMime = z.output<typeof PaymentProofMime>;
+export type PaymentProofFields = z.input<typeof PaymentProofFields>;
+export type PaymentProofReceipt = z.output<typeof PaymentProofReceipt>;
+export type PaymentProofInfo = z.output<typeof PaymentProofInfo>;

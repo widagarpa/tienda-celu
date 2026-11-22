@@ -6,7 +6,15 @@ import {
   ProductListQuery,
   ProductListResponse,
 } from "./catalog.ts";
-import { CartQuote, CartQuoteRequest, CheckoutRequest, CheckoutResponse, OrderTracking } from "./orders.ts";
+import {
+  CartQuote,
+  CartQuoteRequest,
+  CheckoutRequest,
+  CheckoutResponse,
+  OrderTracking,
+  PaymentProofFields,
+  PaymentProofReceipt,
+} from "./orders.ts";
 import { ChatRequest, ChatStreamEvent } from "./chat.ts";
 
 /**
@@ -59,6 +67,19 @@ export const endpoints = {
     method: "GET",
     path: "/v1/orders/track/:code",
     response: OrderTracking,
+  },
+  /**
+   * (0.6.0) El cliente sube el comprobante de su transferencia. multipart/form-data con `file`
+   * + campos de PaymentProofFields. Errores: 404 si el código no existe o el WhatsApp no coincide
+   * (mismo error: no revela pedidos ajenos), 409 si el pedido no es por transferencia o ya no está
+   * pendiente / en revisión, 400 si el archivo no es de un tipo aceptado o pesa más de 5 MB.
+   */
+  uploadPaymentProof: {
+    method: "POST",
+    path: "/v1/orders/:code/payment-proof",
+    contentType: "multipart/form-data",
+    fields: PaymentProofFields,
+    response: PaymentProofReceipt,
   },
   chat: {
     method: "POST",

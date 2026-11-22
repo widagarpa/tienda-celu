@@ -1,6 +1,15 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
+import { Facebook, Instagram, Music2 } from "lucide-react";
+import { policyPages } from "@/components/legal/policy";
+import { SOCIAL } from "@/lib/site";
 import { whatsappLink } from "@/lib/whatsapp";
+
+const social = [
+  { href: SOCIAL.instagram, label: "Instagram", icon: Instagram },
+  { href: SOCIAL.facebook, label: "Facebook", icon: Facebook },
+  { href: SOCIAL.tiktok, label: "TikTok", icon: Music2 },
+].filter((s): s is typeof s & { href: string } => !!s.href);
 
 const links = [
   { href: "/buscar", label: "Buscar productos" },
@@ -17,7 +26,7 @@ export function SiteFooter() {
         <div className="space-y-2">
           <Logo />
           <p className="max-w-xs text-[13px] text-muted-foreground">
-            Celulares nuevos y reacondicionados con garantía, forros, vidrio templado y accesorios. Envíos a toda Colombia.
+            Celulares nuevos y reacondicionados con garantía, forros, vidrio templado y accesorios. En Pereira, con envíos a toda Colombia.
           </p>
           <a
             href={whatsappLink("¡Hola! Tengo una pregunta.")}
@@ -27,10 +36,38 @@ export function SiteFooter() {
           >
             Escríbenos por WhatsApp
           </a>
+          {social.length > 0 && (
+            <ul className="flex gap-2 pt-1" aria-label="Redes sociales">
+              {social.map(({ href, label, icon: Icon }) => (
+                <li key={label}>
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${label} de Tienda Celu`}
+                    className="grid size-10 place-items-center rounded-full bg-secondary text-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
+                  >
+                    <Icon className="size-[18px]" aria-hidden />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
         <nav aria-label="Enlaces útiles">
           <ul className="grid grid-cols-2 gap-x-6 gap-y-2 text-[13px] sm:grid-cols-1">
             {links.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className="text-muted-foreground transition-colors hover:text-foreground">
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <nav aria-label="Políticas" className="sm:col-span-2">
+          <ul className="flex flex-wrap gap-x-4 gap-y-2 border-t pt-4 text-[12.5px]">
+            {policyPages.map((l) => (
               <li key={l.href}>
                 <Link href={l.href} className="text-muted-foreground transition-colors hover:text-foreground">
                   {l.label}

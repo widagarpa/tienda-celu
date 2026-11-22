@@ -10,7 +10,10 @@ import { Badge } from "@/components/ui/badge";
 import { getProduct, listCatalogForHome, listPhoneModels, listProducts } from "@/lib/api";
 import { categoryMeta, qualityLabel } from "@/lib/categories";
 import { isCompatible } from "@/lib/compat";
+import { formatCop } from "@/lib/format";
 import { toCard } from "@/lib/product-helpers";
+import { SITE_NAME, absoluteUrl, jsonLd } from "@/lib/site";
+import type { Product } from "@tienda-celu/contracts";
 
 export async function generateStaticParams() {
   const { items } = await listProducts({ pageSize: 60 });
@@ -20,8 +23,55 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/p/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const p = await getProduct(slug);
-  if (!p) return { title: "Producto no encontrado" };
-  return { title: p.name, description: p.description || `${p.name} — ${p.brand}. Compra en línea o por WhatsApp.` };
+  if (!p) return { title: "Producto no encontrado", robots: { index: false } };
+  const min = Math.min(...p.variants.map((v) => v.priceCop));
+  const warranty = p.warrantyMonths > 0 ? ` Garantía de ${p.warrantyMonths} ${p.warrantyMonths === 1 ? "mes" : "meses"}.` : "";
+  const description = `${p.name} (${p.brand}) desde ${formatCop(min)}.${warranty} En Pereira, con envíos a toda Colombia. Compra en línea o por WhatsApp.`;
+  const url = `/p/${p.slug}`;
+  return {
+    title: p.name,
+    description,
+    alternates: { canonical: url },
+    openGraph: { title: p.name, description, url, type: "website" },
+  };
+}
+
+/** Datos estructurados para Google (precio, disponibilidad, condición) → resultados con precio. */
+function productJsonLd(p: Product) {
+  const url = absoluteUrl(`/p/${p.slug}`);
+  const offers = p.variants.map((v) => ({
+    "@type": "Offer",
+    sku: v.sku,
+    name: v.label,
+    price: v.priceCop,
+    priceCurrency: "COP",
+    availability: v.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+    itemCondition: v.condition.type === "nuevo" ? "https://schema.org/NewCondition" : "https://schema.org/RefurbishedCondition",
+    url,
+    seller: { "@type": "Organization", name: SITE_NAME },
+  }));
+  const prices = p.variants.map((v) => v.priceCop);
+  return {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: p.name,
+    description: p.description || undefined,
+    brand: { "@type": "Brand", name: p.brand },
+    image: p.images.map((i) => i.url),
+    sku: p.variants.length === 1 ? p.variants[0].sku : undefined,
+    url,
+    offers:
+      offers.length === 1
+        ? offers[0]
+        : {
+            "@type": "AggregateOffer",
+            priceCurrency: "COP",
+            lowPrice: Math.min(...prices),
+            highPrice: Math.max(...prices),
+            offerCount: offers.length,
+            offers,
+          },
+  };
 }
 
 /**
@@ -82,6 +132,7 @@ async function ProductDetails({ slug }: { slug: string }) {
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(productJsonLd(product))} />
       <div className="mt-2 grid gap-5 md:grid-cols-2 md:gap-10">
         {/* Foto */}
         <div className="overflow-hidden rounded-xl border bg-card md:sticky md:top-20 md:self-start">
@@ -118,7 +169,10 @@ async function ProductDetails({ slug }: { slug: string }) {
               <p className="text-muted-foreground">
                 {isPhone
                   ? "Probado antes de entregarlo. Si algo falla, te respondemos por WhatsApp."
-                  : "Si llega con defecto, te lo cambiamos."}
+                  : "Si llega con defecto, te lo cambiamos."}{" "}
+                <Link href="/garantia" className="font-semibold text-primary underline-offset-2 hover:underline">
+                  Ver qué cubre
+                </Link>
               </p>
             </div>
           </div>

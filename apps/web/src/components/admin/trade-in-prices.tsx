@@ -10,10 +10,24 @@ import { cn } from "@/lib/utils";
 import { FormMessage, SubmitButton } from "./form-bits";
 import { useAdminAction } from "./use-action";
 
-type Storage = { storageGb: number; baseValueCop: number; isActive: boolean };
+type Storage = { storageGb: number; baseValueCop: number; isActive: boolean; newPriceCop?: number };
+
+const money = (n: number | undefined) => (n ? n.toLocaleString("es-CO") : "");
+const digits = (v: string) => Number(v.replace(/\D/g, "")) || 0;
 
 /** Tabla de precios de retoma: un bloque por modelo, editable por el admin. */
-export function TradeInPrices({ rows, phoneModels, canEdit }: { rows: TradeInPriceRow[]; phoneModels: PhoneModel[]; canEdit: boolean }) {
+export function TradeInPrices({
+  rows,
+  phoneModels,
+  canEdit,
+  discountPct,
+}: {
+  rows: TradeInPriceRow[];
+  phoneModels: PhoneModel[];
+  canEdit: boolean;
+  /** % que se le quita al precio nuevo para el valor máximo (regla 0.6.0, por defecto 35). */
+  discountPct: number;
+}) {
   const [filter, setFilter] = useState("");
   const [added, setAdded] = useState<TradeInPriceRow[]>([]);
   const all = useMemo(() => [...added.filter((a) => !rows.some((r) => r.phoneModelId === a.phoneModelId)), ...rows], [rows, added]);
@@ -48,13 +62,14 @@ export function TradeInPrices({ rows, phoneModels, canEdit }: { rows: TradeInPri
 
       {shown.length === 0 && <p className="rounded-xl border border-dashed bg-card p-6 text-center text-sm text-muted-foreground">No hay modelos con ese nombre.</p>}
       {shown.map((r) => (
-        <ModelPrices key={r.phoneModelId} row={r} canEdit={canEdit} />
+        <ModelPrices key={r.phoneModelId} row={r} canEdit={canEdit} discountPct={discountPct} />
       ))}
     </div>
   );
 }
 
-function ModelPrices({ row, canEdit }: { row: TradeInPriceRow; canEdit: boolean }) {
+function ModelPrices({ row, canEdit, discountPct }: { row: TradeInPriceRow; canEdit: boolean; discountPct: number }) {
+  const baseFrom = (newPrice: number) => Math.floor((newPrice * (100 - discountPct)) / 100 / 10_000) * 10_000;
   const [storages, setStorages] = useState<Storage[]>(row.storages.length ? row.storages : [{ storageGb: 128, baseValueCop: 0, isActive: true }]);
   const [dirty, setDirty] = useState(row.storages.length === 0);
   const { run, pending, error, done } = useAdminAction();
@@ -80,57 +95,83 @@ function ModelPrices({ row, canEdit }: { row: TradeInPriceRow; canEdit: boolean 
       </p>
       <ul className="space-y-2">
         {storages.map((s, i) => (
-          <li key={i} className={cn("flex items-center gap-2", !s.isActive && "opacity-60")}>
+          <li key={i} className={cn("rounded-lg border bg-background p-2.5", !s.isActive && "opacity-60")}>
             {canEdit ? (
-              <>
-                <label className="sr-only" htmlFor={`gb-${row.phoneModelId}-${i}`}>
-                  Capacidad en GB
-                </label>
-                <select
-                  id={`gb-${row.phoneModelId}-${i}`}
-                  value={s.storageGb}
-                  onChange={(e) => update(i, { storageGb: Number(e.target.value) })}
-                  className={cn(selectClass, "h-11 w-28 shrink-0")}
-                >
-                  {[32, 64, 128, 256, 512, 1024].map((gb) => (
-                    <option key={gb} value={gb}>
-                      {gb >= 1024 ? "1 TB" : `${gb} GB`}
-                    </option>
-                  ))}
-                </select>
-                <label className="sr-only" htmlFor={`val-${row.phoneModelId}-${i}`}>
-                  Valor base
-                </label>
-                <input
-                  id={`val-${row.phoneModelId}-${i}`}
-                  inputMode="numeric"
-                  value={s.baseValueCop ? s.baseValueCop.toLocaleString("es-CO") : ""}
-                  onChange={(e) => update(i, { baseValueCop: Number(e.target.value.replace(/\D/g, "")) || 0 })}
-                  placeholder="Valor"
-                  className={cn(inputClass, "h-11 min-w-0 flex-1 tabular-nums")}
-                />
-                <label className="flex shrink-0 items-center gap-1 text-[12px] font-semibold" title="Se recibe">
-                  <input type="checkbox" checked={s.isActive} onChange={(e) => update(i, { isActive: e.target.checked })} className="size-4.5 accent-primary" />
-                  <span className="sr-only">Se recibe esta capacidad</span>
-                </label>
-                {storages.length > 1 && (
-                  <button
-                    type="button"
-                    aria-label="Quitar capacidad"
-                    onClick={() => {
-                      setStorages(storages.filter((_, j) => j !== i));
-                      setDirty(true);
-                    }}
-                    className="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <label className="sr-only" htmlFor={`gb-${row.phoneModelId}-${i}`}>
+                    Capacidad en GB
+                  </label>
+                  <select
+                    id={`gb-${row.phoneModelId}-${i}`}
+                    value={s.storageGb}
+                    onChange={(e) => update(i, { storageGb: Number(e.target.value) })}
+                    className={cn(selectClass, "h-10 w-28 shrink-0")}
                   >
-                    <Trash2 className="size-4" aria-hidden />
-                  </button>
-                )}
-              </>
+                    {[32, 64, 128, 256, 512, 1024].map((gb) => (
+                      <option key={gb} value={gb}>
+                        {gb >= 1024 ? "1 TB" : `${gb} GB`}
+                      </option>
+                    ))}
+                  </select>
+                  <label className="flex flex-1 items-center gap-1.5 text-[12.5px] font-semibold">
+                    <input type="checkbox" checked={s.isActive} onChange={(e) => update(i, { isActive: e.target.checked })} className="size-4.5 accent-primary" />
+                    Se recibe
+                  </label>
+                  {storages.length > 1 && (
+                    <button
+                      type="button"
+                      aria-label="Quitar capacidad"
+                      onClick={() => {
+                        setStorages(storages.filter((_, j) => j !== i));
+                        setDirty(true);
+                      }}
+                      className="grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                    >
+                      <Trash2 className="size-4" aria-hidden />
+                    </button>
+                  )}
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label htmlFor={`new-${row.phoneModelId}-${i}`} className="mb-1 block text-[11.5px] font-semibold text-muted-foreground">
+                      Precio nuevo
+                    </label>
+                    <input
+                      id={`new-${row.phoneModelId}-${i}`}
+                      inputMode="numeric"
+                      value={money(s.newPriceCop)}
+                      onChange={(e) => {
+                        const n = digits(e.target.value);
+                        update(i, { newPriceCop: n || undefined, ...(n ? { baseValueCop: baseFrom(n) } : {}) });
+                      }}
+                      placeholder="Ej. 2.600.000"
+                      className={cn(inputClass, "h-10 tabular-nums")}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor={`val-${row.phoneModelId}-${i}`} className="mb-1 block text-[11.5px] font-semibold text-muted-foreground">
+                      Pagamos hasta ({100 - discountPct} %)
+                    </label>
+                    <input
+                      id={`val-${row.phoneModelId}-${i}`}
+                      inputMode="numeric"
+                      value={money(s.baseValueCop)}
+                      onChange={(e) => update(i, { baseValueCop: digits(e.target.value) })}
+                      readOnly={!!s.newPriceCop}
+                      placeholder="Valor"
+                      className={cn(inputClass, "h-10 tabular-nums", s.newPriceCop && "bg-muted text-muted-foreground")}
+                    />
+                  </div>
+                </div>
+              </div>
             ) : (
               <p className="flex w-full justify-between text-[13.5px]">
                 <span>{s.storageGb >= 1024 ? "1 TB" : `${s.storageGb} GB`}</span>
-                <span className="font-semibold">{s.isActive ? formatCop(s.baseValueCop) : "No se recibe"}</span>
+                <span className="text-right font-semibold">
+                  {s.isActive ? formatCop(s.baseValueCop) : "No se recibe"}
+                  {s.newPriceCop ? <span className="block text-[11.5px] font-normal text-muted-foreground">nuevo {formatCop(s.newPriceCop)}</span> : null}
+                </span>
               </p>
             )}
           </li>

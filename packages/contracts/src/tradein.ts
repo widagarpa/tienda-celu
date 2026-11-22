@@ -24,6 +24,13 @@ import { Cop, Id, IsoDate, Pagination, Slug, paginated } from "./primitives.ts";
 // ---------------------------------------------------------------------------
 
 export const TradeInScreen = z.enum(["perfecta", "rayones_leves", "rayones_marcados", "rota"]);
+/** (0.7.0) Reparaciones que le han hecho al equipo. */
+export const TradeInRepair = z.enum(["pantalla", "bateria", "camara", "placa", "otra"]);
+/**
+ * (0.7.0) Avisos del fabricante por piezas no originales o desconocidas
+ * (iPhone: Ajustes → General → Información; algunos Android en Ajustes → Batería / Pantalla).
+ */
+export const TradeInPartWarning = z.enum(["pantalla", "bateria", "camara", "otra"]);
 export const TradeInBody = z.enum(["perfecto", "marcas_leves", "golpes", "rota"]);
 
 export const TradeInAnswers = z.object({
@@ -41,6 +48,12 @@ export const TradeInAnswers = z.object({
   accountRemoved: z.boolean(),
   hasBox: z.boolean().optional(),
   hasCharger: z.boolean().optional(),
+  /** (0.7.0) ¿Lo han abierto alguna vez (técnico, cambio de pieza)? */
+  opened: z.boolean().optional(),
+  /** (0.7.0) Reparaciones hechas. Vacío = ninguna. */
+  repairs: z.array(TradeInRepair).max(5).optional(),
+  /** (0.7.0) Avisos de pieza no original que muestra el teléfono. Vacío = ninguno. */
+  partWarnings: z.array(TradeInPartWarning).max(4).optional(),
 });
 
 export const TradeInDevice = z.object({
@@ -76,6 +89,14 @@ export const TradeInAdjustment = z.object({
   amountCop: z.number().int(),
 });
 
+/**
+ * (0.7.0) Resultado de la regla del negocio sobre el % del precio nuevo:
+ * - comprable: por encima de buyAbovePct (55 %): se puede valorar en línea.
+ * - revision_en_tienda: entre rejectAtOrBelowPct y buyAbovePct (30–55 %), o si no enciende.
+ * - no_comprable: en o por debajo de rejectAtOrBelowPct (30 %), o IMEI con reporte.
+ */
+export const TradeInVerdict = z.enum(["comprable", "revision_en_tienda", "no_comprable"]);
+
 export const TradeInQuote = z.object({
   /** false si no se puede valorar en línea (no enciende, cuenta sin cerrar, modelo no recibido). */
   acceptedOnline: z.boolean(),
@@ -103,6 +124,12 @@ export const TradeInQuote = z.object({
     .optional(),
   disclaimer: z.string(),
   validUntil: IsoDate,
+  /** (0.7.0, opcional) Precio de referencia del mismo modelo y capacidad nuevo. */
+  newPriceCop: Cop.optional(),
+  /** (0.7.0, opcional) Valor estimado como % del precio nuevo (65 = equipo perfecto). */
+  percentOfNew: z.number().min(0).max(100).optional(),
+  /** (0.7.0, opcional) ¿Se compra? Ver TradeInVerdict. */
+  verdict: TradeInVerdict.optional(),
 });
 
 // ---------------------------------------------------------------------------
@@ -211,16 +238,62 @@ export const TradeInPriceRow = z.object({
   phoneModelId: Id,
   modelName: z.string(),
   brand: z.string(),
-  storages: z.array(z.object({ storageGb: z.number().int().positive(), baseValueCop: Cop, isActive: z.boolean() })),
+  storages: z.array(
+    z.object({
+      storageGb: z.number().int().positive(),
+      baseValueCop: Cop,
+      isActive: z.boolean(),
+      /**
+       * (0.7.0, opcional) Precio de ese modelo y capacidad NUEVO. Con él, el valor base es
+       * newPriceCop × (100 − newPriceDiscountPct) %. Si la tienda vende ese modelo nuevo, la API
+       * puede usar el precio del catálogo.
+       */
+      newPriceCop: Cop.optional(),
+    }),
+  ),
 });
 
 export const TradeInPriceListResponse = z.object({ items: z.array(TradeInPriceRow) });
 
 export const TradeInPriceUpdate = z.object({
   storages: z
-    .array(z.object({ storageGb: z.number().int().positive().max(2048), baseValueCop: Cop, isActive: z.boolean().optional() }))
+    .array(
+      z.object({
+        storageGb: z.number().int().positive().max(2048),
+        baseValueCop: Cop,
+        isActive: z.boolean().optional(),
+        /** (0.7.0) Precio nuevo de referencia. */
+        newPriceCop: Cop.optional(),
+      }),
+    )
     .min(1)
     .max(10),
+});
+
+const Points = z.number().min(0).max(100);
+
+/**
+ * (0.7.0) Regla del negocio (BIZ-07): todo en PUNTOS PORCENTUALES del precio nuevo.
+ *   % = (100 − newPriceDiscountPct) − Σ puntos          (equipo perfecto = 65 %)
+ *   % ≤ rejectAtOrBelowPct (30) → no_comprable · % > buyAbovePct (55) → comprable · entre → revisión en tienda
+ *   estimado = precio nuevo × % (redondeado hacia abajo a roundToCop)
+ */
+export const TradeInPricingRules = z.object({
+  newPriceDiscountPct: z.number().min(0).max(90),
+  rejectAtOrBelowPct: z.number().min(0).max(100),
+  buyAbovePct: z.number().min(0).max(100),
+  screen: z.object({ perfecta: Points, rayones_leves: Points, rayones_marcados: Points, rota: Points }),
+  body: z.object({ perfecto: Points, marcas_leves: Points, golpes: Points, rota: Points }),
+  /** Tramos de batería, de mayor a menor: se aplica el primero con batteryHealth ≥ minPct. */
+  battery: z.array(z.object({ minPct: z.number().int().min(0).max(100), points: Points })).min(1).max(8),
+  unknownBatteryPoints: Points,
+  openedPoints: Points,
+  repairPoints: z.object({ pantalla: Points, bateria: Points, camara: Points, placa: Points, otra: Points }),
+  partWarningPoints: z.object({ pantalla: Points, bateria: Points, camara: Points, otra: Points }),
+  biometricsBrokenPoints: Points,
+  camerasBrokenPoints: Points,
+  noBoxPoints: Points,
+  noChargerPoints: Points,
 });
 
 /** Reglas de la calculadora (porcentajes sobre el valor base). Editables por el admin. */
@@ -240,7 +313,12 @@ export const TradeInSettings = z.object({
   /** Redondeo hacia abajo (COP). */
   roundToCop: z.number().int().min(1),
   quoteValidDays: z.number().int().min(1).max(60),
+  /** (0.7.0, opcional) Si está, la calculadora usa esta regla (sobre el precio nuevo) en vez de los % de arriba. */
+  pricing: TradeInPricingRules.optional(),
 });
+
+/** (0.7.0) Estado de la consulta del IMEI. "reportado" = no se compra. */
+export const ImeiCheckStatus = z.enum(["pendiente", "sin_reporte", "reportado"]);
 
 export const AdminTradeInListQuery = Pagination.extend({
   status: TradeInStatus.optional(),
@@ -260,6 +338,17 @@ export const AdminTradeInRequest = TradeInRequestView.extend({
   targetVariantId: Id.optional(),
   /** Pedido donde se aplicó como descuento. */
   orderCode: z.string().optional(),
+  /** (0.7.0, opcional) Revisión del IMEI en imeicolombia.com.co (manual: el sitio no tiene API). */
+  imeiCheck: z
+    .object({
+      status: ImeiCheckStatus,
+      checkedAt: IsoDate.optional(),
+      checkedBy: z.string().optional(),
+    })
+    .optional(),
+  /** (0.7.0, opcional) Resultado de la regla al crear la solicitud. */
+  verdict: TradeInVerdict.optional(),
+  percentOfNew: z.number().min(0).max(100).optional(),
   allowedNextStatuses: z.array(TradeInStatus),
 });
 
@@ -285,6 +374,8 @@ export const AdminTradeInUpdate = z.object({
   status: TradeInStatus.optional(),
   finalOfferCop: Cop.optional(),
   note: z.string().trim().max(300).optional(),
+  /** (0.7.0) Resultado de consultar el IMEI. "reportado" pasa la solicitud a rechazada. */
+  imeiCheck: ImeiCheckStatus.optional(),
 });
 
 // ---------------------------------------------------------------------------
@@ -329,3 +420,8 @@ export type TradeInSettings = z.output<typeof TradeInSettings>;
 export type AdminTradeInRequest = z.output<typeof AdminTradeInRequest>;
 export type AdminTradeInSummary = z.output<typeof AdminTradeInSummary>;
 export type AdminTradeInUpdate = z.input<typeof AdminTradeInUpdate>;
+export type TradeInRepair = z.output<typeof TradeInRepair>;
+export type TradeInPartWarning = z.output<typeof TradeInPartWarning>;
+export type TradeInVerdict = z.output<typeof TradeInVerdict>;
+export type TradeInPricingRules = z.output<typeof TradeInPricingRules>;
+export type ImeiCheckStatus = z.output<typeof ImeiCheckStatus>;

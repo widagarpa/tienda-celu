@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AlertTriangle, ArrowRight, Check, Copy, CopyCheck, Loader2, MapPin, Store, Truck } from "lucide-react";
 import {
   TradeInCreateRequest,
+  isValidImei,
   type TradeInAnswers,
   type TradeInCreateResponse,
   type TradeInHandover,
@@ -18,6 +19,7 @@ import { departments } from "@/lib/colombia";
 import { formatCop } from "@/lib/format";
 import { useSavedCustomer } from "@/lib/saved-customer";
 import { cn } from "@/lib/utils";
+import { whatsappLink } from "@/lib/whatsapp";
 
 export type TradeInModelOption = {
   phoneModelId: string;
@@ -45,7 +47,64 @@ const DEFAULT_ANSWERS: TradeInAnswers = {
   accountRemoved: true,
   hasBox: true,
   hasCharger: true,
+  opened: false,
+  repairs: [],
+  partWarnings: [],
 };
+
+/** Opciones con "Ninguna" que excluye a las demás (reparaciones, avisos). */
+function MultiChips<T extends string>({
+  label,
+  hint,
+  none,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  hint?: string;
+  none: string;
+  value: T[];
+  options: { value: T; label: string }[];
+  onChange: (v: T[]) => void;
+}) {
+  const chip = (on: boolean) =>
+    cn(
+      "min-h-10 rounded-full px-4 text-[13px] font-semibold transition-colors",
+      on ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground hover:bg-accent",
+    );
+  return (
+    <div role="group" aria-label={label}>
+      <p className="text-[13.5px] font-semibold">{label}</p>
+      {hint && <p className="text-[12px] text-muted-foreground">{hint}</p>}
+      <div className="mt-2 flex flex-wrap gap-2">
+        <button type="button" aria-pressed={value.length === 0} onClick={() => onChange([])} className={chip(value.length === 0)}>
+          {none}
+        </button>
+        {options.map((o) => {
+          const on = value.includes(o.value);
+          return (
+            <button
+              key={o.value}
+              type="button"
+              aria-pressed={on}
+              onClick={() => onChange(on ? value.filter((x) => x !== o.value) : [...value, o.value])}
+              className={chip(on)}
+            >
+              {o.label}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+const VERDICT_UI = {
+  comprable: { label: "¡Lo recibimos!", tone: "bg-success/12 text-success" },
+  revision_en_tienda: { label: "Se valora en la tienda", tone: "bg-amber-100 text-amber-900 dark:bg-amber-500/20 dark:text-amber-200" },
+  no_comprable: { label: "No lo podemos recibir", tone: "bg-destructive/10 text-destructive" },
+} as const;
 
 /** WEB-20: calculadora de retoma + formulario de solicitud + confirmación. */
 export function TradeInFlow({ models, targets, store }: { models: TradeInModelOption[]; targets: TargetPhone[]; store: StoreBits }) {
@@ -228,6 +287,39 @@ export function TradeInFlow({ models, targets, store }: { models: TradeInModelOp
               className={cn(inputClass, "max-w-36")}
             />
           </div>
+          <Segmented
+            label="¿Lo han abierto alguna vez?"
+            hint="Por ejemplo, para cambiarle una pieza o revisarlo un técnico."
+            value={yn(answers.opened)}
+            options={[...yesNo]}
+            onChange={(v) => set("opened", v === "si")}
+          />
+          <MultiChips
+            label="¿Le han hecho reparaciones?"
+            none="Ninguna"
+            value={answers.repairs ?? []}
+            options={[
+              { value: "pantalla", label: "Pantalla" },
+              { value: "bateria", label: "Batería" },
+              { value: "camara", label: "Cámara" },
+              { value: "placa", label: "Placa" },
+              { value: "otra", label: "Otra" },
+            ]}
+            onChange={(v) => set("repairs", v)}
+          />
+          <MultiChips
+            label="¿El celular muestra algún aviso de pieza no original?"
+            hint="iPhone: Ajustes → General → Información (abajo dice “Pieza desconocida” o “no original”). En Android, a veces en Batería o Pantalla."
+            none="Ningún aviso"
+            value={answers.partWarnings ?? []}
+            options={[
+              { value: "pantalla", label: "Pantalla" },
+              { value: "bateria", label: "Batería" },
+              { value: "camara", label: "Cámara" },
+              { value: "otra", label: "Otra pieza" },
+            ]}
+            onChange={(v) => set("partWarnings", v)}
+          />
           <Segmented label="¿Face ID o huella funcionan?" value={yn(answers.biometricsWork)} options={[...yesNo]} onChange={(v) => set("biometricsWork", v === "si")} />
           <Segmented label="¿Todas las cámaras funcionan?" value={yn(answers.camerasWork)} options={[...yesNo]} onChange={(v) => set("camerasWork", v === "si")} />
           <Segmented
@@ -280,10 +372,17 @@ export function TradeInFlow({ models, targets, store }: { models: TradeInModelOp
         ) : (
           <div className={cn("space-y-4", quoting && "opacity-60 transition-opacity")}>
             <div>
+              {quote.verdict && (
+                <span className={cn("mb-2 inline-flex h-7 items-center rounded-full px-3 text-[12.5px] font-bold", VERDICT_UI[quote.verdict].tone)}>
+                  {VERDICT_UI[quote.verdict].label}
+                </span>
+              )}
               <p className="text-xs font-semibold text-muted-foreground">
                 Tu {quote.device.name} {quote.device.storageGb} GB vale aprox.
               </p>
-              {quote.estimateCop > 0 ? (
+              {quote.verdict === "no_comprable" ? (
+                <p className="text-lg font-extrabold">No aplica para retoma</p>
+              ) : quote.estimateCop > 0 ? (
                 <p className="text-2xl font-extrabold tracking-tight">
                   {formatCop(quote.minEstimateCop)} – {formatCop(quote.estimateCop)}
                 </p>
@@ -294,6 +393,12 @@ export function TradeInFlow({ models, targets, store }: { models: TradeInModelOp
 
             {quote.adjustments.length > 0 && (
               <ul className="space-y-1 border-t pt-3 text-[12.5px]">
+                {quote.newPriceCop !== undefined && (
+                  <li className="flex justify-between text-muted-foreground">
+                    <span>Precio de uno nuevo</span>
+                    <span>{formatCop(quote.newPriceCop)}</span>
+                  </li>
+                )}
                 <li className="flex justify-between text-muted-foreground">
                   <span>Valor en perfecto estado</span>
                   <span>{formatCop(quote.baseValueCop)}</span>
@@ -338,7 +443,16 @@ export function TradeInFlow({ models, targets, store }: { models: TradeInModelOp
 
             <p className="text-[11.5px] leading-snug text-muted-foreground">{quote.disclaimer}</p>
 
-            {!showForm && (
+            {quote.verdict === "no_comprable" ? (
+              <a
+                href={whatsappLink(`¡Hola! Quiero saber si me reciben mi ${quote.device.name} ${quote.device.storageGb} GB en retoma.`)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex h-12 w-full items-center justify-center rounded-full bg-whatsapp text-[15px] font-bold text-whatsapp-foreground"
+              >
+                Preguntar por WhatsApp
+              </a>
+            ) : !showForm && (
               <Button
                 className="h-12 w-full rounded-full text-[15px] font-bold"
                 onClick={() => {
@@ -367,7 +481,7 @@ const fieldMessage: Record<Field, string> = {
   department: "Elige el departamento.",
   city: "Escribe la ciudad o municipio.",
   address: "Escribe la dirección completa.",
-  imei: "El IMEI tiene 15 dígitos (márcalo con *#06#) o déjalo vacío.",
+  imei: "Escribe el IMEI de 15 dígitos (márcalo con *#06#).",
   acceptsTerms: "Debes aceptar para continuar.",
   preferredDate: "Revisa la fecha.",
 };
@@ -427,6 +541,12 @@ function TradeInForm({
       setErrors(next);
       const first = Object.keys(next)[0];
       if (first) document.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+      return;
+    }
+    // El IMEI es obligatorio: con él revisamos en IMEI Colombia que no tenga reporte de robo o pérdida.
+    if (!check.data.imei || !isValidImei(check.data.imei)) {
+      setErrors({ imei: check.data.imei ? "Ese IMEI no es válido. Márcalo con *#06# y cópialo completo." : fieldMessage.imei });
+      document.querySelector<HTMLElement>('[name="imei"]')?.focus();
       return;
     }
     setErrors({});
@@ -522,14 +642,28 @@ function TradeInForm({
             </select>
           </div>
         </div>
-        <TextField name="imei" label="IMEI" optional inputMode="numeric" placeholder="Marca *#06# para verlo" error={errors.imei} />
+        <TextField
+          name="imei"
+          label="IMEI (para revisar que no tenga reporte)"
+          inputMode="numeric"
+          maxLength={20}
+          placeholder="Marca *#06# para verlo"
+          error={errors.imei}
+        />
         <TextField name="notes" label="Algo más que debamos saber" optional placeholder="Ej. tiene la pantalla cambiada" />
 
         <label className="flex items-start gap-2.5 text-[12.5px] leading-snug">
           <input type="checkbox" name="acceptsTerms" className="mt-0.5 size-4 shrink-0 accent-primary" />
           <span>
-            Entiendo que el valor es estimado y la oferta final se da al revisar el equipo. Autorizo el tratamiento de mis
-            datos para esta retoma (Ley 1581 de 2012).
+            Entiendo que el valor es estimado y la oferta final se da al revisar el equipo (
+            <Link href="/terminos#retoma" target="_blank" className="font-semibold text-primary underline">
+              condiciones de la retoma
+            </Link>
+            ). Autorizo el{" "}
+            <Link href="/privacidad" target="_blank" className="font-semibold text-primary underline">
+              tratamiento de mis datos
+            </Link>{" "}
+            para esta retoma (Ley 1581 de 2012).
           </span>
         </label>
         <FieldError id="acceptsTerms-error" message={errors.acceptsTerms} />
