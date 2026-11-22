@@ -1,5 +1,5 @@
 import { ApiError, tradeInEndpoints as e } from "@tienda-celu/contracts";
-import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
+import type { FastifyPluginAsyncZod, ZodTypeProvider } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { notFound } from "../../errors.ts";
 import { requireStaff } from "../admin/auth.ts";
@@ -94,7 +94,9 @@ export const tradeInRoutes: FastifyPluginAsyncZod = async (app) => {
   );
 
   // --- Panel ----------------------------------------------------------------
-  await app.register(async (admin) => {
+  await app.register(async (scope) => {
+    // Un plugin anidado no hereda el type provider: sin esto req.body/params/query quedan como unknown.
+    const admin = scope.withTypeProvider<ZodTypeProvider>();
     const anyStaff = requireStaff(db);
     const adminOnly = requireStaff(db, "admin");
     const security = [{ bearer: [] }];
