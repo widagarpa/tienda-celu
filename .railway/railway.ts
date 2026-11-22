@@ -44,8 +44,10 @@ export default defineRailway(() => {
   /**
    * Comprobantes de pago (WEB-14): el disco del contenedor se borra en cada despliegue, así que van
    * en un volumen persistente. Con volumen la API corre en 1 réplica (no admite varias).
+   * Sin tamaño fijo: toma el del plan (prueba 0,5 GB, Hobby hasta 5 GB). Pedir 1 GB en la
+   * prueba hacía fallar todo el apply.
    */
-  const uploads = volume("comprobantes", { sizeMB: 1024 });
+  const uploads = volume("comprobantes");
 
   // -------------------------------------------------------------------------
   // API (apps/api: Fastify + Prisma). Pública: la usa la web y recibe los avisos de Wompi.
