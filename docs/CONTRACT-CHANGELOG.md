@@ -46,6 +46,33 @@ Notas para el Chat FRONT (comportamiento de la API real, sin cambios de contrato
   La API usa `\d+`. **Arreglado también en el mock** al unir las ramas.
 - `phoneModelId` acepta también el slug del modelo (`?phoneModelId=iphone-13`).
 
+## 0.6.0 — 2026-11-22 (Chat FRONT, regla del negocio para la retoma) — retrocompatible
+
+Nueva forma de calcular la retoma pedida por el negocio (BIZ-07). Todo lo nuevo es opcional.
+
+- **Regla** (`src/tradein-pricing.ts`, compartida: la API y el front la importan para calcular igual):
+  `priceTradeIn(precioNuevo, answers, rules)` y `DEFAULT_TRADE_IN_PRICING`.
+  Partida = precio del teléfono NUEVO − 35 % (65 %). Cada respuesta resta **puntos porcentuales del
+  precio nuevo**. Resultado ≤ 30 % → `no_comprable`; > 55 % → `comprable`; en medio → `revision_en_tienda`.
+  No enciende → `revision_en_tienda`. También `isValidImei()` (15 dígitos + Luhn).
+- **`TradeInAnswers`**: opcionales `opened` (¿lo han abierto?), `repairs` (`TradeInRepair[]`: pantalla,
+  bateria, camara, placa, otra) y `partWarnings` (`TradeInPartWarning[]`: avisos de pieza no original).
+- **`TradeInQuote`**: opcionales `newPriceCop`, `percentOfNew` y `verdict` (`TradeInVerdict`).
+- **`TradeInSettings.pricing`** opcional (`TradeInPricingRules`): descuento sobre el nuevo, umbrales 30/55,
+  puntos de pantalla, carcasa, tramos de batería, abierto, reparaciones, avisos, biometría, cámaras, caja,
+  cargador. Si está, la calculadora usa la regla nueva.
+- **`TradeInPriceRow.storages[].newPriceCop`** y en `TradeInPriceUpdate`: precio nuevo de referencia por
+  modelo y capacidad (el negocio lo pone en el panel; si la tienda vende ese modelo nuevo, la API puede
+  tomar el del catálogo).
+- **IMEI**: `ImeiCheckStatus` (pendiente, sin_reporte, reportado). `AdminTradeInRequest.imeiCheck`
+  { status, checkedAt, checkedBy } y `AdminTradeInUpdate.imeiCheck`. Se consulta a mano en
+  https://www.imeicolombia.com.co/ (no tiene API y pide verificación). "reportado" → la solicitud pasa a
+  `rechazada`. `AdminTradeInRequest.verdict` / `.percentOfNew` opcionales.
+
+Para el Chat BACK: usar `priceTradeIn` en `apps/api/src/modules/tradein` cuando `settings.pricing` exista
+(sembrar `DEFAULT_TRADE_IN_PRICING`), guardar `newPriceCop`, `verdict`, `percentOfNew` e `imeiCheck`,
+devolver los campos nuevos y rechazar con IMEI reportado. El front ya lo usa en el mock.
+
 ## 0.5.0 — 2026-11-22 (Chat FRONT, propuesta para el BACK) — retrocompatible
 
 Comprobante de pago por transferencia (WEB-14). Solo agrega rutas y campos opcionales.

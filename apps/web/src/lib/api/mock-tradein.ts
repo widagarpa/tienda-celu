@@ -11,6 +11,9 @@ import {
   type TradeInCreateResponse,
   type TradeInDecisionRequest,
   TradeInModelListResponse,
+  DEFAULT_TRADE_IN_PRICING,
+  priceTradeIn,
+  isValidImei,
   type TradeInQuote,
   type TradeInQuoteRequest,
   type TradeInRequestView,
@@ -40,106 +43,53 @@ export const mockStore: StoreInfo = {
   shipping: { flatCop: SHIPPING_FLAT_COP, freeFromCop: FREE_SHIPPING_FROM_COP },
 };
 
-/** Valor base (equipo perfecto) por modelo y capacidad. Ilustrativo. */
-const BASE_VALUES: Record<string, Record<number, number>> = {
-  pm_iphone13: { 128: 1_300_000, 256: 1_450_000 },
-  pm_iphone15: { 128: 2_300_000, 256: 2_550_000 },
-  pm_galaxya55: { 128: 750_000, 256: 850_000 },
-  pm_redminote13: { 128: 350_000, 256: 420_000 },
+/**
+ * Precio del teléfono NUEVO por modelo y capacidad (ilustrativo). La regla del negocio (contrato
+ * 0.6.0, priceTradeIn) parte de este precio menos 35 % y resta puntos según el estado.
+ */
+const NEW_PRICES: Record<string, Record<number, number>> = {
+  pm_iphone13: { 128: 2_600_000, 256: 2_900_000 },
+  pm_iphone15: { 128: 3_900_000, 256: 4_400_000 },
+  pm_galaxya55: { 128: 1_450_000, 256: 1_599_000 },
+  pm_redminote13: { 128: 650_000, 256: 780_000 },
 };
 
-const S = {
-  screen: { perfecta: 0, rayones_leves: 5, rayones_marcados: 15, rota: 40 },
-  body: { perfecto: 0, marcas_leves: 5, golpes: 15, rota: 30 },
-  batteryThreshold: 80,
-  lowBatteryPct: 10,
-  unknownBatteryPct: 5,
-  biometricsBrokenPct: 20,
-  camerasBrokenPct: 25,
-  noBoxPct: 3,
-  noChargerPct: 0,
-  rangeSpreadPct: 10,
-  roundToCop: 10_000,
-  quoteValidDays: 7,
-};
-const SCREEN_LABEL = {
-  perfecta: "Pantalla perfecta",
-  rayones_leves: "Pantalla con rayones leves",
-  rayones_marcados: "Pantalla con rayones marcados",
-  rota: "Pantalla rota o con manchas",
-} as const;
-const BODY_LABEL = {
-  perfecto: "Carcasa perfecta",
-  marcas_leves: "Carcasa con marcas leves",
-  golpes: "Carcasa con golpes",
-  rota: "Tapa o marco roto",
-} as const;
+const S = { rangeSpreadPct: 10, roundToCop: 10_000, quoteValidDays: 7 };
+const RULES = DEFAULT_TRADE_IN_PRICING;
 const DISCLAIMER =
   "Valor estimado según lo que nos cuentas. La oferta final la damos al revisar el equipo (fotos por WhatsApp o en la tienda).";
 
 const osOf = (brand: string) => (brand.toLowerCase() === "apple" ? "ios" : "android");
+const maxValue = (newPrice: number) => Math.floor((newPrice * (100 - RULES.newPriceDiscountPct)) / 100 / S.roundToCop) * S.roundToCop;
 
 export function mockTradeInModels(): z.output<typeof TradeInModelListResponse> {
   return {
     items: phoneModels
-      .filter((m) => BASE_VALUES[m.id])
+      .filter((m) => NEW_PRICES[m.id])
       .map((m) => ({
         phoneModelId: m.id,
         slug: m.slug,
         brand: m.brand,
         name: m.name,
         os: osOf(m.brand),
-        storages: Object.entries(BASE_VALUES[m.id]!).map(([gb, v]) => ({ storageGb: Number(gb), maxValueCop: v })),
+        storages: Object.entries(NEW_PRICES[m.id]!).map(([gb, v]) => ({ storageGb: Number(gb), maxValueCop: maxValue(v) })),
       })),
   };
 }
 
-function calc(base: number, a: TradeInAnswers) {
-  const pcts: { label: string; pct: number }[] = [];
-  const add = (label: string, pct: number) => pct > 0 && pcts.push({ label, pct });
-  add(SCREEN_LABEL[a.screen], S.screen[a.screen]);
-  add(BODY_LABEL[a.body], S.body[a.body]);
-  if (a.batteryHealth === undefined) add("Salud de batería sin dato", S.unknownBatteryPct);
-  else if (a.batteryHealth < S.batteryThreshold) add(`Batería al ${a.batteryHealth} %`, S.lowBatteryPct);
-  if (!a.biometricsWork) add("Face ID / huella no funciona", S.biometricsBrokenPct);
-  if (!a.camerasWork) add("Alguna cámara no funciona", S.camerasBrokenPct);
-  if (a.hasBox === false) add("Sin caja", S.noBoxPct);
-  if (a.hasCharger === false) add("Sin cargador", S.noChargerPct);
-  const round = (n: number) => Math.max(0, Math.floor(n / S.roundToCop) * S.roundToCop);
-  if (!a.turnsOn) {
-    return {
-      acceptedOnline: false,
-      reason: "Si el equipo no enciende, lo valoramos en la tienda: tráelo y te damos la oferta en el momento.",
-      adjustments: [{ label: "No enciende: se valora en la tienda", amountCop: -base }],
-      estimateCop: 0,
-      minEstimateCop: 0,
-    };
-  }
-  const totalPct = Math.min(90, pcts.reduce((s, p) => s + p.pct, 0));
-  const estimateCop = round(base * (1 - totalPct / 100));
-  const minEstimateCop = round(estimateCop * (1 - S.rangeSpreadPct / 100));
-  const adjustments = pcts.map((p) => ({ label: p.label, amountCop: -Math.round((base * p.pct) / 100) }));
-  if (!a.accountRemoved) {
-    return {
-      acceptedOnline: false,
-      reason:
-        "Para recibir el equipo debes cerrar tu cuenta de iCloud o de Google y restablecerlo de fábrica. Si necesitas ayuda, lo hacemos contigo en la tienda.",
-      adjustments,
-      estimateCop,
-      minEstimateCop,
-    };
-  }
-  return { acceptedOnline: true, reason: undefined, adjustments, estimateCop, minEstimateCop };
+function calc(newPrice: number, a: TradeInAnswers) {
+  const r = priceTradeIn(newPrice, a, RULES, { roundToCop: S.roundToCop, rangeSpreadPct: S.rangeSpreadPct });
+  return { ...r, acceptedOnline: r.verdict === "comprable" && a.accountRemoved };
 }
 
 export function mockTradeInQuote(input: TradeInQuoteRequest): Result<TradeInQuote> {
   const req = TradeInQuoteRequestSchema.parse(input);
   const model = phoneModels.find((m) => m.id === req.phoneModelId);
-  const base = BASE_VALUES[req.phoneModelId]?.[req.storageGb];
-  if (!model || base === undefined) {
+  const newPrice = NEW_PRICES[req.phoneModelId]?.[req.storageGb];
+  if (!model || newPrice === undefined) {
     return { ok: false, error: { code: "NOT_FOUND", message: "Aún no recibimos ese modelo o capacidad. Escríbenos por WhatsApp." } };
   }
-  const c = calc(base, req.answers);
+  const c = calc(newPrice, req.answers);
   let target: TradeInQuote["target"];
   if (req.targetVariantId) {
     const p = products.find((x) => x.variants.some((v) => v.id === req.targetVariantId));
@@ -158,9 +108,16 @@ export function mockTradeInQuote(input: TradeInQuoteRequest): Result<TradeInQuot
   return {
     ok: true,
     data: {
-      ...c,
+      acceptedOnline: c.acceptedOnline,
+      reason: c.reason,
+      adjustments: c.adjustments,
+      estimateCop: c.estimateCop,
+      minEstimateCop: c.minEstimateCop,
+      newPriceCop: newPrice,
+      percentOfNew: c.percentOfNew,
+      verdict: c.verdict,
       device: { phoneModelId: model.id, name: model.name, brand: model.brand, storageGb: req.storageGb },
-      baseValueCop: base,
+      baseValueCop: c.baseValueCop,
       target,
       disclaimer: DISCLAIMER,
       validUntil: new Date(Date.now() + S.quoteValidDays * 864e5).toISOString(),
@@ -202,6 +159,15 @@ export function mockCreateTradeIn(input: TradeInCreateRequest): Result<TradeInCr
   const req = TradeInCreateRequestSchema.parse(input);
   const q = mockTradeInQuote(req);
   if (!q.ok) return q;
+  if (q.data.verdict === "no_comprable") {
+    return { ok: false, error: { code: "CONFLICT", message: "Por el estado del equipo no podemos recibirlo en retoma. Escríbenos si quieres que lo revisemos." } };
+  }
+  if (q.data.verdict === "revision_en_tienda" && req.valuationMode === "en_linea") {
+    return { ok: false, error: { code: "VALIDATION_ERROR", message: "Este equipo se valora en la tienda. Elige “Lo llevo a la tienda”." } };
+  }
+  if (req.imei && !isValidImei(req.imei)) {
+    return { ok: false, error: { code: "VALIDATION_ERROR", message: "Ese IMEI no es válido. Márcalo con *#06# y cópialo completo." } };
+  }
   if (req.handover === "domicilio" && !req.pickupAddress) {
     return { ok: false, error: { code: "VALIDATION_ERROR", message: "Escribe la dirección donde recogemos el equipo." } };
   }

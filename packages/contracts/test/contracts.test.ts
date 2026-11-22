@@ -151,3 +151,33 @@ test("(0.5.0) comprobante de pago: campos y respuesta", async () => {
   });
   assert.equal(buildPath(endpoints.uploadPaymentProof.path, { code: "TC-ABC234" }), "/v1/orders/TC-ABC234/payment-proof");
 });
+
+test("(0.6.0) regla de retoma: 65 % perfecto, 30 % no se compra, más de 55 % sí", async () => {
+  const { priceTradeIn, DEFAULT_TRADE_IN_PRICING, TradeInPricingRules, TradeInAnswers, isValidImei } = await import("../src/index.ts");
+  TradeInPricingRules.parse(DEFAULT_TRADE_IN_PRICING);
+  const perfect = TradeInAnswers.parse({
+    turnsOn: true, screen: "perfecta", body: "perfecto", batteryHealth: 95,
+    biometricsWork: true, camerasWork: true, accountRemoved: true, hasBox: true, hasCharger: true,
+  });
+  const nuevo = 2_000_000;
+  const p = priceTradeIn(nuevo, perfect);
+  assert.equal(p.percentOfNew, 65);
+  assert.equal(p.estimateCop, 1_300_000);
+  assert.equal(p.verdict, "comprable");
+
+  // rayones marcados (8) + batería 82 % (6) = 14 → 51 %: revisión en tienda
+  const mid = priceTradeIn(nuevo, { ...perfect, screen: "rayones_marcados", batteryHealth: 82 });
+  assert.equal(mid.percentOfNew, 51);
+  assert.equal(mid.verdict, "revision_en_tienda");
+
+  // pantalla rota (20) + reparación de placa (15) = 35 → 30 %: no se compra
+  const bad = priceTradeIn(nuevo, { ...perfect, screen: "rota", repairs: ["placa"] });
+  assert.equal(bad.percentOfNew, 30);
+  assert.equal(bad.verdict, "no_comprable");
+  assert.equal(bad.estimateCop, 0);
+
+  assert.equal(priceTradeIn(nuevo, { ...perfect, turnsOn: false }).verdict, "revision_en_tienda");
+  assert.equal(isValidImei("490154203237518"), true);
+  assert.equal(isValidImei("490154203237519"), false);
+  assert.equal(isValidImei("12345"), false);
+});

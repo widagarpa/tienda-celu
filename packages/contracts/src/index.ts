@@ -11,3 +11,4 @@ export * from "./errors.ts";
 export * from "./endpoints.ts";
 export * from "./admin.ts";
 export * from "./tradein.ts";
+export * from "./tradein-pricing.ts";
