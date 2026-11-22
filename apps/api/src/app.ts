@@ -23,6 +23,7 @@ import { AppError } from "./errors.ts";
 import { adminRoutes } from "./modules/admin/routes.ts";
 import { catalogRoutes } from "./modules/catalog/routes.ts";
 import { orderRoutes } from "./modules/orders/routes.ts";
+import { tradeInRoutes } from "./modules/tradein/routes.ts";
 
 declare module "fastify" {
   interface FastifyInstance {
@@ -86,7 +87,7 @@ export async function buildApp(opts: BuildOptions = {}): Promise<FastifyInstance
   });
   await app.register(cors, {
     origin: config.corsOrigins,
-    methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+    methods: ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
     allowedHeaders: ["content-type", "authorization"],
     maxAge: 600,
   });
@@ -120,6 +121,8 @@ export async function buildApp(opts: BuildOptions = {}): Promise<FastifyInstance
         { name: "salud" },
         { name: "catálogo" },
         { name: "pedidos" },
+        { name: "tienda" },
+        { name: "retoma" },
         { name: "admin" },
       ],
     },
@@ -184,6 +187,7 @@ export async function buildApp(opts: BuildOptions = {}): Promise<FastifyInstance
   await app.register(catalogRoutes);
   await app.register(orderRoutes);
   await app.register(adminRoutes);
+  await app.register(tradeInRoutes);
   // El módulo /v1/chat lo implementa el Chat IA (apps/api/src/modules/chat).
 
   return app;

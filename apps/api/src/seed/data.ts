@@ -681,3 +681,27 @@ const extra: SeedProduct[] = [
 
 /** Catálogo completo del seed. */
 export const seedProducts: SeedProduct[] = [...fromFixtures, ...extra];
+
+// ---------------------------------------------------------------------------
+// Retoma (0.3.0): valor base por modelo y capacidad, equipo en perfecto estado.
+// ILUSTRATIVOS (≈ 55–65 % del precio de reventa): el negocio los ajusta desde el panel (BIZ-07).
+// ---------------------------------------------------------------------------
+
+export const seedTradeInPrices: { phoneModelId: string; storages: [storageGb: number, baseValueCop: number][] }[] = [
+  { phoneModelId: "pm_iphone11", storages: [[64, 550_000], [128, 620_000]] },
+  { phoneModelId: "pm_iphone12", storages: [[64, 700_000], [128, 800_000]] },
+  { phoneModelId: "pm_iphone13", storages: [[128, 1_000_000], [256, 1_150_000]] },
+  { phoneModelId: "pm_iphone14", storages: [[128, 1_350_000], [256, 1_500_000]] },
+  { phoneModelId: "pm_iphone15", storages: [[128, 1_900_000], [256, 2_100_000]] },
+  { phoneModelId: "pm_iphone16", storages: [[128, 2_500_000], [256, 2_750_000]] },
+  { phoneModelId: "pm_galaxya05s", storages: [[128, 150_000]] },
+  { phoneModelId: "pm_galaxya15", storages: [[128, 250_000]] },
+  { phoneModelId: "pm_galaxya25", storages: [[128, 380_000], [256, 430_000]] },
+  { phoneModelId: "pm_galaxya55", storages: [[128, 750_000], [256, 850_000]] },
+  { phoneModelId: "pm_galaxys24", storages: [[256, 1_800_000]] },
+  { phoneModelId: "pm_redmi13c", storages: [[128, 150_000]] },
+  { phoneModelId: "pm_redminote13", storages: [[256, 350_000]] },
+  { phoneModelId: "pm_redminote14", storages: [[256, 450_000]] },
+  { phoneModelId: "pm_motog24", storages: [[128, 180_000]] },
+  { phoneModelId: "pm_motog54", storages: [[256, 300_000]] },
+];

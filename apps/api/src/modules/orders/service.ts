@@ -51,6 +51,26 @@ const isSellable = (v: VariantForCart) => v.isActive && v.product.isActive;
 const imageUrl = (v: VariantForCart) =>
   v.images[0]?.url ?? v.product.images[0]?.url ?? "https://placehold.co/800x800/png?text=Tienda+Cel";
 
+/** "Recoger en tienda" solo funciona si la tienda tiene dirección configurada (STORE_ADDRESS). */
+export const pickupEnabled = (config: Config) => config.store.address.length > 0;
+
+type UsableTradeIn = { id: string; code: string; finalOfferCop: number; customerWhatsapp: string };
+
+/** Retoma que se puede usar como descuento: oferta aceptada y sin usar en otro pedido. */
+async function findTradeInForDiscount(
+  db: PrismaClient | Prisma.TransactionClient,
+  rawCode: string,
+): Promise<UsableTradeIn | { error: string }> {
+  const code = rawCode.trim().toUpperCase();
+  const t = await db.tradeInRequest.findUnique({ where: { code } });
+  if (!t) return { error: `No encontramos la retoma ${code}.` };
+  if (t.orderId) return { error: `La retoma ${code} ya se usó en otro pedido.` };
+  if (t.status !== "aceptada" || t.finalOfferCop == null) {
+    return { error: `La retoma ${code} todavía no tiene una oferta aceptada; cuando la aceptes se descuenta.` };
+  }
+  return { id: t.id, code: t.code, finalOfferCop: t.finalOfferCop, customerWhatsapp: t.customerWhatsapp };
+}
+
 // ---------------------------------------------------------------------------
 // Cotización (POST /v1/cart/quote)
 // ---------------------------------------------------------------------------
@@ -87,8 +107,20 @@ export async function quoteCart(db: PrismaClient, config: Config, req: QuoteInpu
 
   if (req.couponCode) warnings.push("Los cupones llegan pronto.");
   const subtotalCop = lines.reduce((s, l) => s + l.lineTotalCop, 0);
-  const shippingCop = shippingFor(config, subtotalCop);
-  return { lines, subtotalCop, shippingCop, discountCop: 0, totalCop: subtotalCop + shippingCop, warnings };
+
+  const wantsPickup = req.fulfillmentMethod === "recoger_en_tienda";
+  const pickup = wantsPickup && pickupEnabled(config);
+  if (wantsPickup && !pickup) warnings.push("Recoger en tienda aún no está disponible; calculamos envío a domicilio.");
+  const shippingCop = pickup || subtotalCop === 0 ? 0 : shippingFor(config, subtotalCop);
+
+  let discountCop = 0;
+  if (req.tradeInCode) {
+    const t = await findTradeInForDiscount(db, req.tradeInCode);
+    if ("error" in t) warnings.push(t.error);
+    else discountCop = Math.min(t.finalOfferCop, subtotalCop);
+  }
+  const totalCop = Math.max(0, subtotalCop + shippingCop - discountCop);
+  return { lines, subtotalCop, shippingCop, discountCop, totalCop, warnings };
 }
 
 // ---------------------------------------------------------------------------
@@ -120,6 +152,34 @@ export async function checkout(db: PrismaClient, config: Config, req: CheckoutIn
       { paymentMethod: req.paymentMethod, enabled: ENABLED_PAYMENT_METHODS },
     );
   }
+  const pickup = req.fulfillmentMethod === "recoger_en_tienda";
+  if (pickup && !pickupEnabled(config)) {
+    throw badRequest("Recoger en tienda aún no está disponible. Elige envío a domicilio.", {
+      fulfillmentMethod: "recoger_en_tienda",
+    });
+  }
+  let tradeIn: UsableTradeIn | undefined;
+  if (req.tradeInCode) {
+    const t = await findTradeInForDiscount(db, req.tradeInCode);
+    if ("error" in t) throw badRequest(t.error, { tradeInCode: req.tradeInCode });
+    if (t.customerWhatsapp !== req.customer.whatsapp) {
+      throw badRequest("La retoma está a nombre de otro WhatsApp. Usa el mismo número con el que la solicitaste.", {
+        tradeInCode: req.tradeInCode,
+      });
+    }
+    tradeIn = t;
+  }
+  // Con recoger en tienda se guarda la dirección de la tienda como destino del pedido.
+  const destination = pickup
+    ? {
+        department: config.store.department,
+        city: config.store.city,
+        address: config.store.address,
+        neighborhood: undefined,
+        notes: `Recoge en ${config.store.name}`,
+      }
+    : req.shipping;
+
   // Orden estable por id: dos transacciones bloquean las filas en el mismo orden (sin deadlocks).
   const items = mergeItems(req.items).toSorted((a, b) => a.variantId.localeCompare(b.variantId));
 
@@ -155,7 +215,8 @@ export async function checkout(db: PrismaClient, config: Config, req: CheckoutIn
           }
 
           const subtotalCop = items.reduce((s, i) => s + byId.get(i.variantId)!.priceCop * i.quantity, 0);
-          const shippingCop = shippingFor(config, subtotalCop);
+          const shippingCop = pickup ? 0 : shippingFor(config, subtotalCop);
+          const discountCop = tradeIn ? Math.min(tradeIn.finalOfferCop, subtotalCop) : 0;
           const customer = await tx.customer.upsert({
             where: { whatsapp: req.customer.whatsapp },
             create: { whatsapp: req.customer.whatsapp, name: req.customer.name, email: req.customer.email },
@@ -167,19 +228,20 @@ export async function checkout(db: PrismaClient, config: Config, req: CheckoutIn
               code: newOrderCode(),
               status: "pendiente",
               paymentMethod: req.paymentMethod,
+              fulfillmentMethod: pickup ? "recoger_en_tienda" : "domicilio",
               customerId: customer.id,
               customerName: req.customer.name,
               customerWhatsapp: req.customer.whatsapp,
               customerEmail: req.customer.email,
-              department: req.shipping.department,
-              city: req.shipping.city,
-              address: req.shipping.address,
-              neighborhood: req.shipping.neighborhood,
-              shippingNotes: req.shipping.notes,
+              department: destination.department,
+              city: destination.city,
+              address: destination.address,
+              neighborhood: destination.neighborhood,
+              shippingNotes: destination.notes,
               subtotalCop,
               shippingCop,
-              discountCop: 0,
-              totalCop: subtotalCop + shippingCop,
+              discountCop,
+              totalCop: Math.max(0, subtotalCop + shippingCop - discountCop),
               couponCode: req.couponCode,
               utm: req.utm ?? Prisma.DbNull,
               items: {
@@ -198,6 +260,17 @@ export async function checkout(db: PrismaClient, config: Config, req: CheckoutIn
               statusHistory: { create: { status: "pendiente", note: "Pedido creado en la tienda en línea" } },
             },
           });
+
+          if (tradeIn) {
+            // Se reclama con UPDATE condicional: una retoma no se puede usar en dos pedidos.
+            const claimed = await tx.$executeRaw`
+              UPDATE "TradeInRequest" SET "orderId" = ${order.id}, "updatedAt" = now()
+              WHERE "id" = ${tradeIn.id} AND "status" = 'aceptada' AND "orderId" IS NULL`;
+            if (claimed === 0) throw new AppError("CONFLICT", `La retoma ${tradeIn.code} ya se usó en otro pedido.`);
+            await tx.tradeInStatusChange.create({
+              data: { requestId: tradeIn.id, status: "aceptada", note: `Aplicada como descuento en el pedido ${order.code}` },
+            });
+          }
 
           const after = await tx.variant.findMany({
             where: { id: { in: items.map((i) => i.variantId) } },
@@ -220,7 +293,11 @@ export async function checkout(db: PrismaClient, config: Config, req: CheckoutIn
 
       const row = await db.order.findUniqueOrThrow({ where: { id: orderId }, include: orderInclude });
       const order = toOrder(row);
-      return { order, payment: paymentInstructions(config, order.code, order.totalCop, req.paymentMethod), whatsappUrl: whatsappUrl(config, order) };
+      return {
+        order,
+        payment: paymentInstructions(config, order.code, order.totalCop, req.paymentMethod, pickup),
+        whatsappUrl: whatsappUrl(config, order),
+      };
     } catch (e) {
       // Choque de código público (1 en ~10⁹): se reintenta con otro código.
       if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002" && attempt < 3) continue;
@@ -234,16 +311,24 @@ function paymentInstructions(
   code: string,
   totalCop: number,
   method: CheckoutInput["paymentMethod"],
+  pickup = false,
 ): PaymentInstructions {
   const total = formatCop(totalCop);
+  const where = `${config.store.name}, ${config.store.address} (${config.store.city}). ${config.store.hours}.`;
   if (method === "transferencia") {
     const accounts = config.store.transferAccounts
       ? ` Cuentas: ${config.store.transferAccounts}.`
       : " Te enviamos los datos de la cuenta por WhatsApp.";
     return {
       method: "transferencia",
-      instructions: `Transfiere ${total} por Nequi o Bre-B a la cuenta de la tienda y envíanos el comprobante por WhatsApp con tu código ${code}.${accounts} Despachamos cuando confirmemos el pago.`,
+      instructions: `Transfiere ${total} por Nequi o Bre-B a la cuenta de la tienda y envíanos el comprobante por WhatsApp con tu código ${code}.${accounts} ${pickup ? `Te avisamos cuando esté listo para recoger en ${where}` : "Despachamos cuando confirmemos el pago."}`,
       uploadProofUrl: `/pedido/${code}`,
+    };
+  }
+  if (pickup) {
+    return {
+      method: "contraentrega",
+      instructions: `Pagas ${total} en la tienda cuando recojas tu pedido: ${where} Te escribimos por WhatsApp cuando esté listo. Lleva tu código ${code}.`,
     };
   }
   return {
@@ -261,7 +346,10 @@ function whatsappUrl(config: Config, order: CheckoutResponse["order"]): string {
     ...lines,
     "",
     `*Total: ${formatCop(order.totalCop)}* · Pago: ${paymentLabel[order.paymentMethod]}`,
-    `Envío a: ${order.shipping.city}, ${order.shipping.department}`,
+    order.fulfillmentMethod === "recoger_en_tienda"
+      ? "Lo recojo en la tienda"
+      : `Envío a: ${order.shipping.city}, ${order.shipping.department}`,
+    ...(order.tradeInCode ? [`Retoma aplicada: ${order.tradeInCode} (−${formatCop(order.discountCop)})`] : []),
     `A nombre de: ${order.customer.name}`,
   ].join("\n");
   const base = config.store.whatsappNumber ? `https://wa.me/${config.store.whatsappNumber}` : "https://wa.me/";

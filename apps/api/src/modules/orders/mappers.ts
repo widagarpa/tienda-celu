@@ -4,6 +4,7 @@ import type { Order, OrderStatus, OrderTracking, PaymentMethod, Utm } from "@tie
 export const orderInclude = {
   items: { orderBy: { id: "asc" } },
   statusHistory: { orderBy: [{ at: "asc" }, { id: "asc" }] },
+  tradeIn: { select: { code: true } },
 } satisfies Prisma.OrderInclude;
 
 export type OrderRow = Prisma.OrderGetPayload<{ include: typeof orderInclude }>;
@@ -62,6 +63,8 @@ export function toOrder(o: OrderRow): Order {
     utm: utm(o.utm),
     statusHistory: history(o),
     createdAt: o.createdAt.toISOString(),
+    fulfillmentMethod: o.fulfillmentMethod,
+    tradeInCode: o.tradeIn?.code,
   };
 }
 
@@ -75,5 +78,6 @@ export function toTracking(o: OrderRow): OrderTracking {
     totalCop: o.totalCop,
     city: o.city,
     createdAt: o.createdAt.toISOString(),
+    fulfillmentMethod: o.fulfillmentMethod,
   };
 }

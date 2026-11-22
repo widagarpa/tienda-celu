@@ -42,21 +42,30 @@ enum Grade {
 }
 
 /// Modelo de celular para el selector "¿Cuál es tu celular?".
+enum OperatingSystem {
+  ios
+  android
+}
+
 model PhoneModel {
-  id          String   @id @default(cuid())
-  slug        String   @unique
+  id          String           @id @default(cuid())
+  slug        String           @unique
   brand       String
   name        String
   /// Cómo lo escribe la gente: "ip 13", "a55". Se usan en la búsqueda.
-  aliases     String[] @default([])
+  aliases     String[]         @default([])
   releaseYear Int?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  /// Para el filtro "Android / iPhone" (null = se deduce de la marca).
+  os          OperatingSystem?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
 
   /// Productos que SON este celular.
   phones          Product[]
   /// Accesorios compatibles con este modelo.
   compatibilities ProductCompatibility[]
+  tradeInPrices   TradeInPrice[]
+  tradeIns        TradeInRequest[]
 
   @@index([brand])
 }
@@ -184,6 +193,11 @@ enum PaymentMethod {
   contraentrega
 }
 
+enum FulfillmentMethod {
+  domicilio
+  recoger_en_tienda
+}
+
 enum OrderStatus {
   pendiente
   pago_en_revision
@@ -202,37 +216,40 @@ model Customer {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  orders Order[]
+  orders   Order[]
+  tradeIns TradeInRequest[]
 }
 
 model Order {
-  id               String        @id @default(cuid())
+  id                String            @id @default(cuid())
   /// Código público de rastreo, ej. "TC-7K3P9Q".
-  code             String        @unique
-  status           OrderStatus   @default(pendiente)
-  paymentMethod    PaymentMethod
-  customerId       String
-  customer         Customer      @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  code              String            @unique
+  status            OrderStatus       @default(pendiente)
+  paymentMethod     PaymentMethod
+  fulfillmentMethod FulfillmentMethod @default(domicilio)
+  customerId        String
+  customer          Customer          @relation(fields: [customerId], references: [id], onDelete: Restrict)
   // Datos del cliente tal como los dio en ESTE pedido.
-  customerName     String
-  customerWhatsapp String
-  customerEmail    String?
+  customerName      String
+  customerWhatsapp  String
+  customerEmail     String?
   // Envío
-  department       String
-  city             String
-  address          String
-  neighborhood     String?
-  shippingNotes    String?
+  department        String
+  city              String
+  address           String
+  neighborhood      String?
+  shippingNotes     String?
   // Totales congelados
-  subtotalCop      Int
-  shippingCop      Int
-  discountCop      Int           @default(0)
-  totalCop         Int
-  couponCode       String?
-  utm              Json?
-  createdAt        DateTime      @default(now())
-  updatedAt        DateTime      @updatedAt
+  subtotalCop       Int
+  shippingCop       Int
+  discountCop       Int               @default(0)
+  totalCop          Int
+  couponCode        String?
+  utm               Json?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
 
+  tradeIn       TradeInRequest?
   items         OrderItem[]
   statusHistory OrderStatusChange[]
 
@@ -308,4 +325,108 @@ model StaffSession {
   ip        String?
 
   @@index([userId])
+}
+
+// ---------------------------------------------------------------------------
+// Retoma: el cliente entrega su celular como parte de pago (0.3.0)
+// ---------------------------------------------------------------------------
+
+/// Valor base (equipo perfecto) por modelo y capacidad. Lo edita el admin.
+model TradeInPrice {
+  id           String     @id @default(cuid())
+  phoneModelId String
+  phoneModel   PhoneModel @relation(fields: [phoneModelId], references: [id], onDelete: Cascade)
+  storageGb    Int
+  baseValueCop Int
+  isActive     Boolean    @default(true)
+  updatedAt    DateTime   @updatedAt
+
+  @@unique([phoneModelId, storageGb])
+}
+
+/// Reglas de la calculadora (porcentajes). Una sola fila "default".
+model TradeInSettings {
+  id        String   @id @default("default")
+  data      Json
+  updatedAt DateTime @updatedAt
+}
+
+enum TradeInStatus {
+  recibida
+  en_revision
+  oferta_enviada
+  aceptada
+  rechazada
+  completada
+  cancelada
+}
+
+enum TradeInValuationMode {
+  en_linea
+  en_tienda
+}
+
+enum TradeInHandover {
+  en_tienda
+  domicilio
+}
+
+enum TimeSlot {
+  manana
+  tarde
+}
+
+model TradeInRequest {
+  id                String               @id @default(cuid())
+  /// Código público, ej. "RT-7K3P9Q".
+  code              String               @unique
+  status            TradeInStatus        @default(recibida)
+  valuationMode     TradeInValuationMode
+  handover          TradeInHandover
+  phoneModelId      String
+  phoneModel        PhoneModel           @relation(fields: [phoneModelId], references: [id], onDelete: Restrict)
+  storageGb         Int
+  /// Respuestas del formulario (TradeInAnswers del contrato).
+  answers           Json
+  /// Descuentos aplicados por la calculadora (TradeInAdjustment[]).
+  adjustments       Json
+  baseValueCop      Int
+  estimateCop       Int
+  minEstimateCop    Int
+  finalOfferCop     Int?
+  targetVariantId   String?
+  imei              String?
+  notes             String?
+  customerId        String
+  customer          Customer             @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  customerName      String
+  customerWhatsapp  String
+  customerEmail     String?
+  /// Dirección de recogida (ShippingAddress) si handover = domicilio.
+  pickupAddress     Json?
+  preferredDate     String?
+  preferredTimeSlot TimeSlot?
+  /// Pedido donde se usó como descuento (una sola vez).
+  orderId           String?              @unique
+  order             Order?               @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  expiresAt         DateTime
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
+
+  statusHistory TradeInStatusChange[]
+
+  @@index([status, createdAt])
+  @@index([customerId])
+}
+
+model TradeInStatusChange {
+  id        String         @id @default(cuid())
+  requestId String
+  request   TradeInRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  status    TradeInStatus
+  note      String?
+  userId    String?
+  at        DateTime       @default(now())
+
+  @@index([requestId, at])
 }

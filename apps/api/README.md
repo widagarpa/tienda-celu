@@ -54,6 +54,28 @@ productos y variantes, compatibilidad, modelos de celular, ajuste de stock con b
 inventario con alerta de stock bajo, pedidos (listar, detalle, cambiar estado). Roles: `admin`
 (todo) y `staff` (ve todo, ajusta stock y cambia estados; no edita productos ni precios).
 
+Retoma y tienda (contrato `tradeInEndpoints`, 0.3.0): `GET /v1/store`, `GET /v1/trade-in/models`,
+`POST /v1/trade-in/quote`, `POST /v1/trade-in/requests`, `GET /v1/trade-in/requests/:code`,
+`POST /v1/trade-in/requests/:code/decision` y el panel `/v1/admin/trade-in/*`.
+
+## Retoma (recibir el celular del cliente como parte de pago)
+
+1. **Calculadora** (`src/modules/tradein/calc.ts`): valor base del modelo y capacidad (tabla
+   `TradeInPrice`) menos porcentajes por estado: pantalla, carcasa, batería bajo 80 % o sin dato,
+   Face ID / huella, cámaras, sin caja. Redondea hacia abajo a $10.000 y da un rango (−10 %). Si no
+   enciende o tiene la cuenta de iCloud / Google sin cerrar, solo se valora en la tienda.
+2. **Formulario**: valoración `en_linea` (fotos por WhatsApp) o `en_tienda` (día y franja preferidos);
+   el equipo se entrega en la tienda o se recoge a domicilio. Código `RT-XXXXXX`.
+3. **Oferta final**: el staff la pone desde el panel; el cliente la acepta o rechaza en la web
+   confirmando con su WhatsApp (o la tienda la marca aceptada si dijo que sí por WhatsApp).
+4. **Descuento**: con la oferta aceptada, `tradeInCode` en la cotización y el checkout descuenta el
+   valor (una sola vez, mismo WhatsApp). Cancelar el pedido libera la retoma.
+
+Los valores y porcentajes del seed son ILUSTRATIVOS: el negocio los ajusta en el panel
+(`PUT /v1/admin/trade-in/prices/:phoneModelId` y `PUT /v1/admin/trade-in/settings`).
+
+**Recoger en tienda** se activa al configurar `STORE_ADDRESS` (y ciudad y horario) en el `.env`.
+
 ## Decisiones
 
 - **Errores**: siempre `{ error: { code, message, details? } }`, mensajes en español (zod con

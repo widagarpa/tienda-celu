@@ -1,8 +1,10 @@
 import type { PrismaClient } from "@prisma/client";
 import { PhoneModel, Product } from "@tienda-celu/contracts";
 import { reindexProducts } from "../modules/catalog/service.ts";
+import { osFromBrand } from "../modules/catalog/mappers.ts";
 import { hashPassword } from "../modules/admin/password.ts";
-import { seedPhoneModels, seedProducts, type SeedProduct } from "./data.ts";
+import { seedPhoneModels, seedProducts, seedTradeInPrices, type SeedProduct } from "./data.ts";
+import { DEFAULT_TRADE_IN_SETTINGS } from "../modules/tradein/calc.ts";
 
 /**
  * Carga el catálogo inicial. Idempotente: crea lo que falta y actualiza lo que existe por id
@@ -14,7 +16,7 @@ export async function seedCatalog(db: PrismaClient): Promise<{ models: number; p
   for (const p of seedProducts) Product.parse({ createdAt: new Date().toISOString(), ...p });
 
   for (const m of seedPhoneModels) {
-    const data = { slug: m.slug, brand: m.brand, name: m.name, aliases: m.aliases ?? [], releaseYear: m.releaseYear ?? null };
+    const data = { slug: m.slug, brand: m.brand, name: m.name, aliases: m.aliases ?? [], releaseYear: m.releaseYear ?? null, os: m.os ?? osFromBrand(m.brand) };
     await db.phoneModel.upsert({ where: { id: m.id }, create: { id: m.id, ...data }, update: data });
   }
 
@@ -27,6 +29,7 @@ export async function seedCatalog(db: PrismaClient): Promise<{ models: number; p
     db,
     seedProducts.map((p) => p.id!),
   );
+  await seedTradeIn(db);
   return { models: seedPhoneModels.length, products: seedProducts.length, variants };
 }
 
@@ -121,4 +124,29 @@ export async function truncateAll(db: PrismaClient): Promise<void> {
     SELECT tablename FROM pg_tables WHERE schemaname = current_schema() AND tablename <> '_prisma_migrations'`;
   if (tables.length === 0) return;
   await db.$executeRawUnsafe(`TRUNCATE ${tables.map((t) => `"${t.tablename}"`).join(", ")} RESTART IDENTITY CASCADE`);
+}
+
+/**
+ * Tabla de valores de retoma y reglas por defecto. Solo crea lo que falta: no pisa los valores
+ * que el negocio ya ajustó desde el panel.
+ */
+export async function seedTradeIn(db: PrismaClient): Promise<number> {
+  let created = 0;
+  for (const row of seedTradeInPrices) {
+    for (const [storageGb, baseValueCop] of row.storages) {
+      const exists = await db.tradeInPrice.findUnique({
+        where: { phoneModelId_storageGb: { phoneModelId: row.phoneModelId, storageGb } },
+      });
+      if (!exists) {
+        await db.tradeInPrice.create({ data: { phoneModelId: row.phoneModelId, storageGb, baseValueCop } });
+        created++;
+      }
+    }
+  }
+  await db.tradeInSettings.upsert({
+    where: { id: "default" },
+    create: { id: "default", data: DEFAULT_TRADE_IN_SETTINGS },
+    update: {},
+  });
+  return created;
 }

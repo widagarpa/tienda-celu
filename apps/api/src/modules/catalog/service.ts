@@ -48,6 +48,20 @@ export function compatibleWhere(phoneModelId: string): Prisma.ProductWhereInput 
   };
 }
 
+/**
+ * Filtro "Android / iPhone": celulares de ese sistema, accesorios compatibles con al menos un
+ * modelo de ese sistema y accesorios universales.
+ */
+export function osWhere(os: "ios" | "android"): Prisma.ProductWhereInput {
+  return {
+    OR: [
+      { phoneModel: { os } },
+      { compatibleModels: { some: { phoneModel: { os } } } },
+      { category: { in: [...UNIVERSAL_CATEGORIES] }, compatibleModels: { none: {} } },
+    ],
+  };
+}
+
 export async function listProducts(db: Db, q: ListQuery): Promise<ProductListResponse> {
   const words = searchWords(q.q);
   const and: Prisma.ProductWhereInput[] = [visibleProductWhere];
@@ -58,6 +72,7 @@ export async function listProducts(db: Db, q: ListQuery): Promise<ProductListRes
   if (q.condition) and.push({ variants: { some: { isActive: true, conditionType: q.condition } } });
   if (q.inStockOnly) and.push({ variants: { some: { isActive: true, stock: { gt: 0 } } } });
   if (q.phoneModelId) and.push(compatibleWhere(await resolvePhoneModelId(db, q.phoneModelId)));
+  if (q.os) and.push(osWhere(q.os));
   // El precio que se filtra es el "desde" (la variante activa más barata).
   if (q.minPriceCop !== undefined) {
     and.push({ variants: { every: { OR: [{ isActive: false }, { priceCop: { gte: q.minPriceCop } }] } } });

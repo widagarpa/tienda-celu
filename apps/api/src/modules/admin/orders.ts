@@ -116,8 +116,8 @@ export async function updateOrderStatus(
   await db.$transaction(
     async (tx) => {
       // Bloquea el pedido para que dos personas no lo cambien a la vez.
-      const locked = await tx.$queryRaw<{ id: string; status: OrderStatus; paymentMethod: PaymentMethod }[]>`
-        SELECT "id", "status", "paymentMethod" FROM "Order" WHERE "code" = ${code} FOR UPDATE`;
+      const locked = await tx.$queryRaw<{ id: string; status: OrderStatus; paymentMethod: PaymentMethod; fulfillmentMethod: string }[]>`
+        SELECT "id", "status", "paymentMethod", "fulfillmentMethod"::text AS "fulfillmentMethod" FROM "Order" WHERE "code" = ${code} FOR UPDATE`;
       const order = locked[0];
       if (!order) throw notFound("No existe un pedido con ese código.");
       const allowed = allowedNextStatuses(order.status, order.paymentMethod);
@@ -130,12 +130,20 @@ export async function updateOrderStatus(
       }
       await tx.order.update({ where: { id: order.id }, data: { status: input.status } });
       await tx.orderStatusChange.create({
-        data: { orderId: order.id, status: input.status, note: input.note || DEFAULT_NOTE[input.status], userId },
+        data: { orderId: order.id, status: input.status, note: input.note || (order.fulfillmentMethod === "recoger_en_tienda" && input.status === "enviado" ? "Tu pedido está listo para recoger en la tienda." : DEFAULT_NOTE[input.status]), userId },
       });
       if (input.status === "cancelado") {
         const items = await tx.orderItem.findMany({ where: { orderId: order.id } });
         for (const item of items) {
           await applyStockDelta(tx, item.variantId, item.quantity, "cancelacion", code, userId, order.id);
+        }
+        // Si tenía una retoma aplicada, queda libre para usarla en otro pedido.
+        const tradeIn = await tx.tradeInRequest.findUnique({ where: { orderId: order.id }, select: { id: true } });
+        if (tradeIn) {
+          await tx.tradeInRequest.update({ where: { id: tradeIn.id }, data: { orderId: null } });
+          await tx.tradeInStatusChange.create({
+            data: { requestId: tradeIn.id, status: "aceptada", note: `El pedido ${code} se canceló: la retoma vuelve a estar disponible.`, userId },
+          });
         }
       }
     },

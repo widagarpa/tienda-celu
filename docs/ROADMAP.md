@@ -37,6 +37,9 @@
 | WEB-16 | SEO: metadatos / Open Graph / JSON-LD Product | V1 | P1 | Por hacer | Front | MKT-03 |
 | WEB-17 | Comparador de celulares | V2 | P2 | Por hacer | Front | Nuevo |
 | WEB-18 | Reseñas de producto | V2 | P2 | Por hacer | Front | STORE-09 |
+| WEB-19 | Filtro "Android / iPhone" en catálogo y selector | V1 | P1 | Por hacer | Front | Nuevo |
+| WEB-20 | Retoma: página con formulario + calculadora (valor y diferencia a pagar) + seguimiento RT- | V1 | P1 | Por hacer | Front | Nuevo |
+| WEB-21 | Checkout: domicilio o recoger en tienda + aplicar código de retoma | V1 | P1 | Por hacer | Front | Nuevo |
 
 Notas del FRONT:
 
@@ -69,6 +72,9 @@ Notas del FRONT:
 | API-12 | Cupones | V1 | P2 | Por hacer | Back | STORE-06 |
 | API-13 | Envíos por zonas | V1 | P1 | Bloqueado | Back | STORE-18 |
 | API-14 | Rate limiting + headers de seguridad | MVP | P1 | Listo | Back | CORE-07/08 |
+| API-15 | Filtro por sistema operativo (Android / iOS) | V1 | P1 | Listo | Back | Nuevo |
+| API-16 | Retoma: calculadora, formulario, oferta final, descuento en checkout y panel | V1 | P1 | Listo | Back | Nuevo |
+| API-17 | Entrega: domicilio o recoger en tienda + datos de la tienda | V1 | P1 | Listo | Back | Nuevo |
 
 > API-08: CRUD de productos/variantes/compatibilidad/modelos con imágenes por URL listo; faltan Cloudinary (subir archivos) e import CSV.
 > API-11: transferencia y contraentrega listas; Wompi / Mercado Pago bloqueados hasta tener la cuenta de la pasarela (BIZ-05). Falta subir comprobante (WEB-14).
@@ -113,3 +119,5 @@ Notas del FRONT:
 | BIZ-04 | Número de WhatsApp Business de la tienda | MVP | P0 | Por hacer | Negocio | Nuevo |
 | BIZ-05 | Cuenta en pasarela (Wompi o Mercado Pago) | V1 | P1 | Por hacer | Negocio | PAY-05 |
 | BIZ-06 | Google Business Profile (búsquedas "celulares cerca de mí") | V1 | P1 | Por hacer | Negocio | MKT-05 |
+| BIZ-07 | Retoma: tabla de precios por modelo, descuentos por estado y política (IMEI, cédula, iCloud) | V1 | P1 | Por hacer | Negocio | Nuevo |
+| BIZ-08 | Dirección y horario de la tienda (recoger y valoración presencial) | V1 | P1 | Por hacer | Negocio | Nuevo |

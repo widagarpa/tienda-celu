@@ -19,7 +19,7 @@ import type {
 import type { z } from "zod";
 import { AppError, badRequest, conflict, notFound } from "../../errors.ts";
 import { normalize, slugify } from "../../lib/text.ts";
-import { adminProductInclude, isLowStock, toAdminProduct, toPhoneModel } from "../catalog/mappers.ts";
+import { adminProductInclude, isLowStock, osFromBrand, toAdminProduct, toPhoneModel } from "../catalog/mappers.ts";
 import { reindexProducts } from "../catalog/service.ts";
 
 type Tx = Prisma.TransactionClient;
@@ -446,6 +446,7 @@ export async function createPhoneModel(db: PrismaClient, input: PhoneModelCreate
         name: input.name,
         aliases: input.aliases ?? [],
         releaseYear: input.releaseYear ?? null,
+        os: input.os ?? osFromBrand(input.brand),
       },
     });
     return toPhoneModel(row);
@@ -472,6 +473,7 @@ export async function updatePhoneModel(db: PrismaClient, id: string, input: Phon
         ...(input.name !== undefined ? { name: input.name } : {}),
         ...(input.aliases !== undefined ? { aliases: input.aliases } : {}),
         ...(input.releaseYear !== undefined ? { releaseYear: input.releaseYear } : {}),
+        ...(input.os !== undefined ? { os: input.os ?? osFromBrand(input.brand ?? current.brand) } : {}),
       },
     });
     // El nombre y los aliases forman parte del texto de búsqueda de sus productos.

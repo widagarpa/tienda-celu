@@ -135,6 +135,11 @@ export function toSummary(p: ProductRow): ProductSummary {
   };
 }
 
+/** Apple → ios; el resto de marcas que vendemos son Android. */
+export function osFromBrand(brand: string): "ios" | "android" {
+  return brand.trim().toLowerCase() === "apple" ? "ios" : "android";
+}
+
 export function toPhoneModel(m: PhoneModelRow): PhoneModel {
   return {
     id: m.id,
@@ -143,5 +148,6 @@ export function toPhoneModel(m: PhoneModelRow): PhoneModel {
     name: m.name,
     aliases: m.aliases,
     releaseYear: m.releaseYear ?? undefined,
+    os: m.os ?? osFromBrand(m.brand),
   };
 }

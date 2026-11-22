@@ -46,6 +46,14 @@ export function loadConfig() {
       whatsappNumber: (process.env.STORE_WHATSAPP_NUMBER ?? "").replace(/\D/g, ""),
       /** Texto con las cuentas Nequi / Bre-B / Bancolombia (decisión del negocio). */
       transferAccounts: process.env.STORE_TRANSFER_ACCOUNTS?.trim() ?? "",
+      name: process.env.STORE_NAME?.trim() || "Tienda Celu",
+      /** Dirección física (BIZ). Sin dirección, "recoger en tienda" queda desactivado. */
+      address: process.env.STORE_ADDRESS?.trim() ?? "",
+      city: process.env.STORE_CITY?.trim() || "Por confirmar",
+      department: process.env.STORE_DEPARTMENT?.trim() || "Por confirmar",
+      hours: process.env.STORE_HOURS?.trim() || "Horario por confirmar",
+      /** Retoma (recibir celulares como parte de pago). Se apaga con TRADE_IN_ENABLED=false. */
+      tradeInEnabled: process.env.TRADE_IN_ENABLED?.trim() !== "false",
     },
     admin: {
       sessionHours: int("ADMIN_SESSION_HOURS", 12),
