@@ -7,7 +7,9 @@ import type {
   StaffUpdate as StaffUpdateSchema,
 } from "@tienda-celu/contracts";
 import type { z } from "zod";
+import type { Config } from "../../config.ts";
 import { AppError, badRequest, conflict, notFound } from "../../errors.ts";
+import { assertNotLocked, registerFailedAttempt } from "./auth.ts";
 import { hashPassword, verifyPassword } from "./password.ts";
 
 type CreateInput = z.output<typeof StaffCreateSchema>;
@@ -81,23 +83,45 @@ export async function updateStaff(db: PrismaClient, id: string, input: UpdateInp
   return toAccount(row);
 }
 
-/** El usuario cambia su propia clave; se cierran sus otras sesiones (la actual sigue abierta). */
+/**
+ * El usuario cambia su propia clave; se cierran sus otras sesiones (la actual sigue abierta).
+ * Una clave actual equivocada cuenta como intento fallido, igual que en el login: con una sesión
+ * robada o abierta en un computador compartido no se pueden adivinar claves sin límite. Al
+ * bloquearse la cuenta se cierran TODAS sus sesiones, también la actual.
+ */
 export async function changeOwnPassword(
   db: PrismaClient,
+  config: Config,
   userId: string,
   sessionId: string,
   input: ChangePasswordInput,
 ): Promise<void> {
   const user = await db.staffUser.findUnique({ where: { id: userId } });
   if (!user) throw new AppError("UNAUTHORIZED", "Inicia sesión de nuevo.");
+  assertNotLocked(user);
   if (!(await verifyPassword(input.currentPassword, user.passwordHash))) {
-    throw badRequest("La clave actual no es correcta.", { field: "currentPassword" });
+    const { locked, remainingAttempts } = await registerFailedAttempt(db, config, userId);
+    if (locked) {
+      await db.staffSession.deleteMany({ where: { userId } });
+      throw new AppError(
+        "FORBIDDEN",
+        `Cuenta bloqueada ${config.admin.lockMinutes} minutos por ${config.admin.maxFailedLogins} intentos fallidos. Se cerró tu sesión.`,
+      );
+    }
+    throw badRequest("La clave actual no es correcta.", { field: "currentPassword", remainingAttempts });
   }
   if (input.currentPassword === input.newPassword) {
     throw badRequest("La clave nueva debe ser distinta de la actual.", { field: "newPassword" });
   }
   await db.$transaction([
-    db.staffUser.update({ where: { id: userId }, data: { passwordHash: await hashPassword(input.newPassword) } }),
+    db.staffUser.update({
+      where: { id: userId },
+      data: {
+        passwordHash: await hashPassword(input.newPassword),
+        failedLoginCount: 0,
+        firstFailedAt: null,
+      },
+    }),
     db.staffSession.deleteMany({ where: { userId, id: { not: sessionId } } }),
   ]);
 }

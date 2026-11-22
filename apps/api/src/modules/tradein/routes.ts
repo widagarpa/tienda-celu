@@ -107,25 +107,25 @@ export const tradeInRoutes: FastifyPluginAsyncZod = async (app) => {
 
     admin.get(
       e.adminList.path,
-      { schema: { tags: atags, security, summary: "Listar retomas", querystring: e.adminList.query, response: { 200: e.adminList.response, ...errors } }, onRequest: anyStaff },
+      { schema: { tags: atags, security, summary: "Listar retomas", querystring: e.adminList.query, response: { 200: e.adminList.response, ...errors } }, preValidation: anyStaff },
       async (req) => adminListTradeIns(db, req.query),
     );
     admin.get(
       e.adminGet.path,
-      { schema: { tags: atags, security, summary: "Detalle de una retoma", params: CodeParams, response: { 200: e.adminGet.response, ...errors } }, onRequest: anyStaff },
+      { schema: { tags: atags, security, summary: "Detalle de una retoma", params: CodeParams, response: { 200: e.adminGet.response, ...errors } }, preValidation: anyStaff },
       async (req) => adminGetTradeIn(db, config, req.params.code),
     );
     admin.patch(
       e.adminUpdate.path,
       {
         schema: { tags: atags, security, summary: "Cambiar estado o poner la oferta final", params: CodeParams, body: e.adminUpdate.body, response: { 200: e.adminUpdate.response, ...errors } },
-        onRequest: anyStaff,
+        preValidation: anyStaff,
       },
       async (req) => adminUpdateTradeIn(db, config, req.params.code, req.body, req.staff!.id),
     );
     admin.get(
       e.adminPrices.path,
-      { schema: { tags: atags, security, summary: "Tabla de valores de retoma", response: { 200: e.adminPrices.response, ...errors } }, onRequest: anyStaff },
+      { schema: { tags: atags, security, summary: "Tabla de valores de retoma", response: { 200: e.adminPrices.response, ...errors } }, preValidation: anyStaff },
       async () => ({ items: await adminListPrices(db) }),
     );
     admin.put(
@@ -139,20 +139,20 @@ export const tradeInRoutes: FastifyPluginAsyncZod = async (app) => {
           body: e.adminSetPrices.body,
           response: { 200: e.adminSetPrices.response, ...errors },
         },
-        onRequest: adminOnly,
+        preValidation: adminOnly,
       },
       async (req) => adminSetPrices(db, req.params.phoneModelId, req.body),
     );
     admin.get(
       e.adminSettings.path,
-      { schema: { tags: atags, security, summary: "Reglas de la calculadora", response: { 200: e.adminSettings.response, ...errors } }, onRequest: anyStaff },
+      { schema: { tags: atags, security, summary: "Reglas de la calculadora", response: { 200: e.adminSettings.response, ...errors } }, preValidation: anyStaff },
       async () => getSettings(db),
     );
     admin.put(
       e.adminSetSettings.path,
       {
         schema: { tags: atags, security, summary: "Editar reglas de la calculadora (solo admin)", body: e.adminSetSettings.body, response: { 200: e.adminSetSettings.response, ...errors } },
-        onRequest: adminOnly,
+        preValidation: adminOnly,
       },
       async (req) => setSettings(db, req.body),
     );

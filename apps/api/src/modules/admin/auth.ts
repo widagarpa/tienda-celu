@@ -20,6 +20,49 @@ const INVALID = "Correo o contraseña incorrectos.";
  * Bloqueo: 5 intentos fallidos dentro de 15 minutos bloquean la cuenta 15 minutos.
  * El mensaje de error es el mismo exista o no el correo (no revela qué cuentas existen).
  */
+/** Lanza 403 si la cuenta está bloqueada por intentos fallidos. */
+export function assertNotLocked(user: { lockedUntil: Date | null }, now = new Date()): void {
+  if (user.lockedUntil && user.lockedUntil > now) {
+    const minutes = Math.ceil((user.lockedUntil.getTime() - now.getTime()) / 60_000);
+    throw new AppError(
+      "FORBIDDEN",
+      `Cuenta bloqueada por demasiados intentos fallidos. Inténtalo de nuevo en ${minutes} minuto${minutes === 1 ? "" : "s"}.`,
+      { lockedUntil: user.lockedUntil.toISOString() },
+    );
+  }
+}
+
+/**
+ * Suma un intento fallido (login o cambio de clave) de forma ATÓMICA: un solo UPDATE con
+ * la ventana de 15 min, así muchos intentos en paralelo no cuentan de menos.
+ * Al llegar al máximo bloquea la cuenta `lockMinutes` y reinicia el contador.
+ */
+export async function registerFailedAttempt(
+  db: PrismaClient,
+  config: Config,
+  userId: string,
+): Promise<{ locked: boolean; remainingAttempts: number }> {
+  const { maxFailedLogins, lockMinutes } = config.admin;
+  const now = new Date();
+  const windowStart = new Date(now.getTime() - lockMinutes * 60_000);
+  const rows = await db.$queryRaw<{ failedLoginCount: number }[]>`
+    UPDATE "StaffUser" SET
+      "failedLoginCount" = CASE WHEN "firstFailedAt" IS NULL OR "firstFailedAt" < ${windowStart}
+                                THEN 1 ELSE "failedLoginCount" + 1 END,
+      "firstFailedAt"    = CASE WHEN "firstFailedAt" IS NULL OR "firstFailedAt" < ${windowStart}
+                                THEN ${now} ELSE "firstFailedAt" END,
+      "updatedAt" = now()
+    WHERE "id" = ${userId}
+    RETURNING "failedLoginCount"`;
+  const failed = rows[0]?.failedLoginCount ?? maxFailedLogins;
+  if (failed < maxFailedLogins) return { locked: false, remainingAttempts: maxFailedLogins - failed };
+  await db.staffUser.update({
+    where: { id: userId },
+    data: { failedLoginCount: 0, firstFailedAt: null, lockedUntil: new Date(now.getTime() + lockMinutes * 60_000) },
+  });
+  return { locked: true, remainingAttempts: 0 };
+}
+
 export async function login(
   db: PrismaClient,
   config: Config,
@@ -34,35 +77,17 @@ export async function login(
     await verifyPassword(input.password, DUMMY_HASH);
     throw new AppError("UNAUTHORIZED", INVALID);
   }
-  if (user.lockedUntil && user.lockedUntil > now) {
-    const minutes = Math.ceil((user.lockedUntil.getTime() - now.getTime()) / 60_000);
-    throw new AppError(
-      "FORBIDDEN",
-      `Cuenta bloqueada por demasiados intentos fallidos. Inténtalo de nuevo en ${minutes} minuto${minutes === 1 ? "" : "s"}.`,
-      { lockedUntil: user.lockedUntil.toISOString() },
-    );
-  }
+  assertNotLocked(user, now);
 
   if (!(await verifyPassword(input.password, user.passwordHash))) {
-    const windowStart = new Date(now.getTime() - lockMinutes * 60_000);
-    const fresh = !user.firstFailedAt || user.firstFailedAt < windowStart;
-    const failed = fresh ? 1 : user.failedLoginCount + 1;
-    const lock = failed >= maxFailedLogins;
-    await db.staffUser.update({
-      where: { id: user.id },
-      data: {
-        failedLoginCount: lock ? 0 : failed,
-        firstFailedAt: lock ? null : fresh ? now : user.firstFailedAt,
-        lockedUntil: lock ? new Date(now.getTime() + lockMinutes * 60_000) : user.lockedUntil,
-      },
-    });
-    if (lock) {
+    const { locked, remainingAttempts } = await registerFailedAttempt(db, config, user.id);
+    if (locked) {
       throw new AppError(
         "FORBIDDEN",
         `Cuenta bloqueada ${lockMinutes} minutos por ${maxFailedLogins} intentos fallidos.`,
       );
     }
-    throw new AppError("UNAUTHORIZED", INVALID, { remainingAttempts: maxFailedLogins - failed });
+    throw new AppError("UNAUTHORIZED", INVALID, { remainingAttempts });
   }
 
   const token = randomBytes(32).toString("base64url");
@@ -87,7 +112,7 @@ export async function logout(db: PrismaClient, sessionId: string): Promise<void>
   await db.staffSession.deleteMany({ where: { id: sessionId } });
 }
 
-/** preHandler: exige `Authorization: Bearer <token>` válido y, si se indica, un rol. */
+/** Guarda (preValidation): exige `Authorization: Bearer <token>` válido y, si se indica, un rol. */
 export function requireStaff(db: PrismaClient, role?: StaffRole) {
   return async (req: FastifyRequest, _reply: FastifyReply) => {
     const header = req.headers.authorization ?? "";

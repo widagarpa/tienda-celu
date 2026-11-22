@@ -4,6 +4,7 @@ import { after, before, describe, test } from "node:test";
 import { StaffAccount, StaffListResponse } from "@tienda-celu/contracts";
 import type { PrismaClient } from "@prisma/client";
 import type { FastifyInstance } from "fastify";
+import { hashPassword } from "../src/modules/admin/password.ts";
 import { ADMIN, STAFF, auth, call, closeAll, loginAs, makeApp, resetDb } from "./helpers.ts";
 
 let app: FastifyInstance;
@@ -109,4 +110,34 @@ test("sin sesión se responde 401 antes de validar el cuerpo", async () => {
   assert.equal(res.status, 401);
   const trade = await call(app, { method: "PUT", url: "/v1/admin/trade-in/settings", payload: {} });
   assert.equal(trade.status, 401);
+});
+
+test("cambiar clave: 5 intentos con la clave actual equivocada bloquean la cuenta y cierran la sesión", async () => {
+  const email = "intentos@tiendacelu.co";
+  const password = "clave-correcta-123";
+  await db.staffUser.create({ data: { email, name: "Intentos", role: "staff", passwordHash: await hashPassword(password) } });
+  const token = (await login(email, password)).body.token;
+  const other = (await login(email, password)).body.token;
+
+  for (let i = 1; i <= 4; i++) {
+    const r = await as(token, "POST", "/v1/admin/auth/password", { currentPassword: "adivinando", newPassword: "nueva-clave-999" });
+    assert.equal(r.status, 400);
+    assert.equal(r.body.error.details.remainingAttempts, 5 - i);
+  }
+  const fifth = await as(token, "POST", "/v1/admin/auth/password", { currentPassword: "adivinando", newPassword: "nueva-clave-999" });
+  assert.equal(fifth.status, 403);
+  assert.match(fifth.body.error.message, /bloqueada/);
+  // Se cierran todas sus sesiones y tampoco puede entrar con la clave correcta.
+  assert.equal((await as(token, "GET", "/v1/admin/auth/me")).status, 401);
+  assert.equal((await as(other, "GET", "/v1/admin/auth/me")).status, 401);
+  assert.equal((await login(email, password)).status, 403);
+});
+
+test("los intentos fallidos se cuentan bien aunque lleguen en paralelo", async () => {
+  const email = "paralelo@tiendacelu.co";
+  await db.staffUser.create({ data: { email, name: "Paralelo", role: "staff", passwordHash: await hashPassword("clave-correcta-123") } });
+  const results = await Promise.all(Array.from({ length: 8 }, () => login(email, "mala")));
+  // Con 8 intentos simultáneos la cuenta queda bloqueada: nunca se "pierden" fallos.
+  assert.ok(results.some((r) => r.status === 403), JSON.stringify(results.map((r) => r.status)));
+  assert.equal((await login(email, "clave-correcta-123")).status, 403);
 });
