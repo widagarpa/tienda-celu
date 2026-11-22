@@ -95,7 +95,7 @@ Notas del FRONT:
 
 | ID | Feature | Fase | Prio | Estado | Chat | Origen x(MAX) |
 |---|---|---|---|---|---|---|
-| WA-01 | Links wa.me prellenados (pedido / producto / soporte) | MVP | P0 | Por hacer | IA-WhatsApp | WEB-07 |
+| WA-01 | Links wa.me prellenados (pedido / producto / soporte) | MVP | P0 | Listo | IA-WhatsApp | WEB-07 |
 | WA-02 | Plantillas de mensajes: confirmación / envío / postventa | V1 | P1 | Por hacer | IA-WhatsApp | ADMIN-28 |
 | WA-03 | WhatsApp Business API: notificaciones de estado del pedido | V2 | P2 | Por hacer | IA-WhatsApp | STORE-26 |
 | WA-04 | Mismo chatbot respondiendo dentro de WhatsApp | V2 | P2 | Por hacer | IA-WhatsApp | whatsapp_bot.py |
