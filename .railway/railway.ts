@@ -6,16 +6,27 @@
  *   railway config apply   → aplica después de confirmar
  *
  * Reglas:
- * - Aquí NO van claves ni datos privados: esos se ponen en el panel de Railway y aquí quedan
- *   como preserve() ("deja el valor que ya está en Railway").
+ * - Aquí NO van claves ni datos privados: se ponen en el panel de Railway.
+ * - preserve() solo sirve para variables que YA existen en Railway ("deja el valor que está").
+ *   Por eso los secretos se agregan aquí como preserve() DESPUÉS de crearlos en el panel
+ *   (ver SECRETOS abajo); si no, el siguiente `apply` los borraría.
  * - Lo que se quite de este archivo, `apply` lo borra en Railway (servicios y variables).
  *   Revisa siempre el plan antes de aplicar.
- * - Región: Virginia (us-east4), la más cercana a Colombia.
+ * - Región: Virginia, la más cercana a Colombia. Railway la llama "iad".
+ *
+ * SECRETOS (panel de Railway; luego aquí como preserve()):
+ *   api: CLIENT_IP_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD, STORE_HOURS, STORE_ADDRESS,
+ *        STORE_WHATSAPP_NUMBER, STORE_TRANSFER_ACCOUNTS, WOMPI_PUBLIC_KEY, WOMPI_PRIVATE_KEY,
+ *        WOMPI_EVENTS_SECRET, WOMPI_INTEGRITY_SECRET, ANTHROPIC_API_KEY
+ *   web: CLIENT_IP_SECRET = ${{api.CLIENT_IP_SECRET}}, NEXT_PUBLIC_WHATSAPP_NUMBER,
+ *        NEXT_PUBLIC_INSTAGRAM_URL, NEXT_PUBLIC_FACEBOOK_URL, NEXT_PUBLIC_TIKTOK_URL,
+ *        NEXT_PUBLIC_STORE_LEGAL_NAME, NEXT_PUBLIC_STORE_EMAIL, GOOGLE_SITE_VERIFICATION
  */
-import { defineRailway, group, postgres, preserve, project, service, volume } from "railway/iac";
+import { defineRailway, group, postgres, project, service, volume } from "railway/iac";
 
 export default defineRailway(() => {
-  const region = { "us-east4-eqdc4a": 1 };
+  /** Virginia ("iad" en Railway; el nombre viejo us-east4-eqdc4a hace fallar el apply). */
+  const region = { iad: 1 };
 
   /** Comunes a los dos servicios de Node. */
   const node = {
@@ -68,25 +79,11 @@ export default defineRailway(() => {
       STORE_NAME: "Tienda Celu",
       STORE_CITY: "Pereira",
       STORE_DEPARTMENT: "Risaralda",
-      STORE_HOURS: preserve(),
-      STORE_ADDRESS: preserve(),
-      STORE_WHATSAPP_NUMBER: preserve(),
-      STORE_TRANSFER_ACCOUNTS: preserve(),
       TRADE_IN_ENABLED: "true",
       SHIPPING_FLAT_COP: "12000",
       FREE_SHIPPING_FROM_COP: "200000",
       ADMIN_SESSION_HOURS: "12",
-
-      // Secretos: se ponen en el panel de Railway (servicio api → Variables)
-      // Firma de la IP real del cliente (contrato 0.8.0). La web lo toma de aquí.
-      CLIENT_IP_SECRET: preserve(),
-      ADMIN_EMAIL: preserve(),
-      ADMIN_PASSWORD: preserve(),
-      WOMPI_PUBLIC_KEY: preserve(),
-      WOMPI_PRIVATE_KEY: preserve(),
-      WOMPI_EVENTS_SECRET: preserve(),
-      WOMPI_INTEGRITY_SECRET: preserve(),
-      ANTHROPIC_API_KEY: preserve(),
+      // Secretos: ver SECRETOS arriba (se agregan como preserve() cuando ya existan en Railway).
     },
   });
 
@@ -106,18 +103,10 @@ export default defineRailway(() => {
       ...node,
       NEXT_TELEMETRY_DISABLED: "1",
       NEXT_PUBLIC_USE_MOCKS: "false",
-      // Mismo secreto que la API: firma la IP real del cliente (límite de peticiones por persona).
-      CLIENT_IP_SECRET: "${{api.CLIENT_IP_SECRET}}",
       NEXT_PUBLIC_API_URL: "https://${{api.RAILWAY_PUBLIC_DOMAIN}}",
       // Cuando haya dominio propio (BIZ-01), cambia a "https://tudominio.co".
       NEXT_PUBLIC_SITE_URL: "https://${{RAILWAY_PUBLIC_DOMAIN}}",
-      NEXT_PUBLIC_WHATSAPP_NUMBER: preserve(),
-      NEXT_PUBLIC_INSTAGRAM_URL: preserve(),
-      NEXT_PUBLIC_FACEBOOK_URL: preserve(),
-      NEXT_PUBLIC_TIKTOK_URL: preserve(),
-      NEXT_PUBLIC_STORE_LEGAL_NAME: preserve(),
-      NEXT_PUBLIC_STORE_EMAIL: preserve(),
-      GOOGLE_SITE_VERIFICATION: preserve(),
+      // Secretos y datos de la tienda: ver SECRETOS arriba.
     },
     // Con dominio propio: domains: ["tiendacelu.co", "www.tiendacelu.co"],
   });
