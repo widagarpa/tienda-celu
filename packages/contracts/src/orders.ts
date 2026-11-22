@@ -15,7 +15,19 @@ export const Cart = z.object({
 });
 
 /** POST /v1/cart/quote — precios y stock actuales del carrito antes del checkout. */
+/**
+ * (0.3.0) Cómo recibe el cliente el pedido.
+ * - domicilio: envío a la dirección de `shipping` (por defecto).
+ * - recoger_en_tienda: sin costo de envío; la API guarda como `shipping` la dirección de la tienda
+ *   (GET /v1/store) e ignora la que llegue. El front puede mandar la de la tienda.
+ */
+export const FulfillmentMethod = z.enum(["domicilio", "recoger_en_tienda"]);
+
 export const CartQuoteRequest = Cart.extend({
+  /** (0.3.0) Recoger en tienda → envío $0. */
+  fulfillmentMethod: FulfillmentMethod.optional(),
+  /** (0.3.0) Código RT-XXXXXX de una retoma con oferta aceptada: se descuenta del total. */
+  tradeInCode: z.string().trim().max(12).optional(),
   city: z.string().optional(),
   couponCode: z.string().trim().max(40).optional(),
 });
@@ -93,6 +105,10 @@ export const CheckoutRequest = z.object({
   utm: Utm.optional(),
   /** Acepta términos y política de datos (Ley 1581 de 2012). */
   acceptsTerms: z.literal(true),
+  /** (0.3.0) Por defecto "domicilio". */
+  fulfillmentMethod: FulfillmentMethod.optional(),
+  /** (0.3.0) Retoma con oferta aceptada (RT-XXXXXX) que se descuenta del pedido. */
+  tradeInCode: z.string().trim().max(12).optional(),
 });
 
 export const OrderItem = z.object({
@@ -127,6 +143,10 @@ export const Order = z.object({
   utm: Utm.optional(),
   statusHistory: z.array(StatusChange).min(1),
   createdAt: IsoDate,
+  /** (0.3.0, opcional) */
+  fulfillmentMethod: FulfillmentMethod.optional(),
+  /** (0.3.0, opcional) Retoma aplicada como descuento. */
+  tradeInCode: z.string().optional(),
 });
 
 /** Instrucciones de pago que el front muestra tras crear el pedido. */
@@ -159,6 +179,8 @@ export const OrderTracking = z.object({
   /** Solo la ciudad, no la dirección. */
   city: z.string(),
   createdAt: IsoDate,
+  /** (0.3.0, opcional) Con recoger_en_tienda, "enviado" significa "listo para recoger". */
+  fulfillmentMethod: FulfillmentMethod.optional(),
 });
 
 // Tipos (mismo nombre que el esquema)
@@ -168,6 +190,7 @@ export type CartQuoteRequest = z.input<typeof CartQuoteRequest>;
 export type QuotedLine = z.output<typeof QuotedLine>;
 export type CartQuote = z.output<typeof CartQuote>;
 export type PaymentMethod = z.output<typeof PaymentMethod>;
+export type FulfillmentMethod = z.output<typeof FulfillmentMethod>;
 export type OrderStatus = z.output<typeof OrderStatus>;
 export type Customer = z.output<typeof Customer>;
 export type ShippingAddress = z.output<typeof ShippingAddress>;

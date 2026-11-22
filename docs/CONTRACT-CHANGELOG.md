@@ -46,6 +46,35 @@ Notas para el Chat FRONT (comportamiento de la API real, sin cambios de contrato
   La API usa `\d+`. **Arreglado también en el mock** al unir las ramas.
 - `phoneModelId` acepta también el slug del modelo (`?phoneModelId=iphone-13`).
 
+## 0.3.0 — 2026-11-22 (Chat BACK) — retrocompatible
+
+Pedido del usuario: filtro Android / iPhone, retoma (recibir el celular del cliente como parte de pago)
+con formulario y calculadora, valoración en línea o en la tienda, y domicilio o recoger en tienda.
+Todo lo nuevo es opcional: el front actual compila y funciona sin cambios (verificado con su typecheck).
+
+- **Catálogo**: `OperatingSystem` (`ios` | `android`); `PhoneModel.os` opcional; `ProductListQuery.os`
+  (celulares de ese sistema + accesorios compatibles con algún modelo de ese sistema + universales);
+  `AdminPhoneModelCreate/Update.os` (si no llega se deduce de la marca).
+- **Pedidos**: `FulfillmentMethod` (`domicilio` | `recoger_en_tienda`). Opcionales
+  `CartQuoteRequest.fulfillmentMethod` y `.tradeInCode`, `CheckoutRequest.fulfillmentMethod` y `.tradeInCode`,
+  `Order.fulfillmentMethod` y `.tradeInCode`, `OrderTracking.fulfillmentMethod`.
+  Con `recoger_en_tienda` el envío es $0 y la API guarda como `shipping` la dirección de la tienda
+  (ignora la que llegue): por eso `shipping` sigue siendo obligatorio y no se rompe nada. En el rastreo,
+  "enviado" se muestra como "listo para recoger".
+- **Retoma (`src/tradein.ts`)**: `tradeInEndpoints` con `GET /v1/store`, `GET /v1/trade-in/models`,
+  `POST /v1/trade-in/quote` (calculadora + diferencia a pagar), `POST /v1/trade-in/requests` (formulario,
+  código `RT-XXXXXX`), `GET /v1/trade-in/requests/:code` (estado sin datos personales),
+  `POST /v1/trade-in/requests/:code/decision` (el cliente acepta o rechaza la oferta con su WhatsApp) y el
+  panel `/v1/admin/trade-in/*` (solicitudes, oferta final, tabla de valores y reglas). Esquemas:
+  `TradeInAnswers`, `TradeInQuote(Request)`, `TradeInCreateRequest/Response`, `TradeInRequestView`,
+  `TradeInDecisionRequest`, `StoreInfo`, `TradeInSettings`, `TradeInPriceRow/Update`,
+  `AdminTradeInRequest/Summary/Update/ListQuery`, enums de estado, modo de valoración y entrega del equipo.
+- Una retoma con oferta **aceptada** se descuenta en la cotización y el checkout (`tradeInCode`), una sola
+  vez, solo con el mismo WhatsApp que la solicitó. Si el pedido se cancela, la retoma queda libre otra vez.
+
+Para el Chat FRONT: WEB-19 (filtro Android / iPhone), WEB-20 (página /retoma: formulario + calculadora),
+WEB-21 (checkout: domicilio o recoger + código de retoma) y la parte de retomas del panel (WEB-13).
+
 ## Propuestas: estado
 
 - ✅ **Compatibilidad en `ProductSummary`** (Front → Back): aplicada en 0.2.0.

@@ -10,3 +10,4 @@ export * from "./chat.ts";
 export * from "./errors.ts";
 export * from "./endpoints.ts";
 export * from "./admin.ts";
+export * from "./tradein.ts";

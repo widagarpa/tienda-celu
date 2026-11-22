@@ -99,3 +99,35 @@ test("admin: login normaliza el correo y los booleanos de query se leen bien", a
   assert.deepEqual(AdminProductUpdate.parse({ name: "Nuevo nombre" }), { name: "Nuevo nombre" });
   for (const e of Object.values(adminEndpoints)) assert.match(e.path, /^\/v1\/admin\//);
 });
+
+test("0.3.0: retoma, entrega y filtro por sistema operativo", async () => {
+  const c = await import("../src/index.ts");
+  assert.equal(c.ProductListQuery.parse({ os: "android" }).os, "android");
+  assert.equal(c.ProductListQuery.safeParse({ os: "windows" }).success, false);
+  // Retrocompatible: un checkout de 0.2.0 sigue siendo válido.
+  const base = {
+    customer: { name: "Laura Gómez", whatsapp: "3001234567" },
+    shipping: { department: "Antioquia", city: "Medellín", address: "Calle 10 # 43-20" },
+    items: [{ variantId: "v1", quantity: 1 }],
+    paymentMethod: "contraentrega",
+    acceptsTerms: true,
+  };
+  assert.equal(c.CheckoutRequest.safeParse(base).success, true);
+  assert.equal(c.CheckoutRequest.parse({ ...base, fulfillmentMethod: "recoger_en_tienda" }).fulfillmentMethod, "recoger_en_tienda");
+
+  const answers = { turnsOn: true, screen: "perfecta", body: "marcas_leves", biometricsWork: true, camerasWork: true, accountRemoved: true };
+  const form = {
+    phoneModelId: "pm_iphone11",
+    storageGb: 64,
+    answers,
+    customer: { name: "Andrés", whatsapp: "+57 315 000 1122" },
+    valuationMode: "en_tienda",
+    handover: "en_tienda",
+    preferredDate: "2026-11-25",
+    acceptsTerms: true,
+  };
+  assert.equal(c.TradeInCreateRequest.parse(form).customer.whatsapp, "3150001122");
+  assert.equal(c.TradeInCreateRequest.safeParse({ ...form, imei: "123" }).success, false);
+  assert.equal(c.TradeInCreateRequest.safeParse({ ...form, answers: { ...answers, screen: "rajada" } }).success, false);
+  for (const e of Object.values(c.tradeInEndpoints)) assert.match(e.path, /^\/v1\//);
+});

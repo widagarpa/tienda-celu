@@ -10,7 +10,7 @@
  * significa "no cambiar". En la creación, la API aplica los mismos defaults que `Product`.
  */
 import { z } from "zod";
-import { Category, Condition, ConditionType, PhoneModel, Product, ProductImage, Quality, Variant } from "./catalog.ts";
+import { Category, Condition, ConditionType, OperatingSystem, PhoneModel, Product, ProductImage, Quality, Variant } from "./catalog.ts";
 import { Order, OrderStatus, PaymentMethod } from "./orders.ts";
 import { Cop, Id, IsoDate, Pagination, Slug, paginated } from "./primitives.ts";
 
@@ -240,6 +240,8 @@ export const AdminPhoneModelCreate = z.object({
   name: z.string().trim().min(1).max(60),
   aliases: z.array(z.string().trim().min(1).max(40)).max(20).optional(),
   releaseYear: z.number().int().min(2010).max(2100).nullable().optional(),
+  /** (0.3.0) Si no llega se deduce de la marca (Apple → ios). */
+  os: OperatingSystem.nullable().optional(),
 });
 export const AdminPhoneModelUpdate = AdminPhoneModelCreate.partial();
 

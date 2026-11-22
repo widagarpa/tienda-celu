@@ -39,6 +39,9 @@ export const Condition = z.discriminatedUnion("type", [
 
 export const ConditionType = z.enum(["nuevo", "reacondicionado"]);
 
+/** (0.3.0) Sistema operativo del modelo: "ios" (iPhone) o "android". */
+export const OperatingSystem = z.enum(["ios", "android"]);
+
 // ---------------------------------------------------------------------------
 // Modelos de celular (para el selector "¿Cuál es tu celular?")
 // ---------------------------------------------------------------------------
@@ -51,6 +54,8 @@ export const PhoneModel = z.object({
   /** Formas en que la gente lo escribe: "ip 13", "iphone13", "a55". Ayudan a la búsqueda. */
   aliases: z.array(z.string()).default([]),
   releaseYear: z.number().int().min(2010).max(2100).optional(),
+  /** (0.3.0, opcional) Para el filtro "Android / iPhone". */
+  os: OperatingSystem.optional(),
 });
 
 // ---------------------------------------------------------------------------
@@ -138,6 +143,11 @@ export const ProductListQuery = Pagination.extend({
   minPriceCop: z.coerce.number().int().nonnegative().optional(),
   maxPriceCop: z.coerce.number().int().nonnegative().optional(),
   inStockOnly: z.coerce.boolean().optional(),
+  /**
+   * (0.3.0) "ios" o "android": celulares de ese sistema y accesorios compatibles con al menos
+   * un modelo de ese sistema (más los universales).
+   */
+  os: OperatingSystem.optional(),
   sort: ProductSort.default("relevancia"),
 });
 
@@ -151,6 +161,7 @@ export type Quality = z.output<typeof Quality>;
 export type Grade = z.output<typeof Grade>;
 export type Condition = z.output<typeof Condition>;
 export type ConditionType = z.output<typeof ConditionType>;
+export type OperatingSystem = z.output<typeof OperatingSystem>;
 export type PhoneModel = z.output<typeof PhoneModel>;
 export type ProductImage = z.output<typeof ProductImage>;
 export type Variant = z.output<typeof Variant>;
