@@ -12,7 +12,7 @@
  *   Revisa siempre el plan antes de aplicar.
  * - Región: Virginia (us-east4), la más cercana a Colombia.
  */
-import { defineRailway, group, postgres, preserve, project, service } from "railway/iac";
+import { defineRailway, group, postgres, preserve, project, service, volume } from "railway/iac";
 
 export default defineRailway(() => {
   const region = { "us-east4-eqdc4a": 1 };
@@ -30,6 +30,12 @@ export default defineRailway(() => {
   // -------------------------------------------------------------------------
   const db = postgres("postgres");
 
+  /**
+   * Comprobantes de pago (WEB-14): el disco del contenedor se borra en cada despliegue, así que van
+   * en un volumen persistente. Con volumen la API corre en 1 réplica (no admite varias).
+   */
+  const uploads = volume("comprobantes", { sizeMB: 1024 });
+
   // -------------------------------------------------------------------------
   // API (apps/api: Fastify + Prisma). Pública: la usa la web y recibe los avisos de Wompi.
   // Node 24 ejecuta TypeScript directo: no hay paso de compilación, solo verificación de tipos.
@@ -44,6 +50,7 @@ export default defineRailway(() => {
     healthcheck: "/health/db",
     healthcheckTimeout: 120,
     replicas: region,
+    volumeMounts: { "/data": uploads },
     env: {
       ...node,
       PORT: "8080",
@@ -51,6 +58,7 @@ export default defineRailway(() => {
       // "::" escucha en IPv4 e IPv6 (la red privada de Railway es IPv6).
       API_HOST: "::",
       DATABASE_URL: db.env.DATABASE_URL,
+      UPLOADS_DIR: "/data/uploads",
       API_CORS_ORIGIN: "https://${{web.RAILWAY_PUBLIC_DOMAIN}}",
       // Wompi devuelve al cliente a <PUBLIC_WEB_URL>/pedido/<código> (API-11).
       PUBLIC_WEB_URL: "https://${{web.RAILWAY_PUBLIC_DOMAIN}}",
@@ -70,6 +78,8 @@ export default defineRailway(() => {
       ADMIN_SESSION_HOURS: "12",
 
       // Secretos: se ponen en el panel de Railway (servicio api → Variables)
+      // Firma de la IP real del cliente (contrato 0.8.0). La web lo toma de aquí.
+      CLIENT_IP_SECRET: preserve(),
       ADMIN_EMAIL: preserve(),
       ADMIN_PASSWORD: preserve(),
       WOMPI_PUBLIC_KEY: preserve(),
@@ -96,6 +106,8 @@ export default defineRailway(() => {
       ...node,
       NEXT_TELEMETRY_DISABLED: "1",
       NEXT_PUBLIC_USE_MOCKS: "false",
+      // Mismo secreto que la API: firma la IP real del cliente (límite de peticiones por persona).
+      CLIENT_IP_SECRET: "${{api.CLIENT_IP_SECRET}}",
       NEXT_PUBLIC_API_URL: "https://${{api.RAILWAY_PUBLIC_DOMAIN}}",
       // Cuando haya dominio propio (BIZ-01), cambia a "https://tudominio.co".
       NEXT_PUBLIC_SITE_URL: "https://${{RAILWAY_PUBLIC_DOMAIN}}",
@@ -111,6 +123,6 @@ export default defineRailway(() => {
   });
 
   return project("tienda-celu", {
-    resources: [group("Backend", [db, api]), web],
+    resources: [group("Backend", [db, uploads, api]), web],
   });
 });

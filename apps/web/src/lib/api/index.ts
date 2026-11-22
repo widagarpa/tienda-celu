@@ -29,6 +29,7 @@ import type { z } from "zod";
 import * as mock from "./mock";
 import * as mockTradeIn from "./mock-tradein";
 import type { CheckoutResult, Result } from "./types";
+import { forwardedClientIp } from "@/lib/client-ip";
 
 /**
  * Capa de datos del front. Todas las páginas leen de aquí, nunca de los fixtures directo.
@@ -59,9 +60,9 @@ async function request<T extends z.ZodType>(
   return schema.parse(await res.json());
 }
 
-async function requestOrNull<T extends z.ZodType>(schema: T, path: string): Promise<z.output<T> | null> {
+async function requestOrNull<T extends z.ZodType>(schema: T, path: string, init?: RequestInit): Promise<z.output<T> | null> {
   try {
-    return await request(schema, path);
+    return await request(schema, path, init);
   } catch (e) {
     if (e instanceof Error && e.message.endsWith("→ 404")) return null;
     throw e;
@@ -125,7 +126,7 @@ export async function listCatalogForHome(limit = 24): Promise<Product[]> {
 
 export async function quoteCart(req: CartQuoteRequest): Promise<CartQuote> {
   if (USE_MOCKS) return mock.quoteCart(req);
-  return request(CartQuote, endpoints.quoteCart.path, { method: "POST", body: JSON.stringify(req) });
+  return request(CartQuote, endpoints.quoteCart.path, { method: "POST", body: JSON.stringify(req), headers: await forwardedClientIp() });
 }
 
 // ---------------------------------------------------------------------------
@@ -136,7 +137,7 @@ export async function checkout(req: CheckoutRequest): Promise<CheckoutResult> {
   if (USE_MOCKS) return mock.checkout(req);
   const res = await fetch(new URL(endpoints.checkout.path, API_URL), {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", ...(await forwardedClientIp()) },
     body: JSON.stringify(req),
   });
   const body: unknown = await res.json().catch(() => null);
@@ -159,7 +160,11 @@ export async function uploadPaymentProof(code: string, form: FormData): Promise<
     const file = form.get("file") as File;
     return mock.uploadPaymentProof(code, String(form.get("whatsapp")), { type: file.type, size: file.size });
   }
-  const res = await fetch(new URL(buildPath(endpoints.uploadPaymentProof.path, { code }), API_URL), { method: "POST", body: form });
+  const res = await fetch(new URL(buildPath(endpoints.uploadPaymentProof.path, { code }), API_URL), {
+    method: "POST",
+    body: form,
+    headers: await forwardedClientIp(),
+  });
   const json: unknown = await res.json().catch(() => null);
   if (res.ok) return { ok: true, data: PaymentProofReceipt.parse(json) };
   const parsed = ApiError.safeParse(json);
@@ -175,7 +180,7 @@ export async function uploadPaymentProof(code: string, form: FormData): Promise<
 
 export async function trackOrder(code: string): Promise<OrderTracking | null> {
   if (USE_MOCKS) return mock.trackOrder(code);
-  return requestOrNull(OrderTracking, buildPath(endpoints.trackOrder.path, { code }));
+  return requestOrNull(OrderTracking, buildPath(endpoints.trackOrder.path, { code }), { headers: await forwardedClientIp() });
 }
 
 // ---------------------------------------------------------------------------
@@ -186,7 +191,7 @@ export async function trackOrder(code: string): Promise<OrderTracking | null> {
 async function post<T extends z.ZodType>(schema: T, path: string, body: unknown): Promise<Result<z.output<T>>> {
   const res = await fetch(new URL(path, API_URL), {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", ...(await forwardedClientIp()) },
     body: JSON.stringify(body),
   });
   const json: unknown = await res.json().catch(() => null);
@@ -228,7 +233,9 @@ export async function createTradeIn(req: TradeInCreateRequest): Promise<Result<T
 /** Sin caché: el estado cambia cuando la tienda revisa el equipo. */
 export async function getTradeIn(code: string): Promise<TradeInRequestView | null> {
   if (USE_MOCKS) return mockTradeIn.mockGetTradeIn(code);
-  return requestOrNull(TradeInRequestView, buildPath(tradeInEndpoints.getRequest.path, { code }));
+  return requestOrNull(TradeInRequestView, buildPath(tradeInEndpoints.getRequest.path, { code }), {
+    headers: await forwardedClientIp(),
+  });
 }
 
 export async function decideTradeIn(code: string, req: TradeInDecisionRequest): Promise<Result<TradeInRequestView>> {
