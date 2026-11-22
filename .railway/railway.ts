@@ -44,10 +44,11 @@ export default defineRailway(() => {
   /**
    * Comprobantes de pago (WEB-14): el disco del contenedor se borra en cada despliegue, así que van
    * en un volumen persistente. Con volumen la API corre en 1 réplica (no admite varias).
-   * Sin tamaño fijo: toma el del plan (prueba 0,5 GB, Hobby hasta 5 GB). Pedir 1 GB en la
-   * prueba hacía fallar todo el apply.
+   * 500 MB en Virginia ("iad"): es lo que permite la prueba de Railway (pedir 1 GB hacía fallar
+   * el apply) y lo que Railway creó. Al pasar a Hobby se puede subir (hasta 5 GB): aumentar es
+   * seguro; bajar el tamaño o cambiar la región es destructivo.
    */
-  const uploads = volume("comprobantes");
+  const uploads = volume("comprobantes", { region: "iad", sizeMB: 500 });
 
   // -------------------------------------------------------------------------
   // API (apps/api: Fastify + Prisma). Pública: la usa la web y recibe los avisos de Wompi.
