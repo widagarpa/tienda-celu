@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { MessageCircle } from "lucide-react";
+import { FileText, MessageCircle } from "lucide-react";
 import { AdminOrder, adminEndpoints, buildPath } from "@tienda-celu/contracts";
 import { OrderStatusForm } from "@/components/admin/order-status-form";
 import { Card, CardTitle, PageHeader, Row, StatusPill, PageSkeleton } from "@/components/admin/ui";
@@ -39,6 +39,35 @@ async function AdminOrderPageView({ params }: PageProps<"/admin/pedidos/[code]">
 
       <div className="space-y-3">
         <OrderStatusForm code={order.code} current={order.status} next={order.allowedNextStatuses} pickup={pickup} />
+
+        {order.paymentProof ? (
+          <Card>
+            <CardTitle>Comprobante de pago</CardTitle>
+            <dl>
+              <Row label="Subido">{formatDateTime(order.paymentProof.uploadedAt)}</Row>
+              <Row label="Archivo">
+                {order.paymentProof.contentType === "application/pdf" ? "PDF" : "Imagen"} · {Math.max(1, Math.round(order.paymentProof.sizeBytes / 1024))} KB
+              </Row>
+              {order.paymentProof.note && <Row label="Nota del cliente">{order.paymentProof.note}</Row>}
+            </dl>
+            <a
+              href={`/admin/comprobante/${order.code}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary text-sm font-bold text-primary-foreground"
+            >
+              <FileText className="size-4" aria-hidden /> Ver comprobante
+            </a>
+            <p className="mt-2 text-[12px] text-muted-foreground">Revisa en Nequi o en el banco que el dinero sí llegó antes de marcarlo como pagado.</p>
+          </Card>
+        ) : (
+          order.paymentMethod === "transferencia" &&
+          (order.status === "pendiente" || order.status === "pago_en_revision") && (
+            <p className="rounded-xl border border-dashed bg-card p-4 text-[13.5px] text-muted-foreground">
+              El cliente todavía no ha subido el comprobante en la página. Puede que te lo mande por WhatsApp.
+            </p>
+          )
+        )}
 
         <Card>
           <CardTitle>Cliente</CardTitle>

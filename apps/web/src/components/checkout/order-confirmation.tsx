@@ -82,6 +82,11 @@ export function OrderConfirmation({ result, store }: { result: CheckoutResponse;
           {paymentLabel[order.paymentMethod]}
         </p>
         {"instructions" in payment && <p className="text-sm leading-relaxed">{payment.instructions}</p>}
+        {payment.method === "transferencia" && (
+          <Link href={payment.uploadProofUrl} className={buttonVariants({ className: "h-11 w-full rounded-full" })}>
+            Subir el comprobante aquí
+          </Link>
+        )}
         {"redirectUrl" in payment && (
           <a href={payment.redirectUrl} className={buttonVariants({ className: "h-11 w-full rounded-full" })}>
             Ir a pagar {formatCop(order.totalCop)}
@@ -97,7 +102,7 @@ export function OrderConfirmation({ result, store }: { result: CheckoutResponse;
           rel="noopener noreferrer"
           className="flex h-12 w-full items-center justify-center rounded-full bg-whatsapp text-[15px] font-bold text-whatsapp-foreground transition-transform active:scale-[0.98]"
         >
-          {payment.method === "transferencia" ? "Enviar comprobante por WhatsApp" : "Confirmar por WhatsApp"}
+          {payment.method === "transferencia" ? "O envíalo por WhatsApp" : "Confirmar por WhatsApp"}
         </a>
       )}
 

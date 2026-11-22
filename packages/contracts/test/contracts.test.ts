@@ -131,3 +131,23 @@ test("0.3.0: retoma, entrega y filtro por sistema operativo", async () => {
   assert.equal(c.TradeInCreateRequest.safeParse({ ...form, answers: { ...answers, screen: "rajada" } }).success, false);
   for (const e of Object.values(c.tradeInEndpoints)) assert.match(e.path, /^\/v1\//);
 });
+
+test("(0.5.0) comprobante de pago: campos y respuesta", async () => {
+  const { PaymentProofFields, PaymentProofReceipt, PaymentProofMime, PAYMENT_PROOF_MAX_BYTES, OrderTracking } = await import("../src/index.ts");
+  assert.equal(PaymentProofFields.parse({ whatsapp: "+57 300 123 4567" }).whatsapp, "3001234567");
+  assert.equal(PaymentProofFields.safeParse({ whatsapp: "123" }).success, false);
+  assert.equal(PaymentProofMime.safeParse("image/gif").success, false);
+  assert.equal(PAYMENT_PROOF_MAX_BYTES, 5 * 1024 * 1024);
+  PaymentProofReceipt.parse({ code: "TC-ABC234", status: "pago_en_revision", receivedAt: "2026-11-22T10:00:00-05:00" });
+  // retrocompatible: el rastreo sin los campos nuevos sigue siendo válido
+  OrderTracking.parse({
+    code: "TC-ABC234",
+    status: "pendiente",
+    statusHistory: [],
+    items: [],
+    totalCop: 1000,
+    city: "Pereira",
+    createdAt: "2026-11-22T10:00:00-05:00",
+  });
+  assert.equal(buildPath(endpoints.uploadPaymentProof.path, { code: "TC-ABC234" }), "/v1/orders/TC-ABC234/payment-proof");
+});

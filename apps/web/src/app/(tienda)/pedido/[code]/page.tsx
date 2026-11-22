@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { Ban, Check, ChevronLeft, Clock, PackageCheck, Truck, Wallet } from "lucide-react";
 import type { OrderStatus, OrderTracking } from "@tienda-celu/contracts";
+import { PaymentProofUpload } from "@/components/order/payment-proof-upload";
 import { TrackForm } from "@/components/order/track-form";
 import { trackOrder } from "@/lib/api";
 import { formatCop } from "@/lib/format";
@@ -60,6 +61,11 @@ async function OrderStatusView({ rawCode }: { rawCode: string }) {
       </div>
 
       <StatusSteps order={order} />
+
+      {/* WEB-14: comprobante de transferencia mientras el pago no esté confirmado */}
+      {order.paymentMethod === "transferencia" && (order.status === "pendiente" || order.status === "pago_en_revision") && (
+        <PaymentProofUpload code={order.code} alreadySent={!!order.hasPaymentProof || order.status === "pago_en_revision"} />
+      )}
 
       <div className="rounded-xl border bg-card p-4">
         <p className="text-sm font-bold">Productos</p>

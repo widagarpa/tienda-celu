@@ -11,7 +11,7 @@
  */
 import { z } from "zod";
 import { Category, Condition, ConditionType, OperatingSystem, PhoneModel, Product, ProductImage, Quality, Variant } from "./catalog.ts";
-import { Order, OrderStatus, PaymentMethod } from "./orders.ts";
+import { Order, OrderStatus, PaymentMethod, PaymentProofInfo } from "./orders.ts";
 import { Cop, Id, IsoDate, Pagination, Slug, paginated } from "./primitives.ts";
 
 /** Booleano en query string: "true"/"1" → true, "false"/"0" → false. */
@@ -269,6 +269,8 @@ export const UpdateOrderStatusRequest = z.object({
 /** Detalle admin = pedido completo + qué estados siguen. */
 export const AdminOrder = Order.extend({
   allowedNextStatuses: z.array(OrderStatus),
+  /** (0.5.0, opcional) Último comprobante de pago que subió el cliente. */
+  paymentProof: PaymentProofInfo.optional(),
 });
 
 // ---------------------------------------------------------------------------
@@ -315,6 +317,8 @@ export const adminEndpoints = {
   listOrders: { method: "GET", path: "/v1/admin/orders", query: AdminOrderListQuery, response: AdminOrderListResponse },
   getOrder: { method: "GET", path: "/v1/admin/orders/:code", response: AdminOrder },
   updateOrderStatus: { method: "PATCH", path: "/v1/admin/orders/:code/status", body: UpdateOrderStatusRequest, response: AdminOrder },
+  /** (0.5.0) Descarga el comprobante: responde el archivo (Content-Type del archivo), 404 si no hay. */
+  getPaymentProof: { method: "GET", path: "/v1/admin/orders/:code/payment-proof", response: "binary" },
 
   createPhoneModel: { method: "POST", path: "/v1/admin/phone-models", body: AdminPhoneModelCreate, response: PhoneModel, role: "admin" },
   updatePhoneModel: { method: "PATCH", path: "/v1/admin/phone-models/:id", body: AdminPhoneModelUpdate, response: PhoneModel, role: "admin" },

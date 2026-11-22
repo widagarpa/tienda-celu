@@ -46,6 +46,27 @@ Notas para el Chat FRONT (comportamiento de la API real, sin cambios de contrato
   La API usa `\d+`. **Arreglado también en el mock** al unir las ramas.
 - `phoneModelId` acepta también el slug del modelo (`?phoneModelId=iphone-13`).
 
+## 0.5.0 — 2026-11-22 (Chat FRONT, propuesta para el BACK) — retrocompatible
+
+Comprobante de pago por transferencia (WEB-14). Solo agrega rutas y campos opcionales.
+
+- **Nueva ruta pública** `endpoints.uploadPaymentProof`: `POST /v1/orders/:code/payment-proof`,
+  `multipart/form-data` con `file` (jpeg/png/webp/pdf, máx. 5 MB: `PaymentProofMime`,
+  `PAYMENT_PROOF_MAX_BYTES`) + `whatsapp` (el del pedido) + `note` opcional (`PaymentProofFields`).
+  Responde `PaymentProofReceipt` { code, status, receivedAt }. Si el pedido estaba `pendiente` pasa a
+  `pago_en_revision` (nota en el historial: "Recibimos tu comprobante; lo estamos revisando."). Se puede
+  volver a subir mientras esté en `pago_en_revision` (reemplaza al anterior).
+  Errores: 404 si el código no existe **o** el WhatsApp no coincide (mismo error), 409 si no es por
+  transferencia o el estado no es pendiente/pago_en_revision, 400 por tipo o tamaño, 429 por abuso.
+- **`OrderTracking`**: opcionales `paymentMethod` y `hasPaymentProof` (para mostrar "subir comprobante").
+- **Admin**: `AdminOrder.paymentProof` opcional (`PaymentProofInfo`: contentType, sizeBytes, uploadedAt,
+  note) y `adminEndpoints.getPaymentProof`: `GET /v1/admin/orders/:code/payment-proof` responde el archivo
+  con su Content-Type (solo con sesión del panel; 404 si no hay).
+- El comprobante tiene datos personales y financieros: no debe quedar en una URL pública.
+
+Para el Chat BACK: implementar las dos rutas y guardar el archivo (disco local en desarrollo; Cloudinary
+privado o S3 cuando exista, API-08). El front ya lo usa (mock listo).
+
 ## 0.4.0 — 2026-11-22 (Chat BACK) — retrocompatible
 
 - **Empleados del panel** (`adminEndpoints`): `GET/POST /v1/admin/users` y `PATCH /v1/admin/users/:id`
