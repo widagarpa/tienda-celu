@@ -71,12 +71,19 @@ En Railway → servicio **api** → **Variables**:
 |---|---|
 | `ADMIN_EMAIL` | Correo del administrador del panel |
 | `ADMIN_PASSWORD` | Clave fuerte (mínimo 10 caracteres). Solo se usa para crear el primer admin |
+| `CLIENT_IP_SECRET` | Texto aleatorio de 64 caracteres (ver abajo). La web lo toma de aquí solo; no lo pongas en la web |
 | `STORE_WHATSAPP_NUMBER` | WhatsApp de la tienda, ej. `573001234567` (BIZ-04) |
 | `STORE_ADDRESS` | Dirección de la tienda en Pereira (BIZ-08). Vacía = no se ofrece "recoger en tienda" |
 | `STORE_HOURS` | Ej. `Lun a sáb 9:00 a. m. – 7:00 p. m.` |
 | `STORE_TRANSFER_ACCOUNTS` | Cuentas Nequi / Bre-B para transferencias |
 | `WOMPI_PUBLIC_KEY`, `WOMPI_PRIVATE_KEY`, `WOMPI_INTEGRITY_SECRET`, `WOMPI_EVENTS_SECRET` | Llaves de Wompi (BIZ-05). Primero las de prueba (`pub_test_…`) |
 | `ANTHROPIC_API_KEY` | Para el chatbot (cuando esté listo) |
+
+Para generar `CLIENT_IP_SECRET` (no lo reutilices en otro lado):
+
+```powershell
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
 
 En el servicio **web** → **Variables**: `NEXT_PUBLIC_WHATSAPP_NUMBER` (el mismo número),
 `NEXT_PUBLIC_INSTAGRAM_URL`, `NEXT_PUBLIC_STORE_LEGAL_NAME` (nombre y cédula/NIT del responsable),
@@ -129,14 +136,13 @@ railway up --service web
 
 ## Antes de abrir la tienda al público (pendientes)
 
-1. **Límite de peticiones por IP (Back listo, falta Front).** La web llama a la API desde su propio servidor,
-   así que la API ve la misma IP para todos los clientes. Arreglo (contrato 0.8.0): la web reenvía la IP real del
-   cliente firmada con `CLIENT_IP_SECRET` (`clientIpHeaders()` de `@tienda-celu/contracts`) y la API la usa
-   solo si la firma es válida. **API lista**; falta que la web envíe los encabezados y definir `CLIENT_IP_SECRET`
-   (mismo valor largo y aleatorio) como variable compartida de la web y la API en Railway.
-2. **Comprobantes de pago (WEB-14):** la subida ya está (API). Hoy se guardan en `UPLOADS_DIR`; en Railway hay que
-   montar un **volumen** en esa ruta o pasar el almacenamiento a un **bucket privado** (`apps/api/src/lib/storage.ts`
-   es el único archivo a cambiar), porque el disco del contenedor se borra en cada despliegue.
+1. ✅ **Límite de peticiones por cliente (listo).** La web reenvía la IP real del cliente (`X-Real-IP` del edge de
+   Railway) firmada con `CLIENT_IP_SECRET` y la API la usa solo si la firma es válida (contrato 0.8.0). Probado en
+   local: un cliente que pasa el límite queda bloqueado y otro cliente sigue entrando. Solo falta poner
+   `CLIENT_IP_SECRET` en el servicio **api** (la web lo referencia con `${{api.CLIENT_IP_SECRET}}`).
+2. ✅ **Comprobantes de pago (WEB-14).** `.railway/railway.ts` monta un **volumen** de 1 GB en `/data` del servicio
+   api y `UPLOADS_DIR=/data/uploads`. Con volumen, cada despliegue de la API tiene unos segundos sin servicio.
+   Más adelante se puede pasar a un bucket privado (`apps/api/src/lib/storage.ts` es el único archivo a cambiar).
 3. **Catálogo real (BIZ-02):** hoy el seed crea productos de ejemplo con fotos de relleno. Para producción conviene
    un seed que cree solo el administrador y cargar los productos reales desde el panel.
 4. **Políticas (BIZ-03)** revisadas y variables `NEXT_PUBLIC_STORE_LEGAL_NAME` / `NEXT_PUBLIC_STORE_EMAIL`.

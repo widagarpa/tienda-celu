@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { ApiError, StaffUser, adminEndpoints, type StaffRole } from "@tienda-celu/contracts";
 import type { z } from "zod";
 import type { Result } from "@/lib/api/types";
+import { forwardedClientIp } from "@/lib/client-ip";
 
 /**
  * Cliente del panel (/v1/admin/*). Solo en el servidor: el token vive en una cookie httpOnly
@@ -33,6 +34,8 @@ async function call(path: string, init: Init = {}) {
     headers: {
       ...(init.body !== undefined ? { "content-type": "application/json" } : {}),
       ...(token ? { authorization: `Bearer ${token}` } : {}),
+      // IP real del empleado: el bloqueo por intentos y el límite de login son por persona.
+      ...(await forwardedClientIp()),
     },
     body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
     cache: "no-store",
