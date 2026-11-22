@@ -197,16 +197,3 @@ test("(0.7.0) regla de retoma: 65 % perfecto, 30 % no se compra, más de 55 % s�
   assert.equal(isValidImei("490154203237519"), false);
   assert.equal(isValidImei("12345"), false);
 });
-
-test("(0.8.0) IP real firmada: válida 60 s y no se puede falsificar", async () => {
-  const { signClientIp, verifyClientIp } = await import("../src/client-ip.ts");
-  const secret = "s".repeat(40);
-  const now = 1_800_000_000_000;
-  const h = signClientIp("181.50.10.20", secret, now);
-  assert.equal(verifyClientIp(h, secret, now + 30_000), "181.50.10.20");
-  assert.equal(verifyClientIp(h, secret, now + 61_000), null);
-  assert.equal(verifyClientIp({ ...h, "x-client-ip": "1.2.3.4" }, secret, now), null);
-  assert.equal(verifyClientIp(h, "o".repeat(40), now), null);
-  assert.deepEqual(signClientIp("no-es-ip", secret, now), {});
-  assert.deepEqual(signClientIp("181.50.10.20", "corto", now), {});
-});

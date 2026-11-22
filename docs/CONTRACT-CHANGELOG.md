@@ -46,15 +46,6 @@ Notas para el Chat FRONT (comportamiento de la API real, sin cambios de contrato
   La API usa `\d+`. **Arreglado también en el mock** al unir las ramas.
 - `phoneModelId` acepta también el slug del modelo (`?phoneModelId=iphone-13`).
 
-## 0.8.0 — 2026-11-22 (Chat FRONT, IP real firmada) — retrocompatible
-
-Para que el límite de peticiones sea por cliente y no para toda la tienda (la web llama a la API desde su servidor).
-Nuevo import solo de servidor `@tienda-celu/contracts/client-ip` (no está en el índice): `signClientIp(ip, secret)` y
-`verifyClientIp(headers, secret)`. Encabezados `x-client-ip`, `x-client-ip-ts` (segundos Unix) y `x-client-ip-sig`
-(HMAC-SHA256 hex de `v1.<ip>.<ts>`), válidos 60 s, secreto `CLIENT_IP_SECRET` (mín. 32 caracteres) igual en web y API.
-La web toma la IP de `X-Real-IP` (la pone el edge de Railway). Para el Chat BACK: usar `verifyClientIp` en el
-keyGenerator del rate limit y en los logs; si devuelve null, la IP de la conexión.
-
 ## 0.7.0 — 2026-11-22 (Chat FRONT, regla del negocio para la retoma; antes numerada 0.6.0) — retrocompatible
 
 Nueva forma de calcular la retoma pedida por el negocio (BIZ-07). Todo lo nuevo es opcional.
