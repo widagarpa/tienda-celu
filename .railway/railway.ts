@@ -22,7 +22,7 @@
  *        NEXT_PUBLIC_INSTAGRAM_URL, NEXT_PUBLIC_FACEBOOK_URL, NEXT_PUBLIC_TIKTOK_URL,
  *        NEXT_PUBLIC_STORE_LEGAL_NAME, NEXT_PUBLIC_STORE_EMAIL, GOOGLE_SITE_VERIFICATION
  */
-import { defineRailway, group, postgres, project, service, volume } from "railway/iac";
+import { defineRailway, group, postgres, preserve, project, service, volume } from "railway/iac";
 
 export default defineRailway(() => {
   /** Virginia ("iad" en Railway; el nombre viejo us-east4-eqdc4a hace fallar el apply). */
@@ -85,7 +85,12 @@ export default defineRailway(() => {
       SHIPPING_FLAT_COP: "12000",
       FREE_SHIPPING_FROM_COP: "200000",
       ADMIN_SESSION_HOURS: "12",
-      // Secretos: ver SECRETOS arriba (se agregan como preserve() cuando ya existan en Railway).
+      // Secretos ya creados en el panel (preserve = deja el valor que está en Railway).
+      // Los demás de la lista SECRETOS se agregan aquí cuando existan.
+      CLIENT_IP_SECRET: preserve(),
+      ADMIN_EMAIL: preserve(),
+      ADMIN_PASSWORD: preserve(),
+      STORE_HOURS: preserve(),
     },
   });
 
@@ -108,7 +113,9 @@ export default defineRailway(() => {
       NEXT_PUBLIC_API_URL: "https://${{api.RAILWAY_PUBLIC_DOMAIN}}",
       // Cuando haya dominio propio (BIZ-01), cambia a "https://tudominio.co".
       NEXT_PUBLIC_SITE_URL: "https://${{RAILWAY_PUBLIC_DOMAIN}}",
-      // Secretos y datos de la tienda: ver SECRETOS arriba.
+      // Mismo secreto que la API: firma la IP real del cliente (límite de peticiones por persona).
+      CLIENT_IP_SECRET: "${{api.CLIENT_IP_SECRET}}",
+      // Los demás datos de la tienda (WhatsApp, redes, responsable): ver SECRETOS arriba.
     },
     // Con dominio propio: domains: ["tiendacelu.co", "www.tiendacelu.co"],
   });
