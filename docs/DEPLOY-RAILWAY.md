@@ -131,9 +131,9 @@ railway up --service web
 
 1. **Límite de peticiones por IP (Back listo, falta Front).** La web llama a la API desde su propio servidor,
    así que la API ve la misma IP para todos los clientes. Arreglo (contrato 0.8.0): la web reenvía la IP real del
-   cliente firmada con `CLIENT_IP_SECRET` (`clientIpHeaders()` de `@tienda-celu/contracts`) y la API la usa
+   cliente (`X-Real-IP` del edge) firmada con `CLIENT_IP_SECRET` (`signClientIp()` de `@tienda-celu/contracts/client-ip`) y la API la usa
    solo si la firma es válida. **API lista**; falta que la web envíe los encabezados y definir `CLIENT_IP_SECRET`
-   (mismo valor largo y aleatorio) como variable compartida de la web y la API en Railway.
+   (mismo valor, mínimo 32 caracteres: `openssl rand -hex 32`) como variable compartida de la web y la API en Railway.
 2. **Comprobantes de pago (WEB-14):** la subida ya está (API). Hoy se guardan en `UPLOADS_DIR`; en Railway hay que
    montar un **volumen** en esa ruta o pasar el almacenamiento a un **bucket privado** (`apps/api/src/lib/storage.ts`
    es el único archivo a cambiar), porque el disco del contenedor se borra en cada despliegue.

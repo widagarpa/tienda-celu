@@ -6,7 +6,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./fixtures": "./src/fixtures.ts"
+    "./fixtures": "./src/fixtures.ts",
+    "./client-ip": "./src/client-ip.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",

@@ -66,6 +66,11 @@ export async function buildApp(opts: BuildOptions = {}): Promise<FastifyInstance
   }).withTypeProvider<ZodTypeProvider>();
 
   app.decorate("db", db);
+  // Registros con la IP real del cliente cuando la web la firma (contrato 0.8.0).
+  app.addHook("onRequest", async (req) => {
+    const ip = clientIpOf(req, config.clientIpSecret);
+    if (ip !== req.ip) req.log = req.log.child({ clientIp: ip });
+  });
   app.decorate("config", config);
   if (ownsDb) app.addHook("onClose", async () => db.$disconnect());
 
