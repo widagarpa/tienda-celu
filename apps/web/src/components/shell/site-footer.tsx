@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 import { Facebook, Instagram, Music2 } from "lucide-react";
+import { policyPages } from "@/components/legal/policy";
 import { SOCIAL } from "@/lib/site";
 import { whatsappLink } from "@/lib/whatsapp";
 
@@ -56,6 +57,17 @@ export function SiteFooter() {
         <nav aria-label="Enlaces útiles">
           <ul className="grid grid-cols-2 gap-x-6 gap-y-2 text-[13px] sm:grid-cols-1">
             {links.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className="text-muted-foreground transition-colors hover:text-foreground">
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <nav aria-label="Políticas" className="sm:col-span-2">
+          <ul className="flex flex-wrap gap-x-4 gap-y-2 border-t pt-4 text-[12.5px]">
+            {policyPages.map((l) => (
               <li key={l.href}>
                 <Link href={l.href} className="text-muted-foreground transition-colors hover:text-foreground">
                   {l.label}

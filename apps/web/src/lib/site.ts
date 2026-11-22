@@ -15,6 +15,14 @@ export const SITE_DESCRIPTION =
 
 export const GOOGLE_SITE_VERIFICATION = process.env.GOOGLE_SITE_VERIFICATION || undefined;
 
+/**
+ * Responsable del tratamiento de datos y de las ventas (políticas, BIZ-03):
+ *   NEXT_PUBLIC_STORE_LEGAL_NAME  nombre de la persona o empresa y su cédula/NIT, ej. "Ana Pérez · C.C. 123"
+ *   NEXT_PUBLIC_STORE_EMAIL       correo para peticiones, quejas y datos personales
+ */
+export const STORE_LEGAL_NAME = process.env.NEXT_PUBLIC_STORE_LEGAL_NAME?.trim() || SITE_NAME;
+export const STORE_EMAIL = process.env.NEXT_PUBLIC_STORE_EMAIL?.trim() || undefined;
+
 const clean = (v: string | undefined) => (v && /^https:\/\//.test(v) ? v : undefined);
 
 /** Perfiles de la tienda. Solo se muestran los que estén configurados. */

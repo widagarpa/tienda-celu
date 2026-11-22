@@ -440,8 +440,15 @@ export function CheckoutForm({
         <label className="flex items-start gap-2.5 text-[12.5px] leading-snug">
           <input type="checkbox" name="acceptsTerms" className="mt-0.5 size-4 shrink-0 accent-primary" onChange={() => clearError("acceptsTerms")} />
           <span>
-            Acepto las condiciones de compra y autorizo el tratamiento de mis datos para gestionar este pedido
-            (Ley 1581 de 2012).
+            Acepto los{" "}
+            <Link href="/terminos" target="_blank" className="font-semibold text-primary underline">
+              términos y condiciones
+            </Link>{" "}
+            y autorizo el{" "}
+            <Link href="/privacidad" target="_blank" className="font-semibold text-primary underline">
+              tratamiento de mis datos
+            </Link>{" "}
+            para gestionar este pedido (Ley 1581 de 2012).
           </span>
         </label>
         <FieldError id="acceptsTerms-error" message={errors.acceptsTerms} />

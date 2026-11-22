@@ -528,8 +528,15 @@ function TradeInForm({
         <label className="flex items-start gap-2.5 text-[12.5px] leading-snug">
           <input type="checkbox" name="acceptsTerms" className="mt-0.5 size-4 shrink-0 accent-primary" />
           <span>
-            Entiendo que el valor es estimado y la oferta final se da al revisar el equipo. Autorizo el tratamiento de mis
-            datos para esta retoma (Ley 1581 de 2012).
+            Entiendo que el valor es estimado y la oferta final se da al revisar el equipo (
+            <Link href="/terminos#retoma" target="_blank" className="font-semibold text-primary underline">
+              condiciones de la retoma
+            </Link>
+            ). Autorizo el{" "}
+            <Link href="/privacidad" target="_blank" className="font-semibold text-primary underline">
+              tratamiento de mis datos
+            </Link>{" "}
+            para esta retoma (Ley 1581 de 2012).
           </span>
         </label>
         <FieldError id="acceptsTerms-error" message={errors.acceptsTerms} />

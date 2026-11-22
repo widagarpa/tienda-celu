@@ -169,7 +169,10 @@ async function ProductDetails({ slug }: { slug: string }) {
               <p className="text-muted-foreground">
                 {isPhone
                   ? "Probado antes de entregarlo. Si algo falla, te respondemos por WhatsApp."
-                  : "Si llega con defecto, te lo cambiamos."}
+                  : "Si llega con defecto, te lo cambiamos."}{" "}
+                <Link href="/garantia" className="font-semibold text-primary underline-offset-2 hover:underline">
+                  Ver qué cubre
+                </Link>
               </p>
             </div>
           </div>

@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import type { ProductSummary } from "@tienda-celu/contracts";
+import { policyPages } from "@/components/legal/policy";
 import { listProducts } from "@/lib/api";
 import { categoryOrder } from "@/lib/categories";
 import { absoluteUrl } from "@/lib/site";
@@ -21,6 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl("/retoma"), changeFrequency: "weekly", priority: 0.7 },
     { url: absoluteUrl("/mi-celu"), changeFrequency: "weekly", priority: 0.6 },
     { url: absoluteUrl("/pedido"), changeFrequency: "monthly", priority: 0.3 },
+    ...policyPages.map((p) => ({ url: absoluteUrl(p.href), changeFrequency: "monthly" as const, priority: 0.3 })),
     ...products.map((p) => ({ url: absoluteUrl(`/p/${p.slug}`), changeFrequency: "daily" as const, priority: p.isFeatured ? 0.9 : 0.8 })),
   ];
 }
