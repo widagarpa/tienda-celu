@@ -6,7 +6,7 @@ Orden recomendado:
    (copia aislada del repo en su rama). Así nunca se pisan cambiando de rama en la misma carpeta.
 3. Cada chat puede correr su `/loop` para avanzar solo por el roadmap.
 
-> Repo: `C:\Users\widag\Proyectos\tienda-cel` (acceso directo "Tienda Celu" en el Escritorio).
+> Repo: `C:\Users\widag\Proyectos\tienda-celu` (acceso directo "Tienda Celu" en el Escritorio).
 > Las reglas completas para cualquier chat están en `CLAUDE.md` (se cargan solas).
 
 ---
@@ -20,7 +20,7 @@ CONTEXTO DEL PROYECTO
   (original / AAA / genérico). Es el negocio de mi esposa.
 - Es un proyecto NUEVO e independiente de x(MAX). Puedes LEER x(MAX) en C:\Users\widag\Claude\xmax-*
   para tomar ideas y patrones, pero nunca importar su código ni tocar esos repos.
-- Repo: C:\Users\widag\Proyectos\tienda-cel (monorepo con npm workspaces; lee CLAUDE.md)
+- Repo: C:\Users\widag\Proyectos\tienda-celu (monorepo con npm workspaces; lee CLAUDE.md)
     apps/web          → Next.js App Router + TS + Tailwind + shadcn/ui + PWA (Chat FRONT)
     apps/api          → Fastify + Prisma + PostgreSQL en Docker (Chat BACK)
     apps/api/src/modules/{chat,whatsapp,analytics} → Chat IA & WhatsApp & RevOps
