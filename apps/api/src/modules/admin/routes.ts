@@ -2,6 +2,7 @@ import { ApiError, adminEndpoints as e } from "@tienda-celu/contracts";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { login, logout, requireStaff } from "./auth.ts";
+import { clientIpOf } from "../../lib/client-ip.ts";
 import { getOrder, listOrders, updateOrderStatus } from "./orders.ts";
 import { readPaymentProof } from "../orders/payment-proof.ts";
 import { changeOwnPassword, createStaff, listStaff, updateStaff } from "./staff.ts";
@@ -50,7 +51,7 @@ export const adminRoutes: FastifyPluginAsyncZod = async (app) => {
       },
       config: { rateLimit: { max: app.config.rateLimit.loginMax, timeWindow: "1 minute" } },
     },
-    async (req) => login(db, app.config, req.body, req.ip),
+    async (req) => login(db, app.config, req.body, clientIpOf(req, app.config.clientIpSecret)),
   );
   app.post(
     e.logout.path,

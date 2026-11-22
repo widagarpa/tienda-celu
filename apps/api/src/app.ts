@@ -22,6 +22,7 @@ z.config(z.locales.es());
 import { loadConfig, type Config } from "./config.ts";
 import { createDb } from "./db.ts";
 import { AppError } from "./errors.ts";
+import { clientIpOf } from "./lib/client-ip.ts";
 import { adminRoutes } from "./modules/admin/routes.ts";
 import { catalogRoutes } from "./modules/catalog/routes.ts";
 import { orderRoutes } from "./modules/orders/routes.ts";
@@ -99,6 +100,8 @@ export async function buildApp(opts: BuildOptions = {}): Promise<FastifyInstance
     max: config.rateLimit.max,
     timeWindow: "1 minute",
     allowList: config.rateLimit.allowList,
+    // IP real del cliente si la web la firmó (contrato 0.8.0); si no, la de la conexión.
+    keyGenerator: (req) => clientIpOf(req, config.clientIpSecret),
     errorResponseBuilder: (_req, ctx) => {
       const err = new AppError("RATE_LIMITED", "Demasiadas solicitudes. Espera un momento e inténtalo de nuevo.", {
         retryAfterSeconds: Math.ceil(ctx.ttl / 1000),
