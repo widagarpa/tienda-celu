@@ -132,10 +132,20 @@ function StatusSteps({ order }: { order: OrderTracking }) {
 
   const current = RANK[order.status];
   const entry = (s: OrderStatus) => order.statusHistory.findLast((h) => h.status === s);
+  // 0.3.0: con recoger en tienda, "enviado" significa "listo para recoger".
+  const pickup = order.fulfillmentMethod === "recoger_en_tienda";
+  const hint =
+    pickup && order.status === "enviado"
+      ? "¡Tu pedido está listo! Recógelo en la tienda con tu código."
+      : pickup && order.status === "pagado"
+        ? "Estamos alistando tu pedido para que lo recojas."
+        : HINT[order.status];
+  const stepLabel = (s: (typeof STEPS)[number]) =>
+    pickup && s.status === "enviado" ? "Listo para recoger" : pickup && s.status === "entregado" ? "Recogido" : s.label;
 
   return (
     <div className="rounded-xl border bg-card p-4">
-      <p className="mb-4 text-sm font-semibold">{HINT[order.status]}</p>
+      <p className="mb-4 text-sm font-semibold">{hint}</p>
       <ol className="space-y-0">
         {STEPS.map((step, i) => {
           const done = i < current || (i === current && order.status === "entregado");
@@ -164,7 +174,7 @@ function StatusSteps({ order }: { order: OrderTracking }) {
               </span>
               <div className="pt-1.5">
                 <p className={cn("text-sm font-bold", !done && !now && "text-muted-foreground")}>
-                  {step.label}
+                  {stepLabel(step)}
                   {now && order.status === "pago_en_revision" && " · revisando pago"}
                 </p>
                 {h && <p className="text-xs text-muted-foreground">{formatDate(h.at)}</p>}

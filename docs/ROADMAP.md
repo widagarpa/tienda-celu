@@ -37,9 +37,9 @@
 | WEB-16 | SEO: metadatos / Open Graph / JSON-LD Product | V1 | P1 | Por hacer | Front | MKT-03 |
 | WEB-17 | Comparador de celulares | V2 | P2 | Por hacer | Front | Nuevo |
 | WEB-18 | Reseñas de producto | V2 | P2 | Por hacer | Front | STORE-09 |
-| WEB-19 | Filtro "Android / iPhone" en catálogo y selector | V1 | P1 | Por hacer | Front | Nuevo |
-| WEB-20 | Retoma: página con formulario + calculadora (valor y diferencia a pagar) + seguimiento RT- | V1 | P1 | Por hacer | Front | Nuevo |
-| WEB-21 | Checkout: domicilio o recoger en tienda + aplicar código de retoma | V1 | P1 | Por hacer | Front | Nuevo |
+| WEB-19 | Filtro "Android / iPhone" en catálogo y selector | V1 | P1 | Listo | Front | Nuevo |
+| WEB-20 | Retoma: página con formulario + calculadora (valor y diferencia a pagar) + seguimiento RT- | V1 | P1 | Listo | Front | Nuevo |
+| WEB-21 | Checkout: domicilio o recoger en tienda + aplicar código de retoma | V1 | P1 | Listo | Front | Nuevo |
 
 Notas del FRONT:
 

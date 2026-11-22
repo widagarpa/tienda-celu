@@ -2,15 +2,17 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Banknote, CircleCheck, Copy, CopyCheck, Smartphone } from "lucide-react";
+import { Banknote, CircleCheck, Copy, CopyCheck, Smartphone, Store } from "lucide-react";
 import type { CheckoutResponse } from "@tienda-celu/contracts";
+import type { CheckoutStore } from "./checkout-flow";
 import { buttonVariants } from "@/components/ui/button";
 import { formatCop } from "@/lib/format";
 import { paymentLabel } from "@/lib/payment";
 
-/** Pantalla final del checkout: código, cómo pagar y aviso por WhatsApp. */
-export function OrderConfirmation({ result }: { result: CheckoutResponse }) {
+/** Pantalla final del checkout: código, cómo pagar, dónde recoger y aviso por WhatsApp. */
+export function OrderConfirmation({ result, store }: { result: CheckoutResponse; store: CheckoutStore }) {
   const { order, payment, whatsappUrl } = result;
+  const pickup = order.fulfillmentMethod === "recoger_en_tienda";
   const [copied, setCopied] = useState(false);
 
   async function copy() {
@@ -33,6 +35,19 @@ export function OrderConfirmation({ result }: { result: CheckoutResponse }) {
           confirmar.
         </p>
       </div>
+
+      {pickup && (
+        <div className="flex gap-3 rounded-xl bg-accent p-4 text-accent-foreground">
+          <Store className="mt-0.5 size-5 shrink-0" aria-hidden />
+          <div className="text-sm">
+            <p className="font-bold">Lo recoges en la tienda</p>
+            <p>
+              {store.address}, {store.city}
+            </p>
+            <p className="text-[12.5px] opacity-80">{store.hours} · Te avisamos por WhatsApp cuando esté listo.</p>
+          </div>
+        </div>
+      )}
 
       {/* Código */}
       <div className="rounded-xl border bg-card p-4 text-center">
@@ -103,13 +118,21 @@ export function OrderConfirmation({ result }: { result: CheckoutResponse }) {
             </li>
           ))}
           <li className="flex justify-between border-t pt-1.5">
-            <span className="text-muted-foreground">Envío</span>
+            <span className="text-muted-foreground">{pickup ? "Recoger en tienda" : "Envío"}</span>
             <span className="font-semibold">{order.shippingCop === 0 ? "Gratis" : formatCop(order.shippingCop)}</span>
           </li>
+          {order.discountCop > 0 && (
+            <li className="flex justify-between text-success">
+              <span>Retoma {order.tradeInCode}</span>
+              <span className="font-semibold">−{formatCop(order.discountCop)}</span>
+            </li>
+          )}
         </ul>
-        <p className="mt-3 text-xs text-muted-foreground">
-          Envío a {order.shipping.address}, {order.shipping.city} ({order.shipping.department}).
-        </p>
+        {!pickup && (
+          <p className="mt-3 text-xs text-muted-foreground">
+            Envío a {order.shipping.address}, {order.shipping.city} ({order.shipping.department}).
+          </p>
+        )}
       </details>
 
       <Link href="/" className={buttonVariants({ variant: "outline", className: "h-11 w-full rounded-full" })}>

@@ -24,6 +24,18 @@ export function FiltersPanel({
 }) {
   return (
     <div className="space-y-6">
+      <Group title="Sistema">
+        <Chip on={state.sistema === "ios"} href={searchHref(state, { sistema: state.sistema === "ios" ? undefined : "ios" })}>
+          iPhone
+        </Chip>
+        <Chip
+          on={state.sistema === "android"}
+          href={searchHref(state, { sistema: state.sistema === "android" ? undefined : "android" })}
+        >
+          Android
+        </Chip>
+      </Group>
+
       <Group title="Para qué celular">
         {models.map((m) => (
           <Chip key={m.id} on={state.modelo === m.slug} href={searchHref(state, { modelo: state.modelo === m.slug ? undefined : m.slug })}>
