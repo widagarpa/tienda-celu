@@ -46,6 +46,25 @@ Notas para el Chat FRONT (comportamiento de la API real, sin cambios de contrato
   La API usa `\d+`. **Arreglado también en el mock** al unir las ramas.
 - `phoneModelId` acepta también el slug del modelo (`?phoneModelId=iphone-13`).
 
+## 0.5.0 — 2026-11-22 (Chat BACK) — retrocompatible
+
+Pagos en línea con **Wompi** (tarjeta, PSE, Nequi, Bancolombia) usando su Web Checkout.
+
+- **`paymentEndpoints`** (`src/payments.ts`): `POST /v1/payments/wompi/events` (URL de eventos para el
+  dashboard de Wompi; valida la firma), `POST /v1/payments/wompi/verify` (`{ transactionId }` → `OrderTracking`,
+  para la página a la que vuelve el cliente) y `POST /v1/orders/:code/payment` (`{ whatsapp }` → nuevo link si el
+  pago fue rechazado). Esquemas: `WompiEvent`, `WompiVerifyRequest`, `RetryPaymentRequest`.
+- **Pedidos** (`orders.ts`): `PaymentStatus` y `PaymentSummary`; campo opcional `payment` en `Order` y
+  `OrderTracking` (estado del último intento, medio y plazo para pagar).
+- **Tienda**: `StoreInfo.paymentMethods` opcional — "wompi" aparece solo cuando hay llaves configuradas.
+- Comportamiento: `POST /v1/checkout` con `paymentMethod: "wompi"` responde `payment.redirectUrl` (link firmado
+  a checkout.wompi.co). Wompi devuelve al cliente a `<PUBLIC_WEB_URL>/pedido/<código>?id=<transacción>`.
+  Si no paga en `WOMPI_ORDER_TTL_MINUTES` (60), el pedido se cancela solo y se libera el stock.
+
+Para el Chat FRONT (WEB-09/12): mostrar "Tarjeta, PSE o Nequi (Wompi)" cuando `paymentMethods` lo incluya,
+redirigir a `payment.redirectUrl`, en `/pedido/[código]` llamar a verify si llega `?id=`, y mostrar
+"Reintentar pago" cuando `payment.status` sea DECLINED / VOIDED / ERROR.
+
 ## 0.4.0 — 2026-11-22 (Chat BACK) — retrocompatible
 
 - **Empleados del panel** (`adminEndpoints`): `GET/POST /v1/admin/users` y `PATCH /v1/admin/users/:id`

@@ -12,14 +12,13 @@ import type { z } from "zod";
 import type { Config } from "../../config.ts";
 import { AppError, badRequest } from "../../errors.ts";
 import { formatCop } from "../../lib/format.ts";
+import { createPaymentAttemptTx, enabledPaymentMethods } from "../payments/service.ts";
 import { orderInclude, paymentLabel, toOrder, toTracking } from "./mappers.ts";
 
 type QuoteInput = z.output<typeof CartQuoteRequestSchema>;
 type CheckoutInput = z.output<typeof CheckoutRequestSchema>;
 type CartItem = { variantId: string; quantity: number };
 
-/** Medios activos. Las pasarelas llegan con API-11 cuando el negocio tenga la cuenta (BIZ-05). */
-export const ENABLED_PAYMENT_METHODS = ["transferencia", "contraentrega"] as const;
 
 /** Alfabeto del código público: sin O/0/I/1 para que se dicte fácil por teléfono. */
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -146,10 +145,11 @@ function outOfStock(productName: string, label: string, variantId: string, avail
  * Si algo falla, Postgres revierte todo (incluido el stock ya descontado).
  */
 export async function checkout(db: PrismaClient, config: Config, req: CheckoutInput): Promise<CheckoutResponse> {
-  if (!(ENABLED_PAYMENT_METHODS as readonly string[]).includes(req.paymentMethod)) {
+  const enabled = enabledPaymentMethods(config);
+  if (!enabled.includes(req.paymentMethod)) {
     throw badRequest(
-      `El pago con ${paymentLabel[req.paymentMethod]} aún no está disponible. Elige transferencia o contraentrega.`,
-      { paymentMethod: req.paymentMethod, enabled: ENABLED_PAYMENT_METHODS },
+      `El pago con ${paymentLabel[req.paymentMethod]} aún no está disponible. Elige ${enabled.map((m) => paymentLabel[m].toLowerCase()).join(" o ")}.`,
+      { paymentMethod: req.paymentMethod, enabled },
     );
   }
   const pickup = req.fulfillmentMethod === "recoger_en_tienda";
@@ -185,7 +185,7 @@ export async function checkout(db: PrismaClient, config: Config, req: CheckoutIn
 
   for (let attempt = 1; ; attempt++) {
     try {
-      const orderId = await db.$transaction(
+      const { orderId, online } = await db.$transaction(
         async (tx) => {
           const variants = await tx.variant.findMany({
             where: { id: { in: items.map((i) => i.variantId) } },
@@ -286,7 +286,9 @@ export async function checkout(db: PrismaClient, config: Config, req: CheckoutIn
               note: order.code,
             })),
           });
-          return order.id;
+          // Pago en línea: link de Wompi con referencia y plazo; si el total es 0 se revierte todo.
+          const online = req.paymentMethod === "wompi" ? await createPaymentAttemptTx(tx, config, order) : undefined;
+          return { orderId: order.id, online };
         },
         { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted, timeout: 15_000 },
       );
@@ -295,7 +297,7 @@ export async function checkout(db: PrismaClient, config: Config, req: CheckoutIn
       const order = toOrder(row);
       return {
         order,
-        payment: paymentInstructions(config, order.code, order.totalCop, req.paymentMethod, pickup),
+        payment: online ?? paymentInstructions(config, order.code, order.totalCop, req.paymentMethod as "transferencia" | "contraentrega", pickup),
         whatsappUrl: whatsappUrl(config, order),
       };
     } catch (e) {
@@ -310,7 +312,7 @@ function paymentInstructions(
   config: Config,
   code: string,
   totalCop: number,
-  method: CheckoutInput["paymentMethod"],
+  method: Exclude<CheckoutInput["paymentMethod"], "wompi" | "mercadopago">,
   pickup = false,
 ): PaymentInstructions {
   const total = formatCop(totalCop);

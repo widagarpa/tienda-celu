@@ -27,6 +27,7 @@ import { AppError, badRequest, conflict, notFound } from "../../errors.ts";
 import { formatCop } from "../../lib/format.ts";
 import { osFromBrand } from "../catalog/mappers.ts";
 import { pickupEnabled } from "../orders/service.ts";
+import { enabledPaymentMethods } from "../payments/service.ts";
 import { DEFAULT_TRADE_IN_SETTINGS, calculateTradeIn } from "./calc.ts";
 
 type Db = PrismaClient | Prisma.TransactionClient;
@@ -79,6 +80,7 @@ export function storeInfo(config: Config): StoreInfo {
     pickupEnabled: pickupEnabled(config),
     tradeInEnabled: config.store.tradeInEnabled,
     shipping: { flatCop: config.shipping.flatCop, freeFromCop: config.shipping.freeFromCop },
+    paymentMethods: enabledPaymentMethods(config),
   };
 }
 

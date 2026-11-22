@@ -69,7 +69,7 @@ Notas del FRONT:
 | API-08 | CRUD admin productos + imágenes (Cloudinary) + import CSV | MVP | P1 | En progreso | Back | ADMIN-02/11 |
 | API-09 | Inventario: alertas de stock bajo + IMEI/serial para usados | MVP | P1 | Listo | Back | ADMIN-03 |
 | API-10 | Seed de catálogo inicial | MVP | P0 | Listo | Back | seed_template.py |
-| API-11 | Pagos: Wompi / Mercado Pago + transferencia con comprobante + contraentrega | V1 | P1 | Bloqueado | Back | PAY-05 / STORE-16 |
+| API-11 | Pagos: Wompi / Mercado Pago + transferencia con comprobante + contraentrega | V1 | P1 | En progreso | Back | PAY-05 / STORE-16 |
 | API-12 | Cupones | V1 | P2 | Por hacer | Back | STORE-06 |
 | API-13 | Envíos por zonas | V1 | P1 | Bloqueado | Back | STORE-18 |
 | API-14 | Rate limiting + headers de seguridad | MVP | P1 | Listo | Back | CORE-07/08 |
@@ -79,7 +79,7 @@ Notas del FRONT:
 | API-18 | Gestión de empleados del panel (crear, rol, desactivar, desbloquear, clave) | MVP | P1 | Listo | Back | AUTH-01 |
 
 > API-08: CRUD de productos/variantes/compatibilidad/modelos con imágenes por URL listo; faltan Cloudinary (subir archivos) e import CSV.
-> API-11: transferencia y contraentrega listas; Wompi / Mercado Pago bloqueados hasta tener la cuenta de la pasarela (BIZ-05). Falta subir comprobante (WEB-14).
+> API-11: transferencia, contraentrega y **Wompi** listos (link firmado, eventos, verificación al volver, reintento y vencimiento con liberación de stock). Falta: probar con las llaves Sandbox de Wompi (BIZ-05), subir comprobante de transferencia (WEB-14) y, si se quiere, Mercado Pago.
 > API-13: envío provisional configurable por env ($12.000, gratis desde $200.000); bloqueado hasta que el negocio defina zonas y montos.
 
 ## IA

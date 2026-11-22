@@ -1,10 +1,16 @@
 import type { Prisma } from "@prisma/client";
-import type { Order, OrderStatus, OrderTracking, PaymentMethod, Utm } from "@tienda-celu/contracts";
+import type { Order, OrderStatus, OrderTracking, PaymentMethod, PaymentSummary, Utm } from "@tienda-celu/contracts";
+
+/** Último intento de pago en línea (definido aquí para no importar el módulo de pagos). */
+function paymentSummary(a: { status: PaymentSummary["status"]; paymentMethodType: string | null; expiresAt: Date } | undefined): PaymentSummary | undefined {
+  return a ? { provider: "wompi", status: a.status, methodType: a.paymentMethodType ?? undefined, expiresAt: a.expiresAt.toISOString() } : undefined;
+}
 
 export const orderInclude = {
   items: { orderBy: { id: "asc" } },
   statusHistory: { orderBy: [{ at: "asc" }, { id: "asc" }] },
   tradeIn: { select: { code: true } },
+  payments: { orderBy: { createdAt: "desc" }, take: 1 },
 } satisfies Prisma.OrderInclude;
 
 export type OrderRow = Prisma.OrderGetPayload<{ include: typeof orderInclude }>;
@@ -65,6 +71,7 @@ export function toOrder(o: OrderRow): Order {
     createdAt: o.createdAt.toISOString(),
     fulfillmentMethod: o.fulfillmentMethod,
     tradeInCode: o.tradeIn?.code,
+    payment: paymentSummary(o.payments[0]),
   };
 }
 
@@ -79,5 +86,6 @@ export function toTracking(o: OrderRow): OrderTracking {
     city: o.city,
     createdAt: o.createdAt.toISOString(),
     fulfillmentMethod: o.fulfillmentMethod,
+    payment: paymentSummary(o.payments[0]),
   };
 }

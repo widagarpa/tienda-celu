@@ -55,6 +55,29 @@ const toAdminOrder = (o: OrderRow): AdminOrder => ({
 
 const codeOf = (raw: string) => raw.trim().toUpperCase();
 
+/**
+ * Al cancelar un pedido: devuelve el stock (con bitácora) y, si tenía una retoma aplicada, la deja
+ * libre para otro pedido. Se usa desde el panel y al vencer un pago en línea no completado.
+ */
+export async function releaseCancelledOrderTx(
+  tx: Prisma.TransactionClient,
+  orderId: string,
+  code: string,
+  userId: string | null,
+): Promise<void> {
+  const items = await tx.orderItem.findMany({ where: { orderId } });
+  for (const item of items) {
+    await applyStockDelta(tx, item.variantId, item.quantity, "cancelacion", code, userId, orderId);
+  }
+  const tradeIn = await tx.tradeInRequest.findUnique({ where: { orderId }, select: { id: true } });
+  if (tradeIn) {
+    await tx.tradeInRequest.update({ where: { id: tradeIn.id }, data: { orderId: null } });
+    await tx.tradeInStatusChange.create({
+      data: { requestId: tradeIn.id, status: "aceptada", note: `El pedido ${code} se canceló: la retoma vuelve a estar disponible.`, userId },
+    });
+  }
+}
+
 export async function listOrders(db: PrismaClient, q: ListQuery): Promise<AdminOrderListResponse> {
   const term = q.q?.trim();
   const digits = term?.replace(/\D/g, "") ?? "";
@@ -132,20 +155,7 @@ export async function updateOrderStatus(
       await tx.orderStatusChange.create({
         data: { orderId: order.id, status: input.status, note: input.note || (order.fulfillmentMethod === "recoger_en_tienda" && input.status === "enviado" ? "Tu pedido está listo para recoger en la tienda." : DEFAULT_NOTE[input.status]), userId },
       });
-      if (input.status === "cancelado") {
-        const items = await tx.orderItem.findMany({ where: { orderId: order.id } });
-        for (const item of items) {
-          await applyStockDelta(tx, item.variantId, item.quantity, "cancelacion", code, userId, order.id);
-        }
-        // Si tenía una retoma aplicada, queda libre para usarla en otro pedido.
-        const tradeIn = await tx.tradeInRequest.findUnique({ where: { orderId: order.id }, select: { id: true } });
-        if (tradeIn) {
-          await tx.tradeInRequest.update({ where: { id: tradeIn.id }, data: { orderId: null } });
-          await tx.tradeInStatusChange.create({
-            data: { requestId: tradeIn.id, status: "aceptada", note: `El pedido ${code} se canceló: la retoma vuelve a estar disponible.`, userId },
-          });
-        }
-      }
+      if (input.status === "cancelado") await releaseCancelledOrderTx(tx, order.id, code, userId);
     },
     { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted },
   );

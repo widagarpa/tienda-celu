@@ -16,7 +16,7 @@
  */
 import { z } from "zod";
 import { OperatingSystem } from "./catalog.ts";
-import { Customer, ShippingAddress } from "./orders.ts";
+import { Customer, PaymentMethod, ShippingAddress } from "./orders.ts";
 import { Cop, Id, IsoDate, Pagination, Slug, paginated } from "./primitives.ts";
 
 // ---------------------------------------------------------------------------
@@ -199,6 +199,8 @@ export const StoreInfo = z.object({
   tradeInEnabled: z.boolean(),
   /** Envío provisional (API-13 traerá zonas). */
   shipping: z.object({ flatCop: Cop, freeFromCop: Cop }),
+  /** (0.5.0, opcional) Medios de pago activos hoy (wompi aparece cuando hay llaves configuradas). */
+  paymentMethods: z.array(PaymentMethod).optional(),
 });
 
 // ---------------------------------------------------------------------------

@@ -250,6 +250,7 @@ model Order {
   updatedAt         DateTime          @updatedAt
 
   tradeIn       TradeInRequest?
+  payments      PaymentAttempt[]
   items         OrderItem[]
   statusHistory OrderStatusChange[]
 
@@ -429,4 +430,38 @@ model TradeInStatusChange {
   at        DateTime       @default(now())
 
   @@index([requestId, at])
+}
+
+// ---------------------------------------------------------------------------
+// Pagos en línea (0.5.0): un intento por link de pago de Wompi
+// ---------------------------------------------------------------------------
+
+enum PaymentStatus {
+  PENDING
+  APPROVED
+  DECLINED
+  VOIDED
+  ERROR
+}
+
+/// Cada link de pago es un intento con referencia única (Wompi no deja reutilizarla).
+model PaymentAttempt {
+  id                String        @id @default(cuid())
+  orderId           String
+  order             Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  provider          String        @default("wompi")
+  /// Referencia enviada a Wompi, ej. "TC-7K3P9Q-1".
+  reference         String        @unique
+  amountCents       Int
+  status            PaymentStatus @default(PENDING)
+  /// Id de la transacción en Wompi (llega por el evento o la verificación).
+  providerTxId      String?       @unique
+  paymentMethodType String?
+  expiresAt         DateTime
+  /// Último evento/consulta recibido (sin datos de tarjeta: Wompi no los envía).
+  raw               Json?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+
+  @@index([orderId, createdAt])
 }

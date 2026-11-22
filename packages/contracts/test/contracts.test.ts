@@ -131,3 +131,19 @@ test("0.3.0: retoma, entrega y filtro por sistema operativo", async () => {
   assert.equal(c.TradeInCreateRequest.safeParse({ ...form, answers: { ...answers, screen: "rajada" } }).success, false);
   for (const e of Object.values(c.tradeInEndpoints)) assert.match(e.path, /^\/v1\//);
 });
+
+test("0.5.0: pagos en línea (Wompi) opcionales y retrocompatibles", async () => {
+  const c = await import("../src/index.ts");
+  const ev = {
+    event: "transaction.updated",
+    data: { transaction: { id: "1", reference: "TC-ABC234-1", status: "APPROVED", amount_in_cents: 100 } },
+    environment: "test",
+    signature: { properties: ["transaction.id"], checksum: "X" },
+    timestamp: 1700000000,
+    campo_nuevo_de_wompi: true,
+  };
+  assert.equal(c.WompiEvent.safeParse(ev).success, true); // acepta campos nuevos
+  assert.equal(c.PaymentSummary.safeParse({ provider: "wompi", status: "DECLINED", expiresAt: "2026-11-22T10:00:00.000Z" }).success, true);
+  assert.equal(c.RetryPaymentRequest.parse({ whatsapp: "+57 300 123 4567" }).whatsapp, "3001234567");
+  for (const e of Object.values(c.paymentEndpoints)) assert.match(e.path, /^\/v1\//);
+});

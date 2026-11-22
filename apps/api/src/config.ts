@@ -55,6 +55,26 @@ export function loadConfig() {
       /** Retoma (recibir celulares como parte de pago). Se apaga con TRADE_IN_ENABLED=false. */
       tradeInEnabled: process.env.TRADE_IN_ENABLED?.trim() !== "false",
     },
+    /** URL pública del front (Wompi devuelve al cliente a <publicWebUrl>/pedido/<código>). */
+    publicWebUrl: (process.env.PUBLIC_WEB_URL?.trim() || "http://localhost:3000").replace(/\/+$/, ""),
+    /**
+     * Wompi: se activa con llave pública + secreto de integridad + secreto de eventos.
+     * pub_test_… = Sandbox (pruebas), pub_prod_… = Producción (dinero real).
+     */
+    wompi: (() => {
+      const publicKey = process.env.WOMPI_PUBLIC_KEY?.trim() ?? "";
+      const sandbox = !publicKey.startsWith("pub_prod_");
+      return {
+        publicKey,
+        privateKey: process.env.WOMPI_PRIVATE_KEY?.trim() ?? "",
+        integritySecret: process.env.WOMPI_INTEGRITY_SECRET?.trim() ?? "",
+        eventsSecret: process.env.WOMPI_EVENTS_SECRET?.trim() ?? "",
+        sandbox,
+        apiBase: sandbox ? "https://sandbox.wompi.co/v1" : "https://production.wompi.co/v1",
+        /** Minutos para pagar antes de que el pedido se cancele y se libere el stock. */
+        orderTtlMinutes: int("WOMPI_ORDER_TTL_MINUTES", 60),
+      };
+    })(),
     admin: {
       sessionHours: int("ADMIN_SESSION_HOURS", 12),
       maxFailedLogins: 5,

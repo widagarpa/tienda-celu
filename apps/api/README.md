@@ -81,6 +81,19 @@ Los valores y porcentajes del seed son ILUSTRATIVOS: el negocio los ajusta en el
 
 **Recoger en tienda** se activa al configurar `STORE_ADDRESS` (y ciudad y horario) en el `.env`.
 
+## Pagos en línea con Wompi (API-11)
+
+1. **Llaves**: en el dashboard de comercios de Wompi → Desarrolladores, copia al `.env` la llave pública,
+   la privada, el secreto de **integridad** y el de **eventos** (empieza con las de Sandbox).
+2. **URL de eventos** (en el dashboard, una por ambiente): `https://<tu-api>/v1/payments/wompi/events`.
+   En local Wompi no llega a `localhost`; usa un túnel (p. ej. `cloudflared tunnel --url http://localhost:4000`)
+   o confía en la verificación: al volver del pago el front llama a `/v1/payments/wompi/verify`.
+3. **Flujo**: checkout "wompi" → reserva stock → link firmado (`TC-XXXXXX-1`, plazo 60 min) → el cliente paga
+   → evento `transaction.updated` → pedido "pagado". Rechazado → sigue pendiente y puede reintentar
+   (`TC-XXXXXX-2`, …). Vencido → se cancela solo y libera stock (tarea cada 5 min en `npm run dev:api`).
+4. **Seguridad**: los secretos nunca salen del servidor; los eventos se aceptan solo con firma válida y del
+   ambiente correcto; un pago aprobado con monto distinto no marca el pedido como pagado.
+
 ## Decisiones
 
 - **Errores**: siempre `{ error: { code, message, details? } }`, mensajes en español (zod con

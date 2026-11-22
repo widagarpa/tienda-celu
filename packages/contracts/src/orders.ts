@@ -64,6 +64,19 @@ export const PaymentMethod = z.enum([
   "contraentrega",
 ]);
 
+/** (0.5.0) Estados de una transacción de pago en línea (Wompi). */
+export const PaymentStatus = z.enum(["PENDING", "APPROVED", "DECLINED", "VOIDED", "ERROR"]);
+
+/** (0.5.0) Último intento de pago en línea de un pedido (sin datos de la tarjeta). */
+export const PaymentSummary = z.object({
+  provider: z.literal("wompi"),
+  status: PaymentStatus,
+  /** "CARD", "PSE", "NEQUI", "BANCOLOMBIA_TRANSFER"… cuando Wompi lo informa. */
+  methodType: z.string().optional(),
+  /** Hasta cuándo se puede pagar antes de que el pedido se cancele solo. */
+  expiresAt: IsoDate,
+});
+
 export const OrderStatus = z.enum([
   "pendiente", // creado, esperando pago
   "pago_en_revision", // subió comprobante de transferencia
@@ -147,6 +160,8 @@ export const Order = z.object({
   fulfillmentMethod: FulfillmentMethod.optional(),
   /** (0.3.0, opcional) Retoma aplicada como descuento. */
   tradeInCode: z.string().optional(),
+  /** (0.5.0, opcional) Pago en línea: estado del último intento. */
+  payment: PaymentSummary.optional(),
 });
 
 /** Instrucciones de pago que el front muestra tras crear el pedido. */
@@ -181,6 +196,8 @@ export const OrderTracking = z.object({
   createdAt: IsoDate,
   /** (0.3.0, opcional) Con recoger_en_tienda, "enviado" significa "listo para recoger". */
   fulfillmentMethod: FulfillmentMethod.optional(),
+  /** (0.5.0, opcional) Pago en línea: estado del último intento (para "reintentar pago"). */
+  payment: PaymentSummary.optional(),
 });
 
 // Tipos (mismo nombre que el esquema)
@@ -190,6 +207,8 @@ export type CartQuoteRequest = z.input<typeof CartQuoteRequest>;
 export type QuotedLine = z.output<typeof QuotedLine>;
 export type CartQuote = z.output<typeof CartQuote>;
 export type PaymentMethod = z.output<typeof PaymentMethod>;
+export type PaymentStatus = z.output<typeof PaymentStatus>;
+export type PaymentSummary = z.output<typeof PaymentSummary>;
 export type FulfillmentMethod = z.output<typeof FulfillmentMethod>;
 export type OrderStatus = z.output<typeof OrderStatus>;
 export type Customer = z.output<typeof Customer>;
