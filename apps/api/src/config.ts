@@ -27,7 +27,11 @@ export function loadConfig() {
     isProduction: env === "production",
     isTest: env === "test",
     port: int("API_PORT", 4000),
-    host: process.env.API_HOST ?? "0.0.0.0",
+    /**
+     * "::" = doble pila (IPv4 + IPv6), igual que en Railway. Con "0.0.0.0" (solo IPv4), `localhost`
+     * prueba primero ::1 y cada conexión tarda ~200 ms en Windows. API_HOST=0.0.0.0 si no hay IPv6.
+     */
+    host: process.env.API_HOST?.trim() || "::",
     corsOrigins: list("API_CORS_ORIGIN", "http://localhost:3000"),
     /** IPs/CIDR de proxies confiables (ej. el servidor de Next) para leer X-Forwarded-For. */
     trustProxy: list("API_TRUST_PROXY", "127.0.0.1,::1"),
