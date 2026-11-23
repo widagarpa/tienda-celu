@@ -208,3 +208,32 @@ test("(0.8.0) IP real del cliente: firma HMAC-SHA256 de '<ip>.<ts>' en hexadecim
   assert.equal(h[CLIENT_IP_TS_HEADER], "1700000000");
   assert.equal(h[CLIENT_IP_SIG_HEADER], sig);
 });
+
+test("(0.9.0) ProductSummary acepta variantes livianas opcionales (tarjetas sin pedir el detalle)", async () => {
+  const { ProductSummary, VariantSummary } = await import("../src/index.ts");
+  const p = products.find((x) => x.variants.some((v) => v.condition.type === "reacondicionado"))!;
+  const base = {
+    id: p.id,
+    slug: p.slug,
+    name: p.name,
+    category: p.category,
+    brand: p.brand,
+    imageUrl: p.images[0]!.url,
+    minPriceCop: Math.min(...p.variants.map((v) => v.priceCop)),
+    inStock: true,
+    conditions: ["reacondicionado"],
+    isFeatured: false,
+  };
+  assert.equal(ProductSummary.safeParse(base).success, true); // sin variants: sigue siendo retrocompatible
+
+  // Una variante del detalle se reduce a su resumen: sin sku/atributos/fotos, con grado y batería
+  const light = p.variants.map((v) => VariantSummary.parse(v));
+  const allowed = ["id", "label", "priceCop", "compareAtPriceCop", "stock", "condition"];
+  for (const v of light) assert.deepEqual(Object.keys(v).filter((k) => !allowed.includes(k)), []);
+  assert.deepEqual(light[0]!.condition, p.variants[0]!.condition);
+
+  const parsed = ProductSummary.parse({ ...base, variants: light });
+  assert.equal(parsed.variants?.length, p.variants.length);
+  // Si llega, trae al menos una variante (un producto visible siempre tiene una activa)
+  assert.equal(ProductSummary.safeParse({ ...base, variants: [] }).success, false);
+});

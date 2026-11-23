@@ -84,6 +84,20 @@ export const Variant = z.object({
   images: z.array(ProductImage).default([]),
 });
 
+/**
+ * (0.9.0) Variante en versión liviana para listados: lo que usan la tarjeta (botón "+" = la más
+ * barata con stock, texto "Grado A · 89 % batería") y la retoma (celulares con stock), sin pedir
+ * el detalle de cada producto. Mismos campos y significado que en `Variant`.
+ */
+export const VariantSummary = Variant.pick({
+  id: true,
+  label: true,
+  priceCop: true,
+  compareAtPriceCop: true,
+  stock: true,
+  condition: true,
+});
+
 export const Product = z.object({
   id: Id,
   slug: Slug,
@@ -123,6 +137,12 @@ export const ProductSummary = z.object({
   phoneModelId: Id.optional(),
   /** (0.2.0, opcional) Modelos compatibles del accesorio. Vacío = universal (según categoría). */
   compatibleModelIds: z.array(Id).optional(),
+  /**
+   * (0.9.0, opcional) Variantes activas en versión liviana, en el mismo orden que en el detalle.
+   * Con esto y `compatibleModelIds` las tarjetas se arman desde `GET /v1/products` en una sola
+   * llamada. Ausente = la API no lo envía (versión anterior): pedir el detalle.
+   */
+  variants: z.array(VariantSummary).min(1).optional(),
 });
 
 // ---------------------------------------------------------------------------
@@ -165,6 +185,7 @@ export type OperatingSystem = z.output<typeof OperatingSystem>;
 export type PhoneModel = z.output<typeof PhoneModel>;
 export type ProductImage = z.output<typeof ProductImage>;
 export type Variant = z.output<typeof Variant>;
+export type VariantSummary = z.output<typeof VariantSummary>;
 export type Product = z.output<typeof Product>;
 export type ProductSummary = z.output<typeof ProductSummary>;
 export type ProductSort = z.output<typeof ProductSort>;

@@ -1,6 +1,6 @@
 {
   "name": "@tienda-celu/contracts",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "private": true,
   "description": "Contrato compartido front/back: esquemas zod, tipos, rutas de la API y datos de ejemplo.",
   "type": "module",

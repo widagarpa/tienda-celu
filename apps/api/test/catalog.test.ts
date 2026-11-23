@@ -1,10 +1,21 @@
 /** API-03 / API-04 / API-10: catálogo, búsqueda, compatibilidad y seed. */
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
-import { PhoneModel, PhoneModelListResponse, Product, ProductListResponse } from "@tienda-celu/contracts";
+import { setTimeout } from "node:timers/promises";
+import { PrismaClient } from "@prisma/client";
+import { PhoneModel, PhoneModelListResponse, Product, ProductListResponse, VariantSummary } from "@tienda-celu/contracts";
 import type { FastifyInstance } from "fastify";
+import { buildApp } from "../src/app.ts";
+import { loadConfig } from "../src/config.ts";
 import { buildSearchText, searchWords } from "../src/modules/catalog/search.ts";
 import { call, closeAll, makeApp, resetDb } from "./helpers.ts";
+
+/** App con un cliente de Prisma propio (por ejemplo, uno que cuenta consultas). */
+const makeAppWith = async (db: PrismaClient) => {
+  const a = await buildApp({ db, config: loadConfig(), logger: false });
+  await a.ready();
+  return a;
+};
 
 let app: FastifyInstance;
 
@@ -132,6 +143,46 @@ describe("listado y filtros (API-03)", () => {
     assert.deepEqual(ceramico.compatibleModelIds?.toSorted(), ["pm_iphone15", "pm_iphone16"]);
     const phone = (await list("category=celulares")).items.find((p) => p.slug === "iphone-15-nuevo")!;
     assert.equal(phone.phoneModelId, "pm_iphone15");
+  });
+
+  test("(0.9.0) el resumen trae las variantes del detalle: la tarjeta no necesita pedirlo", async () => {
+    const all = await list("");
+    const ip13 = all.items.find((p) => p.slug === "iphone-13-reacondicionado")!;
+    assert.deepEqual(
+      ip13.variants?.map((v) => v.id),
+      ["var_ip13_128_negro_a", "var_ip13_128_azul_b"],
+    );
+    assert.equal(ip13.variants?.[0]?.condition.type, "reacondicionado");
+    for (const s of all.items) {
+      const detail = Product.parse((await call(app, `/v1/products/${s.slug}`)).body);
+      assert.deepEqual(s.variants, detail.variants.map((v) => VariantSummary.parse(v)), s.slug);
+      assert.deepEqual(s.compatibleModelIds, detail.compatibleModelIds, s.slug);
+    }
+  });
+
+  test("sin N+1: las consultas SQL del listado no crecen con la cantidad de productos", async () => {
+    const db = new PrismaClient({ log: [{ emit: "event", level: "query" }] });
+    let queries = 0;
+    db.$on("query", () => void queries++);
+    const counted = await makeAppWith(db);
+    try {
+      const sqlFor = async (url: string) => {
+        queries = 0;
+        const res = await counted.inject(url);
+        assert.equal(res.statusCode, 200, res.body);
+        await setTimeout(20); // los eventos de log de Prisma llegan por el event loop
+        return { url, queries, items: (JSON.parse(res.body) as { items: unknown[] }).items.length };
+      };
+      const one = await sqlFor("/v1/products?pageSize=1");
+      const gaming = await sqlFor("/v1/products?pageSize=60&category=gaming");
+      const all = await sqlFor("/v1/products?pageSize=60");
+      assert.ok(one.queries > 0, "no se contaron consultas");
+      assert.ok(all.items >= 40 && gaming.items < all.items, JSON.stringify({ gaming, all }));
+      assert.deepEqual([gaming.queries, all.queries], [one.queries, one.queries], JSON.stringify({ one, gaming, all }));
+    } finally {
+      await counted.close();
+      await db.$disconnect();
+    }
   });
 });
 

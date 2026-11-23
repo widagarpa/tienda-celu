@@ -46,6 +46,27 @@ Notas para el Chat FRONT (comportamiento de la API real, sin cambios de contrato
   La API usa `\d+`. **Arreglado también en el mock** al unir las ramas.
 - `phoneModelId` acepta también el slug del modelo (`?phoneModelId=iphone-13`).
 
+## 0.9.0 — 2026-11-23 (Chat BACK) — retrocompatible
+
+**Home en 1 consulta** (API-03). Hoy `listCatalogForHome()` pide `GET /v1/products` y luego el detalle de
+cada producto (25 llamadas con `pageSize=24`, 61 con 60) cada vez que se vence la caché.
+
+- `compatibleModelIds` (y `phoneModelId`) **ya venían** en `ProductSummary` desde 0.2.0, y la API ya los
+  llena. Pero no bastaban: la tarjeta (`toCard`) también usa las variantes, para el botón "+" (la más
+  barata con stock) y el texto "Grado A · 89 % batería". La retoma también las usa (celulares con stock).
+- **Nuevo `VariantSummary`**: `id`, `label`, `priceCop`, `compareAtPriceCop?`, `stock` y `condition`
+  (mismos campos y significado que en `Variant`, sin `sku`, `attributes` ni `images`).
+- **`ProductSummary.variants`** (OPCIONAL): variantes activas en versión liviana, en el mismo orden que en
+  el detalle (`min(1)` cuando llega). La API las envía en `GET /v1/products` con la **misma consulta** de
+  Prisma que ya traía variantes y compatibilidades: sin N+1. Un test fija que el número de consultas SQL
+  no crece con la cantidad de productos.
+
+Para el Chat FRONT: `listCatalogForHome` puede quedar en `listProducts({ pageSize })` y armar las tarjetas
+con `summary.variants` + `summary.compatibleModelIds` (`defaultVariant` y `conditionLabel` solo leen
+`variants`). Si `variants` no llega (API anterior), se pide el detalle como hoy. Lo mismo sirve para
+`/buscar` (hoy pide el detalle de cada resultado), los relacionados de la ficha y los celulares de
+`/retoma`. El mock debería llenar `variants` en sus resúmenes.
+
 ## 0.8.0 — 2026-11-22 (Chat BACK) — retrocompatible
 
 **IP real del cliente** detrás de la web (bloqueante de producción de docs/DEPLOY-RAILWAY.md). Sin esto, en
@@ -189,7 +210,7 @@ WEB-21 (checkout: domicilio o recoger + código de retoma) y la parte de retomas
 
 ## Propuestas: estado
 
-- ✅ **Compatibilidad en `ProductSummary`** (Front → Back): aplicada en 0.2.0.
+- ✅ **Compatibilidad en `ProductSummary`** (Front → Back): aplicada en 0.2.0; variantes livianas en 0.9.0.
 - ✅ **Sinónimos de búsqueda** (funda/estuche/carcasa→forro, mica/protector→vidrio, mando→control,
   play→ps, usado/segunda→reacondicionado, sin tildes, por nombres de modelos compatibles): aplicados en
   la API (`apps/api/src/modules/catalog/search.ts`), los mismos del mock del front.

@@ -8,6 +8,7 @@ import type {
   Product,
   ProductSummary,
   Variant,
+  VariantSummary,
 } from "@tienda-celu/contracts";
 
 /** Categorías que, sin modelos listados, le sirven a cualquier celular. Gaming NO es universal. */
@@ -112,7 +113,22 @@ export function toAdminProduct(p: ProductRow): AdminProduct {
   };
 }
 
-/** Resumen para tarjetas: precio "desde" = variante más barata (activa). */
+/** Variante liviana (contrato 0.9.0): lo que la tarjeta y la retoma necesitan sin pedir el detalle. */
+function toVariantSummary(v: VariantRow): VariantSummary {
+  return {
+    id: v.id,
+    label: v.label,
+    priceCop: v.priceCop,
+    compareAtPriceCop: v.compareAtPriceCop ?? undefined,
+    stock: v.stock,
+    condition: toCondition(v),
+  };
+}
+
+/**
+ * Resumen para tarjetas: precio "desde" = variante más barata (activa).
+ * Todo sale de las filas de `publicProductInclude` (la misma consulta del listado): sin N+1.
+ */
 export function toSummary(p: ProductRow): ProductSummary {
   const variants = p.variants;
   const minPriceCop = Math.min(...variants.map((v) => v.priceCop));
@@ -132,6 +148,7 @@ export function toSummary(p: ProductRow): ProductSummary {
     isFeatured: p.isFeatured,
     phoneModelId: p.phoneModelId ?? undefined,
     compatibleModelIds: p.compatibleModels.map((c) => c.phoneModelId),
+    variants: variants.map(toVariantSummary),
   };
 }
 
