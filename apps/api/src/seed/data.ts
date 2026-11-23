@@ -24,18 +24,18 @@ const img = (text: string) => ({
 
 export const seedPhoneModels: z.input<typeof PhoneModel>[] = [
   ...fixtureModels,
-  { id: "pm_iphone11", slug: "iphone-11", brand: "Apple", name: "iPhone 11", aliases: ["ip 11", "iphone11"], releaseYear: 2019 },
-  { id: "pm_iphone12", slug: "iphone-12", brand: "Apple", name: "iPhone 12", aliases: ["ip 12", "iphone12"], releaseYear: 2020 },
-  { id: "pm_iphone14", slug: "iphone-14", brand: "Apple", name: "iPhone 14", aliases: ["ip 14", "iphone14"], releaseYear: 2022 },
-  { id: "pm_iphone16", slug: "iphone-16", brand: "Apple", name: "iPhone 16", aliases: ["ip 16", "iphone16"], releaseYear: 2024 },
-  { id: "pm_galaxya15", slug: "galaxy-a15", brand: "Samsung", name: "Galaxy A15", aliases: ["a15", "samsung a15"], releaseYear: 2023 },
-  { id: "pm_galaxya25", slug: "galaxy-a25", brand: "Samsung", name: "Galaxy A25", aliases: ["a25", "samsung a25"], releaseYear: 2023 },
-  { id: "pm_galaxys24", slug: "galaxy-s24", brand: "Samsung", name: "Galaxy S24", aliases: ["s24", "samsung s24"], releaseYear: 2024 },
-  { id: "pm_galaxya05s", slug: "galaxy-a05s", brand: "Samsung", name: "Galaxy A05s", aliases: ["a05s", "a05", "samsung a05s"], releaseYear: 2023 },
-  { id: "pm_redmi13c", slug: "redmi-13c", brand: "Xiaomi", name: "Redmi 13C", aliases: ["13c", "redmi13c"], releaseYear: 2023 },
-  { id: "pm_redminote14", slug: "redmi-note-14", brand: "Xiaomi", name: "Redmi Note 14", aliases: ["note 14", "redmi 14"], releaseYear: 2025 },
-  { id: "pm_motog54", slug: "moto-g54", brand: "Motorola", name: "Moto G54", aliases: ["g54", "motorola g54"], releaseYear: 2023 },
-  { id: "pm_motog24", slug: "moto-g24", brand: "Motorola", name: "Moto G24", aliases: ["g24", "motorola g24"], releaseYear: 2024 },
+  { id: "pm_iphone11", slug: "iphone-11", brand: "Apple", name: "iPhone 11", aliases: ["ip 11", "iphone11"], releaseYear: 2019, connector: "lightning" },
+  { id: "pm_iphone12", slug: "iphone-12", brand: "Apple", name: "iPhone 12", aliases: ["ip 12", "iphone12"], releaseYear: 2020, connector: "lightning" },
+  { id: "pm_iphone14", slug: "iphone-14", brand: "Apple", name: "iPhone 14", aliases: ["ip 14", "iphone14"], releaseYear: 2022, connector: "lightning" },
+  { id: "pm_iphone16", slug: "iphone-16", brand: "Apple", name: "iPhone 16", aliases: ["ip 16", "iphone16"], releaseYear: 2024, connector: "usb_c" },
+  { id: "pm_galaxya15", slug: "galaxy-a15", brand: "Samsung", name: "Galaxy A15", aliases: ["a15", "samsung a15"], releaseYear: 2023, connector: "usb_c" },
+  { id: "pm_galaxya25", slug: "galaxy-a25", brand: "Samsung", name: "Galaxy A25", aliases: ["a25", "samsung a25"], releaseYear: 2023, connector: "usb_c" },
+  { id: "pm_galaxys24", slug: "galaxy-s24", brand: "Samsung", name: "Galaxy S24", aliases: ["s24", "samsung s24"], releaseYear: 2024, connector: "usb_c" },
+  { id: "pm_galaxya05s", slug: "galaxy-a05s", brand: "Samsung", name: "Galaxy A05s", aliases: ["a05s", "a05", "samsung a05s"], releaseYear: 2023, connector: "usb_c" },
+  { id: "pm_redmi13c", slug: "redmi-13c", brand: "Xiaomi", name: "Redmi 13C", aliases: ["13c", "redmi13c"], releaseYear: 2023, connector: "usb_c" },
+  { id: "pm_redminote14", slug: "redmi-note-14", brand: "Xiaomi", name: "Redmi Note 14", aliases: ["note 14", "redmi 14"], releaseYear: 2025, connector: "usb_c" },
+  { id: "pm_motog54", slug: "moto-g54", brand: "Motorola", name: "Moto G54", aliases: ["g54", "motorola g54"], releaseYear: 2023, connector: "usb_c" },
+  { id: "pm_motog24", slug: "moto-g24", brand: "Motorola", name: "Moto G24", aliases: ["g24", "motorola g24"], releaseYear: 2024, connector: "usb_c" },
 ];
 
 // ---------------------------------------------------------------------------
@@ -492,6 +492,7 @@ const extra: SeedProduct[] = [
     quality: "aaa",
     warrantyMonths: 3,
     compatibleModelIds: ["pm_iphone11", "pm_iphone12", "pm_iphone13", "pm_iphone14"],
+    connector: "lightning",
     images: [img("Cargador 20W iPhone")],
     variants: [
       v("var_carg20w_aaa", "CARG-20W-LIG-AAA", "Calidad AAA", 45_000, 20, { attributes: { potencia: "20W" } }),
@@ -509,6 +510,8 @@ const extra: SeedProduct[] = [
     brand: "Genérico",
     quality: "aaa",
     warrantyMonths: 1,
+    // Universal solo para celulares tipo C: con iPhone 14 (Lightning) ya no aparece.
+    connector: "usb_c",
     images: [img("Cable tipo C")],
     variants: [
       v("var_cable_cc_1m", "CAB-CC-1M", "1 metro", 18_000, 40, { attributes: { largo: "1 m" } }),

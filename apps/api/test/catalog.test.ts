@@ -3,7 +3,14 @@ import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { setTimeout } from "node:timers/promises";
 import { PrismaClient } from "@prisma/client";
-import { PhoneModel, PhoneModelListResponse, Product, ProductListResponse, VariantSummary } from "@tienda-celu/contracts";
+import {
+  PhoneModel,
+  PhoneModelListResponse,
+  Product,
+  ProductListResponse,
+  VariantSummary,
+  fitsPhoneModel,
+} from "@tienda-celu/contracts";
 import type { FastifyInstance } from "fastify";
 import { buildApp } from "../src/app.ts";
 import { loadConfig } from "../src/config.ts";
@@ -289,13 +296,19 @@ describe("compatibilidad '¿Cuál es tu celular?' (API-04)", () => {
       "forro-silicona-iphone-13",
       "vidrio-templado-9d-iphone-13-14",
       "cargador-iphone-20w-cable-lightning", // lista iPhone 11–14
-      "cargador-carga-rapida-25w-tipo-c", // universal
+      "power-bank-10000-mah", // universal sin conector
       "audifonos-inalambricos-bluetooth", // universal
       "soporte-celular-carro-magnetico", // universal
     ]) {
       assert.ok(r.includes(s), `debería incluir ${s}`);
     }
-    for (const s of ["forro-silicona-iphone-15", "iphone-15-nuevo", "control-ps5-dualsense", "vidrio-templado-9d-iphone-11"]) {
+    for (const s of [
+      "forro-silicona-iphone-15",
+      "iphone-15-nuevo",
+      "control-ps5-dualsense",
+      "vidrio-templado-9d-iphone-11",
+      "cargador-carga-rapida-25w-tipo-c", // (0.10.0) universal pero tipo C: el iPhone 13 es Lightning
+    ]) {
       assert.ok(!r.includes(s), `no debería incluir ${s}`);
     }
   });
@@ -311,5 +324,32 @@ describe("compatibilidad '¿Cuál es tu celular?' (API-04)", () => {
     const r = await list("phoneModelId=pm_galaxya05s");
     assert.ok(r.items.some((p) => p.slug === "samsung-galaxy-a05s-nuevo"));
     assert.ok(r.items.every((p) => p.slug === "samsung-galaxy-a05s-nuevo" || ["cargadores", "audio", "accesorios"].includes(p.category)));
+  });
+
+  test("(0.10.0) conector: al iPhone 14 (Lightning) no le aparecen cables ni cargadores tipo C", async () => {
+    const ip14 = await slugs("phoneModelId=pm_iphone14");
+    for (const tipoC of ["cable-usb-c-a-usb-c-trenzado", "cargador-carga-rapida-25w-tipo-c"]) assert.ok(!ip14.includes(tipoC), tipoC);
+    // Sí: el cargador Lightning (lo lista) y los universales que no dependen de un conector
+    for (const ok of ["cargador-iphone-20w-cable-lightning", "cargador-carro-doble-puerto", "power-bank-10000-mah"]) {
+      assert.ok(ip14.includes(ok), ok);
+    }
+    const ip15 = await slugs("phoneModelId=iphone-15");
+    assert.ok(ip15.includes("cable-usb-c-a-usb-c-trenzado") && ip15.includes("cargador-carga-rapida-25w-tipo-c"));
+    assert.ok(!ip15.includes("cargador-iphone-20w-cable-lightning"));
+    // El resumen trae el conector para que la web aplique la misma regla
+    const cable = (await list("q=cable trenzado")).items.find((p) => p.slug === "cable-usb-c-a-usb-c-trenzado");
+    assert.equal(cable?.connector, "usb_c");
+  });
+
+  test("(0.10.0) la regla del contrato (fitsPhoneModel) y la API dan lo mismo en cada modelo", async () => {
+    const all = (await list("")).items;
+    assert.equal(all.length, (await list("")).total, "el listado completo cabe en una página");
+    const models = PhoneModelListResponse.parse((await call(app, "/v1/phone-models")).body).items;
+    assert.ok(models.every((m) => m.connector), "el seed trae el conector de cada modelo");
+    for (const m of models) {
+      const api = (await slugs(`phoneModelId=${m.id}`)).toSorted();
+      const rule = all.filter((p) => fitsPhoneModel(p, m)).map((p) => p.slug).toSorted();
+      assert.deepEqual(api, rule, m.name);
+    }
   });
 });

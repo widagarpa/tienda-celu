@@ -47,6 +47,13 @@ enum OperatingSystem {
   android
 }
 
+/// (0.10.0) Conector del celular, o el que entra al celular en un cable o cargador con cable.
+enum Connector {
+  lightning
+  usb_c
+  micro_usb
+}
+
 model PhoneModel {
   id          String           @id @default(cuid())
   slug        String           @unique
@@ -57,6 +64,8 @@ model PhoneModel {
   releaseYear Int?
   /// Para el filtro "Android / iPhone" (null = se deduce de la marca).
   os          OperatingSystem?
+  /// Sin dato: solo le aparecen los universales que no dependen de un conector.
+  connector   Connector?
   createdAt   DateTime         @default(now())
   updatedAt   DateTime         @updatedAt
 
@@ -82,6 +91,8 @@ model Product {
   /// Si el producto ES un celular, su modelo.
   phoneModelId   String?
   phoneModel     PhoneModel? @relation(fields: [phoneModelId], references: [id], onDelete: SetNull)
+  /// Accesorios que entran al celular: un universal con conector solo le sirve a modelos con ese conector.
+  connector      Connector?
   warrantyMonths Int         @default(0)
   tags           String[]    @default([])
   isFeatured     Boolean     @default(false)

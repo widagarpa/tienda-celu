@@ -183,6 +183,7 @@ export async function createProduct(db: PrismaClient, input: ProductCreate, user
         brand: input.brand,
         quality: input.quality ?? null,
         phoneModelId: input.phoneModelId ?? null,
+        connector: input.connector ?? null,
         warrantyMonths: input.warrantyMonths ?? 0,
         tags: input.tags ?? [],
         isFeatured: input.isFeatured ?? false,
@@ -216,6 +217,7 @@ export async function updateProduct(db: PrismaClient, id: string, input: Product
         ...(input.brand !== undefined ? { brand: input.brand } : {}),
         ...(input.quality !== undefined ? { quality: input.quality } : {}),
         ...(input.phoneModelId !== undefined ? { phoneModelId: input.phoneModelId } : {}),
+        ...(input.connector !== undefined ? { connector: input.connector } : {}),
         ...(input.warrantyMonths !== undefined ? { warrantyMonths: input.warrantyMonths } : {}),
         ...(input.tags !== undefined ? { tags: input.tags } : {}),
         ...(input.isFeatured !== undefined ? { isFeatured: input.isFeatured } : {}),
@@ -447,6 +449,7 @@ export async function createPhoneModel(db: PrismaClient, input: PhoneModelCreate
         aliases: input.aliases ?? [],
         releaseYear: input.releaseYear ?? null,
         os: input.os ?? osFromBrand(input.brand),
+        connector: input.connector ?? null,
       },
     });
     return toPhoneModel(row);
@@ -474,6 +477,7 @@ export async function updatePhoneModel(db: PrismaClient, id: string, input: Phon
         ...(input.aliases !== undefined ? { aliases: input.aliases } : {}),
         ...(input.releaseYear !== undefined ? { releaseYear: input.releaseYear } : {}),
         ...(input.os !== undefined ? { os: input.os ?? osFromBrand(input.brand ?? current.brand) } : {}),
+        ...(input.connector !== undefined ? { connector: input.connector } : {}),
       },
     });
     // El nombre y los aliases forman parte del texto de búsqueda de sus productos.

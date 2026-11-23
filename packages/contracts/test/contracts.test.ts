@@ -237,3 +237,35 @@ test("(0.9.0) ProductSummary acepta variantes livianas opcionales (tarjetas sin 
   // Si llega, trae al menos una variante (un producto visible siempre tiene una activa)
   assert.equal(ProductSummary.safeParse({ ...base, variants: [] }).success, false);
 });
+
+test("(0.10.0) compatibilidad por conector: un cable USB-C no le sirve a un iPhone 14", async () => {
+  const { fitsPhoneModel, Connector, PhoneModel: PM, Product: P } = await import("../src/index.ts");
+  const ip14 = { id: "pm_iphone14", connector: "lightning" } as const;
+  const ip15 = { id: "pm_iphone15", connector: "usb_c" } as const;
+  const sinDato = { id: "pm_nuevo" };
+  const cableC = { category: "cargadores", compatibleModelIds: [], connector: "usb_c" } as const;
+  const powerBank = { category: "cargadores", compatibleModelIds: [] } as const;
+  const cargadorLightning = { category: "cargadores", compatibleModelIds: ["pm_iphone14"], connector: "lightning" } as const;
+
+  assert.equal(fitsPhoneModel(cableC, ip14), false);
+  assert.equal(fitsPhoneModel(cableC, ip15), true);
+  assert.equal(fitsPhoneModel(cableC, sinDato), false); // sin conector conocido, solo lo que no depende de uno
+  assert.equal(fitsPhoneModel(powerBank, sinDato), true);
+  assert.equal(fitsPhoneModel(powerBank, ip14), true);
+  // La lista explícita manda
+  assert.equal(fitsPhoneModel(cargadorLightning, ip14), true);
+  assert.equal(fitsPhoneModel(cargadorLightning, ip15), false);
+  // Gaming no es universal; el celular le sirve a su modelo
+  assert.equal(fitsPhoneModel({ category: "gaming", compatibleModelIds: [] }, ip14), false);
+  assert.equal(fitsPhoneModel({ category: "celulares", phoneModelId: "pm_iphone14" }, ip14), true);
+  // Retrocompatible: sin compatibleModelIds (resumen de una API anterior) se trata como lista vacía
+  assert.equal(fitsPhoneModel({ category: "audio" }, ip14), true);
+
+  assert.deepEqual(Connector.options, ["lightning", "usb_c", "micro_usb"]);
+  assert.equal(PM.safeParse({ ...phoneModels[0], connector: "usb-c" }).success, false); // la clave es usb_c
+  // Los fixtures traen los conectores y la regla funciona con ellos
+  const byId = new Map(phoneModels.map((m) => [m.id, PM.parse(m)]));
+  const cargador25w = P.parse(products.find((p) => p.id === "prd_cargador_25w_tipoc"));
+  assert.equal(fitsPhoneModel(cargador25w, byId.get("pm_iphone15")!), true);
+  assert.equal(fitsPhoneModel(cargador25w, byId.get("pm_iphone13")!), false);
+});

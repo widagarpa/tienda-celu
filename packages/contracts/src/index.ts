@@ -5,6 +5,7 @@
 // Para cuerpos de petición (lo que se envía) se exportan como z.input.
 export * from "./primitives.ts";
 export * from "./catalog.ts";
+export * from "./compatibility.ts";
 export * from "./orders.ts";
 export * from "./chat.ts";
 export * from "./errors.ts";

@@ -46,6 +46,42 @@ Notas para el Chat FRONT (comportamiento de la API real, sin cambios de contrato
   La API usa `\d+`. **Arreglado también en el mock** al unir las ramas.
 - `phoneModelId` acepta también el slug del modelo (`?phoneModelId=iphone-13`).
 
+## 0.10.0 — 2026-11-23 (Chat BACK) — retrocompatible
+
+Revisión de UX de la tienda (`ux-revision-2026-11-23`, notas compartidas de los chats).
+
+### Compatibilidad por conector (API-04)
+Con "iPhone 14" elegido, la tienda ofrecía como compatible un cable USB-C a USB-C, que no entra en su
+puerto Lightning. Pasaba porque los cargadores, audio y accesorios sin modelos listados eran "universales".
+
+- **`Connector`**: `"lightning" | "usb_c" | "micro_usb"`.
+- **`PhoneModel.connector`**, **`Product.connector`** y **`ProductSummary.connector`** (OPCIONALES).
+- **Regla compartida `fitsPhoneModel(producto, modelo)`** (`src/compatibility.ts`, junto con
+  `UNIVERSAL_CATEGORIES`). Un universal **con** conector solo le sirve a los modelos con ese conector.
+  Un modelo **sin** conector conocido solo ve los universales que no dependen de uno. La lista explícita
+  de modelos sigue mandando. La API aplica la misma regla en `?phoneModelId=` y en `?os=` (un universal
+  Lightning no le aparece a Android). Un test comprueba, modelo por modelo, que la API y
+  `fitsPhoneModel` dan lo mismo.
+- Admin: `connector` en `AdminProductCreate/Update` (null = no depende de un conector) y en
+  `AdminPhoneModelCreate/Update`. No se deduce de la marca: un Android económico puede ser micro USB.
+- Búsqueda: el conector entra al texto de búsqueda ("cable lightning" encuentra un cable marcado así).
+- Datos: migración `20261123100000_conector` (columnas opcionales, lo existente sigue igual). El seed
+  marca los 16 modelos (iPhone 11–14 Lightning; iPhone 15–16 y Android USB-C), el cable USB-C a USB-C y
+  el cargador 25W tipo C (cable C a C) como `usb_c`, y el cargador 20W de iPhone como `lightning`.
+
+Para el Chat FRONT:
+- Reemplazar `isCompatible` de `apps/web/src/lib/compat.ts` por `fitsPhoneModel` (home "Para tu
+  iPhone…", relacionados de la ficha, mock). Necesita el modelo completo (con `connector`), que ya viene
+  en `listPhoneModels`.
+- En el panel, agregar un selector de conector al producto (cables, cargadores con cable, audífonos de
+  cable) y al modelo de celular.
+
+### Agotados al final (API-03, sin cambio de contrato)
+`GET /v1/products` deja lo agotado al final en cualquier orden. En relevancia, primero pesan las
+palabras en el nombre (quien busca "iphone 13" lo sigue viendo aunque esté agotado), luego lo
+disponible, luego los destacados. En precio y recientes, primero lo disponible y cada grupo en su orden.
+En la home, un destacado agotado ya no ocupa los primeros lugares.
+
 ## 0.9.0 — 2026-11-23 (Chat BACK) — retrocompatible
 
 **Home en 1 consulta** (API-03). Hoy `listCatalogForHome()` pide `GET /v1/products` y luego el detalle de

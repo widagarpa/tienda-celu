@@ -51,7 +51,12 @@ export type SearchableProduct = {
   variants: { label: string; conditionType: "nuevo" | "reacondicionado" }[];
   /** Nombres y aliases del modelo (si es celular) y de los modelos compatibles. */
   models: { name: string; aliases: string[] }[];
+  /** (0.10.0) Conector del accesorio: "cable lightning" lo encuentra aunque el nombre no lo diga. */
+  connector?: "lightning" | "usb_c" | "micro_usb" | null;
 };
+
+/** Cómo escribe la gente cada conector. */
+const CONNECTOR_WORDS = { lightning: "lightning", usb_c: "usb-c tipo c", micro_usb: "micro usb v8" } as const;
 
 /**
  * Texto donde se busca: nombre, marca, categoría, descripción, tags, variantes, condición
@@ -71,6 +76,7 @@ export function buildSearchText(p: SearchableProduct): string {
       ...p.variants.map((v) => v.label),
       ...p.models.flatMap((m) => [m.name, ...m.aliases]),
       ...conditions,
+      ...(p.connector ? [CONNECTOR_WORDS[p.connector]] : []),
     ]
       .join(" ")
       // "ps5" también debe encontrar "ps 5" y viceversa. Con \d+ (el mock del front usa \d

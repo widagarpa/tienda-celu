@@ -42,6 +42,12 @@ export const ConditionType = z.enum(["nuevo", "reacondicionado"]);
 /** (0.3.0) Sistema operativo del modelo: "ios" (iPhone) o "android". */
 export const OperatingSystem = z.enum(["ios", "android"]);
 
+/**
+ * (0.10.0) Conector de carga del celular, o el que entra al celular en un cable, cargador con cable
+ * o audífonos de cable. iPhone 5 a 14: lightning; iPhone 15 en adelante y casi todo Android: usb_c.
+ */
+export const Connector = z.enum(["lightning", "usb_c", "micro_usb"]);
+
 // ---------------------------------------------------------------------------
 // Modelos de celular (para el selector "¿Cuál es tu celular?")
 // ---------------------------------------------------------------------------
@@ -56,6 +62,11 @@ export const PhoneModel = z.object({
   releaseYear: z.number().int().min(2010).max(2100).optional(),
   /** (0.3.0, opcional) Para el filtro "Android / iPhone". */
   os: OperatingSystem.optional(),
+  /**
+   * (0.10.0, opcional) Conector del celular. Sin dato, a este modelo solo le aparecen los accesorios
+   * universales que no dependen de un conector (ver `fitsPhoneModel`).
+   */
+  connector: Connector.optional(),
 });
 
 // ---------------------------------------------------------------------------
@@ -111,6 +122,11 @@ export const Product = z.object({
   phoneModelId: Id.optional(),
   /** Si el producto es un accesorio, con qué modelos es compatible. Vacío = universal. */
   compatibleModelIds: z.array(Id).default([]),
+  /**
+   * (0.10.0, opcional) Solo accesorios que entran al celular (cables, cargadores con cable, audífonos
+   * de cable): su conector. Un universal con conector solo le sirve a los modelos con ese conector.
+   */
+  connector: Connector.optional(),
   warrantyMonths: z.number().int().min(0).max(36).default(0),
   images: z.array(ProductImage).min(1),
   variants: z.array(Variant).min(1),
@@ -137,6 +153,8 @@ export const ProductSummary = z.object({
   phoneModelId: Id.optional(),
   /** (0.2.0, opcional) Modelos compatibles del accesorio. Vacío = universal (según categoría). */
   compatibleModelIds: z.array(Id).optional(),
+  /** (0.10.0, opcional) Conector del accesorio (ver `Product.connector`). */
+  connector: Connector.optional(),
   /**
    * (0.9.0, opcional) Variantes activas en versión liviana, en el mismo orden que en el detalle.
    * Con esto y `compatibleModelIds` las tarjetas se arman desde `GET /v1/products` en una sola
@@ -182,6 +200,7 @@ export type Grade = z.output<typeof Grade>;
 export type Condition = z.output<typeof Condition>;
 export type ConditionType = z.output<typeof ConditionType>;
 export type OperatingSystem = z.output<typeof OperatingSystem>;
+export type Connector = z.output<typeof Connector>;
 export type PhoneModel = z.output<typeof PhoneModel>;
 export type ProductImage = z.output<typeof ProductImage>;
 export type Variant = z.output<typeof Variant>;

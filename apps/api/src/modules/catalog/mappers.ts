@@ -2,7 +2,6 @@ import type { Prisma } from "@prisma/client";
 import type {
   AdminProduct,
   AdminVariant,
-  Category,
   Condition,
   PhoneModel,
   Product,
@@ -10,9 +9,6 @@ import type {
   Variant,
   VariantSummary,
 } from "@tienda-celu/contracts";
-
-/** Categorías que, sin modelos listados, le sirven a cualquier celular. Gaming NO es universal. */
-export const UNIVERSAL_CATEGORIES: readonly Category[] = ["cargadores", "audio", "accesorios"];
 
 /** Lo que se carga de un producto para la tienda pública: solo variantes activas. */
 export const publicProductInclude = {
@@ -71,6 +67,7 @@ export function toProduct(p: ProductRow): Product {
     quality: p.quality ?? undefined,
     phoneModelId: p.phoneModelId ?? undefined,
     compatibleModelIds: p.compatibleModels.map((c) => c.phoneModelId),
+    connector: p.connector ?? undefined,
     warrantyMonths: p.warrantyMonths,
     images: productImages(p.images),
     variants: p.variants.map((v) => toVariant(v, p.images)),
@@ -148,6 +145,7 @@ export function toSummary(p: ProductRow): ProductSummary {
     isFeatured: p.isFeatured,
     phoneModelId: p.phoneModelId ?? undefined,
     compatibleModelIds: p.compatibleModels.map((c) => c.phoneModelId),
+    connector: p.connector ?? undefined,
     variants: variants.map(toVariantSummary),
   };
 }
@@ -166,5 +164,6 @@ export function toPhoneModel(m: PhoneModelRow): PhoneModel {
     aliases: m.aliases,
     releaseYear: m.releaseYear ?? undefined,
     os: m.os ?? osFromBrand(m.brand),
+    connector: m.connector ?? undefined,
   };
 }

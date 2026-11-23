@@ -1,20 +1,14 @@
-import type { Prisma, PrismaClient } from "@prisma/client";
-import type {
-  PhoneModel,
-  Product,
-  ProductListResponse,
-  ProductListQuery as ProductListQuerySchema,
+import type { Connector, Prisma, PrismaClient } from "@prisma/client";
+import {
+  UNIVERSAL_CATEGORIES,
+  type PhoneModel,
+  type Product,
+  type ProductListResponse,
+  type ProductListQuery as ProductListQuerySchema,
 } from "@tienda-celu/contracts";
 import type { z } from "zod";
 import { normalize } from "../../lib/text.ts";
-import {
-  UNIVERSAL_CATEGORIES,
-  publicProductInclude,
-  toPhoneModel,
-  toProduct,
-  toSummary,
-  type ProductRow,
-} from "./mappers.ts";
+import { publicProductInclude, toPhoneModel, toProduct, toSummary, type ProductRow } from "./mappers.ts";
 import { buildSearchText, searchWords } from "./search.ts";
 
 type Db = PrismaClient | Prisma.TransactionClient;
@@ -26,38 +20,53 @@ export const visibleProductWhere = {
   variants: { some: { isActive: true } },
 } satisfies Prisma.ProductWhereInput;
 
+type ModelRef = { id: string; connector: Connector | null };
+
 /** Acepta id o slug del modelo (el front manda el id; un enlace compartido puede traer el slug). */
-async function resolvePhoneModelId(db: Db, idOrSlug: string): Promise<string> {
-  const m = await db.phoneModel.findFirst({ where: { OR: [{ id: idOrSlug }, { slug: idOrSlug }] }, select: { id: true } });
-  return m?.id ?? idOrSlug;
+async function resolvePhoneModel(db: Db, idOrSlug: string): Promise<ModelRef> {
+  const m = await db.phoneModel.findFirst({
+    where: { OR: [{ id: idOrSlug }, { slug: idOrSlug }] },
+    select: { id: true, connector: true },
+  });
+  return m ?? { id: idOrSlug, connector: null };
+}
+
+/** Universal = categoría universal sin modelos listados y sin conector, o con uno de estos conectores. */
+function universalWhere(connectors: readonly Connector[]): Prisma.ProductWhereInput {
+  return {
+    category: { in: [...UNIVERSAL_CATEGORIES] },
+    compatibleModels: { none: {} },
+    OR: [{ connector: null }, ...(connectors.length ? [{ connector: { in: [...connectors] } }] : [])],
+  };
 }
 
 /**
- * Compatibilidad con un modelo de celular:
+ * Compatibilidad con un modelo de celular (misma regla que `fitsPhoneModel` del contrato):
  * - es ese celular, o
  * - es un accesorio que lista ese modelo, o
- * - es un accesorio universal (categoría universal sin modelos listados).
+ * - es un accesorio universal que no depende de un conector, o cuyo conector es el del modelo.
  */
-export function compatibleWhere(phoneModelId: string): Prisma.ProductWhereInput {
+export function compatibleWhere(model: ModelRef): Prisma.ProductWhereInput {
   return {
     OR: [
-      { phoneModelId },
-      { compatibleModels: { some: { phoneModelId } } },
-      { category: { in: [...UNIVERSAL_CATEGORIES] }, compatibleModels: { none: {} } },
+      { phoneModelId: model.id },
+      { compatibleModels: { some: { phoneModelId: model.id } } },
+      universalWhere(model.connector ? [model.connector] : []),
     ],
   };
 }
 
 /**
  * Filtro "Android / iPhone": celulares de ese sistema, accesorios compatibles con al menos un
- * modelo de ese sistema y accesorios universales.
+ * modelo de ese sistema y universales que le sirven a alguno de esos modelos (por conector).
  */
-export function osWhere(os: "ios" | "android"): Prisma.ProductWhereInput {
+async function osWhere(db: Db, os: "ios" | "android"): Promise<Prisma.ProductWhereInput> {
+  const models = await db.phoneModel.findMany({ where: { os, connector: { not: null } }, select: { connector: true }, distinct: ["connector"] });
   return {
     OR: [
       { phoneModel: { os } },
       { compatibleModels: { some: { phoneModel: { os } } } },
-      { category: { in: [...UNIVERSAL_CATEGORIES] }, compatibleModels: { none: {} } },
+      universalWhere(models.flatMap((m) => (m.connector ? [m.connector] : []))),
     ],
   };
 }
@@ -71,8 +80,8 @@ export async function listProducts(db: Db, q: ListQuery): Promise<ProductListRes
   if (q.quality) and.push({ quality: q.quality });
   if (q.condition) and.push({ variants: { some: { isActive: true, conditionType: q.condition } } });
   if (q.inStockOnly) and.push({ variants: { some: { isActive: true, stock: { gt: 0 } } } });
-  if (q.phoneModelId) and.push(compatibleWhere(await resolvePhoneModelId(db, q.phoneModelId)));
-  if (q.os) and.push(osWhere(q.os));
+  if (q.phoneModelId) and.push(compatibleWhere(await resolvePhoneModel(db, q.phoneModelId)));
+  if (q.os) and.push(await osWhere(db, q.os));
   // El precio que se filtra es el "desde" (la variante activa más barata).
   if (q.minPriceCop !== undefined) {
     and.push({ variants: { every: { OR: [{ isActive: false }, { priceCop: { gte: q.minPriceCop } }] } } });

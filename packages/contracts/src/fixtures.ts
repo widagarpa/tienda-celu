@@ -14,10 +14,10 @@ const img = (text: string) => ({
 });
 
 export const phoneModels: z.input<typeof PhoneModel>[] = [
-  { id: "pm_iphone13", slug: "iphone-13", brand: "Apple", name: "iPhone 13", aliases: ["ip 13", "iphone13"], releaseYear: 2021 },
-  { id: "pm_iphone15", slug: "iphone-15", brand: "Apple", name: "iPhone 15", aliases: ["ip 15", "iphone15"], releaseYear: 2023 },
-  { id: "pm_galaxya55", slug: "galaxy-a55", brand: "Samsung", name: "Galaxy A55", aliases: ["a55", "samsung a55"], releaseYear: 2024 },
-  { id: "pm_redminote13", slug: "redmi-note-13", brand: "Xiaomi", name: "Redmi Note 13", aliases: ["note 13", "redmi 13"], releaseYear: 2024 },
+  { id: "pm_iphone13", slug: "iphone-13", brand: "Apple", name: "iPhone 13", aliases: ["ip 13", "iphone13"], releaseYear: 2021, connector: "lightning" },
+  { id: "pm_iphone15", slug: "iphone-15", brand: "Apple", name: "iPhone 15", aliases: ["ip 15", "iphone15"], releaseYear: 2023, connector: "usb_c" },
+  { id: "pm_galaxya55", slug: "galaxy-a55", brand: "Samsung", name: "Galaxy A55", aliases: ["a55", "samsung a55"], releaseYear: 2024, connector: "usb_c" },
+  { id: "pm_redminote13", slug: "redmi-note-13", brand: "Xiaomi", name: "Redmi Note 13", aliases: ["note 13", "redmi 13"], releaseYear: 2024, connector: "usb_c" },
 ];
 
 const CREATED = "2026-11-21T12:00:00-05:00";
@@ -138,6 +138,7 @@ export const products: z.input<typeof Product>[] = [
     quality: "original",
     warrantyMonths: 3,
     compatibleModelIds: [],
+    connector: "usb_c",
     images: [img("Cargador 25W")],
     variants: [
       { id: "var_carg25w", sku: "CARG-25W-C", label: "Cabezal + cable C a C", attributes: { potencia: "25W" }, priceCop: 59_000, stock: 15, condition: { type: "nuevo" } },

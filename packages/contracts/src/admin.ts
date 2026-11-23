@@ -10,7 +10,7 @@
  * significa "no cambiar". En la creación, la API aplica los mismos defaults que `Product`.
  */
 import { z } from "zod";
-import { Category, Condition, ConditionType, OperatingSystem, PhoneModel, Product, ProductImage, Quality, Variant } from "./catalog.ts";
+import { Category, Condition, ConditionType, Connector, OperatingSystem, PhoneModel, Product, ProductImage, Quality, Variant } from "./catalog.ts";
 import { Order, OrderStatus, PaymentMethod, PaymentProofInfo } from "./orders.ts";
 import { Cop, Id, IsoDate, Pagination, Slug, paginated } from "./primitives.ts";
 
@@ -163,6 +163,8 @@ export const AdminProductFields = z.object({
   quality: Quality.nullable().optional(),
   phoneModelId: Id.nullable().optional(),
   compatibleModelIds: z.array(Id).max(200).optional(),
+  /** (0.10.0) Conector que entra al celular (cables, cargadores con cable). null = no depende de uno. */
+  connector: Connector.nullable().optional(),
   warrantyMonths: z.number().int().min(0).max(36).optional(),
   images: z.array(ImageInput).min(1).max(20),
   tags: z.array(z.string().trim().min(1).max(40)).max(30).optional(),
@@ -285,6 +287,8 @@ export const AdminPhoneModelCreate = z.object({
   releaseYear: z.number().int().min(2010).max(2100).nullable().optional(),
   /** (0.3.0) Si no llega se deduce de la marca (Apple → ios). */
   os: OperatingSystem.nullable().optional(),
+  /** (0.10.0) Conector del celular. No se deduce: un Android económico puede ser micro USB. */
+  connector: Connector.nullable().optional(),
 });
 export const AdminPhoneModelUpdate = AdminPhoneModelCreate.partial();
 
