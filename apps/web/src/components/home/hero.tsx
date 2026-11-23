@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ShieldCheck, Smartphone } from "lucide-react";
+import { REFURBISHED_WARRANTY_MONTHS as warranty } from "@/lib/site";
 
 /** Banner principal: reacondicionados con garantía (lo que más confianza necesita). */
 export function Hero() {
@@ -11,7 +12,7 @@ export function Hero() {
       </h1>
       <p className="mt-2 flex items-center gap-1.5 text-[13px] opacity-90 sm:text-sm">
         <ShieldCheck className="size-4 shrink-0" aria-hidden />
-        Grado y batería a la vista. Hasta 3 meses de garantía.
+        Grado y batería a la vista. Garantía de {warranty.min} a {warranty.max} meses.
       </p>
       <Link
         href="/buscar?condicion=reacondicionado"

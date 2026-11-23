@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { A, Bullets, Callout, PolicyPage, Section } from "@/components/legal/policy";
 import { StoreContact } from "@/components/legal/store-contact";
 import { getStoreInfo } from "@/lib/api";
+import { REFURBISHED_WARRANTY_MONTHS as warranty } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Garantía",
@@ -24,7 +25,7 @@ export default async function WarrantyPage() {
               (1) año.
             </>,
             <>
-              <strong>Celulares reacondicionados:</strong> el tiempo que indica la ficha (por lo general entre 3 y 6 meses), contado desde que
+              <strong>Celulares reacondicionados:</strong> el tiempo que indica la ficha (por lo general entre {warranty.min} y {warranty.max} meses), contado desde que
               lo recibes.
             </>,
             <>

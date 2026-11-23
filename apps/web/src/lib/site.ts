@@ -16,6 +16,12 @@ export const SITE_DESCRIPTION =
 export const GOOGLE_SITE_VERIFICATION = process.env.GOOGLE_SITE_VERIFICATION || undefined;
 
 /**
+ * Garantía habitual de los reacondicionados, en meses. La usan la portada y /garantia para no
+ * contradecirse; el tiempo exacto de cada celular sale en su ficha. Si cambia, se cambia aquí.
+ */
+export const REFURBISHED_WARRANTY_MONTHS = { min: 3, max: 6 } as const;
+
+/**
  * Responsable del tratamiento de datos y de las ventas (políticas, BIZ-03):
  *   NEXT_PUBLIC_STORE_LEGAL_NAME  nombre de la persona o empresa y su cédula/NIT, ej. "Ana Pérez · C.C. 123"
  *   NEXT_PUBLIC_STORE_EMAIL       correo para peticiones, quejas y datos personales
