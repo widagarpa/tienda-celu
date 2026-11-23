@@ -13,7 +13,7 @@ export function ProductCard({ p }: { p: CardProduct }) {
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-xl border bg-card text-card-foreground transition-shadow hover:shadow-md">
       <div className="relative">
-        <ProductThumb category={p.category} />
+        <ProductThumb category={p.category} src={p.imageUrl} alt={p.name} />
         {off && (
           <Badge className="absolute top-2 left-2 rounded-full bg-sale px-2 text-[11px] font-bold text-sale-foreground">
             -{off}%

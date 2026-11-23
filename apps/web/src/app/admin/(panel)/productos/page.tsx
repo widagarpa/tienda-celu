@@ -59,7 +59,7 @@ async function AdminProductsPageView({ searchParams }: PageProps<"/admin/product
           {data.items.map((p) => (
             <li key={p.id}>
               <Link href={`/admin/productos/${p.id}`} className="flex gap-3 rounded-xl border bg-card p-2.5 transition-colors hover:border-primary/40">
-                <ProductThumb category={p.category} className="size-16 shrink-0 rounded-lg" iconClassName="size-7" />
+                <ProductThumb category={p.category} src={p.imageUrl} alt="" sizes="64px" className="size-16 shrink-0 rounded-lg" iconClassName="size-7" />
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{p.name}</p>
                   <p className="text-[12.5px] text-muted-foreground">

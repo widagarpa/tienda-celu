@@ -11,6 +11,7 @@ import { getProduct, listCatalogForHome, listPhoneModels, listProducts } from "@
 import { categoryMeta, qualityLabel } from "@/lib/categories";
 import { isCompatible } from "@/lib/compat";
 import { formatCop } from "@/lib/format";
+import { photoSizes } from "@/lib/images";
 import { toCard } from "@/lib/product-helpers";
 import { SITE_NAME, absoluteUrl, jsonLd } from "@/lib/site";
 import type { Product } from "@tienda-celu/contracts";
@@ -136,7 +137,15 @@ async function ProductDetails({ slug }: { slug: string }) {
       <div className="mt-2 grid gap-5 md:grid-cols-2 md:gap-10">
         {/* Foto */}
         <div className="overflow-hidden rounded-xl border bg-card md:sticky md:top-20 md:self-start">
-          <ProductThumb category={product.category} className="aspect-[4/3] md:aspect-square" iconClassName="size-24 md:size-28" />
+          <ProductThumb
+            category={product.category}
+            src={product.images[0]?.url}
+            alt={product.images[0]?.alt || product.name}
+            sizes={photoSizes.product}
+            preload
+            className="aspect-[4/3] md:aspect-square"
+            iconClassName="size-24 md:size-28"
+          />
         </div>
 
         {/* Info y compra */}

@@ -35,13 +35,24 @@ export const viewport: Viewport = {
 };
 
 /**
+ * Fotos de producto con el link roto: las marca con data-failed y ProductThumb muestra el ícono de
+ * la categoría. Es una línea en el HTML que escucha los errores de todas las imágenes, en vez de
+ * JavaScript de React por cada foto. Va antes del contenido para no perderse ningún error.
+ */
+const brokenPhotoScript =
+  'document.addEventListener("error",function(e){var t=e.target;if(t&&t.hasAttribute&&t.hasAttribute("data-photo"))t.setAttribute("data-failed","")},true)';
+
+/**
  * Raíz: solo fuente, colores y metadatos. La tienda (app/(tienda)/layout.tsx) y el panel
  * (app/admin) tienen cada uno su propio marco (barras, menús).
  */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="es-CO" className={`${jakarta.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        <script dangerouslySetInnerHTML={{ __html: brokenPhotoScript }} />
+        {children}
+      </body>
     </html>
   );
 }
