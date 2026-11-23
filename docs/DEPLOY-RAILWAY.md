@@ -157,6 +157,11 @@ railway up "$env:TEMP\tienda-celu-main" --path-as-root -p 7047cac3-2b95-4a28-9fc
 - `railway variable set CLAVE=valor --service web --environment production` cambia una variable. Ese despliegue,
   igual que `railway redeploy` o el botón **Deploy** del panel, reutiliza la compilación anterior: si cambias una
   `NEXT_PUBLIC_*` o el dominio de la web, hace falta un `railway up` nuevo.
+- **Si cambias variables de la API y de la web a la vez:** primero la API, espera a que
+  `https://<api>.up.railway.app/health/db` responda `{"ok":true}` y después el `railway up` de la web. La API tiene
+  volumen, así que al reiniciarse queda unos segundos sin servicio; si la web compila en ese momento, no puede leer
+  el catálogo para las fichas y el despliegue falla (502). Mientras tanto la versión anterior de la web sigue en
+  línea, así que basta con repetir el `up` cuando la API responda.
 
 ## 6. Probar
 

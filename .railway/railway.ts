@@ -16,14 +16,15 @@
  *
  * SECRETOS Y DATOS DE LA TIENDA (panel de Railway; luego aquí como preserve()):
  *   Ya creados (abajo como preserve()):
- *     api: CLIENT_IP_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD, STORE_HOURS, STORE_WHATSAPP_NUMBER
+ *     api: CLIENT_IP_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD, STORE_HOURS, STORE_WHATSAPP_NUMBER,
+ *          STORE_ADDRESS
  *     web: NEXT_PUBLIC_WHATSAPP_NUMBER, NEXT_PUBLIC_INSTAGRAM_URL, GOOGLE_SITE_VERIFICATION,
- *          NEXT_PUBLIC_STORE_LEGAL_NAME
+ *          NEXT_PUBLIC_STORE_LEGAL_NAME, NEXT_PUBLIC_STORE_EMAIL
  *          (CLIENT_IP_SECRET de la web es una referencia: ${{api.CLIENT_IP_SECRET}})
  *   Pendientes (agregarlos aquí solo después de crearlos en el panel):
- *     api: STORE_ADDRESS, STORE_TRANSFER_ACCOUNTS, WOMPI_PUBLIC_KEY, WOMPI_PRIVATE_KEY,
- *          WOMPI_EVENTS_SECRET, WOMPI_INTEGRITY_SECRET, ANTHROPIC_API_KEY
- *     web: NEXT_PUBLIC_FACEBOOK_URL, NEXT_PUBLIC_TIKTOK_URL, NEXT_PUBLIC_STORE_EMAIL
+ *     api: STORE_TRANSFER_ACCOUNTS, WOMPI_PUBLIC_KEY, WOMPI_PRIVATE_KEY, WOMPI_EVENTS_SECRET,
+ *          WOMPI_INTEGRITY_SECRET, ANTHROPIC_API_KEY
+ *     web: NEXT_PUBLIC_FACEBOOK_URL, NEXT_PUBLIC_TIKTOK_URL
  */
 import { defineRailway, group, postgres, preserve, project, service, volume } from "railway/iac";
 
@@ -97,6 +98,8 @@ export default defineRailway(() => {
       STORE_HOURS: preserve(),
       // WhatsApp de la tienda (provisional): se cambia solo en el panel.
       STORE_WHATSAPP_NUMBER: preserve(),
+      // Dirección de la tienda: con ella se activa "Recoger en tienda" (vacía = solo domicilio).
+      STORE_ADDRESS: preserve(),
     },
   });
 
@@ -131,7 +134,9 @@ export default defineRailway(() => {
       GOOGLE_SITE_VERIFICATION: preserve(),
       // Responsable de las ventas y de los datos (políticas). Es un dato personal: solo en el panel.
       NEXT_PUBLIC_STORE_LEGAL_NAME: preserve(),
-      // Los que faltan (Facebook, TikTok, correo): ver arriba.
+      // Correo para peticiones, quejas y datos personales (políticas).
+      NEXT_PUBLIC_STORE_EMAIL: preserve(),
+      // Los que faltan (Facebook, TikTok): ver arriba.
     },
     // Con dominio propio: domains: ["tiendacelu.co", "www.tiendacelu.co"],
   });
