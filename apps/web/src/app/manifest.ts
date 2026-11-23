@@ -13,6 +13,13 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: "#f4f6f9",
     theme_color: "#ffffff",
     categories: ["shopping"],
-    icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }],
+    // Android pide PNG de 192 y 512 para instalar; "maskable" va sin esquinas (Android le pone su
+    // propia forma). El de iPhone es src/app/apple-icon.png. Se generan desde src/app/icon.svg.
+    icons: [
+      { src: "/icon.svg", sizes: "any", type: "image/svg+xml" },
+      { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+      { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+    ],
   };
 }
