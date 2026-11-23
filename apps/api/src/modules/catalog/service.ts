@@ -88,26 +88,33 @@ export async function listProducts(db: Db, q: ListQuery): Promise<ProductListRes
 
   const price = (p: ProductRow) => Math.min(...p.variants.map((v) => v.priceCop));
   const recent = (a: ProductRow, b: ProductRow) => b.createdAt.getTime() - a.createdAt.getTime() || a.name.localeCompare(b.name);
+  // Lo que no se puede comprar va al final, en cualquier orden (un agotado de 2.º en la home no sirve).
+  const soldOut = (p: ProductRow) => Number(!p.variants.some((v) => v.stock > 0));
+  const available = (a: ProductRow, b: ProductRow) => soldOut(a) - soldOut(b);
   let sorted: ProductRow[];
   switch (q.sort) {
     case "precio_asc":
-      sorted = rows.toSorted((a, b) => price(a) - price(b) || recent(a, b));
+      sorted = rows.toSorted((a, b) => available(a, b) || price(a) - price(b) || recent(a, b));
       break;
     case "precio_desc":
-      sorted = rows.toSorted((a, b) => price(b) - price(a) || recent(a, b));
+      sorted = rows.toSorted((a, b) => available(a, b) || price(b) - price(a) || recent(a, b));
       break;
     case "recientes":
-      sorted = rows.toSorted(recent);
+      sorted = rows.toSorted((a, b) => available(a, b) || recent(a, b));
       break;
     default: {
-      // Relevancia: palabras en el nombre pesan más; luego destacados; luego recientes.
+      // Relevancia: palabras en el nombre pesan más (quien busca "iphone 13" debe ver el iPhone 13
+      // aunque esté agotado); luego disponibles; luego destacados; luego recientes.
       const nameScore = (p: ProductRow) => {
         const name = normalize(p.name);
         return words.filter((w) => name.includes(w)).length;
       };
       sorted = rows.toSorted(
         (a, b) =>
-          nameScore(b) - nameScore(a) || Number(b.isFeatured) - Number(a.isFeatured) || recent(a, b),
+          nameScore(b) - nameScore(a) ||
+          available(a, b) ||
+          Number(b.isFeatured) - Number(a.isFeatured) ||
+          recent(a, b),
       );
     }
   }

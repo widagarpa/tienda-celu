@@ -8,7 +8,7 @@ import type { FastifyInstance } from "fastify";
 import { buildApp } from "../src/app.ts";
 import { loadConfig } from "../src/config.ts";
 import { buildSearchText, searchWords } from "../src/modules/catalog/search.ts";
-import { call, closeAll, makeApp, resetDb } from "./helpers.ts";
+import { call, closeAll, makeApp, resetDb, testDb } from "./helpers.ts";
 
 /** App con un cliente de Prisma propio (por ejemplo, uno que cuenta consultas). */
 const makeAppWith = async (db: PrismaClient) => {
@@ -68,10 +68,45 @@ describe("listado y filtros (API-03)", () => {
     assert.equal(overlap.length, 0);
   });
 
-  test("relevancia sin búsqueda: destacados primero", async () => {
-    const { items } = await list("");
-    const firstNotFeatured = items.findIndex((p) => !p.isFeatured);
-    assert.ok(items.slice(firstNotFeatured).every((p) => !p.isFeatured));
+  /** Los agotados van al final y cada grupo conserva su orden (ej. destacados primero). */
+  const assertSoldOutLast = <T extends { inStock: boolean }>(items: T[]) => {
+    const firstSoldOut = items.findIndex((p) => !p.inStock);
+    assert.ok(firstSoldOut > 0, "el seed debe tener agotados y disponibles");
+    assert.ok(items.slice(firstSoldOut).every((p) => !p.inStock), "hay un disponible después de un agotado");
+    return [items.slice(0, firstSoldOut), items.slice(firstSoldOut)] as const;
+  };
+
+  test("relevancia: disponibles primero y destacados en cada grupo; con búsqueda manda el nombre", async () => {
+    // Caso real de la home: se agota un destacado (el iPhone 13 reacondicionado).
+    const db = testDb();
+    const ids = ["var_ip13_128_negro_a", "var_ip13_128_azul_b"];
+    const before = await db.variant.findMany({ where: { id: { in: ids } }, select: { id: true, stock: true } });
+    await db.variant.updateMany({ where: { id: { in: ids } }, data: { stock: 0 } });
+    try {
+      const { items } = await list("");
+      for (const group of assertSoldOutLast(items)) {
+        const firstNotFeatured = group.findIndex((p) => !p.isFeatured);
+        if (firstNotFeatured >= 0) assert.ok(group.slice(firstNotFeatured).every((p) => !p.isFeatured));
+      }
+      const ip13 = items.findIndex((p) => p.slug === "iphone-13-reacondicionado");
+      assert.deepEqual([items[ip13]!.isFeatured, items[ip13]!.inStock], [true, false]);
+      assert.ok(items.slice(0, ip13).every((p) => p.inStock), "un agotado no sale antes que lo disponible");
+      // Quien lo busca por nombre lo sigue viendo arriba (y puede preguntar por WhatsApp).
+      assert.equal((await slugs("q=iphone 13 reacondicionado"))[0], "iphone-13-reacondicionado");
+    } finally {
+      for (const v of before) await db.variant.update({ where: { id: v.id }, data: { stock: v.stock } });
+    }
+  });
+
+  test("ordenar por precio o recientes también deja los agotados al final", async () => {
+    for (const sort of ["precio_asc", "precio_desc", "recientes"]) {
+      const [inStock, soldOut] = assertSoldOutLast((await list(`sort=${sort}`)).items);
+      if (sort === "recientes") continue;
+      for (const group of [inStock, soldOut]) {
+        const prices = group.map((p) => p.minPriceCop);
+        assert.deepEqual(prices, prices.toSorted((a, b) => (sort === "precio_asc" ? a - b : b - a)), sort);
+      }
+    }
   });
 
   test("categoría, marca (sin importar mayúsculas), calidad y condición", async () => {
@@ -87,12 +122,12 @@ describe("listado y filtros (API-03)", () => {
   });
 
   test("rango de precio sobre el precio 'desde' y orden por precio", async () => {
-    const r = await list("minPriceCop=20000&maxPriceCop=30000&sort=precio_asc");
+    const r = await list("minPriceCop=20000&maxPriceCop=30000&sort=precio_asc&inStockOnly=true");
     assert.ok(r.items.length > 0);
     const prices = r.items.map((p) => p.minPriceCop);
     assert.ok(prices.every((x) => x >= 20000 && x <= 30000));
     assert.deepEqual(prices, prices.toSorted((a, b) => a - b));
-    const desc = (await list("sort=precio_desc")).items.map((p) => p.minPriceCop);
+    const desc = (await list("sort=precio_desc&inStockOnly=true")).items.map((p) => p.minPriceCop);
     assert.deepEqual(desc, desc.toSorted((a, b) => b - a));
   });
 
