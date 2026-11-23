@@ -46,6 +46,88 @@ Notas para el Chat FRONT (comportamiento de la API real, sin cambios de contrato
   La API usa `\d+`. **Arreglado también en el mock** al unir las ramas.
 - `phoneModelId` acepta también el slug del modelo (`?phoneModelId=iphone-13`).
 
+## 0.10.0 — 2026-11-23 (Chat BACK) — retrocompatible
+
+Revisión de UX de la tienda (`ux-revision-2026-11-23`, notas compartidas de los chats).
+
+### Compatibilidad por conector (API-04)
+Con "iPhone 14" elegido, la tienda ofrecía como compatible un cable USB-C a USB-C, que no entra en su
+puerto Lightning. Pasaba porque los cargadores, audio y accesorios sin modelos listados eran "universales".
+
+- **`Connector`**: `"lightning" | "usb_c" | "micro_usb"`.
+- **`PhoneModel.connector`**, **`Product.connector`** y **`ProductSummary.connector`** (OPCIONALES).
+- **Regla compartida `fitsPhoneModel(producto, modelo)`** (`src/compatibility.ts`, junto con
+  `UNIVERSAL_CATEGORIES`). Un universal **con** conector solo le sirve a los modelos con ese conector.
+  Un modelo **sin** conector conocido solo ve los universales que no dependen de uno. La lista explícita
+  de modelos sigue mandando. La API aplica la misma regla en `?phoneModelId=` y en `?os=` (un universal
+  Lightning no le aparece a Android). Un test comprueba, modelo por modelo, que la API y
+  `fitsPhoneModel` dan lo mismo.
+- Admin: `connector` en `AdminProductCreate/Update` (null = no depende de un conector) y en
+  `AdminPhoneModelCreate/Update`. No se deduce de la marca: un Android económico puede ser micro USB.
+- Búsqueda: el conector entra al texto de búsqueda ("cable lightning" encuentra un cable marcado así).
+- Datos: migración `20261123100000_conector` (columnas opcionales, lo existente sigue igual). El seed
+  marca los 16 modelos (iPhone 11–14 Lightning; iPhone 15–16 y Android USB-C), el cable USB-C a USB-C y
+  el cargador 25W tipo C (cable C a C) como `usb_c`, y el cargador 20W de iPhone como `lightning`.
+
+Para el Chat FRONT:
+- Reemplazar `isCompatible` de `apps/web/src/lib/compat.ts` por `fitsPhoneModel` (home "Para tu
+  iPhone…", relacionados de la ficha, mock). Necesita el modelo completo (con `connector`), que ya viene
+  en `listPhoneModels`.
+- En el panel, agregar un selector de conector al producto (cables, cargadores con cable, audífonos de
+  cable) y al modelo de celular.
+
+### Búsquedas sin resultados: sugerencias y registro (API-03)
+- **`ProductListResponse.suggestions`** (OPCIONAL, hasta 8): solo cuando una búsqueda con `q` de 2 o
+  más palabras no encuentra nada. Trae productos **disponibles** que tienen todas las palabras menos
+  una, con los mismos filtros (solo se relaja el texto). "forro iphone 14" (no hay) → el iPhone 14, el
+  cargador Lightning, forros de otros iPhone y el protector de cámara.
+- **Registro "Lo que buscan y no tenemos"**: cada búsqueda sin resultados se agrupa por palabras
+  normalizadas (con sinónimos: "funda iPhone 14" = "forro iphone 14"), categoría y modelo ("solo para mi
+  celular"). Sin datos personales. Solo cuentan las búsquedas "puras" (texto, y si acaso categoría o
+  modelo, en la página 1). Con precio, marca, condición, calidad, sistema o "solo disponibles", el cero
+  puede venir del filtro. El conteo es aproximado, porque la web guarda resultados unos minutos.
+  Migración `20261123110000_busquedas_sin_resultados`.
+- Admin: **`GET /v1/admin/search-misses`** (`adminEndpoints.listSearchMisses`, admin y staff):
+  `SearchMiss` (`query`, `example`, `category?`, `phoneModelId?`, `phoneModelName?`, `count`,
+  `firstSearchedAt`, `lastSearchedAt`), más buscadas primero. Query `days` (1–365, 30 por defecto) y
+  `limit` (1–200, 50 por defecto).
+- Límite conocido: "cargador samsung a05s" da 0 aunque el cargador 25W tipo C sí le sirve, porque la
+  búsqueda no reconoce el modelo en los productos universales. Las sugerencias sí lo muestran, pero el
+  registro la anota como faltante. Siguiente paso: que la búsqueda entienda el modelo.
+
+Para el Chat FRONT:
+- En `/buscar`, cuando `total` es 0 y llegan `suggestions`, mostrar "Quizás te sirva" con esas
+  tarjetas debajo del mensaje y el botón de WhatsApp.
+- Panel: página "Lo que buscan y no tenemos" con `listSearchMisses` (texto, para qué celular, veces,
+  última vez). Sirve para decidir qué traer.
+
+### Agotados al final (API-03, sin cambio de contrato)
+`GET /v1/products` deja lo agotado al final en cualquier orden. En relevancia, primero pesan las
+palabras en el nombre (quien busca "iphone 13" lo sigue viendo aunque esté agotado), luego lo
+disponible, luego los destacados. En precio y recientes, primero lo disponible y cada grupo en su orden.
+En la home, un destacado agotado ya no ocupa los primeros lugares.
+
+## 0.9.0 — 2026-11-23 (Chat BACK) — retrocompatible
+
+**Home en 1 consulta** (API-03). Hoy `listCatalogForHome()` pide `GET /v1/products` y luego el detalle de
+cada producto (25 llamadas con `pageSize=24`, 61 con 60) cada vez que se vence la caché.
+
+- `compatibleModelIds` (y `phoneModelId`) **ya venían** en `ProductSummary` desde 0.2.0, y la API ya los
+  llena. Pero no bastaban: la tarjeta (`toCard`) también usa las variantes, para el botón "+" (la más
+  barata con stock) y el texto "Grado A · 89 % batería". La retoma también las usa (celulares con stock).
+- **Nuevo `VariantSummary`**: `id`, `label`, `priceCop`, `compareAtPriceCop?`, `stock` y `condition`
+  (mismos campos y significado que en `Variant`, sin `sku`, `attributes` ni `images`).
+- **`ProductSummary.variants`** (OPCIONAL): variantes activas en versión liviana, en el mismo orden que en
+  el detalle (`min(1)` cuando llega). La API las envía en `GET /v1/products` con la **misma consulta** de
+  Prisma que ya traía variantes y compatibilidades: sin N+1. Un test fija que el número de consultas SQL
+  no crece con la cantidad de productos.
+
+Para el Chat FRONT: `listCatalogForHome` puede quedar en `listProducts({ pageSize })` y armar las tarjetas
+con `summary.variants` + `summary.compatibleModelIds` (`defaultVariant` y `conditionLabel` solo leen
+`variants`). Si `variants` no llega (API anterior), se pide el detalle como hoy. Lo mismo sirve para
+`/buscar` (hoy pide el detalle de cada resultado), los relacionados de la ficha y los celulares de
+`/retoma`. El mock debería llenar `variants` en sus resúmenes.
+
 ## 0.8.0 — 2026-11-22 (Chat BACK) — retrocompatible
 
 **IP real del cliente** detrás de la web (bloqueante de producción de docs/DEPLOY-RAILWAY.md). Sin esto, en
@@ -189,7 +271,7 @@ WEB-21 (checkout: domicilio o recoger + código de retoma) y la parte de retomas
 
 ## Propuestas: estado
 
-- ✅ **Compatibilidad en `ProductSummary`** (Front → Back): aplicada en 0.2.0.
+- ✅ **Compatibilidad en `ProductSummary`** (Front → Back): aplicada en 0.2.0; variantes livianas en 0.9.0.
 - ✅ **Sinónimos de búsqueda** (funda/estuche/carcasa→forro, mica/protector→vidrio, mando→control,
   play→ps, usado/segunda→reacondicionado, sin tildes, por nombres de modelos compatibles): aplicados en
   la API (`apps/api/src/modules/catalog/search.ts`), los mismos del mock del front.

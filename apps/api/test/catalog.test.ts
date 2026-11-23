@@ -1,10 +1,29 @@
 /** API-03 / API-04 / API-10: catálogo, búsqueda, compatibilidad y seed. */
 import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
-import { PhoneModel, PhoneModelListResponse, Product, ProductListResponse } from "@tienda-celu/contracts";
+import { setTimeout } from "node:timers/promises";
+import { PrismaClient } from "@prisma/client";
+import {
+  PhoneModel,
+  PhoneModelListResponse,
+  Product,
+  ProductListResponse,
+  SearchMissListResponse,
+  VariantSummary,
+  fitsPhoneModel,
+} from "@tienda-celu/contracts";
 import type { FastifyInstance } from "fastify";
+import { buildApp } from "../src/app.ts";
+import { loadConfig } from "../src/config.ts";
 import { buildSearchText, searchWords } from "../src/modules/catalog/search.ts";
-import { call, closeAll, makeApp, resetDb } from "./helpers.ts";
+import { STAFF, auth, call, closeAll, loginAs, makeApp, resetDb, testDb } from "./helpers.ts";
+
+/** App con un cliente de Prisma propio (por ejemplo, uno que cuenta consultas). */
+const makeAppWith = async (db: PrismaClient) => {
+  const a = await buildApp({ db, config: loadConfig(), logger: false });
+  await a.ready();
+  return a;
+};
 
 let app: FastifyInstance;
 
@@ -57,10 +76,45 @@ describe("listado y filtros (API-03)", () => {
     assert.equal(overlap.length, 0);
   });
 
-  test("relevancia sin búsqueda: destacados primero", async () => {
-    const { items } = await list("");
-    const firstNotFeatured = items.findIndex((p) => !p.isFeatured);
-    assert.ok(items.slice(firstNotFeatured).every((p) => !p.isFeatured));
+  /** Los agotados van al final y cada grupo conserva su orden (ej. destacados primero). */
+  const assertSoldOutLast = <T extends { inStock: boolean }>(items: T[]) => {
+    const firstSoldOut = items.findIndex((p) => !p.inStock);
+    assert.ok(firstSoldOut > 0, "el seed debe tener agotados y disponibles");
+    assert.ok(items.slice(firstSoldOut).every((p) => !p.inStock), "hay un disponible después de un agotado");
+    return [items.slice(0, firstSoldOut), items.slice(firstSoldOut)] as const;
+  };
+
+  test("relevancia: disponibles primero y destacados en cada grupo; con búsqueda manda el nombre", async () => {
+    // Caso real de la home: se agota un destacado (el iPhone 13 reacondicionado).
+    const db = testDb();
+    const ids = ["var_ip13_128_negro_a", "var_ip13_128_azul_b"];
+    const before = await db.variant.findMany({ where: { id: { in: ids } }, select: { id: true, stock: true } });
+    await db.variant.updateMany({ where: { id: { in: ids } }, data: { stock: 0 } });
+    try {
+      const { items } = await list("");
+      for (const group of assertSoldOutLast(items)) {
+        const firstNotFeatured = group.findIndex((p) => !p.isFeatured);
+        if (firstNotFeatured >= 0) assert.ok(group.slice(firstNotFeatured).every((p) => !p.isFeatured));
+      }
+      const ip13 = items.findIndex((p) => p.slug === "iphone-13-reacondicionado");
+      assert.deepEqual([items[ip13]!.isFeatured, items[ip13]!.inStock], [true, false]);
+      assert.ok(items.slice(0, ip13).every((p) => p.inStock), "un agotado no sale antes que lo disponible");
+      // Quien lo busca por nombre lo sigue viendo arriba (y puede preguntar por WhatsApp).
+      assert.equal((await slugs("q=iphone 13 reacondicionado"))[0], "iphone-13-reacondicionado");
+    } finally {
+      for (const v of before) await db.variant.update({ where: { id: v.id }, data: { stock: v.stock } });
+    }
+  });
+
+  test("ordenar por precio o recientes también deja los agotados al final", async () => {
+    for (const sort of ["precio_asc", "precio_desc", "recientes"]) {
+      const [inStock, soldOut] = assertSoldOutLast((await list(`sort=${sort}`)).items);
+      if (sort === "recientes") continue;
+      for (const group of [inStock, soldOut]) {
+        const prices = group.map((p) => p.minPriceCop);
+        assert.deepEqual(prices, prices.toSorted((a, b) => (sort === "precio_asc" ? a - b : b - a)), sort);
+      }
+    }
   });
 
   test("categoría, marca (sin importar mayúsculas), calidad y condición", async () => {
@@ -76,12 +130,12 @@ describe("listado y filtros (API-03)", () => {
   });
 
   test("rango de precio sobre el precio 'desde' y orden por precio", async () => {
-    const r = await list("minPriceCop=20000&maxPriceCop=30000&sort=precio_asc");
+    const r = await list("minPriceCop=20000&maxPriceCop=30000&sort=precio_asc&inStockOnly=true");
     assert.ok(r.items.length > 0);
     const prices = r.items.map((p) => p.minPriceCop);
     assert.ok(prices.every((x) => x >= 20000 && x <= 30000));
     assert.deepEqual(prices, prices.toSorted((a, b) => a - b));
-    const desc = (await list("sort=precio_desc")).items.map((p) => p.minPriceCop);
+    const desc = (await list("sort=precio_desc&inStockOnly=true")).items.map((p) => p.minPriceCop);
     assert.deepEqual(desc, desc.toSorted((a, b) => b - a));
   });
 
@@ -132,6 +186,46 @@ describe("listado y filtros (API-03)", () => {
     assert.deepEqual(ceramico.compatibleModelIds?.toSorted(), ["pm_iphone15", "pm_iphone16"]);
     const phone = (await list("category=celulares")).items.find((p) => p.slug === "iphone-15-nuevo")!;
     assert.equal(phone.phoneModelId, "pm_iphone15");
+  });
+
+  test("(0.9.0) el resumen trae las variantes del detalle: la tarjeta no necesita pedirlo", async () => {
+    const all = await list("");
+    const ip13 = all.items.find((p) => p.slug === "iphone-13-reacondicionado")!;
+    assert.deepEqual(
+      ip13.variants?.map((v) => v.id),
+      ["var_ip13_128_negro_a", "var_ip13_128_azul_b"],
+    );
+    assert.equal(ip13.variants?.[0]?.condition.type, "reacondicionado");
+    for (const s of all.items) {
+      const detail = Product.parse((await call(app, `/v1/products/${s.slug}`)).body);
+      assert.deepEqual(s.variants, detail.variants.map((v) => VariantSummary.parse(v)), s.slug);
+      assert.deepEqual(s.compatibleModelIds, detail.compatibleModelIds, s.slug);
+    }
+  });
+
+  test("sin N+1: las consultas SQL del listado no crecen con la cantidad de productos", async () => {
+    const db = new PrismaClient({ log: [{ emit: "event", level: "query" }] });
+    let queries = 0;
+    db.$on("query", () => void queries++);
+    const counted = await makeAppWith(db);
+    try {
+      const sqlFor = async (url: string) => {
+        queries = 0;
+        const res = await counted.inject(url);
+        assert.equal(res.statusCode, 200, res.body);
+        await setTimeout(20); // los eventos de log de Prisma llegan por el event loop
+        return { url, queries, items: (JSON.parse(res.body) as { items: unknown[] }).items.length };
+      };
+      const one = await sqlFor("/v1/products?pageSize=1");
+      const gaming = await sqlFor("/v1/products?pageSize=60&category=gaming");
+      const all = await sqlFor("/v1/products?pageSize=60");
+      assert.ok(one.queries > 0, "no se contaron consultas");
+      assert.ok(all.items >= 40 && gaming.items < all.items, JSON.stringify({ gaming, all }));
+      assert.deepEqual([gaming.queries, all.queries], [one.queries, one.queries], JSON.stringify({ one, gaming, all }));
+    } finally {
+      await counted.close();
+      await db.$disconnect();
+    }
   });
 });
 
@@ -203,13 +297,19 @@ describe("compatibilidad '¿Cuál es tu celular?' (API-04)", () => {
       "forro-silicona-iphone-13",
       "vidrio-templado-9d-iphone-13-14",
       "cargador-iphone-20w-cable-lightning", // lista iPhone 11–14
-      "cargador-carga-rapida-25w-tipo-c", // universal
+      "power-bank-10000-mah", // universal sin conector
       "audifonos-inalambricos-bluetooth", // universal
       "soporte-celular-carro-magnetico", // universal
     ]) {
       assert.ok(r.includes(s), `debería incluir ${s}`);
     }
-    for (const s of ["forro-silicona-iphone-15", "iphone-15-nuevo", "control-ps5-dualsense", "vidrio-templado-9d-iphone-11"]) {
+    for (const s of [
+      "forro-silicona-iphone-15",
+      "iphone-15-nuevo",
+      "control-ps5-dualsense",
+      "vidrio-templado-9d-iphone-11",
+      "cargador-carga-rapida-25w-tipo-c", // (0.10.0) universal pero tipo C: el iPhone 13 es Lightning
+    ]) {
       assert.ok(!r.includes(s), `no debería incluir ${s}`);
     }
   });
@@ -225,5 +325,91 @@ describe("compatibilidad '¿Cuál es tu celular?' (API-04)", () => {
     const r = await list("phoneModelId=pm_galaxya05s");
     assert.ok(r.items.some((p) => p.slug === "samsung-galaxy-a05s-nuevo"));
     assert.ok(r.items.every((p) => p.slug === "samsung-galaxy-a05s-nuevo" || ["cargadores", "audio", "accesorios"].includes(p.category)));
+  });
+
+  test("(0.10.0) conector: al iPhone 14 (Lightning) no le aparecen cables ni cargadores tipo C", async () => {
+    const ip14 = await slugs("phoneModelId=pm_iphone14");
+    for (const tipoC of ["cable-usb-c-a-usb-c-trenzado", "cargador-carga-rapida-25w-tipo-c"]) assert.ok(!ip14.includes(tipoC), tipoC);
+    // Sí: el cargador Lightning (lo lista) y los universales que no dependen de un conector
+    for (const ok of ["cargador-iphone-20w-cable-lightning", "cargador-carro-doble-puerto", "power-bank-10000-mah"]) {
+      assert.ok(ip14.includes(ok), ok);
+    }
+    const ip15 = await slugs("phoneModelId=iphone-15");
+    assert.ok(ip15.includes("cable-usb-c-a-usb-c-trenzado") && ip15.includes("cargador-carga-rapida-25w-tipo-c"));
+    assert.ok(!ip15.includes("cargador-iphone-20w-cable-lightning"));
+    // El resumen trae el conector para que la web aplique la misma regla
+    const cable = (await list("q=cable trenzado")).items.find((p) => p.slug === "cable-usb-c-a-usb-c-trenzado");
+    assert.equal(cable?.connector, "usb_c");
+  });
+
+  test("(0.10.0) la regla del contrato (fitsPhoneModel) y la API dan lo mismo en cada modelo", async () => {
+    const all = (await list("")).items;
+    assert.equal(all.length, (await list("")).total, "el listado completo cabe en una página");
+    const models = PhoneModelListResponse.parse((await call(app, "/v1/phone-models")).body).items;
+    assert.ok(models.every((m) => m.connector), "el seed trae el conector de cada modelo");
+    for (const m of models) {
+      const api = (await slugs(`phoneModelId=${m.id}`)).toSorted();
+      const rule = all.filter((p) => fitsPhoneModel(p, m)).map((p) => p.slug).toSorted();
+      assert.deepEqual(api, rule, m.name);
+    }
+  });
+});
+
+describe("búsquedas sin resultados (API-03, contrato 0.10.0)", () => {
+  let staffToken: string;
+  before(async () => {
+    staffToken = await loginAs(app, STAFF);
+  });
+  const misses = async (query = "") => {
+    const res = await call(app, { url: `/v1/admin/search-misses${query}`, headers: auth(staffToken) });
+    assert.equal(res.status, 200, JSON.stringify(res.body));
+    return SearchMissListResponse.parse(res.body).items;
+  };
+
+  test("'forro iphone 14' no existe: sugiere disponibles con todas las palabras menos una", async () => {
+    const r = await list("q=forro iphone 14");
+    assert.deepEqual([r.total, r.items.length], [0, 0]);
+    const s = r.suggestions ?? [];
+    assert.ok(s.length > 0 && s.length <= 8, `${s.length} sugerencias`);
+    assert.ok(s.every((p) => p.inStock), "solo disponibles");
+    assert.equal(s[0]!.slug, "iphone-14-reacondicionado", "el que más palabras tiene en el nombre va primero");
+    assert.ok(s.some((p) => p.category === "forros"), "forros de otros iPhone ('forro iphone')");
+  });
+
+  test("sin sugerencias si hay resultados o si la búsqueda es de una sola palabra", async () => {
+    assert.equal((await list("q=forro")).suggestions, undefined);
+    const one = await list("q=xyzzy");
+    assert.deepEqual([one.total, one.suggestions], [0, undefined]);
+  });
+
+  test("las sugerencias respetan los filtros elegidos: solo relajan las palabras", async () => {
+    const r = await list("q=forro iphone 14&category=forros");
+    assert.equal(r.total, 0);
+    assert.ok((r.suggestions ?? []).length > 0);
+    assert.ok(r.suggestions!.every((p) => p.category === "forros"));
+  });
+
+  test("registro: agrupa sinónimos, guarda el modelo y no cuenta búsquedas filtradas ni con resultados", async () => {
+    await testDb().searchMiss.deleteMany();
+    for (const q of ["funda iPhone 14", "forro iphone 14", "FORRO   iphone 14"]) await list(`q=${encodeURIComponent(q)}`);
+    await list("q=forro&phoneModelId=iphone-14"); // forros para iPhone 14: no hay
+    await list("q=forro iphone 14&maxPriceCop=1000"); // con precio, el cero puede ser por el filtro
+    await list("q=forro iphone 14&page=2");
+    await list("q=forro"); // con resultados
+
+    const items = await misses();
+    assert.equal(items.length, 2, JSON.stringify(items));
+    const general = items.find((m) => m.query === "forro iphone 14");
+    assert.deepEqual([general?.count, general?.example, general?.phoneModelId], [3, "FORRO iphone 14", undefined]);
+    const forModel = items.find((m) => m.query === "forro");
+    assert.deepEqual([forModel?.count, forModel?.phoneModelId, forModel?.phoneModelName], [1, "pm_iphone14", "iPhone 14"]);
+    assert.equal(items[0]!.query, "forro iphone 14", "más buscadas primero");
+  });
+
+  test("el panel filtra por días y exige sesión", async () => {
+    await testDb().searchMiss.updateMany({ where: { query: "forro" }, data: { lastSearchedAt: new Date(Date.now() - 40 * 86_400_000) } });
+    assert.ok((await misses("?days=30")).every((m) => m.query !== "forro"));
+    assert.ok((await misses("?days=60")).some((m) => m.query === "forro"));
+    assert.equal((await call(app, "/v1/admin/search-misses")).status, 401);
   });
 });

@@ -16,7 +16,15 @@ export async function seedCatalog(db: PrismaClient): Promise<{ models: number; p
   for (const p of seedProducts) Product.parse({ createdAt: new Date().toISOString(), ...p });
 
   for (const m of seedPhoneModels) {
-    const data = { slug: m.slug, brand: m.brand, name: m.name, aliases: m.aliases ?? [], releaseYear: m.releaseYear ?? null, os: m.os ?? osFromBrand(m.brand) };
+    const data = {
+      slug: m.slug,
+      brand: m.brand,
+      name: m.name,
+      aliases: m.aliases ?? [],
+      releaseYear: m.releaseYear ?? null,
+      os: m.os ?? osFromBrand(m.brand),
+      connector: m.connector ?? null,
+    };
     await db.phoneModel.upsert({ where: { id: m.id }, create: { id: m.id, ...data }, update: data });
   }
 
@@ -43,6 +51,7 @@ async function upsertProduct(db: PrismaClient, p: SeedProduct): Promise<void> {
     brand: p.brand,
     quality: p.quality ?? null,
     phoneModelId: p.phoneModelId ?? null,
+    connector: p.connector ?? null,
     warrantyMonths: p.warrantyMonths ?? 0,
     tags: p.tags ?? [],
     isFeatured: p.isFeatured ?? false,

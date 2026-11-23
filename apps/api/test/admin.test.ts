@@ -207,6 +207,46 @@ describe("productos y variantes (API-08)", () => {
     const search = await call(app, "/v1/products?q=forro rn13");
     assert.deepEqual(search.body.items.map((i: { slug: string }) => i.slug), ["forro-billetera-redmi-note-13"]);
   });
+
+  test("(0.10.0) conector: un cable Lightning universal solo le aparece a celulares Lightning", async () => {
+    const res = await as(adminToken, "POST", "/v1/admin/products", {
+      name: "Cable trenzado 1 m para iPhone",
+      category: "cargadores",
+      brand: "Genérico",
+      quality: "aaa",
+      connector: "lightning",
+      images: [{ url: "https://res.cloudinary.com/demo/cable-iphone.png" }],
+      variants: [{ sku: "CAB-LIG-1M", label: "1 metro", priceCop: 15_000, stock: 10, condition: { type: "nuevo" } }],
+    });
+    assert.equal(res.status, 201, JSON.stringify(res.body));
+    const cable = AdminProduct.parse(res.body);
+    assert.equal(cable.connector, "lightning");
+    const shows = async (query: string) =>
+      (await call(app, `/v1/products?pageSize=60&${query}`)).body.items.some((i: { id: string }) => i.id === cable.id);
+
+    assert.deepEqual(
+      [await shows("phoneModelId=pm_iphone13"), await shows("phoneModelId=pm_iphone15"), await shows("phoneModelId=pm_galaxya55")],
+      [true, false, false],
+    );
+    assert.deepEqual([await shows("os=ios"), await shows("os=android")], [true, false]);
+    // El nombre no dice "lightning", pero el conector entra al texto de búsqueda
+    assert.equal(await shows("q=lightning trenzado"), true);
+
+    // Modelo nuevo sin conector: no se adivina (un Android económico puede ser micro USB)
+    const model = await as(adminToken, "POST", "/v1/admin/phone-models", { brand: "Apple", name: "iPhone SE 2022" });
+    assert.equal(model.status, 201);
+    assert.equal(model.body.connector, undefined);
+    assert.equal(await shows(`phoneModelId=${model.body.id}`), false);
+    const withConnector = await as(adminToken, "PATCH", `/v1/admin/phone-models/${model.body.id}`, { connector: "lightning" });
+    assert.equal(withConnector.body.connector, "lightning");
+    assert.equal(await shows(`phoneModelId=${model.body.id}`), true);
+
+    // null quita el conector: vuelve a ser universal para todos
+    const off = await as(adminToken, "PATCH", `/v1/admin/products/${cable.id}`, { connector: null });
+    assert.equal(off.status, 200);
+    assert.equal(off.body.connector, undefined);
+    assert.equal(await shows("phoneModelId=pm_galaxya55"), true);
+  });
 });
 
 describe("inventario (API-09)", () => {

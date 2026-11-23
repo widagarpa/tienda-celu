@@ -10,7 +10,7 @@
  * significa "no cambiar". En la creación, la API aplica los mismos defaults que `Product`.
  */
 import { z } from "zod";
-import { Category, Condition, ConditionType, OperatingSystem, PhoneModel, Product, ProductImage, Quality, Variant } from "./catalog.ts";
+import { Category, Condition, ConditionType, Connector, OperatingSystem, PhoneModel, Product, ProductImage, Quality, Variant } from "./catalog.ts";
 import { Order, OrderStatus, PaymentMethod, PaymentProofInfo } from "./orders.ts";
 import { Cop, Id, IsoDate, Pagination, Slug, paginated } from "./primitives.ts";
 
@@ -163,6 +163,8 @@ export const AdminProductFields = z.object({
   quality: Quality.nullable().optional(),
   phoneModelId: Id.nullable().optional(),
   compatibleModelIds: z.array(Id).max(200).optional(),
+  /** (0.10.0) Conector que entra al celular (cables, cargadores con cable). null = no depende de uno. */
+  connector: Connector.nullable().optional(),
   warrantyMonths: z.number().int().min(0).max(36).optional(),
   images: z.array(ImageInput).min(1).max(20),
   tags: z.array(z.string().trim().min(1).max(40)).max(30).optional(),
@@ -285,8 +287,44 @@ export const AdminPhoneModelCreate = z.object({
   releaseYear: z.number().int().min(2010).max(2100).nullable().optional(),
   /** (0.3.0) Si no llega se deduce de la marca (Apple → ios). */
   os: OperatingSystem.nullable().optional(),
+  /** (0.10.0) Conector del celular. No se deduce: un Android económico puede ser micro USB. */
+  connector: Connector.nullable().optional(),
 });
 export const AdminPhoneModelUpdate = AdminPhoneModelCreate.partial();
+
+// ---------------------------------------------------------------------------
+// (0.10.0) Búsquedas sin resultados: lo que la gente pide y la tienda no tiene
+// ---------------------------------------------------------------------------
+
+/**
+ * Una búsqueda de la tienda que no encontró nada, agrupada. Solo se registran búsquedas "puras"
+ * (texto, y si acaso categoría o "solo para mi celular"): si había precio, marca, condición, calidad,
+ * sistema o "solo disponibles", el cero puede ser por el filtro y no por falta de producto.
+ * Sin datos personales.
+ */
+export const SearchMiss = z.object({
+  /** Palabras normalizadas (sin tildes, con sinónimos): "funda iPhone 14" y "forro iphone 14" son la misma. */
+  query: z.string(),
+  /** La última forma en que alguien lo escribió. */
+  example: z.string(),
+  category: Category.optional(),
+  /** Si buscaba "solo para mi celular". */
+  phoneModelId: Id.optional(),
+  phoneModelName: z.string().optional(),
+  /** Veces que se buscó desde `firstSearchedAt` (aprox.: la web guarda resultados unos minutos). */
+  count: z.number().int().positive(),
+  firstSearchedAt: IsoDate,
+  lastSearchedAt: IsoDate,
+});
+
+export const SearchMissListQuery = z.object({
+  /** Solo las buscadas en los últimos N días. */
+  days: z.coerce.number().int().min(1).max(365).default(30),
+  limit: z.coerce.number().int().min(1).max(200).default(50),
+});
+
+/** Más buscadas primero. */
+export const SearchMissListResponse = z.object({ items: z.array(SearchMiss) });
 
 // ---------------------------------------------------------------------------
 // Rutas
@@ -323,6 +361,9 @@ export const adminEndpoints = {
   createPhoneModel: { method: "POST", path: "/v1/admin/phone-models", body: AdminPhoneModelCreate, response: PhoneModel, role: "admin" },
   updatePhoneModel: { method: "PATCH", path: "/v1/admin/phone-models/:id", body: AdminPhoneModelUpdate, response: PhoneModel, role: "admin" },
 
+  /** (0.10.0) "Lo que buscan y no tenemos": búsquedas sin resultados, más buscadas primero. */
+  listSearchMisses: { method: "GET", path: "/v1/admin/search-misses", query: SearchMissListQuery, response: SearchMissListResponse },
+
   /** (0.4.0) Empleados. Siempre queda al menos un admin activo. */
   listStaff: { method: "GET", path: "/v1/admin/users", response: StaffListResponse, role: "admin" },
   createStaff: { method: "POST", path: "/v1/admin/users", body: StaffCreate, response: StaffAccount, role: "admin" },
@@ -343,6 +384,9 @@ export type AdminProduct = z.output<typeof AdminProduct>;
 export type AdminProductListQuery = z.input<typeof AdminProductListQuery>;
 export type AdminProductSummary = z.output<typeof AdminProductSummary>;
 export type AdminProductListResponse = z.output<typeof AdminProductListResponse>;
+export type SearchMiss = z.output<typeof SearchMiss>;
+export type SearchMissListQuery = z.input<typeof SearchMissListQuery>;
+export type SearchMissListResponse = z.output<typeof SearchMissListResponse>;
 export type AdminVariantCreate = z.input<typeof AdminVariantCreate>;
 export type AdminVariantUpdate = z.input<typeof AdminVariantUpdate>;
 export type AdminProductCreate = z.input<typeof AdminProductCreate>;

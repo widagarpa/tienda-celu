@@ -19,6 +19,10 @@ npm run db:seed               # catálogo inicial (45 productos, 16 modelos) + p
 npm run dev:api               # http://localhost:4000  ·  OpenAPI en http://localhost:4000/docs
 ```
 
+La API escucha en `::` (IPv4 + IPv6, igual que en Railway). Así `http://localhost:4000` conecta al
+instante; con `0.0.0.0` (solo IPv4) cada conexión tardaba ~200 ms en Windows, porque `localhost`
+prueba primero `::1`. Si tu equipo no tiene IPv6, pon `API_HOST=0.0.0.0`.
+
 Panel admin en desarrollo: `admin@tiendacelu.local` / `tiendacelu-dev-2026` (o lo que pongas en
 `ADMIN_EMAIL` / `ADMIN_PASSWORD` **antes** del primer seed). En producción son obligatorios.
 

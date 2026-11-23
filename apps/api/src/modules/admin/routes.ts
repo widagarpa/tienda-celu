@@ -5,6 +5,7 @@ import { login, logout, requireStaff } from "./auth.ts";
 import { clientIpOf } from "../../lib/client-ip.ts";
 import { getOrder, listOrders, updateOrderStatus } from "./orders.ts";
 import { readPaymentProof } from "../orders/payment-proof.ts";
+import { listSearchMisses } from "../catalog/search-misses.ts";
 import { changeOwnPassword, createStaff, listStaff, updateStaff } from "./staff.ts";
 import {
   adjustStock,
@@ -208,6 +209,22 @@ export const adminRoutes: FastifyPluginAsyncZod = async (app) => {
       preValidation: adminOnly,
     },
     async (req) => updatePhoneModel(db, req.params.id, req.body),
+  );
+
+  // --- Lo que buscan y no tenemos (0.10.0) -----------------------------------------
+  app.get(
+    e.listSearchMisses.path,
+    {
+      schema: {
+        tags,
+        security,
+        summary: "Búsquedas sin resultados: lo que la gente pide y la tienda no tiene",
+        querystring: e.listSearchMisses.query,
+        response: { 200: e.listSearchMisses.response, ...errors },
+      },
+      preValidation: anyStaff,
+    },
+    async (req) => listSearchMisses(db, req.query),
   );
 
   // --- Empleados (0.4.0) ---------------------------------------------------------
