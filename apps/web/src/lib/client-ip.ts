@@ -1,6 +1,7 @@
 import "server-only";
 import { isIP } from "node:net";
 import { headers } from "next/headers";
+import { connection } from "next/server";
 import { clientIpHeaders } from "@tienda-celu/contracts";
 
 /**
@@ -20,6 +21,9 @@ import { clientIpHeaders } from "@tienda-celu/contracts";
 export async function forwardedClientIp(): Promise<Record<string, string>> {
   const secret = process.env.CLIENT_IP_SECRET;
   if (!secret) return {};
+  // La firma lleva la hora (Date.now): solo con la petición real, nunca al prerenderizar ni en el
+  // prefetch parcial del panel (Next lo marca como "valor inestable").
+  await connection();
   const h = await headers();
   const ip = h.get("x-real-ip")?.trim() || h.get("x-forwarded-for")?.split(",").at(-1)?.trim();
   if (!ip || !isIP(ip)) return {};
