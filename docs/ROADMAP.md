@@ -83,6 +83,7 @@ Notas del FRONT:
 | API-17 | Entrega: domicilio o recoger en tienda + datos de la tienda | V1 | P1 | Listo | Back | Nuevo |
 | API-18 | Gestión de empleados del panel (crear, rol, desactivar, desbloquear, clave) | MVP | P1 | Listo | Back | AUTH-01 |
 
+> API-03 (velocidad, 2026-11-23): `GET /v1/products` trae en el resumen las variantes livianas (contrato 0.9.0) además de `compatibleModelIds` (0.2.0). Así la home, `/buscar`, los relacionados de la ficha y `/retoma` pueden armar las tarjetas con **1 llamada** en vez de 25–61 (falta que el front lo use). El listado hace 4 consultas SQL fijas, sin importar cuántos productos haya (test sin N+1). Además (API-01), la API escucha en `::` por defecto: en Windows `localhost` conecta en ~2 ms (antes ~200 ms).
 > API-08: CRUD de productos/variantes/compatibilidad/modelos con imágenes por URL listo; faltan Cloudinary (subir archivos) e import CSV.
 > API-11: transferencia (con **comprobante**: subida privada y revisión en el panel), contraentrega y **Wompi** listos (link firmado, eventos, verificación al volver, reintento y vencimiento con liberación de stock). Falta: probar con las llaves Sandbox de Wompi (BIZ-05), las pantallas de Wompi en el front y, si se quiere, Mercado Pago.
 > API-13: envío provisional configurable por env ($12.000, gratis desde $200.000); bloqueado hasta que el negocio defina zonas y montos.
