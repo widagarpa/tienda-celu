@@ -40,7 +40,8 @@ npm install -D railway
 railway login
 ```
 
-- La CLI instalada es la 4.31; la configuración por archivo necesita una versión reciente.
+- `railway config plan` / `apply` necesitan la CLI **5.42.1 o más nueva**: el paquete `railway` del proyecto la exige
+  y con la 4.31 fallan. Revisa con `railway --version`; si es más vieja, corre el primer comando de arriba.
 - `railway` (el paquete) es el SDK oficial de Railway para leer `.railway/railway.ts`.
 - `railway login` abre el navegador para que entres con tu cuenta. Si no se abre: `railway login --browserless` y
   apruebas el código en la página `/activate` que muestra.
