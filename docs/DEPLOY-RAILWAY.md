@@ -42,9 +42,10 @@ railway login
 
 - La CLI instalada es la 4.31; la configuración por archivo necesita una versión reciente.
 - `railway` (el paquete) es el SDK oficial de Railway para leer `.railway/railway.ts`.
-- `railway login` abre el navegador para que entres con tu cuenta.
-- Los comandos `railway` se corren en **tu** terminal: la sesión de `railway login` queda en el administrador de
-  credenciales de Windows y desde las sesiones de Claude no funciona. Claude te dice qué correr.
+- `railway login` abre el navegador para que entres con tu cuenta. Si no se abre: `railway login --browserless` y
+  apruebas el código en la página `/activate` que muestra.
+- Los comandos `railway` funcionan en **tu** terminal de PowerShell: el login queda en el administrador de credenciales
+  de Windows, y desde el Bash de Claude responden "Unauthorized".
 
 ## 3. Crear el proyecto y aplicar la configuración
 
@@ -63,7 +64,14 @@ railway config apply
 ```
 
 `plan` solo muestra lo que va a crear (base de datos, `api`, `web` y sus variables) sin tocar nada. Revísalo y
-luego `apply` lo crea después de confirmar.
+luego `apply` lo crea después de confirmar. **Revisa que el plan no borre nada:** lo que no está en el archivo,
+`apply` lo borra en Railway.
+
+Si el proyecto ya existe (otro computador u otra carpeta), en vez de `railway init` enlaza la carpeta una vez:
+
+```powershell
+railway link -p 7047cac3-2b95-4a28-9fcc-94dd9b7cf206 -e production -s web
+```
 
 ## 4. Secretos (en el panel, nunca en el código)
 
@@ -103,14 +111,25 @@ railway domain --service web
 
 Cada uno da una dirección `https://….up.railway.app`.
 
-> **Si cambias el dominio de la web** (p. ej. a `tiendacelupereira.up.railway.app`), vuelve a desplegar la web: la
-> dirección de la tienda queda fija al compilar (vista previa al compartir, sitemap, robots y link canónico). Y vuelve
-> a desplegar la API, para que tome el dominio nuevo en CORS y en el regreso de Wompi.
+> **Si cambias el dominio de la web** (p. ej. a `tiendacelupereira.up.railway.app`), haz un `railway up` nuevo de la
+> web: la dirección de la tienda queda fija al compilar (vista previa al compartir, sitemap, robots y link canónico).
+> La API se actualiza sola: sus variables apuntan a la web por referencia (CORS y regreso de Wompi).
+
+`railway up` sube los archivos tal como están en la carpeta, incluidos los cambios sin commit. Por eso se despliega
+desde una **copia limpia de `main`**:
+
+```powershell
+git archive --format=tar -o "$env:TEMP\tienda-celu-main.tar" main
+```
+
+```powershell
+Remove-Item "$env:TEMP\tienda-celu-main" -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory "$env:TEMP\tienda-celu-main" | Out-Null; tar -xf "$env:TEMP\tienda-celu-main.tar" -C "$env:TEMP\tienda-celu-main"
+```
 
 Luego, en este orden (la web lee el catálogo de la API al compilar):
 
 ```powershell
-railway up --service api
+railway up "$env:TEMP\tienda-celu-main" --path-as-root -p 7047cac3-2b95-4a28-9fcc-94dd9b7cf206 -e production -s api -d -m "API desde main"
 ```
 
 Espera a que la API quede **Active** (verde) y crea el catálogo inicial y el administrador:
@@ -120,12 +139,14 @@ railway ssh --service api -- npm run db:seed -w apps/api
 ```
 
 ```powershell
-railway up --service web
+railway up "$env:TEMP\tienda-celu-main" --path-as-root -p 7047cac3-2b95-4a28-9fcc-94dd9b7cf206 -e production -s web -d -m "Web desde main"
 ```
 
-`railway up` sube el código desde tu computador: no hace falta GitHub. Sube los archivos tal como están en la
-carpeta, incluidos los cambios sin commit: despliega desde una copia limpia de la rama (`git archive`), no desde la
-carpeta de trabajo de un chat.
+- No hace falta GitHub. Con `-p`, `-e` y `-s` la copia no necesita estar enlazada; `-d` no se queda mostrando los
+  logs (míralos en el panel) y `-m` deja una nota en el despliegue.
+- `railway variable set CLAVE=valor --service web --environment production` cambia una variable. Ese despliegue,
+  igual que `railway redeploy` o el botón **Deploy** del panel, reutiliza la compilación anterior: si cambias una
+  `NEXT_PUBLIC_*` o el dominio de la web, hace falta un `railway up` nuevo.
 
 ## 6. Probar
 
