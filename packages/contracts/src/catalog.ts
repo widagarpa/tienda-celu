@@ -189,7 +189,14 @@ export const ProductListQuery = Pagination.extend({
   sort: ProductSort.default("relevancia"),
 });
 
-export const ProductListResponse = paginated(ProductSummary);
+export const ProductListResponse = paginated(ProductSummary).extend({
+  /**
+   * (0.10.0, opcional) Solo cuando una búsqueda con `q` no encuentra nada: hasta 8 productos
+   * disponibles que tienen todas las palabras menos una, con los mismos filtros. Para el bloque
+   * "Quizás te sirva" ("forro iphone 14" → el iPhone 14 y forros de otros iPhone).
+   */
+  suggestions: z.array(ProductSummary).max(8).optional(),
+});
 
 export const PhoneModelListResponse = z.object({ items: z.array(PhoneModel) });
 

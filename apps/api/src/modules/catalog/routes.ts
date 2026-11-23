@@ -2,6 +2,7 @@ import { ApiError, endpoints, Slug } from "@tienda-celu/contracts";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { notFound } from "../../errors.ts";
+import { recordSearchMiss } from "./search-misses.ts";
 import { getPhoneModelBySlug, getProductBySlug, listPhoneModels, listProducts } from "./service.ts";
 
 const errors = { 400: ApiError, 404: ApiError, 429: ApiError, 500: ApiError };
@@ -16,7 +17,7 @@ export const catalogRoutes: FastifyPluginAsyncZod = async (app) => {
         tags: ["catálogo"],
         summary: "Listar, filtrar y buscar productos",
         description:
-          "`q` ignora tildes, exige todas las palabras y entiende sinónimos (funda→forro, mica→vidrio, play→ps, usado→reacondicionado…). `phoneModelId` (id o slug) devuelve el celular, sus accesorios y los universales (cargadores, audio y accesorios sin modelos listados).",
+          "`q` ignora tildes, exige todas las palabras y entiende sinónimos (funda→forro, mica→vidrio, play→ps, usado→reacondicionado…). `phoneModelId` (id o slug) devuelve el celular, sus accesorios y los universales (cargadores, audio y accesorios sin modelos listados; si tienen conector, solo para modelos con ese conector). Los agotados van al final. Si `q` no encuentra nada, `suggestions` trae hasta 8 disponibles con todas las palabras menos una.",
         querystring: endpoints.listProducts.query,
         response: { 200: endpoints.listProducts.response, ...errors },
       },
@@ -27,7 +28,16 @@ export const catalogRoutes: FastifyPluginAsyncZod = async (app) => {
         if (query.inStockOnly === "false" || query.inStockOnly === "0" || query.inStockOnly === "") delete query.inStockOnly;
       },
     },
-    async (req) => listProducts(app.db, req.query),
+    async (req) => {
+      const result = await listProducts(app.db, req.query);
+      // "Lo que buscan y no tenemos" (0.10.0). Nunca hace fallar la búsqueda.
+      if (result.total === 0) {
+        await recordSearchMiss(app.db, req.query).catch((err: unknown) =>
+          req.log.warn({ err }, "No se pudo registrar la búsqueda sin resultados"),
+        );
+      }
+      return result;
+    },
   );
 
   app.get(

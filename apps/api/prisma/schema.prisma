@@ -111,6 +111,26 @@ model Product {
   @@index([phoneModelId])
 }
 
+/// (0.10.0) Búsquedas sin resultados, agrupadas: lo que la gente pide y la tienda no tiene.
+/// Sin datos personales (ni IP ni cliente): solo el texto, la categoría y el modelo.
+model SearchMiss {
+  id              String    @id @default(cuid())
+  /// query + categoría + modelo: una fila por combinación.
+  key             String    @unique
+  /// Palabras normalizadas (sin tildes, con sinónimos).
+  query           String
+  /// Última forma en que alguien lo escribió.
+  example         String
+  category        Category?
+  /// Sin llave foránea: el registro se conserva aunque borren el modelo.
+  phoneModelId    String?
+  count           Int       @default(1)
+  firstSearchedAt DateTime  @default(now())
+  lastSearchedAt  DateTime  @default(now())
+
+  @@index([lastSearchedAt])
+}
+
 /// Accesorio ↔ modelo de celular. Un accesorio sin filas es universal (si su categoría lo permite).
 model ProductCompatibility {
   productId    String

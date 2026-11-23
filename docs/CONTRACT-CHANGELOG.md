@@ -76,6 +76,31 @@ Para el Chat FRONT:
 - En el panel, agregar un selector de conector al producto (cables, cargadores con cable, audífonos de
   cable) y al modelo de celular.
 
+### Búsquedas sin resultados: sugerencias y registro (API-03)
+- **`ProductListResponse.suggestions`** (OPCIONAL, hasta 8): solo cuando una búsqueda con `q` de 2 o
+  más palabras no encuentra nada. Trae productos **disponibles** que tienen todas las palabras menos
+  una, con los mismos filtros (solo se relaja el texto). "forro iphone 14" (no hay) → el iPhone 14, el
+  cargador Lightning, forros de otros iPhone y el protector de cámara.
+- **Registro "Lo que buscan y no tenemos"**: cada búsqueda sin resultados se agrupa por palabras
+  normalizadas (con sinónimos: "funda iPhone 14" = "forro iphone 14"), categoría y modelo ("solo para mi
+  celular"). Sin datos personales. Solo cuentan las búsquedas "puras" (texto, y si acaso categoría o
+  modelo, en la página 1). Con precio, marca, condición, calidad, sistema o "solo disponibles", el cero
+  puede venir del filtro. El conteo es aproximado, porque la web guarda resultados unos minutos.
+  Migración `20261123110000_busquedas_sin_resultados`.
+- Admin: **`GET /v1/admin/search-misses`** (`adminEndpoints.listSearchMisses`, admin y staff):
+  `SearchMiss` (`query`, `example`, `category?`, `phoneModelId?`, `phoneModelName?`, `count`,
+  `firstSearchedAt`, `lastSearchedAt`), más buscadas primero. Query `days` (1–365, 30 por defecto) y
+  `limit` (1–200, 50 por defecto).
+- Límite conocido: "cargador samsung a05s" da 0 aunque el cargador 25W tipo C sí le sirve, porque la
+  búsqueda no reconoce el modelo en los productos universales. Las sugerencias sí lo muestran, pero el
+  registro la anota como faltante. Siguiente paso: que la búsqueda entienda el modelo.
+
+Para el Chat FRONT:
+- En `/buscar`, cuando `total` es 0 y llegan `suggestions`, mostrar "Quizás te sirva" con esas
+  tarjetas debajo del mensaje y el botón de WhatsApp.
+- Panel: página "Lo que buscan y no tenemos" con `listSearchMisses` (texto, para qué celular, veces,
+  última vez). Sirve para decidir qué traer.
+
 ### Agotados al final (API-03, sin cambio de contrato)
 `GET /v1/products` deja lo agotado al final en cualquier orden. En relevancia, primero pesan las
 palabras en el nombre (quien busca "iphone 13" lo sigue viendo aunque esté agotado), luego lo

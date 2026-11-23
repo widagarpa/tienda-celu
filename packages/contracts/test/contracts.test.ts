@@ -269,3 +269,38 @@ test("(0.10.0) compatibilidad por conector: un cable USB-C no le sirve a un iPho
   assert.equal(fitsPhoneModel(cargador25w, byId.get("pm_iphone15")!), true);
   assert.equal(fitsPhoneModel(cargador25w, byId.get("pm_iphone13")!), false);
 });
+
+test("(0.10.0) búsquedas sin resultados: sugerencias opcionales y registro para el panel", async () => {
+  const { ProductListResponse, SearchMiss, SearchMissListQuery, adminEndpoints } = await import("../src/index.ts");
+  const summary = {
+    id: "p1",
+    slug: "forro-x",
+    name: "Forro",
+    category: "forros",
+    brand: "Genérico",
+    imageUrl: "https://placehold.co/1.png",
+    minPriceCop: 25000,
+    inStock: true,
+    conditions: ["nuevo"],
+    isFeatured: false,
+  };
+  const empty = { items: [], page: 1, pageSize: 24, total: 0 };
+  assert.equal(ProductListResponse.safeParse(empty).success, true); // sin suggestions: retrocompatible
+  assert.equal(ProductListResponse.parse({ ...empty, suggestions: [summary] }).suggestions?.length, 1);
+  assert.equal(ProductListResponse.safeParse({ ...empty, suggestions: Array(9).fill(summary) }).success, false);
+
+  const miss = SearchMiss.parse({
+    query: "forro iphone 14",
+    example: "funda iPhone 14",
+    phoneModelId: "pm_iphone14",
+    phoneModelName: "iPhone 14",
+    count: 3,
+    firstSearchedAt: "2026-11-20T15:00:00.000Z",
+    lastSearchedAt: "2026-11-23T15:00:00.000Z",
+  });
+  assert.equal(miss.count, 3);
+  assert.deepEqual(SearchMissListQuery.parse({}), { days: 30, limit: 50 });
+  assert.deepEqual(SearchMissListQuery.parse({ days: "7", limit: "10" }), { days: 7, limit: 10 });
+  assert.equal(SearchMissListQuery.safeParse({ days: "0" }).success, false);
+  assert.equal(adminEndpoints.listSearchMisses.path, "/v1/admin/search-misses");
+});

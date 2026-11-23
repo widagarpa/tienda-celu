@@ -8,6 +8,7 @@ import {
   PhoneModelListResponse,
   Product,
   ProductListResponse,
+  SearchMissListResponse,
   VariantSummary,
   fitsPhoneModel,
 } from "@tienda-celu/contracts";
@@ -15,7 +16,7 @@ import type { FastifyInstance } from "fastify";
 import { buildApp } from "../src/app.ts";
 import { loadConfig } from "../src/config.ts";
 import { buildSearchText, searchWords } from "../src/modules/catalog/search.ts";
-import { call, closeAll, makeApp, resetDb, testDb } from "./helpers.ts";
+import { STAFF, auth, call, closeAll, loginAs, makeApp, resetDb, testDb } from "./helpers.ts";
 
 /** App con un cliente de Prisma propio (por ejemplo, uno que cuenta consultas). */
 const makeAppWith = async (db: PrismaClient) => {
@@ -351,5 +352,64 @@ describe("compatibilidad '¿Cuál es tu celular?' (API-04)", () => {
       const rule = all.filter((p) => fitsPhoneModel(p, m)).map((p) => p.slug).toSorted();
       assert.deepEqual(api, rule, m.name);
     }
+  });
+});
+
+describe("búsquedas sin resultados (API-03, contrato 0.10.0)", () => {
+  let staffToken: string;
+  before(async () => {
+    staffToken = await loginAs(app, STAFF);
+  });
+  const misses = async (query = "") => {
+    const res = await call(app, { url: `/v1/admin/search-misses${query}`, headers: auth(staffToken) });
+    assert.equal(res.status, 200, JSON.stringify(res.body));
+    return SearchMissListResponse.parse(res.body).items;
+  };
+
+  test("'forro iphone 14' no existe: sugiere disponibles con todas las palabras menos una", async () => {
+    const r = await list("q=forro iphone 14");
+    assert.deepEqual([r.total, r.items.length], [0, 0]);
+    const s = r.suggestions ?? [];
+    assert.ok(s.length > 0 && s.length <= 8, `${s.length} sugerencias`);
+    assert.ok(s.every((p) => p.inStock), "solo disponibles");
+    assert.equal(s[0]!.slug, "iphone-14-reacondicionado", "el que más palabras tiene en el nombre va primero");
+    assert.ok(s.some((p) => p.category === "forros"), "forros de otros iPhone ('forro iphone')");
+  });
+
+  test("sin sugerencias si hay resultados o si la búsqueda es de una sola palabra", async () => {
+    assert.equal((await list("q=forro")).suggestions, undefined);
+    const one = await list("q=xyzzy");
+    assert.deepEqual([one.total, one.suggestions], [0, undefined]);
+  });
+
+  test("las sugerencias respetan los filtros elegidos: solo relajan las palabras", async () => {
+    const r = await list("q=forro iphone 14&category=forros");
+    assert.equal(r.total, 0);
+    assert.ok((r.suggestions ?? []).length > 0);
+    assert.ok(r.suggestions!.every((p) => p.category === "forros"));
+  });
+
+  test("registro: agrupa sinónimos, guarda el modelo y no cuenta búsquedas filtradas ni con resultados", async () => {
+    await testDb().searchMiss.deleteMany();
+    for (const q of ["funda iPhone 14", "forro iphone 14", "FORRO   iphone 14"]) await list(`q=${encodeURIComponent(q)}`);
+    await list("q=forro&phoneModelId=iphone-14"); // forros para iPhone 14: no hay
+    await list("q=forro iphone 14&maxPriceCop=1000"); // con precio, el cero puede ser por el filtro
+    await list("q=forro iphone 14&page=2");
+    await list("q=forro"); // con resultados
+
+    const items = await misses();
+    assert.equal(items.length, 2, JSON.stringify(items));
+    const general = items.find((m) => m.query === "forro iphone 14");
+    assert.deepEqual([general?.count, general?.example, general?.phoneModelId], [3, "FORRO iphone 14", undefined]);
+    const forModel = items.find((m) => m.query === "forro");
+    assert.deepEqual([forModel?.count, forModel?.phoneModelId, forModel?.phoneModelName], [1, "pm_iphone14", "iPhone 14"]);
+    assert.equal(items[0]!.query, "forro iphone 14", "más buscadas primero");
+  });
+
+  test("el panel filtra por días y exige sesión", async () => {
+    await testDb().searchMiss.updateMany({ where: { query: "forro" }, data: { lastSearchedAt: new Date(Date.now() - 40 * 86_400_000) } });
+    assert.ok((await misses("?days=30")).every((m) => m.query !== "forro"));
+    assert.ok((await misses("?days=60")).some((m) => m.query === "forro"));
+    assert.equal((await call(app, "/v1/admin/search-misses")).status, 401);
   });
 });
