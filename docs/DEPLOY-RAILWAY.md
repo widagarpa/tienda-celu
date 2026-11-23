@@ -42,6 +42,15 @@ railway login
 
 - `railway config plan` / `apply` necesitan la CLI **5.42.1 o más nueva**: el paquete `railway` del proyecto la exige
   y con la 4.31 fallan. Revisa con `railway --version`; si es más vieja, corre el primer comando de arriba.
+- En Windows el paquete revisa la versión ejecutando `railway` directamente, y así no encuentra el `railway.cmd` de
+  npm: dice "requires Railway CLI 5.42.1" aunque la CLI sea nueva. Indícale el `.exe` en la misma línea (igual con
+  `railway config apply`):
+
+  ```powershell
+  $env:_ = Join-Path (npm root -g) "@railway\cli\bin\railway.exe"; railway config plan
+  ```
+
+  Si no hay nada que cambiar, `plan` responde "Your Railway configuration is already up to date".
 - `railway` (el paquete) es el SDK oficial de Railway para leer `.railway/railway.ts`.
 - `railway login` abre el navegador para que entres con tu cuenta. Si no se abre: `railway login --browserless` y
   apruebas el código en la página `/activate` que muestra.
