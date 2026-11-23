@@ -7,6 +7,7 @@ import type { CheckoutResponse, FulfillmentMethod } from "@tienda-celu/contracts
 import { buttonVariants } from "@/components/ui/button";
 import { readCheckoutDraft, updateCheckoutDraft } from "@/lib/checkout-draft";
 import { useCartQuote } from "@/lib/use-cart-quote";
+import { useHydrated } from "@/lib/use-hydrated";
 import { CheckoutForm } from "./checkout-form";
 import { OrderConfirmation } from "./order-confirmation";
 
@@ -30,6 +31,7 @@ export function CheckoutFlow({ store }: { store: CheckoutStore }) {
   const [tradeInCode, setTradeInCodeState] = useState(() => (store.tradeInEnabled ? (readCheckoutDraft().tradeInCode ?? "") : ""));
   const { items, quote, error, pending } = useCartQuote({ fulfillmentMethod: fulfillment, tradeInCode });
   const [done, setDone] = useState<CheckoutResponse | null>(null);
+  const hydrated = useHydrated();
 
   function setFulfillment(f: FulfillmentMethod) {
     setFulfillmentState(f);
@@ -42,7 +44,8 @@ export function CheckoutFlow({ store }: { store: CheckoutStore }) {
 
   if (done) return <OrderConfirmation result={done} store={store} />;
 
-  if (items.length === 0) {
+  // El HTML inicial no conoce el carrito (vive en el celular): hasta leerlo se muestra "Preparando…".
+  if (hydrated && items.length === 0) {
     return (
       <div className="mt-12 flex flex-col items-center gap-3 text-center">
         <p className="text-lg font-bold">No hay productos para comprar</p>

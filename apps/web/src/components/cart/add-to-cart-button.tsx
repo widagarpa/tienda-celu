@@ -34,6 +34,8 @@ export function AddToCartIconButton({
       }}
       className={cn(
         "relative z-10 grid size-9 shrink-0 place-items-center rounded-full transition-all active:scale-90",
+        // Se ve de 36 px, pero se puede tocar en 44 × 44 (lo recomendado para el dedo).
+        "before:absolute before:-inset-1 before:rounded-full before:content-['']",
         added ? "bg-success text-success-foreground" : "bg-primary text-primary-foreground",
         "disabled:bg-muted disabled:text-muted-foreground",
         className,

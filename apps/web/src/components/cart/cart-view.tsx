@@ -1,17 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, Loader2, Minus, Plus, ShoppingBag, Trash2, Truck } from "lucide-react";
+import { AlertTriangle, ArrowRight, Minus, Plus, ShoppingBag, Trash2, Truck } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { cart } from "@/lib/cart";
 import { useCartQuote } from "@/lib/use-cart-quote";
 import { formatCop } from "@/lib/format";
+import { useHydrated } from "@/lib/use-hydrated";
 import { cn } from "@/lib/utils";
 import { orderMessage, whatsappLink } from "@/lib/whatsapp";
 
 /** Carrito (WEB-08) + pedir por WhatsApp (WEB-10). Precios siempre del servidor. */
 export function CartView({ freeShippingFromCop }: { freeShippingFromCop: number }) {
+  const hydrated = useHydrated();
   const { items, quote, error, pending } = useCartQuote();
+
+  // El HTML inicial no conoce el carrito (vive en el celular): esqueleto, nunca "Tu carrito está vacío".
+  if (!hydrated) return <CartSkeleton lines={1} />;
 
   if (items.length === 0) {
     return (
@@ -31,16 +36,11 @@ export function CartView({ freeShippingFromCop }: { freeShippingFromCop: number 
   }
 
   if (!quote) {
+    if (!error) return <CartSkeleton lines={Math.min(items.length, 4)} />;
     return (
-      <div className="mt-10 flex items-center justify-center gap-2 text-sm text-muted-foreground" role="status">
-        {error ? (
-          "No pudimos cargar tu carrito. Revisa tu conexión e inténtalo de nuevo."
-        ) : (
-          <>
-            <Loader2 className="size-4 animate-spin" aria-hidden /> Cargando tu carrito…
-          </>
-        )}
-      </div>
+      <p className="mt-10 text-center text-sm text-muted-foreground" role="alert">
+        No pudimos cargar tu carrito. Revisa tu conexión e inténtalo de nuevo.
+      </p>
     );
   }
 
@@ -174,6 +174,39 @@ export function CartView({ freeShippingFromCop }: { freeShippingFromCop: number 
           <p className="text-center text-xs text-muted-foreground">Ajusta las cantidades marcadas para continuar.</p>
         )}
       </aside>
+    </div>
+  );
+}
+
+/** La forma del carrito mientras llegan los precios del servidor (sin saltos cuando aparecen). */
+function CartSkeleton({ lines }: { lines: number }) {
+  return (
+    <div
+      className="mt-4 grid animate-pulse gap-5 motion-reduce:animate-none md:grid-cols-[1fr_320px] md:items-start"
+      role="status"
+      aria-label="Cargando tu carrito"
+    >
+      <ul className="divide-y rounded-xl border bg-card">
+        {Array.from({ length: lines }, (_, i) => (
+          <li key={i} className="flex gap-3 p-3">
+            <div className="size-20 shrink-0 rounded-lg bg-muted" />
+            <div className="flex flex-1 flex-col gap-2 py-1">
+              <div className="h-3.5 w-3/4 rounded bg-muted" />
+              <div className="h-3 w-1/3 rounded bg-muted" />
+              <div className="mt-auto flex items-center justify-between gap-2">
+                <div className="h-9 w-24 rounded-full bg-muted" />
+                <div className="h-4 w-20 rounded bg-muted" />
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <div className="space-y-3 rounded-xl border bg-card p-4">
+        <div className="h-4 w-full rounded bg-muted" />
+        <div className="h-4 w-2/3 rounded bg-muted" />
+        <div className="h-12 w-full rounded-full bg-muted" />
+        <div className="h-12 w-full rounded-full bg-muted" />
+      </div>
     </div>
   );
 }
