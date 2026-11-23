@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { ApiError, StaffUser, adminEndpoints, type StaffRole } from "@tienda-celu/contracts";
 import type { z } from "zod";
 import type { Result } from "@/lib/api/types";
-import { API_URL } from "@/lib/api-url";
+import { API_TIMEOUT_MS, API_URL } from "@/lib/api-url";
 import { forwardedClientIp } from "@/lib/client-ip";
 
 /**
@@ -29,17 +29,30 @@ async function call(path: string, init: Init = {}) {
     if (v !== undefined && v !== null && v !== "") url.searchParams.set(k, String(v));
   }
   const token = init.token === undefined ? await getAdminToken() : init.token;
-  return fetch(url, {
-    method: init.method ?? "GET",
-    headers: {
-      ...(init.body !== undefined ? { "content-type": "application/json" } : {}),
-      ...(token ? { authorization: `Bearer ${token}` } : {}),
-      // IP real del empleado: el bloqueo por intentos y el límite de login son por persona.
-      ...(await forwardedClientIp()),
-    },
-    body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
-    cache: "no-store",
-  });
+  const headers = {
+    ...(init.body !== undefined ? { "content-type": "application/json" } : {}),
+    ...(token ? { authorization: `Bearer ${token}` } : {}),
+    // IP real del empleado: el bloqueo por intentos y el límite de login son por persona.
+    ...(await forwardedClientIp()),
+  };
+  // Límite hasta que la API empiece a responder, no para el cuerpo: el comprobante (adminRawCall)
+  // pasa en flujo al navegador y en una conexión lenta tarda más que el límite.
+  const abort = new AbortController();
+  const timer = setTimeout(
+    () => abort.abort(new DOMException("La API no respondió a tiempo", "TimeoutError")),
+    init.method && init.method !== "GET" ? API_TIMEOUT_MS.write : API_TIMEOUT_MS.read,
+  );
+  try {
+    return await fetch(url, {
+      method: init.method ?? "GET",
+      headers,
+      body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
+      cache: "no-store",
+      signal: abort.signal,
+    });
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /** Sesión vencida o sin permiso de sesión → volver al login. */

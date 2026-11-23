@@ -29,7 +29,7 @@ import type { z } from "zod";
 import * as mock from "./mock";
 import * as mockTradeIn from "./mock-tradein";
 import type { CheckoutResult, Result } from "./types";
-import { API_URL } from "@/lib/api-url";
+import { API_TIMEOUT_MS, API_URL } from "@/lib/api-url";
 import { forwardedClientIp } from "@/lib/client-ip";
 
 /**
@@ -55,6 +55,7 @@ async function request<T extends z.ZodType>(
   const res = await fetch(url, {
     ...init,
     headers: { "content-type": "application/json", ...init?.headers },
+    signal: init?.signal ?? AbortSignal.timeout(API_TIMEOUT_MS.read),
   });
   if (!res.ok) throw new Error(`API ${init?.method ?? "GET"} ${path} → ${res.status}`);
   return schema.parse(await res.json());
@@ -139,6 +140,7 @@ export async function checkout(req: CheckoutRequest): Promise<CheckoutResult> {
     method: "POST",
     headers: { "content-type": "application/json", ...(await forwardedClientIp()) },
     body: JSON.stringify(req),
+    signal: AbortSignal.timeout(API_TIMEOUT_MS.write),
   });
   const body: unknown = await res.json().catch(() => null);
   if (res.ok) return { ok: true, data: CheckoutResponse.parse(body) };
@@ -164,6 +166,7 @@ export async function uploadPaymentProof(code: string, form: FormData): Promise<
     method: "POST",
     body: form,
     headers: await forwardedClientIp(),
+    signal: AbortSignal.timeout(API_TIMEOUT_MS.upload),
   });
   const json: unknown = await res.json().catch(() => null);
   if (res.ok) return { ok: true, data: PaymentProofReceipt.parse(json) };
@@ -193,6 +196,7 @@ async function post<T extends z.ZodType>(schema: T, path: string, body: unknown)
     method: "POST",
     headers: { "content-type": "application/json", ...(await forwardedClientIp()) },
     body: JSON.stringify(body),
+    signal: AbortSignal.timeout(API_TIMEOUT_MS.write),
   });
   const json: unknown = await res.json().catch(() => null);
   if (res.ok) return { ok: true, data: schema.parse(json) };

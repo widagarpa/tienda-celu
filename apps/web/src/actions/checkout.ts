@@ -19,10 +19,17 @@ export async function createOrderAction(input: unknown): Promise<CheckoutResult>
   }
   try {
     return await checkout(parsed.data);
-  } catch {
+  } catch (e) {
+    // Si la API tardó demasiado, el pedido pudo crearse igual: mejor confirmar por WhatsApp que repetirlo.
+    const timedOut = e instanceof Error && e.name === "TimeoutError";
     return {
       ok: false,
-      error: { code: "INTERNAL_ERROR", message: "No pudimos crear el pedido. Inténtalo de nuevo o escríbenos por WhatsApp." },
+      error: {
+        code: "INTERNAL_ERROR",
+        message: timedOut
+          ? "La tienda tardó en responder y puede que el pedido sí se haya creado. Escríbenos por WhatsApp antes de intentarlo de nuevo."
+          : "No pudimos crear el pedido. Inténtalo de nuevo o escríbenos por WhatsApp.",
+      },
     };
   }
 }
