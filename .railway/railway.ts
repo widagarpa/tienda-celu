@@ -14,13 +14,16 @@
  *   Revisa siempre el plan antes de aplicar.
  * - Región: Virginia, la más cercana a Colombia. Railway la llama "iad".
  *
- * SECRETOS (panel de Railway; luego aquí como preserve()):
- *   api: CLIENT_IP_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD, STORE_HOURS, STORE_ADDRESS,
- *        STORE_WHATSAPP_NUMBER, STORE_TRANSFER_ACCOUNTS, WOMPI_PUBLIC_KEY, WOMPI_PRIVATE_KEY,
- *        WOMPI_EVENTS_SECRET, WOMPI_INTEGRITY_SECRET, ANTHROPIC_API_KEY
- *   web: CLIENT_IP_SECRET = ${{api.CLIENT_IP_SECRET}}, NEXT_PUBLIC_WHATSAPP_NUMBER,
- *        NEXT_PUBLIC_INSTAGRAM_URL, NEXT_PUBLIC_FACEBOOK_URL, NEXT_PUBLIC_TIKTOK_URL,
- *        NEXT_PUBLIC_STORE_LEGAL_NAME, NEXT_PUBLIC_STORE_EMAIL, GOOGLE_SITE_VERIFICATION
+ * SECRETOS Y DATOS DE LA TIENDA (panel de Railway; luego aquí como preserve()):
+ *   Ya creados (abajo como preserve()):
+ *     api: CLIENT_IP_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD, STORE_HOURS, STORE_WHATSAPP_NUMBER
+ *     web: NEXT_PUBLIC_WHATSAPP_NUMBER, NEXT_PUBLIC_INSTAGRAM_URL, GOOGLE_SITE_VERIFICATION
+ *          (CLIENT_IP_SECRET de la web es una referencia: ${{api.CLIENT_IP_SECRET}})
+ *   Pendientes (agregarlos aquí solo después de crearlos en el panel):
+ *     api: STORE_ADDRESS, STORE_TRANSFER_ACCOUNTS, WOMPI_PUBLIC_KEY, WOMPI_PRIVATE_KEY,
+ *          WOMPI_EVENTS_SECRET, WOMPI_INTEGRITY_SECRET, ANTHROPIC_API_KEY
+ *     web: NEXT_PUBLIC_FACEBOOK_URL, NEXT_PUBLIC_TIKTOK_URL, NEXT_PUBLIC_STORE_LEGAL_NAME,
+ *          NEXT_PUBLIC_STORE_EMAIL
  */
 import { defineRailway, group, postgres, preserve, project, service, volume } from "railway/iac";
 
@@ -92,6 +95,8 @@ export default defineRailway(() => {
       ADMIN_EMAIL: preserve(),
       ADMIN_PASSWORD: preserve(),
       STORE_HOURS: preserve(),
+      // WhatsApp de la tienda (provisional): se cambia solo en el panel.
+      STORE_WHATSAPP_NUMBER: preserve(),
     },
   });
 
@@ -119,7 +124,12 @@ export default defineRailway(() => {
       NEXT_PUBLIC_SITE_URL: "https://${{RAILWAY_PUBLIC_DOMAIN}}",
       // Mismo secreto que la API: firma la IP real del cliente (límite de peticiones por persona).
       CLIENT_IP_SECRET: "${{api.CLIENT_IP_SECRET}}",
-      // Los demás datos de la tienda (WhatsApp, redes, responsable): ver SECRETOS arriba.
+      // Datos públicos de la tienda puestos en el panel (preserve = deja el valor que está en Railway).
+      // El WhatsApp es provisional: se cambia solo en el panel y luego se vuelve a desplegar la web.
+      NEXT_PUBLIC_WHATSAPP_NUMBER: preserve(),
+      NEXT_PUBLIC_INSTAGRAM_URL: preserve(),
+      GOOGLE_SITE_VERIFICATION: preserve(),
+      // Los que faltan (Facebook, TikTok, responsable, correo): ver arriba.
     },
     // Con dominio propio: domains: ["tiendacelu.co", "www.tiendacelu.co"],
   });

@@ -43,6 +43,8 @@ railway login
 - La CLI instalada es la 4.31; la configuración por archivo necesita una versión reciente.
 - `railway` (el paquete) es el SDK oficial de Railway para leer `.railway/railway.ts`.
 - `railway login` abre el navegador para que entres con tu cuenta.
+- Los comandos `railway` se corren en **tu** terminal: la sesión de `railway login` queda en el administrador de
+  credenciales de Windows y desde las sesiones de Claude no funciona. Claude te dice qué correr.
 
 ## 3. Crear el proyecto y aplicar la configuración
 
@@ -70,7 +72,7 @@ En Railway → servicio **api** → **Variables**:
 | Variable | Qué poner |
 |---|---|
 | `ADMIN_EMAIL` | Correo del administrador del panel |
-| `ADMIN_PASSWORD` | Clave fuerte (mínimo 10 caracteres). Solo se usa para crear el primer admin |
+| `ADMIN_PASSWORD` | Clave fuerte (mínimo 12 caracteres: el seed de producción no acepta menos). Solo se usa para crear el primer admin |
 | `CLIENT_IP_SECRET` | Texto aleatorio de 64 caracteres (ver abajo). La web lo toma de aquí solo; no lo pongas en la web |
 | `STORE_WHATSAPP_NUMBER` | WhatsApp de la tienda, ej. `573001234567` (BIZ-04) |
 | `STORE_ADDRESS` | Dirección de la tienda en Pereira (BIZ-08). Vacía = no se ofrece "recoger en tienda" |
@@ -99,8 +101,13 @@ railway domain --service api
 railway domain --service web
 ```
 
-Cada uno da una dirección `https://….up.railway.app`. Luego, en este orden (la web lee el catálogo de la API al
-compilar):
+Cada uno da una dirección `https://….up.railway.app`.
+
+> **Si cambias el dominio de la web** (p. ej. a `tiendacelupereira.up.railway.app`), vuelve a desplegar la web: la
+> dirección de la tienda queda fija al compilar (vista previa al compartir, sitemap, robots y link canónico). Y vuelve
+> a desplegar la API, para que tome el dominio nuevo en CORS y en el regreso de Wompi.
+
+Luego, en este orden (la web lee el catálogo de la API al compilar):
 
 ```powershell
 railway up --service api
@@ -116,7 +123,9 @@ railway ssh --service api -- npm run db:seed -w apps/api
 railway up --service web
 ```
 
-`railway up` sube el código desde tu computador: no hace falta GitHub.
+`railway up` sube el código desde tu computador: no hace falta GitHub. Sube los archivos tal como están en la
+carpeta, incluidos los cambios sin commit: despliega desde una copia limpia de la rama (`git archive`), no desde la
+carpeta de trabajo de un chat.
 
 ## 6. Probar
 
