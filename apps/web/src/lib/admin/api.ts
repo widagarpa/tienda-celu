@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { ApiError, StaffUser, adminEndpoints, type StaffRole } from "@tienda-celu/contracts";
 import type { z } from "zod";
 import type { Result } from "@/lib/api/types";
+import { API_URL } from "@/lib/api-url";
 import { forwardedClientIp } from "@/lib/client-ip";
 
 /**
@@ -15,7 +16,6 @@ import { forwardedClientIp } from "@/lib/client-ip";
  */
 export const ADMIN_COOKIE = "tc_admin";
 export const ADMIN_AVAILABLE = process.env.NEXT_PUBLIC_USE_MOCKS === "false";
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 
 export async function getAdminToken(): Promise<string | null> {
   return (await cookies()).get(ADMIN_COOKIE)?.value ?? null;

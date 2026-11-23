@@ -112,6 +112,9 @@ export default defineRailway(() => {
       NEXT_TELEMETRY_DISABLED: "1",
       NEXT_PUBLIC_USE_MOCKS: "false",
       NEXT_PUBLIC_API_URL: "https://${{api.RAILWAY_PUBLIC_DOMAIN}}",
+      // La web llama a la API por la red privada de Railway (sin salir a internet). Al compilar no
+      // existe esa red, y la web usa NEXT_PUBLIC_API_URL (ver apps/web/src/lib/api-url.ts).
+      API_INTERNAL_URL: "http://${{api.RAILWAY_PRIVATE_DOMAIN}}:${{api.PORT}}",
       // Cuando haya dominio propio (BIZ-01), cambia a "https://tudominio.co".
       NEXT_PUBLIC_SITE_URL: "https://${{RAILWAY_PUBLIC_DOMAIN}}",
       // Mismo secreto que la API: firma la IP real del cliente (límite de peticiones por persona).

@@ -29,19 +29,19 @@ import type { z } from "zod";
 import * as mock from "./mock";
 import * as mockTradeIn from "./mock-tradein";
 import type { CheckoutResult, Result } from "./types";
+import { API_URL } from "@/lib/api-url";
 import { forwardedClientIp } from "@/lib/client-ip";
 
 /**
  * Capa de datos del front. Todas las páginas leen de aquí, nunca de los fixtures directo.
  *
  *   NEXT_PUBLIC_USE_MOCKS=true  (por defecto) → datos en memoria (./mock.ts)
- *   NEXT_PUBLIC_USE_MOCKS=false               → API real en NEXT_PUBLIC_API_URL
+ *   NEXT_PUBLIC_USE_MOCKS=false               → API real (ver lib/api-url.ts)
  *
  * Las respuestas de la API se validan con los esquemas del contrato: si el back cambia
  * algo sin avisar, falla aquí con un error claro y no en medio de la UI.
  */
 const USE_MOCKS = process.env.NEXT_PUBLIC_USE_MOCKS !== "false";
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 
 async function request<T extends z.ZodType>(
   schema: T,

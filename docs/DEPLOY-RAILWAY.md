@@ -123,6 +123,9 @@ railway up --service web
 - `https://<api>.up.railway.app/health/db` → `{"ok":true}`
 - La tienda en `https://<web>.up.railway.app`
 - El panel en `/admin` con `ADMIN_EMAIL` / `ADMIN_PASSWORD`. Cambia la clave en **Más → Mi cuenta**.
+- La web habla con la API por la red privada de Railway (`API_INTERNAL_URL`, solo en el servidor). Si las páginas
+  que leen datos fallan después de desplegar, borra esa variable en el servicio **web**: la web vuelve a usar el
+  dominio público de la API.
 
 ## 7. Después
 
@@ -140,7 +143,7 @@ railway up --service web
    Railway) firmada con `CLIENT_IP_SECRET` y la API la usa solo si la firma es válida (contrato 0.8.0). Probado en
    local: un cliente que pasa el límite queda bloqueado y otro cliente sigue entrando. Solo falta poner
    `CLIENT_IP_SECRET` en el servicio **api** (la web lo referencia con `${{api.CLIENT_IP_SECRET}}`).
-2. ✅ **Comprobantes de pago (WEB-14).** `.railway/railway.ts` monta un **volumen** de 1 GB en `/data` del servicio
+2. ✅ **Comprobantes de pago (WEB-14).** `.railway/railway.ts` monta un **volumen** de 500 MB en `/data` del servicio
    api y `UPLOADS_DIR=/data/uploads`. Con volumen, cada despliegue de la API tiene unos segundos sin servicio.
    Más adelante se puede pasar a un bucket privado (`apps/api/src/lib/storage.ts` es el único archivo a cambiar).
 3. **Catálogo real (BIZ-02):** hoy el seed crea productos de ejemplo con fotos de relleno. Para producción conviene
