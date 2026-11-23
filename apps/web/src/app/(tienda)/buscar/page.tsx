@@ -12,7 +12,8 @@ import { getProduct, listCatalogForHome, listPhoneModels, listProducts } from "@
 import { categoryMeta, qualityLabel } from "@/lib/categories";
 import { formatCop } from "@/lib/format";
 import { toCard } from "@/lib/product-helpers";
-import { hasFilters, parseSearchParams, searchHref, type SearchState } from "@/lib/search-params";
+import { parseSearchParams } from "@/lib/parse-search-params";
+import { hasFilters, searchHref, type SearchState } from "@/lib/search-params";
 import { whatsappLink } from "@/lib/whatsapp";
 
 export const metadata: Metadata = {
