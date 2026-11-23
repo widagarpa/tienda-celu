@@ -3,20 +3,19 @@
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { AlertTriangle, ArrowRight, Check, Copy, CopyCheck, Loader2, MapPin, Store, Truck } from "lucide-react";
-import {
-  TradeInCreateRequest,
-  isValidImei,
-  type TradeInAnswers,
-  type TradeInCreateResponse,
-  type TradeInHandover,
-  type TradeInQuote,
-  type TradeInValuationMode,
+import type {
+  TradeInAnswers,
+  TradeInCreateResponse,
+  TradeInHandover,
+  TradeInQuote,
+  TradeInValuationMode,
 } from "@tienda-celu/contracts";
 import { createTradeInAction, quoteTradeInAction } from "@/actions/tradein";
 import { FieldError, Label, Segmented, TextField, inputClass, selectClass } from "@/components/form/fields";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { departments } from "@/lib/colombia";
 import { formatCop } from "@/lib/format";
+import { loadContracts, loadedContracts, preloadContracts, type Contracts } from "@/lib/lazy-contracts";
 import { useSavedCustomer } from "@/lib/saved-customer";
 import { cn } from "@/lib/utils";
 import { whatsappLink } from "@/lib/whatsapp";
@@ -507,6 +506,9 @@ function TradeInForm({
   const today = useMemo(() => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bogota" }).format(new Date()), []);
   const effectiveMode = quote.acceptedOnline ? mode : "en_tienda";
 
+  // La validación (zod) llega aparte, cuando el navegador está libre: no frena la carga de la página.
+  useEffect(() => preloadContracts(), []);
+
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setServerError(null);
@@ -530,6 +532,19 @@ function TradeInForm({
       notes: text("notes"),
       acceptsTerms: fd.get("acceptsTerms") === "on" ? true : undefined,
     };
+    const contracts = loadedContracts();
+    if (contracts) return validateAndSend(contracts, body);
+    // Casi nunca: la validación aún no llegó (señal muy lenta). Se espera y se sigue.
+    startSend(async () => {
+      try {
+        validateAndSend(await loadContracts(), body);
+      } catch {
+        setServerError("Se cortó la conexión. Revisa tus datos móviles o el wifi e inténtalo de nuevo.");
+      }
+    });
+  }
+
+  function validateAndSend({ TradeInCreateRequest, isValidImei }: Contracts, body: unknown) {
     const check = TradeInCreateRequest.safeParse(body);
     if (!check.success) {
       const next: Partial<Record<Field, string>> = {};
