@@ -54,8 +54,9 @@ railway login
 - `railway` (el paquete) es el SDK oficial de Railway para leer `.railway/railway.ts`.
 - `railway login` abre el navegador para que entres con tu cuenta. Si no se abre: `railway login --browserless` y
   apruebas el código en la página `/activate` que muestra.
-- Los comandos `railway` funcionan en **tu** terminal de PowerShell: el login queda en el administrador de credenciales
-  de Windows, y desde el Bash de Claude responden "Unauthorized".
+- Los comandos `railway` (también `config plan/apply`) van en **tu** terminal de PowerShell: ahí están el login (en el
+  administrador de credenciales de Windows) y la CLI actualizada. Las herramientas de Claude con sandbox ven una
+  copia vieja de la CLI y responden "Unauthorized"; Claude los corre en tu terminal.
 
 ## 3. Crear el proyecto y aplicar la configuración
 
