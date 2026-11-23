@@ -3,8 +3,11 @@
 import { usePathname } from "next/navigation";
 import { whatsappLink } from "@/lib/whatsapp";
 
-/** Rutas que ya tienen su propio botón de WhatsApp: ahí el flotante estorba. */
-const HIDDEN_ON = ["/carrito", "/checkout", "/pedido/", "/retoma"];
+/**
+ * Rutas que ya tienen su propio botón de WhatsApp: ahí el flotante estorba. En la ficha (/p/)
+ * además tapaba el borde de "Agregar al carrito" en el celular; allí está "Preguntar por WhatsApp".
+ */
+const HIDDEN_ON = ["/carrito", "/checkout", "/pedido/", "/retoma", "/p/"];
 
 /** Botón flotante de WhatsApp. En celular queda encima de la barra inferior. */
 export function WhatsAppFab() {
