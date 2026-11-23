@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronLeft, Loader2 } from "lucide-react";
 import type { CheckoutResponse, FulfillmentMethod } from "@tienda-celu/contracts";
 import { buttonVariants } from "@/components/ui/button";
+import { readCheckoutDraft, updateCheckoutDraft } from "@/lib/checkout-draft";
 import { useCartQuote } from "@/lib/use-cart-quote";
 import { CheckoutForm } from "./checkout-form";
 import { OrderConfirmation } from "./order-confirmation";
@@ -21,10 +22,23 @@ export type CheckoutStore = {
 /** Página de checkout: formulario → confirmación (WEB-09, WEB-21). */
 export function CheckoutFlow({ store }: { store: CheckoutStore }) {
   // Forma de entrega y retoma viven aquí porque cambian la cotización (envío y descuento).
-  const [fulfillment, setFulfillment] = useState<FulfillmentMethod>("domicilio");
-  const [tradeInCode, setTradeInCode] = useState("");
+  // Arrancan del borrador (lib/checkout-draft) si el cliente ya había empezado en esta pestaña.
+  // En el servidor el borrador está vacío; no cambia el HTML inicial (el formulario sale después).
+  const [fulfillment, setFulfillmentState] = useState<FulfillmentMethod>(() =>
+    store.pickupEnabled ? (readCheckoutDraft().fulfillment ?? "domicilio") : "domicilio",
+  );
+  const [tradeInCode, setTradeInCodeState] = useState(() => (store.tradeInEnabled ? (readCheckoutDraft().tradeInCode ?? "") : ""));
   const { items, quote, error, pending } = useCartQuote({ fulfillmentMethod: fulfillment, tradeInCode });
   const [done, setDone] = useState<CheckoutResponse | null>(null);
+
+  function setFulfillment(f: FulfillmentMethod) {
+    setFulfillmentState(f);
+    updateCheckoutDraft({ fulfillment: f });
+  }
+  function setTradeInCode(code: string) {
+    setTradeInCodeState(code);
+    updateCheckoutDraft({ tradeInCode: code || undefined });
+  }
 
   if (done) return <OrderConfirmation result={done} store={store} />;
 

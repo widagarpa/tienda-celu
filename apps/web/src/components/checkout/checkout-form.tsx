@@ -1,23 +1,18 @@
 "use client";
 
-import { useRef, useState, useTransition, type ReactNode } from "react";
+import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
 import { AlertTriangle, Banknote, Check, CreditCard, Loader2, Lock, Repeat, Smartphone, Store } from "lucide-react";
-import {
-  CheckoutRequest,
-  type CartItem,
-  type CartQuote,
-  type CheckoutResponse,
-  type FulfillmentMethod,
-  type PaymentMethod,
-} from "@tienda-celu/contracts";
+import type { CartItem, CartQuote, CheckoutResponse, FulfillmentMethod, PaymentMethod } from "@tienda-celu/contracts";
 import { createOrderAction } from "@/actions/checkout";
 import { FieldError, Label, Segmented, TextField, selectClass } from "@/components/form/fields";
 import { Button } from "@/components/ui/button";
 import type { CheckoutStore } from "./checkout-flow";
 import { cart } from "@/lib/cart";
+import { clearCheckoutDraft, draftFields, readCheckoutDraft, updateCheckoutDraft, type DraftField } from "@/lib/checkout-draft";
 import { departments } from "@/lib/colombia";
 import { formatCop } from "@/lib/format";
+import { loadContracts, loadedContracts, preloadContracts, type Contracts } from "@/lib/lazy-contracts";
 import { enabledPaymentMethods, paymentLabel } from "@/lib/payment";
 import { saveCustomer, useSavedCustomer } from "@/lib/saved-customer";
 import { cn } from "@/lib/utils";
@@ -91,10 +86,17 @@ export function CheckoutForm({
   onTradeInCodeChange: (code: string) => void;
 }) {
   const saved = useSavedCustomer();
+  // El formulario aparece después de la cotización (solo en el navegador), así que el borrador
+  // se puede leer al montar sin diferencias con el HTML del servidor. Se lee una sola vez.
+  const [draft] = useState(readCheckoutDraft);
+  // Lo que ya escribió en esta pestaña manda; si no, los datos recordados de compras anteriores.
+  const prefill: Partial<Record<DraftField, string>> = draft.fields ?? { ...(saved ?? {}) };
   const formRef = useRef<HTMLFormElement>(null);
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [serverError, setServerError] = useState<{ message: string; stock: boolean } | null>(null);
-  const [method, setMethod] = useState<PaymentMethod | null>(null);
+  const [method, setMethod] = useState<PaymentMethod | null>(() =>
+    draft.paymentMethod && enabledPaymentMethods.includes(draft.paymentMethod) ? draft.paymentMethod : null,
+  );
   const [submitting, startSubmit] = useTransition();
   const [codeDraft, setCodeDraft] = useState(tradeInCode);
   const [codeError, setCodeError] = useState<string | null>(null);
@@ -105,6 +107,24 @@ export function CheckoutForm({
   // Mientras llega la cotización nueva no se juzga con la anterior.
   const tradeInProblem =
     tradeInCode && !refreshing && quote.discountCop === 0 ? (quote.warnings.at(-1) ?? "No pudimos aplicar esa retoma.") : undefined;
+
+  // La validación (zod) llega aparte, cuando el navegador está libre: no frena la carga del checkout.
+  useEffect(() => preloadContracts(), []);
+
+  /** Guarda el borrador con cada cambio (los radios ya traen su valor nuevo en el evento). */
+  function persistDraft() {
+    const form = formRef.current;
+    if (!form) return;
+    const fd = new FormData(form);
+    const fields: Partial<Record<DraftField, string>> = {};
+    for (const k of draftFields) fields[k] = String(fd.get(k) ?? "");
+    const m = fd.get("paymentMethod");
+    updateCheckoutDraft({
+      fields,
+      paymentMethod: typeof m === "string" && m ? (m as PaymentMethod) : undefined,
+      remember: fd.get("remember") === "on",
+    });
+  }
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -134,8 +154,21 @@ export function CheckoutForm({
       acceptsTerms: fd.get("acceptsTerms") === "on" ? true : undefined,
     };
 
+    const contracts = loadedContracts();
+    if (contracts) return validateAndSend(contracts, payload, fd);
+    // Casi nunca: la validación aún no llegó (señal muy lenta). Se espera y se sigue.
+    startSubmit(async () => {
+      try {
+        validateAndSend(await loadContracts(), payload, fd);
+      } catch {
+        setServerError({ message: "Se cortó la conexión. Revisa tus datos móviles o el wifi e inténtalo de nuevo.", stock: false });
+      }
+    });
+  }
+
+  function validateAndSend(contracts: Contracts, payload: unknown, fd: FormData) {
     // Misma validación que el servidor (contrato compartido), para avisar al instante.
-    const check = CheckoutRequest.safeParse(payload);
+    const check = contracts.CheckoutRequest.safeParse(payload);
     if (!check.success) {
       const next: Partial<Record<Field, string>> = {};
       for (const issue of check.error.issues) {
@@ -163,6 +196,7 @@ export function CheckoutForm({
           : { department: c.shipping.department, city: c.shipping.city, neighborhood: c.shipping.neighborhood, address: c.shipping.address };
         saveCustomer({ name: c.customer.name, whatsapp: c.customer.whatsapp, email: c.customer.email, ...addr });
       }
+      clearCheckoutDraft();
       cart.clear();
       onDone(result.data);
       window.scrollTo({ top: 0 });
@@ -178,12 +212,13 @@ export function CheckoutForm({
       method="post" // nunca datos personales en la URL, aunque falle JavaScript
       noValidate
       onSubmit={onSubmit}
+      onChange={persistDraft}
       className="mt-4 grid gap-5 md:grid-cols-[1fr_340px] md:items-start"
     >
       <div className="space-y-5">
         {/* 1. Datos */}
         <Section step={1} title="Tus datos" subtitle="Te escribimos por WhatsApp para confirmar el pedido.">
-          <TextField name="name" label="Nombre completo" autoComplete="name" defaultValue={saved?.name} error={errors.name} onInput={() => clearError("name")} />
+          <TextField name="name" label="Nombre completo" autoComplete="name" defaultValue={prefill.name} error={errors.name} onInput={() => clearError("name")} />
           <TextField
             name="whatsapp"
             label="WhatsApp"
@@ -191,7 +226,7 @@ export function CheckoutForm({
             inputMode="tel"
             autoComplete="tel-national"
             placeholder="300 123 4567"
-            defaultValue={saved?.whatsapp}
+            defaultValue={prefill.whatsapp}
             error={errors.whatsapp}
             onInput={() => clearError("whatsapp")}
           />
@@ -202,7 +237,7 @@ export function CheckoutForm({
             type="email"
             inputMode="email"
             autoComplete="email"
-            defaultValue={saved?.email}
+            defaultValue={prefill.email}
             error={errors.email}
             onInput={() => clearError("email")}
           />
@@ -242,7 +277,7 @@ export function CheckoutForm({
                 id="department"
                 name="department"
                 autoComplete="address-level1"
-                defaultValue={saved?.department ?? ""}
+                defaultValue={prefill.department ?? ""}
                 aria-invalid={!!errors.department}
                 aria-describedby={errors.department ? "department-error" : undefined}
                 onChange={() => clearError("department")}
@@ -259,19 +294,26 @@ export function CheckoutForm({
               </select>
               <FieldError id="department-error" message={errors.department} />
             </div>
-            <TextField name="city" label="Ciudad o municipio" autoComplete="address-level2" defaultValue={saved?.city} error={errors.city} onInput={() => clearError("city")} />
+            <TextField name="city" label="Ciudad o municipio" autoComplete="address-level2" defaultValue={prefill.city} error={errors.city} onInput={() => clearError("city")} />
           </div>
           <TextField
             name="address"
             label="Dirección"
             autoComplete="street-address"
             placeholder="Calle 10 # 43-20, apto 301"
-            defaultValue={saved?.address}
+            defaultValue={prefill.address}
             error={errors.address}
             onInput={() => clearError("address")}
           />
-          <TextField name="neighborhood" label="Barrio" optional defaultValue={saved?.neighborhood} error={errors.neighborhood} />
-          <TextField name="notes" label="Indicaciones para la entrega" optional placeholder="Portería, horario, referencias…" error={errors.notes} />
+          <TextField name="neighborhood" label="Barrio" optional defaultValue={prefill.neighborhood} error={errors.neighborhood} />
+          <TextField
+            name="notes"
+            label="Indicaciones para la entrega"
+            optional
+            placeholder="Portería, horario, referencias…"
+            defaultValue={prefill.notes}
+            error={errors.notes}
+          />
           </div>
         </Section>
 
@@ -454,7 +496,7 @@ export function CheckoutForm({
         <FieldError id="acceptsTerms-error" message={errors.acceptsTerms} />
 
         <label className="flex items-center gap-2.5 text-[12.5px] text-muted-foreground">
-          <input type="checkbox" name="remember" defaultChecked className="size-4 shrink-0 accent-primary" />
+          <input type="checkbox" name="remember" defaultChecked={draft.remember ?? true} className="size-4 shrink-0 accent-primary" />
           Recordar mis datos en este celular
         </label>
 
