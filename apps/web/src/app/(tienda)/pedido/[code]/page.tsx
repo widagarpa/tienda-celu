@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { Ban, Check, ChevronLeft, Clock, PackageCheck, Truck, Wallet } from "lucide-react";
-import type { OrderStatus, OrderTracking } from "@tienda-celu/contracts";
+import { PAYMENT_PROOF_MAX_BYTES, type OrderStatus, type OrderTracking } from "@tienda-celu/contracts";
 import { PaymentProofUpload } from "@/components/order/payment-proof-upload";
 import { TrackForm } from "@/components/order/track-form";
 import { trackOrder } from "@/lib/api";
@@ -64,7 +64,7 @@ async function OrderStatusView({ rawCode }: { rawCode: string }) {
 
       {/* WEB-14: comprobante de transferencia mientras el pago no esté confirmado */}
       {order.paymentMethod === "transferencia" && (order.status === "pendiente" || order.status === "pago_en_revision") && (
-        <PaymentProofUpload code={order.code} alreadySent={!!order.hasPaymentProof || order.status === "pago_en_revision"} />
+        <PaymentProofUpload code={order.code} alreadySent={!!order.hasPaymentProof || order.status === "pago_en_revision"} maxBytes={PAYMENT_PROOF_MAX_BYTES} />
       )}
 
       <div className="rounded-xl border bg-card p-4">

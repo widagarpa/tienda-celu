@@ -3,7 +3,6 @@
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, FileText, ImageUp, Loader2, X } from "lucide-react";
-import { PAYMENT_PROOF_MAX_BYTES } from "@tienda-celu/contracts";
 import { uploadPaymentProofAction } from "@/actions/order";
 import { FieldError, Label, inputClass } from "@/components/form/fields";
 import { useSavedCustomer } from "@/lib/saved-customer";
@@ -34,7 +33,8 @@ async function shrinkImage(file: File): Promise<File> {
 }
 
 /** WEB-14: subir el comprobante de la transferencia. Pide el WhatsApp del pedido para confirmar que es el cliente. */
-export function PaymentProofUpload({ code, alreadySent }: { code: string; alreadySent: boolean }) {
+export function PaymentProofUpload({ code, alreadySent, maxBytes }: { code: string; alreadySent: boolean; maxBytes: number }) {
+  const maxMb = Math.floor(maxBytes / (1024 * 1024));
   const router = useRouter();
   const hydrated = useHydrated();
   const saved = useSavedCustomer();
@@ -51,7 +51,7 @@ export function PaymentProofUpload({ code, alreadySent }: { code: string; alread
     if (!f) return;
     if (!ACCEPT.split(",").includes(f.type)) return setError("Sube una foto (JPG, PNG) o un PDF.");
     const ready = await shrinkImage(f);
-    if (ready.size > PAYMENT_PROOF_MAX_BYTES) return setError("El archivo pesa más de 5 MB. Toma una captura de pantalla del comprobante.");
+    if (ready.size > maxBytes) return setError(`El archivo pesa más de ${maxMb} MB. Toma una captura de pantalla del comprobante.`);
     setFile(ready);
     if (preview) URL.revokeObjectURL(preview);
     setPreview(ready.type.startsWith("image/") ? URL.createObjectURL(ready) : null);
@@ -150,7 +150,7 @@ export function PaymentProofUpload({ code, alreadySent }: { code: string; alread
         >
           <ImageUp className="size-6" aria-hidden />
           Elegir foto o PDF
-          <span className="text-[12px] font-normal text-muted-foreground">Captura de Nequi o Bre-B, hasta 5 MB</span>
+          <span className="text-[12px] font-normal text-muted-foreground">Captura de Nequi o Bre-B, hasta {maxMb} MB</span>
         </label>
       )}
 
