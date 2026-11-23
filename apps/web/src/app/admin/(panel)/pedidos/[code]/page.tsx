@@ -6,6 +6,7 @@ import { AdminOrder, adminEndpoints, buildPath } from "@tienda-celu/contracts";
 import { OrderStatusForm } from "@/components/admin/order-status-form";
 import { Card, CardTitle, PageHeader, Row, StatusPill, PageSkeleton } from "@/components/admin/ui";
 import { adminGetOrNull } from "@/lib/admin/api";
+import { customerWhatsappMessage } from "@/lib/admin/customer-message";
 import { formatDateTime, formatPhone, orderStatusText, orderTone, waToCustomer } from "@/lib/admin/labels";
 import { formatCop } from "@/lib/format";
 import { normalizeOrderCode } from "@/lib/order-code";
@@ -27,6 +28,7 @@ async function AdminOrderPageView({ params }: PageProps<"/admin/pedidos/[code]">
   const order = await adminGetOrNull(AdminOrder, buildPath(adminEndpoints.getOrder.path, { code }));
   if (!order) notFound();
   const pickup = order.fulfillmentMethod === "recoger_en_tienda";
+  const waMessage = customerWhatsappMessage(order);
 
   return (
     <>
@@ -77,13 +79,16 @@ async function AdminOrderPageView({ params }: PageProps<"/admin/pedidos/[code]">
             {order.customer.email && <Row label="Correo">{order.customer.email}</Row>}
           </dl>
           <a
-            href={waToCustomer(order.customer.whatsapp, `¡Hola ${order.customer.name.split(" ")[0]}! Te escribimos de Tienda Celu por tu pedido ${order.code}.`)}
+            href={waToCustomer(order.customer.whatsapp, waMessage)}
             target="_blank"
             rel="noopener noreferrer"
             className="mt-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-whatsapp text-sm font-bold text-whatsapp-foreground"
           >
             <MessageCircle className="size-4" aria-hidden /> Escribirle por WhatsApp
           </a>
+          <p className="mt-1.5 line-clamp-3 text-[12px] text-muted-foreground">
+            Mensaje según el estado (lo puedes cambiar antes de enviarlo): «{waMessage}»
+          </p>
         </Card>
 
         <Card>
