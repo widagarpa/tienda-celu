@@ -148,7 +148,13 @@ export const AdminVariantFields = z.object({
   isActive: z.boolean().optional(),
 });
 
-export const AdminVariantCreate = AdminVariantFields;
+/**
+ * (0.13.0) Al crear, el SKU es opcional: si no viene, la API lo genera único a partir del nombre del
+ * producto y de la variante (ej. "FOR-SIL-CON-NEG"). Lo devuelve en la respuesta.
+ */
+export const AdminVariantCreate = AdminVariantFields.extend({
+  sku: AdminVariantFields.shape.sku.optional(),
+});
 export const AdminVariantUpdate = AdminVariantFields.partial();
 
 /** Campos editables de un producto (sin variantes ni defaults). */
@@ -244,6 +250,11 @@ export const AdminOrderListQuery = Pagination.extend({
   status: OrderStatus.optional(),
   /** Código, nombre o WhatsApp del cliente. */
   q: z.string().trim().max(100).optional(),
+  /**
+   * (0.13.0) Solo lo que hay que despachar: pagados + contraentrega pendientes (se pagan al
+   * recibir, así que se despachan sin pago). Se combina con `q`; no con `status`.
+   */
+  toShip: QueryBoolean.optional(),
 });
 
 export const AdminOrderSummary = z.object({
