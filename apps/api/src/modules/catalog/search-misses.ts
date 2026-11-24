@@ -1,6 +1,7 @@
 /**
  * "Lo que buscan y no tenemos" (contrato 0.10.0): búsquedas de la tienda sin resultados, agrupadas
- * por palabras normalizadas + categoría + modelo. Sin datos personales (ni IP ni cliente).
+ * por palabras normalizadas + categoría + modelo (el del selector o el que escribió en la búsqueda).
+ * Sin datos personales (ni IP ni cliente).
  */
 import type { Prisma, PrismaClient } from "@prisma/client";
 import type {
@@ -9,7 +10,8 @@ import type {
   SearchMissListResponse,
 } from "@tienda-celu/contracts";
 import type { z } from "zod";
-import { searchWords } from "./search.ts";
+import { findPhoneModel, searchWords } from "./search.ts";
+import { phoneModelsForSearch } from "./service.ts";
 
 type Db = PrismaClient | Prisma.TransactionClient;
 type ListQuery = z.output<typeof ProductListQuerySchema>;
@@ -40,10 +42,10 @@ function isPureSearch(q: ListQuery): boolean {
 /** Registra una búsqueda que no encontró nada. Llamar solo cuando el listado dio total 0. */
 export async function recordSearchMiss(db: Db, q: ListQuery): Promise<void> {
   const words = searchWords(q.q);
-  const query = words.join(" ");
-  if (!words.length || words.length > MAX_WORDS || query.length > MAX_QUERY_LENGTH || !isPureSearch(q)) return;
+  if (!words.length || words.length > MAX_WORDS || !isPureSearch(q)) return;
 
   let phoneModelId: string | null = null;
+  let queryWords = words;
   if (q.phoneModelId) {
     const model = await db.phoneModel.findFirst({
       where: { OR: [{ id: q.phoneModelId }, { slug: q.phoneModelId }] },
@@ -51,7 +53,17 @@ export async function recordSearchMiss(db: Db, q: ListQuery): Promise<void> {
     });
     if (!model) return; // un modelo inventado no es demanda real
     phoneModelId = model.id;
+  } else if (words.length > 1) {
+    // Si escribió el modelo, cuenta igual que buscar con el selector: "forro iphone 14" y "forro"
+    // con "Mi celu: iPhone 14" son la misma fila ("forro" · iPhone 14).
+    const found = findPhoneModel(words, await phoneModelsForSearch(db));
+    if (found && found.rest.length > 0) {
+      phoneModelId = found.model.id;
+      queryWords = found.rest;
+    }
   }
+  const query = queryWords.join(" ");
+  if (query.length > MAX_QUERY_LENGTH) return;
 
   const key = [query, q.category ?? "", phoneModelId ?? ""].join("|");
   const example = (q.q ?? "").trim().replace(/\s+/g, " ").slice(0, 100);

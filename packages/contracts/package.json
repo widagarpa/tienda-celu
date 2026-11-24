@@ -1,13 +1,14 @@
 {
   "name": "@tienda-celu/contracts",
-  "version": "0.10.1",
+  "version": "0.12.0",
   "private": true,
   "description": "Contrato compartido front/back: esquemas zod, tipos, rutas de la API y datos de ejemplo.",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
     "./fixtures": "./src/fixtures.ts",
-    "./compatibility": "./src/compatibility.ts"
+    "./compatibility": "./src/compatibility.ts",
+    "./images": "./src/images.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",

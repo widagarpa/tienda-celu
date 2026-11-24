@@ -5,6 +5,24 @@ import { osFromBrand } from "../modules/catalog/mappers.ts";
 import { hashPassword } from "../modules/admin/password.ts";
 import { seedPhoneModels, seedProducts, seedTradeInPrices, type SeedProduct } from "./data.ts";
 import { DEFAULT_TRADE_IN_SETTINGS } from "../modules/tradein/calc.ts";
+import { productDescriptions } from "./descriptions.ts";
+
+/**
+ * Pone las descripciones de descriptions.ts en los productos que YA existen (por slug) y reindexa la
+ * búsqueda. No crea productos ni toca precios, stock, fotos ni nada más. Idempotente.
+ * Uso en producción: npm run db:descriptions -w apps/api
+ */
+export async function applyProductDescriptions(db: PrismaClient): Promise<{ updated: number; missing: string[] }> {
+  const slugs = Object.keys(productDescriptions);
+  const rows = await db.product.findMany({ where: { slug: { in: slugs } }, select: { id: true, slug: true, description: true } });
+  const changed = rows.filter((r) => r.description !== productDescriptions[r.slug]);
+  for (const r of changed) {
+    await db.product.update({ where: { id: r.id }, data: { description: productDescriptions[r.slug] } });
+  }
+  await reindexProducts(db, changed.map((r) => r.id));
+  const found = new Set(rows.map((r) => r.slug));
+  return { updated: changed.length, missing: slugs.filter((s) => !found.has(s)) };
+}
 
 /**
  * Carga el catálogo inicial. Idempotente: crea lo que falta y actualiza lo que existe por id

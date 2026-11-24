@@ -53,9 +53,20 @@ Públicas (contrato `endpoints`): `GET /health`, `GET /v1/products`, `GET /v1/pr
 `GET /v1/phone-models`, `GET /v1/phone-models/:slug`, `POST /v1/cart/quote`, `POST /v1/checkout`,
 `GET /v1/orders/track/:code`. Extra: `GET /health/db`.
 
+Catálogo (`GET /v1/products`, contratos 0.9.0 y 0.10.0):
+- El resumen trae las variantes livianas, así la home y las tarjetas se arman en 1 llamada.
+- Los agotados van al final en cualquier orden.
+- **Compatibilidad**: la regla está en el contrato (`fitsPhoneModel`). Un cargador, audio o accesorio
+  sin modelos listados le sirve a todos, salvo que tenga conector (Lightning / USB-C / micro USB): en
+  ese caso solo a los modelos con ese conector.
+- **Búsqueda**: ignora tildes, entiende sinónimos y reconoce el modelo ("cargador a05s" trae lo que le
+  sirve al A05s; "iphone 13 pro" no es el iPhone 13).
+- Si no encuentra nada, trae `suggestions` y anota la búsqueda (sin datos personales) para el panel.
+
 Admin (contrato `adminEndpoints`, `Authorization: Bearer <token>`): login/logout/me, CRUD de
-productos y variantes, compatibilidad, modelos de celular, ajuste de stock con bitácora,
-inventario con alerta de stock bajo, pedidos (listar, detalle, cambiar estado). Roles: `admin`
+productos y variantes, compatibilidad y conector, modelos de celular, ajuste de stock con bitácora,
+inventario con alerta de stock bajo, pedidos (listar, detalle, cambiar estado), "lo que buscan y no
+tenemos" (`GET /v1/admin/search-misses`). Roles: `admin`
 (todo) y `staff` (ve todo, ajusta stock y cambia estados; no edita productos ni precios).
 El admin gestiona el equipo en `/v1/admin/users` (crear, rol, desactivar, desbloquear, restablecer
 clave; siempre queda al menos un admin activo) y cada usuario cambia su clave en
@@ -84,6 +95,35 @@ Los valores y porcentajes del seed son ILUSTRATIVOS: el negocio los ajusta en el
 (`PUT /v1/admin/trade-in/prices/:phoneModelId` y `PUT /v1/admin/trade-in/settings`).
 
 **Recoger en tienda** se activa al configurar `STORE_ADDRESS` (y ciudad y horario) en el `.env`.
+
+## Fotos de producto con Cloudinary (API-08)
+
+El panel sube la foto a `POST /v1/admin/uploads/product-image` (solo admin, JPG/PNG/WEBP de máximo 10 MB).
+La API la sube firmada a Cloudinary (el secreto nunca llega al navegador) y responde con el link, que se
+guarda en `images` del producto o de la variante.
+
+Cloudinary la guarda ya achicada: máximo 1600 px por lado, con una transformación "incoming" firmada
+(contrato 0.12.0). Para mostrarla, la web pide cada tamaño con `cloudinaryImageUrl` / `cloudinaryLoader`
+del contrato, en AVIF/WebP desde el CDN. Una tarjeta pesa ~21 KB frente a los ~29 KB del optimizador de
+Next, y carga más de 2 veces más rápido (ver CONTRACT-CHANGELOG 0.12.0).
+
+Para activarlo:
+
+1. Crear una cuenta gratuita en Cloudinary.
+2. En Cloudinary → **Settings → API Keys**, copiar la "API environment variable"
+   (`cloudinary://API_KEY:API_SECRET@CLOUD_NAME`).
+3. Pegarla como `CLOUDINARY_URL=` en el `.env` de la raíz (desarrollo) y como variable de la API en Railway
+   (producción). Es un secreto: no va al repo ni al chat.
+4. Opcional: `CLOUDINARY_FOLDER` (por defecto `tienda-celu/productos`).
+
+En Railway, una variable nueva queda **preparada** (en morado, "Apply N changes") hasta que se da **Deploy**.
+Y el código de las fotos solo llega a producción cuando se vuelve a desplegar la API con este `main`.
+
+`GET /v1/admin/uploads/status` dice si está activo, y con `?check=true` prueba las llaves contra Cloudinary sin
+subir nada. Si `CLOUDINARY_URL` está mal escrita, **la API no se cae**: las fotos quedan apagadas, se avisa en
+el log al arrancar, y el estado (`reason`) dice qué corregir sin mostrar el secreto. Se aceptan los errores
+típicos al pegarla (con `CLOUDINARY_URL=` adelante o entre comillas). Sin `CLOUDINARY_URL`, subir responde 409
+y el panel sigue aceptando links. Los tests usan un Cloudinary falso: nunca suben a la cuenta real.
 
 ## Comprobante de transferencia (WEB-14)
 

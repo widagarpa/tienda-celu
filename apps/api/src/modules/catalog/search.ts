@@ -13,7 +13,9 @@ export const SYNONYMS: Readonly<Record<string, string>> = {
   carcasa: "forro",
   carcasas: "forro",
   forros: "forro",
+  // estuche / case = forro: la cubierta del celular, del control o de los audífonos (negocio, 2026-11-24)
   case: "forro",
+  cases: "forro",
   mica: "vidrio",
   micas: "vidrio",
   protector: "vidrio",
@@ -85,4 +87,38 @@ export function buildSearchText(p: SearchableProduct): string {
   )
     .replace(/\s+/g, " ")
     .trim();
+}
+
+/**
+ * Palabras que, justo después del nombre de un modelo, hablan de OTRO modelo: "iphone 13 pro" no es
+ * el iPhone 13 (un forro del 13 no le sirve al 13 Pro), "galaxy s24 ultra" no es el S24.
+ */
+export const MODEL_SUFFIXES: ReadonlySet<string> = new Set(["pro", "max", "plus", "ultra", "mini", "lite", "fe", "5g", "se", "neo", "prime", "power", "edge", "fold", "flip"]);
+
+/**
+ * ¿La búsqueda nombra un modelo de celular? Busca el nombre o un alias del modelo como palabras
+ * seguidas (de los modelos que coinciden, gana el más largo: "redmi note 13" antes que "note 13").
+ *   ["cargador", "samsung", "a05s"] → Galaxy A05s + ["cargador"]
+ *   ["forro", "iphone", "13", "pro"] → null (es otro modelo)
+ */
+export function findPhoneModel<M extends { name: string; aliases: readonly string[] }>(
+  words: readonly string[],
+  models: readonly M[],
+): { model: M; rest: string[] } | null {
+  let best: { model: M; start: number; length: number } | null = null;
+  for (const model of models) {
+    for (const label of [model.name, ...model.aliases]) {
+      const tokens = searchWords(label);
+      if (tokens.length === 0 || tokens.length > words.length || (best && tokens.length <= best.length)) continue;
+      for (let start = 0; start + tokens.length <= words.length; start++) {
+        const next = words[start + tokens.length];
+        if (tokens.every((t, i) => words[start + i] === t) && !(next && MODEL_SUFFIXES.has(next))) {
+          best = { model, start, length: tokens.length };
+          break;
+        }
+      }
+    }
+  }
+  if (!best) return null;
+  return { model: best.model, rest: [...words.slice(0, best.start), ...words.slice(best.start + best.length)] };
 }

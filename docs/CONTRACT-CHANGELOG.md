@@ -46,12 +46,82 @@ Notas para el Chat FRONT (comportamiento de la API real, sin cambios de contrato
   La API usa `\d+`. **Arreglado también en el mock** al unir las ramas.
 - `phoneModelId` acepta también el slug del modelo (`?phoneModelId=iphone-13`).
 
+## 0.12.0 — 2026-11-24 (Chat BACK) — retrocompatible
+
+**Fotos rápidas** (API-08). Que el peso de las fotos no le quite velocidad a la tienda.
+
+- **API: cada foto se guarda ya achicada.** La subida firma la transformación "incoming"
+  `c_limit,w_1600,h_1600` (`PRODUCT_IMAGE_MAX_PX = 1600`). Una foto de celular de 4000 px y varios MB
+  queda en máximo 1600 px por lado, sin agrandar nunca las pequeñas.
+- **Nuevo `src/images.ts` (sin zod, entrada `@tienda-celu/contracts/images`):**
+  - `cloudinaryImageUrl(url, { width, quality? })` → la misma foto del ancho pedido, en AVIF o WebP según
+    el navegador (`f_auto`), con calidad automática (`q_auto`) y sin agrandar (`c_limit`), servida desde el
+    CDN de Cloudinary. Un link que no es de Cloudinary se devuelve igual.
+  - `cloudinaryLoader` (con la forma del `loader` de next/image) e `isCloudinaryUrl`.
+- `package.json` del contrato: entradas `./images` y `./compatibility`, esta última igual a la que agregó
+  el FRONT, para que `main` quede coherente.
+
+Medido el 2026-11-24 desde Colombia, con una foto pública de 1,1 MB (`samples/people/bicycle.jpg` de la
+cuenta demo de Cloudinary) y el mismo `Accept` que un navegador. Comparado contra el optimizador de Next
+de la tienda en producción (Railway, EE. UU.):
+
+| Tamaño | Cloudinary CDN (`cloudinaryImageUrl`) | Optimizador de Next (hoy) |
+|---|---|---|
+| Tarjeta, 640 px | 21 KB AVIF · 0,14 s (1.ª vez 0,30 s) | 29 KB WebP · 0,33 s (1.ª vez 1,70 s) |
+| Ficha, 1200 px | 44 KB AVIF · 0,14 s (1.ª vez 0,30 s) | 74 KB WebP · 0,40 s (1.ª vez 0,78 s) |
+
+Para el Chat FRONT:
+- En `ProductThumb`, para fotos de Cloudinary, pasar `loader: cloudinaryLoader` a `getImageProps`
+  (import desde `@tienda-celu/contracts/images`). Los demás links siguen con el optimizador de Next.
+  `sizes`, `fill` y `preload` quedan igual: Next arma el `srcset` con `deviceSizes` y cada ancho sale del
+  CDN.
+- Con todas las fotos en Cloudinary, se puede dejar `images.remotePatterns` solo en `res.cloudinary.com`.
+- Opcional: `<link rel="preconnect" href="https://res.cloudinary.com">` en el layout, para la primera foto.
+
+## 0.11.0 — 2026-11-24 (Chat BACK) — retrocompatible
+
+**Fotos de producto con Cloudinary** (API-08). El negocio crea una cuenta gratuita de Cloudinary. El panel
+sube la foto a la API, la API la valida y la sube firmada (el secreto nunca llega al navegador), y devuelve
+el link. El link se guarda en `images` del producto o de la variante con las rutas de siempre: sin cambios
+en `Product`.
+
+- **`POST /v1/admin/uploads/product-image`** (`adminEndpoints.uploadProductImage`, solo admin):
+  multipart/form-data con `file`. Acepta **JPG, PNG o WEBP** (`ProductImageMime`, reconocidos por su
+  contenido) de máximo **10 MB** (`PRODUCT_IMAGE_MAX_BYTES`). Responde 201 con `UploadedImage`
+  (`url`, `width`, `height`, `bytes`).
+  - 409 `CONFLICT` con `details.reason = "fotos_sin_configurar"` si la API no tiene `CLOUDINARY_URL`.
+  - 400 si el archivo no es una foto, pesa más de 10 MB o falta `file`.
+  - 500 si Cloudinary falla (el detalle queda en el log).
+- **`GET /v1/admin/uploads/status`** (`adminEndpoints.uploadStatus`, admin y staff): `UploadStatus`, para
+  mostrar u ocultar el botón de subir.
+  - `productImages`: si se pueden subir fotos.
+  - `reason?`: qué corregir, por ejemplo si `CLOUDINARY_URL` está mal escrita.
+  - `verified?`: solo con **`?check=true`** ("Probar conexión"). Prueba las llaves contra Cloudinary
+    (`GET /ping` de su Admin API) sin subir nada.
+- API: `CLOUDINARY_URL` (`cloudinary://API_KEY:API_SECRET@CLOUD_NAME`; en Cloudinary, Settings → API
+  Keys) y, opcional, `CLOUDINARY_FOLDER` (por defecto `tienda-celu/productos`). Vacía = no se suben fotos
+  y se siguen aceptando links. Acepta los errores típicos al pegarla (con `CLOUDINARY_URL=` adelante o
+  entre comillas). Si igual está mal (o trae los textos de ejemplo `<your_api_key>`), **la API no se
+  cae**: las fotos quedan apagadas, se avisa al arrancar y `reason` explica qué corregir, sin mostrar el
+  secreto. Los tests nunca usan la cuenta real.
+
+Para el Chat FRONT:
+- En el formulario de producto del panel: si `uploadStatus` dice `true`, botón "Subir foto" (cámara o
+  galería). Achicar en el navegador, como con el comprobante, ayuda con los datos móviles. Luego
+  `uploadProductImage` y agregar el `url` a `images`. Con `false`, solo links, y mostrar `reason` si llega.
+- En "Más" del panel (admin), un botón "Probar conexión con Cloudinary" (`uploadStatus` con `check=true`).
+- Las fotos se sirven desde `res.cloudinary.com`: permitir ese dominio en la optimización de imágenes de
+  Next si hace falta.
+- Si tu 0.10.1 (entrada `/compatibility`) se une después: va debajo de esta 0.11.0. La versión final del
+  paquete es 0.11.0.
+
 ## 0.10.1 — 2026-11-23 (Chat FRONT) — retrocompatible
 
 - Nueva entrada del paquete: **`@tienda-celu/contracts/compatibility`** (`src/compatibility.ts`, sin zod).
   La web usa `fitsPhoneModel` en el navegador (home, "Mi celu") sin cargar todo el contrato: importar
   cualquier valor de `@tienda-celu/contracts` mete zod (~38 KB) en el JavaScript de la página. Sin cambios
   en esquemas ni rutas.
+
 
 ## 0.10.0 — 2026-11-23 (Chat BACK) — retrocompatible
 
@@ -98,9 +168,25 @@ Para el Chat FRONT:
   `SearchMiss` (`query`, `example`, `category?`, `phoneModelId?`, `phoneModelName?`, `count`,
   `firstSearchedAt`, `lastSearchedAt`), más buscadas primero. Query `days` (1–365, 30 por defecto) y
   `limit` (1–200, 50 por defecto).
-- Límite conocido: "cargador samsung a05s" da 0 aunque el cargador 25W tipo C sí le sirve, porque la
-  búsqueda no reconoce el modelo en los productos universales. Las sugerencias sí lo muestran, pero el
-  registro la anota como faltante. Siguiente paso: que la búsqueda entienda el modelo.
+- ~~Límite conocido: "cargador samsung a05s" daba 0~~ → resuelto: la búsqueda entiende el modelo (ver la
+  sección siguiente).
+
+### La búsqueda entiende el modelo (API-03, sin cambio de esquema)
+- Si `q` nombra un modelo (nombre o alias, como palabras seguidas) **y algo más**, también trae lo que
+  le sirve a ese modelo con el resto de palabras, con la misma regla que el selector (`fitsPhoneModel`,
+  conector incluido). Así aparecen universales cuyo texto no nombra el modelo:
+  - "cargador samsung a05s": antes 0, ahora el cargador 25W tipo C, el cable C a C, el cargador de
+    carro y el power bank.
+  - "cable iphone 14": el cargador Lightning, y ya no el cable tipo C.
+  - "audífonos para iphone 13": los audífonos Bluetooth.
+- "iphone 13 pro", "galaxy s24 ultra", etc. **no** cuentan como el iPhone 13 o el S24. Las palabras pro,
+  max, plus, ultra, mini, lite, fe, 5g, se, etc., justo después del nombre, indican otro modelo. Las
+  sugerencias tampoco quitan esas palabras: "forro iphone 13 pro" no sugiere el forro del 13.
+- Si `q` es solo el modelo ("iphone 13"), se sigue buscando como texto: el celular y lo que lo nombra,
+  sin llenar la lista de universales.
+- Registro: si escribió el modelo, la búsqueda se guarda como en el selector. "forro iphone 14" se guarda
+  como `query: "forro"` con `phoneModelId` del iPhone 14, la misma fila que buscar "forro" con "Mi celu:
+  iPhone 14". Solo cambian los comentarios de `SearchMiss.query` y `SearchMiss.phoneModelId`.
 
 Para el Chat FRONT:
 - En `/buscar`, cuando `total` es 0 y llegan `suggestions`, mostrar "Quizás te sirva" con esas

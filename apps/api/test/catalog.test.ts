@@ -15,7 +15,7 @@ import {
 import type { FastifyInstance } from "fastify";
 import { buildApp } from "../src/app.ts";
 import { loadConfig } from "../src/config.ts";
-import { buildSearchText, searchWords } from "../src/modules/catalog/search.ts";
+import { buildSearchText, findPhoneModel, searchWords } from "../src/modules/catalog/search.ts";
 import { STAFF, auth, call, closeAll, loginAs, makeApp, resetDb, testDb } from "./helpers.ts";
 
 /** App con un cliente de Prisma propio (por ejemplo, uno que cuenta consultas). */
@@ -62,6 +62,34 @@ describe("seed (API-10)", () => {
       p.variants.map((v) => v.id),
       ["var_ip13_128_negro_a", "var_ip13_128_azul_b"],
     );
+  });
+
+  test("descripciones: cada una corresponde a un producto del seed y la ficha la muestra", async () => {
+    const { productDescriptions } = await import("../src/seed/descriptions.ts");
+    const { seedProducts } = await import("../src/seed/data.ts");
+    const seeded = new Set(seedProducts.map((p) => p.slug));
+    for (const slug of Object.keys(productDescriptions)) assert.ok(seeded.has(slug), `slug inexistente: ${slug}`);
+    for (const p of seedProducts) assert.ok((p.description ?? "").trim().length > 0, `sin descripción: ${p.slug}`);
+    const p = Product.parse((await call(app, "/v1/products/control-ps5-dualsense")).body);
+    assert.equal(p.description, productDescriptions["control-ps5-dualsense"]);
+  });
+
+  test("db:descriptions actualiza solo la descripción de lo que ya existe y reindexa la búsqueda", async () => {
+    const { applyProductDescriptions } = await import("../src/seed/index.ts");
+    const db = testDb();
+    const before = await db.product.findUniqueOrThrow({ where: { slug: "control-ps5-dualsense" }, include: { variants: true } });
+    await db.product.update({ where: { id: before.id }, data: { description: "vieja", searchText: "vieja" } });
+
+    const first = await applyProductDescriptions(db);
+    assert.ok(first.updated >= 1);
+    assert.deepEqual(first.missing, []);
+    const after = await db.product.findUniqueOrThrow({ where: { id: before.id }, include: { variants: true } });
+    assert.match(after.description, /gatillos adaptativos/);
+    assert.match(after.searchText, /gatillos/); // la búsqueda la ve
+    assert.equal(after.name, before.name);
+    assert.deepEqual(after.variants.map((v) => [v.id, v.priceCop, v.stock]), before.variants.map((v) => [v.id, v.priceCop, v.stock]));
+
+    assert.equal((await applyProductDescriptions(db)).updated, 0); // idempotente
   });
 });
 
@@ -233,6 +261,10 @@ describe("búsqueda (q)", () => {
   test("sinónimos de cómo busca la gente", async () => {
     assert.ok((await slugs("q=funda iphone 13")).includes("forro-silicona-iphone-13"));
     assert.ok((await slugs("q=estuche")).every((s) => s.startsWith("forro")));
+    // estuche / case = forro (también en plural)
+    for (const q of ["case iphone 13", "cases iphone 13", "estuches iphone 13"]) {
+      assert.ok((await slugs(`q=${q}`)).includes("forro-silicona-iphone-13"), q);
+    }
     assert.ok((await slugs("q=carcasa a15")).includes("forro-antichoque-galaxy-a15"));
     assert.ok((await slugs("q=mica a15")).includes("vidrio-templado-9d-galaxy-a15-a25"));
     assert.ok((await slugs("q=protector iphone 11")).includes("vidrio-templado-9d-iphone-11"));
@@ -269,6 +301,49 @@ describe("búsqueda (q)", () => {
   test("relevancia: lo que tiene las palabras en el nombre va primero", async () => {
     const r = await slugs("q=iphone 15");
     assert.equal(r[0], "iphone-15-nuevo");
+  });
+
+  test("si nombra un modelo, trae lo que le sirve aunque su texto no lo nombre", async () => {
+    const a05s = await slugs("q=cargador samsung a05s");
+    for (const s of ["cargador-carga-rapida-25w-tipo-c", "cable-usb-c-a-usb-c-trenzado", "cargador-carro-doble-puerto", "power-bank-10000-mah"]) {
+      assert.ok(a05s.includes(s), s);
+    }
+    assert.ok(!a05s.includes("cargador-iphone-20w-cable-lightning"));
+    // El conector manda también aquí: al iPhone 14 (Lightning) no le sale el cable tipo C
+    const ip14 = await slugs("q=cable iphone 14");
+    assert.ok(ip14.includes("cargador-iphone-20w-cable-lightning"));
+    assert.ok(!ip14.includes("cable-usb-c-a-usb-c-trenzado"));
+    assert.ok((await slugs("q=audífonos para iphone 13")).includes("audifonos-inalambricos-bluetooth"));
+    // "iphone 13 pro" es otro modelo: no trae el forro del 13, ni siquiera como sugerencia
+    const pro = await list("q=forro iphone 13 pro");
+    assert.ok(![...pro.items, ...(pro.suggestions ?? [])].some((p) => p.slug === "forro-silicona-iphone-13"));
+    // Solo el modelo se sigue buscando como texto: el celular y lo que lo nombra, no todos los universales
+    const solo = await slugs("q=iphone 13");
+    assert.equal(solo[0], "iphone-13-reacondicionado");
+    assert.ok(!solo.includes("parlante-bluetooth-portatil"));
+  });
+
+  test("funciones puras: reconoce el modelo en la búsqueda (y el 13 Pro no es el 13)", () => {
+    const models = [
+      { id: "pm_iphone13", name: "iPhone 13", aliases: ["ip 13", "iphone13"] },
+      { id: "pm_galaxya05s", name: "Galaxy A05s", aliases: ["a05s", "a05", "samsung a05s"] },
+      { id: "pm_redminote13", name: "Redmi Note 13", aliases: ["note 13", "redmi 13"] },
+      { id: "pm_redmi13c", name: "Redmi 13C", aliases: ["13c", "redmi13c"] },
+    ];
+    const find = (q: string) => {
+      const r = findPhoneModel(searchWords(q), models);
+      return r && [r.model.id, r.rest];
+    };
+    assert.deepEqual(find("cargador samsung a05s"), ["pm_galaxya05s", ["cargador"]]);
+    assert.deepEqual(find("Fundas para el iPhone 13"), ["pm_iphone13", ["forro"]]);
+    assert.deepEqual(find("vidrio ip 13"), ["pm_iphone13", ["vidrio"]]);
+    assert.deepEqual(find("iphone13 vidrio"), ["pm_iphone13", ["vidrio"]]);
+    assert.deepEqual(find("forro redmi note 13"), ["pm_redminote13", ["forro"]]); // el nombre largo gana a "note 13"
+    assert.deepEqual(find("cable redmi 13c"), ["pm_redmi13c", ["cable"]]); // "13c" no es "13"
+    assert.deepEqual(find("iphone 13"), ["pm_iphone13", []]);
+    assert.equal(find("forro iphone 13 pro"), null);
+    assert.equal(find("galaxy a05s ultra"), null);
+    assert.equal(find("cargador tipo c"), null);
   });
 
   test("funciones puras: palabras y texto de búsqueda", () => {
@@ -389,21 +464,22 @@ describe("búsquedas sin resultados (API-03, contrato 0.10.0)", () => {
     assert.ok(r.suggestions!.every((p) => p.category === "forros"));
   });
 
-  test("registro: agrupa sinónimos, guarda el modelo y no cuenta búsquedas filtradas ni con resultados", async () => {
+  test("registro: agrupa sinónimos y el modelo (escrito o del selector); no cuenta filtradas ni con resultados", async () => {
     await testDb().searchMiss.deleteMany();
     for (const q of ["funda iPhone 14", "forro iphone 14", "FORRO   iphone 14"]) await list(`q=${encodeURIComponent(q)}`);
-    await list("q=forro&phoneModelId=iphone-14"); // forros para iPhone 14: no hay
+    await list("q=forro&phoneModelId=iphone-14"); // con el selector "Mi celu": la misma fila
+    await list("q=funda nokia 3310"); // sin un modelo conocido: tal cual
     await list("q=forro iphone 14&maxPriceCop=1000"); // con precio, el cero puede ser por el filtro
     await list("q=forro iphone 14&page=2");
     await list("q=forro"); // con resultados
 
     const items = await misses();
     assert.equal(items.length, 2, JSON.stringify(items));
-    const general = items.find((m) => m.query === "forro iphone 14");
-    assert.deepEqual([general?.count, general?.example, general?.phoneModelId], [3, "FORRO iphone 14", undefined]);
-    const forModel = items.find((m) => m.query === "forro");
-    assert.deepEqual([forModel?.count, forModel?.phoneModelId, forModel?.phoneModelName], [1, "pm_iphone14", "iPhone 14"]);
-    assert.equal(items[0]!.query, "forro iphone 14", "más buscadas primero");
+    const forIphone14 = items.find((m) => m.query === "forro" && m.phoneModelId === "pm_iphone14");
+    assert.deepEqual([forIphone14?.count, forIphone14?.phoneModelName, forIphone14?.example], [4, "iPhone 14", "forro"]);
+    const nokia = items.find((m) => m.query === "forro nokia 3310");
+    assert.deepEqual([nokia?.count, nokia?.phoneModelId, nokia?.example], [1, undefined, "funda nokia 3310"]);
+    assert.equal(items[0]!.query, "forro", "más buscadas primero");
   });
 
   test("el panel filtra por días y exige sesión", async () => {
