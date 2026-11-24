@@ -100,7 +100,14 @@ Los valores y porcentajes del seed son ILUSTRATIVOS: el negocio los ajusta en el
 
 El panel sube la foto a `POST /v1/admin/uploads/product-image` (solo admin, JPG/PNG/WEBP de máximo 10 MB).
 La API la sube firmada a Cloudinary (el secreto nunca llega al navegador) y responde con el link, que se
-guarda en `images` del producto o de la variante. Para activarlo:
+guarda en `images` del producto o de la variante.
+
+Cloudinary la guarda ya achicada: máximo 1600 px por lado, con una transformación "incoming" firmada
+(contrato 0.12.0). Para mostrarla, la web pide cada tamaño con `cloudinaryImageUrl` / `cloudinaryLoader`
+del contrato, en AVIF/WebP desde el CDN. Una tarjeta pesa ~21 KB frente a los ~29 KB del optimizador de
+Next, y carga más de 2 veces más rápido (ver CONTRACT-CHANGELOG 0.12.0).
+
+Para activarlo:
 
 1. Crear una cuenta gratuita en Cloudinary.
 2. En Cloudinary → **Settings → API Keys**, copiar la "API environment variable"

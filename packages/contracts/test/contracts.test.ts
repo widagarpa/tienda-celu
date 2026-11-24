@@ -327,3 +327,26 @@ test("(0.11.0) estado de las fotos: verificación de llaves y motivo, ambos opci
   assert.deepEqual(UploadStatusQuery.parse({ check: "true" }), { check: true });
   assert.deepEqual(UploadStatusQuery.parse({}), {});
 });
+
+test("(0.12.0) fotos rápidas: link de Cloudinary del tamaño justo; los demás links quedan igual", async () => {
+  const { cloudinaryImageUrl, cloudinaryLoader, isCloudinaryUrl, PRODUCT_IMAGE_MAX_PX } = await import("../src/index.ts");
+  const url = "https://res.cloudinary.com/tienda-celu/image/upload/v1732400000/tienda-celu/productos/abc123.jpg";
+  assert.equal(
+    cloudinaryImageUrl(url, { width: 540 }),
+    "https://res.cloudinary.com/tienda-celu/image/upload/f_auto,q_auto,c_limit,w_540/v1732400000/tienda-celu/productos/abc123.jpg",
+  );
+  // Con la forma del loader de next/image; la calidad explícita se respeta y se acota
+  assert.equal(cloudinaryLoader({ src: url, width: 1080, quality: 70 }), url.replace("/upload/", "/upload/f_auto,q_70,c_limit,w_1080/"));
+  assert.match(cloudinaryImageUrl(url, { width: 270.6, quality: 500 }), /\/f_auto,q_100,c_limit,w_271\//);
+  // Fuera de Cloudinary (o no es una foto subida) no se toca
+  for (const other of [
+    "https://placehold.co/800x800/png?text=Forro",
+    "https://ejemplo.com/res.cloudinary.com/x/image/upload/a.jpg",
+    "https://res.cloudinary.com/tienda-celu/video/upload/v1/clip.mp4",
+  ]) {
+    assert.equal(cloudinaryImageUrl(other, { width: 540 }), other);
+    assert.equal(isCloudinaryUrl(other), false);
+  }
+  assert.equal(isCloudinaryUrl(url), true);
+  assert.equal(PRODUCT_IMAGE_MAX_PX, 1600);
+});

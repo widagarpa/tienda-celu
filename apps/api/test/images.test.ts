@@ -228,8 +228,15 @@ describe("CLOUDINARY_URL y cliente de Cloudinary (sin red)", () => {
     assert.deepEqual(await ok.upload(PNG, "image/png"), { url: "https://res.cloudinary.com/demo/image/upload/v1/x.png", width: 800, height: 600, bytes: 1234 });
     assert.equal(sent!.url, "https://api.cloudinary.com/v1_1/demo/image/upload");
     const f = sent!.init.body as FormData;
-    assert.deepEqual([f.get("api_key"), f.get("timestamp"), f.get("folder")], ["123", "1700000000", "tienda-celu/productos"]);
-    assert.equal(f.get("signature"), cloudinarySignature({ folder: "tienda-celu/productos", timestamp: 1700000000 }, "abc"));
+    // Se guarda achicada a 1600 px (0.12.0) y la firma cubre esa transformación
+    assert.deepEqual(
+      [f.get("api_key"), f.get("timestamp"), f.get("folder"), f.get("transformation")],
+      ["123", "1700000000", "tienda-celu/productos", "c_limit,w_1600,h_1600"],
+    );
+    assert.equal(
+      f.get("signature"),
+      cloudinarySignature({ folder: "tienda-celu/productos", timestamp: 1700000000, transformation: "c_limit,w_1600,h_1600" }, "abc"),
+    );
     const file = f.get("file") as File;
     assert.deepEqual([file.type, file.size], ["image/png", PNG.length]);
     assert.equal(f.get("api_secret"), null, "el secreto nunca viaja en la subida");
