@@ -14,7 +14,14 @@ export default async function MiCeluPage() {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 pt-4 sm:pt-6">
       <MyPhoneView
-        models={models.items.map(({ id, slug, name, brand, aliases }) => ({ id, slug, name, brand, aliases }))}
+        models={models.items.map(({ id, slug, name, brand, aliases, connector }) => ({
+          id,
+          slug,
+          name,
+          brand,
+          aliases,
+          connector: connector ?? null,
+        }))}
         products={catalog.map(toCard)}
       />
     </div>

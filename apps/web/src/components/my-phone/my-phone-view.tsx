@@ -3,11 +3,12 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, Search, Smartphone } from "lucide-react";
-import type { Category } from "@tienda-celu/contracts";
+import type { Category, Connector } from "@tienda-celu/contracts";
+// Solo la regla, sin zod: el contrato completo pesaría ~38 KB en el navegador.
+import { fitsPhoneModel } from "@tienda-celu/contracts/compatibility";
 import { ProductCard } from "@/components/catalog/product-card";
 import { Button } from "@/components/ui/button";
 import { categoryMeta, categoryOrder } from "@/lib/categories";
-import { isCompatible } from "@/lib/compat";
 import { useMyPhoneModel } from "@/lib/my-phone";
 import type { CardProduct } from "@/lib/product-helpers";
 import { searchHref } from "@/lib/search-params";
@@ -15,7 +16,7 @@ import { useHydrated } from "@/lib/use-hydrated";
 import { cn } from "@/lib/utils";
 import { whatsappLink } from "@/lib/whatsapp";
 
-type Model = { id: string; slug: string; name: string; brand: string; aliases: string[] };
+type Model = { id: string; slug: string; name: string; brand: string; aliases: string[]; connector: Connector | null };
 
 /** Categorías que tiene sentido mostrar "para tu celular" (no otros celulares ni gaming). */
 const FOR_MY_PHONE: Category[] = categoryOrder.filter((c) => c !== "celulares" && c !== "gaming");
@@ -50,7 +51,7 @@ export function MyPhoneView({ models, products }: { models: Model[]; products: C
 
   const sections = FOR_MY_PHONE.map((c) => ({
     category: c,
-    items: products.filter((p) => p.category === c && isCompatible(p, model.id)),
+    items: products.filter((p) => p.category === c && fitsPhoneModel(p, model)),
   })).filter((s) => s.items.length > 0);
 
   return (

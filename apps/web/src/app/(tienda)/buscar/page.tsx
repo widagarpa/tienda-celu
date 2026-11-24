@@ -2,13 +2,12 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { SearchX, X } from "lucide-react";
-import type { Product } from "@tienda-celu/contracts";
 import { ProductCard } from "@/components/catalog/product-card";
 import { FiltersPanel } from "@/components/search/filters-panel";
 import { SearchBox } from "@/components/search/search-box";
 import { FiltersSheet, MyPhoneSuggestion, SortSelect } from "@/components/search/search-controls";
 import { buttonVariants } from "@/components/ui/button";
-import { getProduct, listCatalogForHome, listPhoneModels, listProducts } from "@/lib/api";
+import { listCatalogForHome, listPhoneModels, listProducts, toCatalogItems } from "@/lib/api";
 import { categoryMeta, qualityLabel } from "@/lib/categories";
 import { formatCop } from "@/lib/format";
 import { toCard } from "@/lib/product-helpers";
@@ -55,9 +54,10 @@ async function SearchResults({ state }: { state: SearchState }) {
     page: state.pagina ?? 1,
     pageSize: PAGE_SIZE,
   });
-  // Las tarjetas necesitan variante por defecto y condición: se pide el detalle (cacheado).
-  const full = (await Promise.all(result.items.map((s) => getProduct(s.slug)))).filter((p): p is Product => !!p);
-  const cards = full.map(toCard);
+  // Las tarjetas salen del resumen con sus variantes (contrato 0.9.0): una sola llamada.
+  const cards = (await toCatalogItems(result.items)).map(toCard);
+  // Búsqueda sin resultados: productos con casi todas las palabras (contrato 0.10.0).
+  const alternatives = cards.length === 0 && result.suggestions?.length ? (await toCatalogItems(result.suggestions)).map(toCard) : [];
 
   const brands = [...new Set(catalog.map((p) => p.brand))].filter((b) => b !== "Genérico").sort();
   const modelOptions = models.items.map(({ id, slug, name }) => ({ id, slug, name }));
@@ -132,7 +132,21 @@ async function SearchResults({ state }: { state: SearchState }) {
               ))}
             </div>
           ) : (
-            <EmptyState state={state} />
+            <>
+              <EmptyState state={state} />
+              {alternatives.length > 0 && (
+                <section aria-labelledby="quizas-titulo" className="mt-6">
+                  <h2 id="quizas-titulo" className="mb-3 text-lg font-extrabold">
+                    Quizás te sirva
+                  </h2>
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4">
+                    {alternatives.map((p) => (
+                      <ProductCard key={p.id} p={p} />
+                    ))}
+                  </div>
+                </section>
+              )}
+            </>
           )}
 
           {pages > 1 && (

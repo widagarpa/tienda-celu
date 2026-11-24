@@ -54,7 +54,7 @@ export default async function Home() {
       <TrustStrip />
       <HomeCatalog
         products={catalog.map(toCard)}
-        phoneModels={models.items.map(({ id, name, brand }) => ({ id, name, brand }))}
+        phoneModels={models.items.map(({ id, name, brand, connector }) => ({ id, name, brand, connector: connector ?? null }))}
       />
     </div>
   );

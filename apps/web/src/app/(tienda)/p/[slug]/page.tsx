@@ -9,7 +9,7 @@ import { ProductPurchase } from "@/components/product/product-purchase";
 import { Badge } from "@/components/ui/badge";
 import { getProduct, listCatalogForHome, listPhoneModels, listProducts } from "@/lib/api";
 import { categoryMeta, qualityLabel } from "@/lib/categories";
-import { isCompatible } from "@/lib/compat";
+import { fitsPhoneModel } from "@tienda-celu/contracts/compatibility";
 import { formatCop } from "@/lib/format";
 import { photoSizes } from "@/lib/images";
 import { toCard } from "@/lib/product-helpers";
@@ -119,13 +119,15 @@ async function ProductDetails({ slug }: { slug: string }) {
   const modelName = new Map(models.items.map((m) => [m.id, m.name]));
   const compatibleNames = product.compatibleModelIds.map((id) => modelName.get(id)).filter(Boolean) as string[];
   const isPhone = product.category === "celulares";
+  const phoneModel = isPhone ? models.items.find((m) => m.id === product.phoneModelId) : undefined;
 
-  // Para un celular: accesorios que le sirven. Para un accesorio: más de la misma categoría.
+  // Para un celular: accesorios que le sirven (misma regla que la API, por modelo y conector).
+  // Para un accesorio: más de la misma categoría.
   const related = catalog
     .filter((p) => p.id !== product.id)
     .filter((p) =>
-      isPhone && product.phoneModelId
-        ? p.category !== "celulares" && p.category !== "gaming" && isCompatible(p, product.phoneModelId)
+      phoneModel
+        ? p.category !== "celulares" && p.category !== "gaming" && fitsPhoneModel(p, phoneModel)
         : p.category === product.category,
     )
     .slice(0, 4)

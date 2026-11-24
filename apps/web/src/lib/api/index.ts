@@ -21,6 +21,7 @@ import {
   type CartQuoteRequest,
   type CheckoutRequest,
   type ProductListQuery,
+  type ProductSummary,
   type TradeInCreateRequest,
   type TradeInDecisionRequest,
   type TradeInQuoteRequest,
@@ -31,6 +32,7 @@ import * as mockTradeIn from "./mock-tradein";
 import type { CheckoutResult, Result } from "./types";
 import { API_TIMEOUT_MS, API_URL } from "@/lib/api-url";
 import { forwardedClientIp } from "@/lib/client-ip";
+import { toCatalogItem, type CatalogItem } from "@/lib/product-helpers";
 
 /**
  * Capa de datos del front. Todas las páginas leen de aquí, nunca de los fixtures directo.
@@ -107,18 +109,30 @@ export async function getPhoneModel(slug: string): Promise<PhoneModel | null> {
 }
 
 /**
- * Productos completos para la home (las tarjetas necesitan compatibilidades).
- * Con API real: lista resumida + detalle de cada uno. Cuando el catálogo crezca,
- * el back debería exponer compatibleModelIds en ProductSummary (anotar en el CHANGELOG).
+ * Catálogo para la home, "Mi celu", la retoma y los relacionados de la ficha: los primeros `limit`
+ * productos con variantes y compatibilidades. Con la API 0.9.0+ es una sola llamada (antes era una
+ * por producto: 25 con la home, 61 con /buscar).
  */
-export async function listCatalogForHome(limit = 24): Promise<Product[]> {
+export async function listCatalogForHome(limit = 24): Promise<CatalogItem[]> {
   "use cache";
   cacheLife("minutes");
   cacheTag("catalogo");
-  if (USE_MOCKS) return (await mock.listFullProducts()).slice(0, limit);
+  if (USE_MOCKS) return (await mock.listFullProducts()).slice(0, limit).map(toCatalogItem);
   const list = await listProducts({ pageSize: limit });
-  const full = await Promise.all(list.items.map((s) => getProduct(s.slug)));
-  return full.filter((p): p is Product => p !== null);
+  return toCatalogItems(list.items);
+}
+
+const hasVariants = (s: ProductSummary): s is ProductSummary & { variants: NonNullable<ProductSummary["variants"]> } =>
+  !!s.variants;
+
+/**
+ * Resúmenes → productos del catálogo. La API 0.9.0+ ya manda las variantes en el resumen; con una
+ * API anterior se pide el detalle de cada producto (cacheado), como antes.
+ */
+export async function toCatalogItems(items: ProductSummary[]): Promise<CatalogItem[]> {
+  if (items.every(hasVariants)) return items.map((s) => ({ ...s, compatibleModelIds: s.compatibleModelIds ?? [] }));
+  const full = await Promise.all(items.map((s) => getProduct(s.slug)));
+  return full.filter((p): p is Product => p !== null).map(toCatalogItem);
 }
 
 // ---------------------------------------------------------------------------

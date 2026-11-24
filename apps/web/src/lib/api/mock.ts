@@ -19,7 +19,7 @@ import {
   ProductListQuery as ProductListQuerySchema,
 } from "@tienda-celu/contracts";
 import { phoneModels as rawModels, products as rawProducts } from "@tienda-celu/contracts/fixtures";
-import { isCompatible } from "@/lib/compat";
+import { fitsPhoneModel } from "@tienda-celu/contracts/compatibility";
 import { formatCop } from "@/lib/format";
 import { paymentLabel } from "@/lib/payment";
 import { toSummary } from "@/lib/product-helpers";
@@ -38,12 +38,14 @@ const models = rawModels.map((m) =>
 );
 const products = rawProducts.map((p) => Product.parse(p));
 
-/** ¿El producto sirve para ese sistema? Celulares de ese sistema + accesorios de algún modelo de ese sistema + universales. */
+/**
+ * ¿El producto sirve para ese sistema? Celulares de ese sistema + accesorios que le sirven a algún
+ * modelo de ese sistema (misma regla que la API: un universal Lightning no le aparece a Android).
+ */
 function matchesOs(p: Product, os: "ios" | "android"): boolean {
-  const osModelIds = models.filter((m) => m.os === os).map((m) => m.id);
-  if (p.category === "celulares") return !!p.phoneModelId && osModelIds.includes(p.phoneModelId);
-  if (p.compatibleModelIds.length === 0) return isCompatible(p, osModelIds[0] ?? "");
-  return p.compatibleModelIds.some((id) => osModelIds.includes(id));
+  const osModels = models.filter((m) => m.os === os);
+  if (p.category === "celulares") return osModels.some((m) => m.id === p.phoneModelId);
+  return osModels.some((m) => fitsPhoneModel(p, m));
 }
 
 export async function listPhoneModels(): Promise<PhoneModelListResponse> {
@@ -111,7 +113,10 @@ export async function listProducts(query: ProductListQuery = {}): Promise<Produc
     if (q.brand && p.brand.toLowerCase() !== q.brand.toLowerCase()) return false;
     if (q.quality && p.quality !== q.quality) return false;
     if (q.condition && !p.variants.some((v) => v.condition.type === q.condition)) return false;
-    if (q.phoneModelId && !isCompatible(p, q.phoneModelId)) return false;
+    if (q.phoneModelId) {
+      const model = models.find((m) => m.id === q.phoneModelId);
+      if (!model || !fitsPhoneModel(p, model)) return false;
+    }
     if (q.os && !matchesOs(p, q.os)) return false;
     if (q.inStockOnly && !p.variants.some((v) => v.stock > 0)) return false;
     const min = Math.min(...p.variants.map((v) => v.priceCop));

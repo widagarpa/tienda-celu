@@ -3,15 +3,16 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { X } from "lucide-react";
-import type { Category } from "@tienda-celu/contracts";
+import type { Category, Connector } from "@tienda-celu/contracts";
+// Solo la regla, sin zod: el contrato completo pesaría ~38 KB en el navegador.
+import { fitsPhoneModel } from "@tienda-celu/contracts/compatibility";
 import { ProductCard } from "@/components/catalog/product-card";
 import type { CardProduct } from "@/lib/product-helpers";
 import { categoryMeta, categoryOrder } from "@/lib/categories";
-import { isCompatible } from "@/lib/compat";
 import { useMyPhoneModel } from "@/lib/my-phone";
 import { cn } from "@/lib/utils";
 
-type ModelOption = { id: string; name: string; brand: string };
+type ModelOption = { id: string; name: string; brand: string; connector: Connector | null };
 
 /**
  * Bloque interactivo de la home: "¿Cuál es tu celular?" + categorías + productos.
@@ -27,7 +28,7 @@ export function HomeCatalog({ products, phoneModels }: { products: CardProduct[]
   const visible = useMemo(
     () =>
       products.filter(
-        (p) => (!model || isCompatible(p, model.id)) && (!category || p.category === category),
+        (p) => (!model || fitsPhoneModel(p, model)) && (!category || p.category === category),
       ),
     [products, model, category],
   );
