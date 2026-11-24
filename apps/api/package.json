@@ -13,6 +13,7 @@
     "db:migrate": "node scripts/with-env.ts prisma migrate deploy",
     "db:migrate:dev": "node scripts/with-env.ts prisma migrate dev",
     "db:seed": "node scripts/with-env.ts node prisma/seed.ts",
+    "db:descriptions": "node scripts/with-env.ts node prisma/descriptions.ts",
     "db:reset": "node scripts/with-env.ts prisma migrate reset --force",
     "db:studio": "node scripts/with-env.ts prisma studio"
   },

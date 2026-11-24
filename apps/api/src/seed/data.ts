@@ -7,6 +7,7 @@
 import type { PhoneModel, Product } from "@tienda-celu/contracts";
 import { phoneModels as fixtureModels, products as fixtureProducts } from "@tienda-celu/contracts/fixtures";
 import type { z } from "zod";
+import { productDescriptions } from "./descriptions.ts";
 
 type ProductIn = z.input<typeof Product>;
 type VariantIn = ProductIn["variants"][number];
@@ -80,7 +81,6 @@ const extra: SeedProduct[] = [
     id: "prd_iphone11_reac",
     slug: "iphone-11-reacondicionado",
     name: "iPhone 11 reacondicionado",
-    description: "El iPhone más buscado por precio. Revisado en 30 puntos, batería medida y garantía de tienda.",
     category: "celulares",
     brand: "Apple",
     phoneModelId: "pm_iphone11",
@@ -99,7 +99,6 @@ const extra: SeedProduct[] = [
     id: "prd_iphone12_reac",
     slug: "iphone-12-reacondicionado",
     name: "iPhone 12 reacondicionado",
-    description: "Pantalla OLED y 5G. Unidad revisada, con cable y garantía de tienda.",
     category: "celulares",
     brand: "Apple",
     phoneModelId: "pm_iphone12",
@@ -116,7 +115,6 @@ const extra: SeedProduct[] = [
     id: "prd_iphone14_reac",
     slug: "iphone-14-reacondicionado",
     name: "iPhone 14 reacondicionado",
-    description: "Como nuevo, con batería por encima del 90 %. Incluye cable USB-C a Lightning.",
     category: "celulares",
     brand: "Apple",
     phoneModelId: "pm_iphone14",
@@ -133,7 +131,6 @@ const extra: SeedProduct[] = [
     id: "prd_iphone15_nuevo",
     slug: "iphone-15-nuevo",
     name: "iPhone 15",
-    description: "Nuevo, sellado, con Dynamic Island y puerto USB-C. Garantía de 12 meses.",
     category: "celulares",
     brand: "Apple",
     phoneModelId: "pm_iphone15",
@@ -152,7 +149,6 @@ const extra: SeedProduct[] = [
     id: "prd_iphone16_nuevo",
     slug: "iphone-16-nuevo",
     name: "iPhone 16",
-    description: "Nuevo, sellado. Botón de cámara y chip A18. Garantía de 12 meses.",
     category: "celulares",
     brand: "Apple",
     phoneModelId: "pm_iphone16",
@@ -169,7 +165,6 @@ const extra: SeedProduct[] = [
     id: "prd_galaxya15_nuevo",
     slug: "samsung-galaxy-a15-nuevo",
     name: "Samsung Galaxy A15",
-    description: "Pantalla Super AMOLED de 6,5\", batería de 5.000 mAh. Ideal como primer celular.",
     category: "celulares",
     brand: "Samsung",
     phoneModelId: "pm_galaxya15",
@@ -187,7 +182,6 @@ const extra: SeedProduct[] = [
     id: "prd_galaxya25_nuevo",
     slug: "samsung-galaxy-a25-5g-nuevo",
     name: "Samsung Galaxy A25 5G",
-    description: "5G, cámara de 50 MP con estabilizador y carga rápida de 25W.",
     category: "celulares",
     brand: "Samsung",
     phoneModelId: "pm_galaxya25",
@@ -203,7 +197,6 @@ const extra: SeedProduct[] = [
     id: "prd_galaxys24",
     slug: "samsung-galaxy-s24",
     name: "Samsung Galaxy S24",
-    description: "Gama alta con Galaxy AI. Nuevo sellado o reacondicionado grado A.",
     category: "celulares",
     brand: "Samsung",
     phoneModelId: "pm_galaxys24",
@@ -221,7 +214,6 @@ const extra: SeedProduct[] = [
     id: "prd_galaxya05s_nuevo",
     slug: "samsung-galaxy-a05s-nuevo",
     name: "Samsung Galaxy A05s",
-    description: "El Samsung más económico: pantalla de 6,7\" y 128 GB.",
     category: "celulares",
     brand: "Samsung",
     phoneModelId: "pm_galaxya05s",
@@ -237,7 +229,6 @@ const extra: SeedProduct[] = [
     id: "prd_redminote13_nuevo",
     slug: "xiaomi-redmi-note-13-nuevo",
     name: "Xiaomi Redmi Note 13",
-    description: "Pantalla AMOLED 120 Hz, cámara de 108 MP y carga rápida de 33W.",
     category: "celulares",
     brand: "Xiaomi",
     phoneModelId: "pm_redminote13",
@@ -255,7 +246,6 @@ const extra: SeedProduct[] = [
     id: "prd_redmi13c_nuevo",
     slug: "xiaomi-redmi-13c-nuevo",
     name: "Xiaomi Redmi 13C",
-    description: "Pantalla grande de 6,74\" y batería de 5.000 mAh a precio bajo.",
     category: "celulares",
     brand: "Xiaomi",
     phoneModelId: "pm_redmi13c",
@@ -271,7 +261,6 @@ const extra: SeedProduct[] = [
     id: "prd_motog54_nuevo",
     slug: "motorola-moto-g54-5g-nuevo",
     name: "Motorola Moto G54 5G",
-    description: "5G, 256 GB y Android casi puro. Batería de 5.000 mAh.",
     category: "celulares",
     brand: "Motorola",
     phoneModelId: "pm_motog54",
@@ -287,7 +276,6 @@ const extra: SeedProduct[] = [
     id: "prd_motog24_nuevo",
     slug: "motorola-moto-g24-nuevo",
     name: "Motorola Moto G24",
-    description: "Económico con 128 GB, parlantes estéreo y lector de huella.",
     category: "celulares",
     brand: "Motorola",
     phoneModelId: "pm_motog24",
@@ -536,7 +524,6 @@ const extra: SeedProduct[] = [
     id: "prd_powerbank_10000",
     slug: "power-bank-10000-mah",
     name: "Power bank 10.000 mAh carga rápida",
-    description: "Batería externa delgada con salida USB-C de 22,5W.",
     category: "cargadores",
     brand: "Xiaomi",
     quality: "original",
@@ -683,7 +670,11 @@ const extra: SeedProduct[] = [
 ];
 
 /** Catálogo completo del seed. */
-export const seedProducts: SeedProduct[] = [...fromFixtures, ...extra];
+/** Las descripciones de descriptions.ts (fichas oficiales) tienen prioridad. */
+export const seedProducts: SeedProduct[] = [...fromFixtures, ...extra].map((p) => ({
+  ...p,
+  description: productDescriptions[p.slug] ?? p.description,
+}));
 
 // ---------------------------------------------------------------------------
 // Retoma (0.3.0): valor base por modelo y capacidad, equipo en perfecto estado.

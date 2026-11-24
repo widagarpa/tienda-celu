@@ -63,6 +63,34 @@ describe("seed (API-10)", () => {
       ["var_ip13_128_negro_a", "var_ip13_128_azul_b"],
     );
   });
+
+  test("descripciones: cada una corresponde a un producto del seed y la ficha la muestra", async () => {
+    const { productDescriptions } = await import("../src/seed/descriptions.ts");
+    const { seedProducts } = await import("../src/seed/data.ts");
+    const seeded = new Set(seedProducts.map((p) => p.slug));
+    for (const slug of Object.keys(productDescriptions)) assert.ok(seeded.has(slug), `slug inexistente: ${slug}`);
+    for (const p of seedProducts) assert.ok((p.description ?? "").trim().length > 0, `sin descripción: ${p.slug}`);
+    const p = Product.parse((await call(app, "/v1/products/control-ps5-dualsense")).body);
+    assert.equal(p.description, productDescriptions["control-ps5-dualsense"]);
+  });
+
+  test("db:descriptions actualiza solo la descripción de lo que ya existe y reindexa la búsqueda", async () => {
+    const { applyProductDescriptions } = await import("../src/seed/index.ts");
+    const db = testDb();
+    const before = await db.product.findUniqueOrThrow({ where: { slug: "control-ps5-dualsense" }, include: { variants: true } });
+    await db.product.update({ where: { id: before.id }, data: { description: "vieja", searchText: "vieja" } });
+
+    const first = await applyProductDescriptions(db);
+    assert.ok(first.updated >= 1);
+    assert.deepEqual(first.missing, []);
+    const after = await db.product.findUniqueOrThrow({ where: { id: before.id }, include: { variants: true } });
+    assert.match(after.description, /gatillos adaptativos/);
+    assert.match(after.searchText, /gatillos/); // la búsqueda la ve
+    assert.equal(after.name, before.name);
+    assert.deepEqual(after.variants.map((v) => [v.id, v.priceCop, v.stock]), before.variants.map((v) => [v.id, v.priceCop, v.stock]));
+
+    assert.equal((await applyProductDescriptions(db)).updated, 0); // idempotente
+  });
 });
 
 describe("listado y filtros (API-03)", () => {
