@@ -542,7 +542,6 @@ const extra: SeedProduct[] = [
     id: "prd_audifonos_tws",
     slug: "audifonos-inalambricos-bluetooth",
     name: "Audífonos inalámbricos Bluetooth",
-    description: "Tipo botón con estuche de carga. Hasta 20 horas con el estuche.",
     category: "audio",
     brand: "Genérico",
     quality: "aaa",

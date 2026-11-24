@@ -66,7 +66,10 @@ export const productDescriptions: Record<string, string> = {
   "audifonos-diadema-bluetooth":
     "Audífonos de diadema JBL inalámbricos por Bluetooth. Escríbenos por WhatsApp para confirmar el modelo exacto y la duración de la batería.",
 
-  // --- Genéricos que no tenían descripción -------------------------------------
+  // --- Genéricos -----------------------------------------------------------------
+  // "case" y no "estuche": es como lo dice la gente para el de los audífonos (pedido del negocio).
+  "audifonos-inalambricos-bluetooth":
+    "Tipo botón con case de carga. Hasta 20 horas con el case.",
   "forro-silicona-iphone-13":
     "Forro de silicona suave al tacto, hecho a la medida del iPhone 13. Cuida el celular de rayones y golpes leves.",
   "forro-antichoque-galaxy-a15":
