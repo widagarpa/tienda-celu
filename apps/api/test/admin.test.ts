@@ -125,6 +125,27 @@ describe("productos y variantes (API-08)", () => {
     assert.equal(movs.body.items[0].reason, "ingreso");
   });
 
+  test("SKU vacío (0.13.0): la API lo genera único, también al agregar variantes", async () => {
+    const { skuBase } = await import("../src/modules/admin/products.ts");
+    assert.equal(skuBase("Forro de silicona para control PS5", "Negro"), "FOR-SIL-CON-NEG");
+    assert.equal(skuBase("iPhone 13 reacondicionado", "128 GB · Azul"), "IPH-13-REA-128-GB-AZU");
+
+    const noSku = (label: string) => ({ label, priceCop: 25_000, stock: 2, condition: { type: "nuevo" } });
+    const res = await as(adminToken, "POST", "/v1/admin/products", {
+      ...nuevoForro,
+      name: "Forro de silicona para control PS5",
+      category: "forros",
+      compatibleModelIds: [],
+      variants: [noSku("Negro"), noSku("Negro")],
+    });
+    assert.equal(res.status, 201, JSON.stringify(res.body));
+    const p = AdminProduct.parse(res.body);
+    assert.deepEqual(p.variants.map((v) => v.sku), ["FOR-SIL-CON-NEG", "FOR-SIL-CON-NEG-2"]);
+    const added = await as(adminToken, "POST", `/v1/admin/products/${p.id}/variants`, noSku("Negro"));
+    assert.equal(added.status, 201, JSON.stringify(added.body));
+    assert.equal(AdminProduct.parse(added.body).variants.at(-1)!.sku, "FOR-SIL-CON-NEG-3");
+  });
+
   test("SKU repetido → 409 CONFLICT; modelo inexistente → 400", async () => {
     const dup = await as(adminToken, "POST", "/v1/admin/products", { ...nuevoForro, name: "Otro" });
     assert.equal(dup.status, 409);
@@ -345,5 +366,27 @@ describe("pedidos en el panel", () => {
     const detail = await as(staffToken, "GET", `/v1/admin/orders/${created.body.order.code}`);
     assert.deepEqual(detail.body.allowedNextStatuses, ["pagado", "enviado", "cancelado"]);
     assert.equal((await as(staffToken, "GET", "/v1/admin/orders/TC-ZZZZZZ")).status, 404);
+  });
+
+  test("toShip (0.13.0): pagados + contraentrega pendientes; no transferencias pendientes", async () => {
+    const make = async (method: string) =>
+      (await call(app, { method: "POST", url: "/v1/checkout", payload: validCheckout([{ variantId: "var_vidrio9d_ip11", quantity: 1 }], method) }))
+        .body.order.code as string;
+    const cod = await make("contraentrega");
+    const transfer = await make("transferencia");
+    const paid = await make("transferencia");
+    assert.equal((await as(adminToken, "PATCH", `/v1/admin/orders/${paid}/status`, { status: "pagado" })).status, 200);
+
+    const list = await as(staffToken, "GET", "/v1/admin/orders?toShip=true&pageSize=60");
+    assert.equal(list.status, 200);
+    const codes = list.body.items.map((o: { code: string }) => o.code);
+    assert.ok(codes.includes(cod) && codes.includes(paid), "faltan pedidos por despachar");
+    assert.ok(!codes.includes(transfer), "una transferencia sin pagar no se despacha");
+    for (const o of list.body.items) {
+      assert.ok(o.status === "pagado" || (o.status === "pendiente" && o.paymentMethod === "contraentrega"), JSON.stringify(o));
+    }
+    // Se combina con la búsqueda (no la pisa).
+    const one = await as(staffToken, "GET", `/v1/admin/orders?toShip=true&q=${cod}`);
+    assert.deepEqual(one.body.items.map((o: { code: string }) => o.code), [cod]);
   });
 });

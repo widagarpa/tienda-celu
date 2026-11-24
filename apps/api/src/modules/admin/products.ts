@@ -90,6 +90,31 @@ export async function listAdminProducts(db: PrismaClient, q: ProductListQuery): 
 // Validaciones de negocio
 // ---------------------------------------------------------------------------
 
+const SKU_STOPWORDS = new Set(["de", "del", "la", "el", "los", "las", "para", "con", "y", "en", "a"]);
+
+/** "Forro de silicona para control PS5" + "Negro" → "FOR-SIL-CON-NEG". Solo A-Z, 0-9 y guiones. */
+export function skuBase(productName: string, label: string): string {
+  const words = (s: string) =>
+    normalize(s)
+      .toUpperCase()
+      .split(/[^A-Z0-9]+/)
+      .filter((w) => w && !SKU_STOPWORDS.has(w.toLowerCase()));
+  // Números completos ("128", "256GB" → "256G"); palabras: 3 letras.
+  const part = (w: string) => (/^\d/.test(w) ? w.slice(0, 4) : w.slice(0, 3));
+  const parts = [...words(productName).slice(0, 3), ...words(label).slice(0, 3)].map(part);
+  return (parts.join("-") || "VAR").slice(0, 56);
+}
+
+/** SKU libre en la base: la base y, si ya existe, -2, -3… (también entre variantes del mismo pedido). */
+async function autoSku(tx: Tx, productName: string, label: string): Promise<string> {
+  const base = skuBase(productName, label);
+  for (let n = 1; n < 1000; n++) {
+    const candidate = n === 1 ? base : `${base}-${n}`;
+    if (!(await tx.variant.findUnique({ where: { sku: candidate }, select: { id: true } }))) return candidate;
+  }
+  return `${base}-${Date.now().toString(36).toUpperCase()}`;
+}
+
 function checkVariant(v: Partial<VariantCreate>): void {
   if (v.compareAtPriceCop != null && v.priceCop !== undefined && v.compareAtPriceCop <= v.priceCop) {
     throw badRequest("El precio anterior debe ser mayor que el precio actual (o déjalo vacío).", {
@@ -133,8 +158,15 @@ async function uniqueSlug(tx: Tx, base: string, ignoreId?: string): Promise<stri
   }
 }
 
-async function createVariantRow(tx: Tx, productId: string, v: VariantCreate, position: number, userId: string) {
+async function createVariantRow(
+  tx: Tx,
+  product: { id: string; name: string },
+  v: VariantCreate,
+  position: number,
+  userId: string,
+) {
   checkVariant(v);
+  const productId = product.id;
   const stock = v.stock ?? 0;
   const row = await tx.variant.create({
     data: {
@@ -143,7 +175,8 @@ async function createVariantRow(tx: Tx, productId: string, v: VariantCreate, pos
       stock,
       attributes: v.attributes ?? {},
       ...variantData(v),
-      sku: v.sku,
+      // (0.13.0) Sin SKU, la API lo genera: no hay que inventar códigos al cargar el inventario.
+      sku: v.sku ?? (await autoSku(tx, product.name, v.label)),
       label: v.label,
       priceCop: v.priceCop,
     },
@@ -166,7 +199,8 @@ async function createVariantRow(tx: Tx, productId: string, v: VariantCreate, pos
 // ---------------------------------------------------------------------------
 
 export async function createProduct(db: PrismaClient, input: ProductCreate, userId: string): Promise<AdminProduct> {
-  const skus = input.variants.map((v) => v.sku);
+  // Los SKU vacíos los genera la API (únicos); solo se comparan los que escribió el usuario.
+  const skus = input.variants.flatMap((v) => (v.sku ? [v.sku] : []));
   if (new Set(skus).size !== skus.length) throw badRequest("Hay SKUs repetidos entre las variantes.", { field: "variants" });
 
   return db.$transaction(async (tx) => {
@@ -192,7 +226,7 @@ export async function createProduct(db: PrismaClient, input: ProductCreate, user
         compatibleModels: { create: [...new Set(input.compatibleModelIds ?? [])].map((phoneModelId) => ({ phoneModelId })) },
       },
     });
-    for (const [i, v] of input.variants.entries()) await createVariantRow(tx, product.id, v, i, userId);
+    for (const [i, v] of input.variants.entries()) await createVariantRow(tx, product, v, i, userId);
     await reindexProducts(tx, [product.id]);
     return getAdminProduct(tx, product.id);
   });
@@ -254,11 +288,10 @@ export async function deactivateProduct(db: PrismaClient, id: string): Promise<v
 
 export async function createVariant(db: PrismaClient, productId: string, input: VariantCreate, userId: string) {
   return db.$transaction(async (tx) => {
+    const product = await tx.product.findUnique({ where: { id: productId }, select: { id: true, name: true } });
+    if (!product) throw notFound("No existe ese producto.");
     const count = await tx.variant.count({ where: { productId } });
-    if (count === 0 && !(await tx.product.findUnique({ where: { id: productId }, select: { id: true } }))) {
-      throw notFound("No existe ese producto.");
-    }
-    await createVariantRow(tx, productId, input, count, userId);
+    await createVariantRow(tx, product, input, count, userId);
     await reindexProducts(tx, [productId]);
     return getAdminProduct(tx, productId);
   });

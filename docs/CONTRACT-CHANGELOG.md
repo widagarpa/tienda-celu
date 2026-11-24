@@ -46,6 +46,24 @@ Notas para el Chat FRONT (comportamiento de la API real, sin cambios de contrato
   La API usa `\d+`. **Arreglado también en el mock** al unir las ramas.
 - `phoneModelId` acepta también el slug del modelo (`?phoneModelId=iphone-13`).
 
+## 0.13.0 — 2026-11-24 (Chat BACK) — retrocompatible
+
+Arreglos de la **revisión del panel antes del deploy** (API-08, pedidos, API-15). ✅ Implementado en la API.
+
+- `AdminVariantCreate.sku` ahora es **opcional**. Si no viene, la API genera uno único con el nombre del
+  producto y de la variante: "Forro de silicona para control PS5" + "Negro" → `FOR-SIL-CON-NEG`; si ya existe,
+  `-2`, `-3`… Aplica al crear un producto y al agregar una variante. La respuesta trae el SKU generado.
+  Editar (`AdminVariantUpdate`) no cambia.
+- `AdminOrderListQuery.toShip` (`true`/`false`): **por despachar** = `pagado` + `pendiente` con
+  `contraentrega` (se paga al recibir). Se combina con `q`; si viene, ignora `status`.
+- Sin cambio de esquema, retomas: `allowedNextStatuses` ahora incluye `oferta_enviada` aunque todavía no
+  haya oferta, porque se llega poniendo `finalOfferCop`. Antes el panel no mostraba el formulario de
+  oferta. `PATCH` con `status: "oferta_enviada"` sin oferta → 400 "escribe el valor".
+
+Para el Chat FRONT:
+- El SKU puede quedar vacío en el formulario; no lo envíes si está en blanco.
+- La tarjeta "Por despachar" de la portada y su enlace: `GET /v1/admin/orders?toShip=true`.
+
 ## 0.12.0 — 2026-11-24 (Chat BACK) — retrocompatible
 
 **Fotos rápidas** (API-08). Que el peso de las fotos no le quite velocidad a la tienda.

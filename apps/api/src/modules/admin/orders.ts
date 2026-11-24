@@ -89,18 +89,20 @@ export async function releaseCancelledOrderTx(
 export async function listOrders(db: PrismaClient, q: ListQuery): Promise<AdminOrderListResponse> {
   const term = q.q?.trim();
   const digits = term?.replace(/\D/g, "") ?? "";
-  const where: Prisma.OrderWhereInput = {
-    ...(q.status ? { status: q.status } : {}),
-    ...(term
-      ? {
-          OR: [
-            { code: { contains: term.toUpperCase() } },
-            { customerName: { contains: term, mode: "insensitive" } },
-            ...(digits.length >= 4 ? [{ customerWhatsapp: { contains: digits.slice(-10) } }] : []),
-          ],
-        }
-      : {}),
-  };
+  const filters: Prisma.OrderWhereInput[] = [];
+  // Por despachar: pagados + contraentrega pendientes (se pagan al recibir). Manda sobre `status`.
+  if (q.toShip) filters.push({ OR: [{ status: "pagado" }, { status: "pendiente", paymentMethod: "contraentrega" }] });
+  else if (q.status) filters.push({ status: q.status });
+  if (term) {
+    filters.push({
+      OR: [
+        { code: { contains: term.toUpperCase() } },
+        { customerName: { contains: term, mode: "insensitive" } },
+        ...(digits.length >= 4 ? [{ customerWhatsapp: { contains: digits.slice(-10) } }] : []),
+      ],
+    });
+  }
+  const where: Prisma.OrderWhereInput = filters.length ? { AND: filters } : {};
   const [total, rows] = await Promise.all([
     db.order.count({ where }),
     db.order.findMany({

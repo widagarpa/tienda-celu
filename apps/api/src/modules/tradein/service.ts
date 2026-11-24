@@ -408,10 +408,15 @@ export async function decideTradeIn(db: PrismaClient, config: Config, rawCode: s
 // Panel admin
 // ---------------------------------------------------------------------------
 
+/**
+ * Estados a los que puede pasar la retoma. "oferta_enviada" se incluye aunque todavía no haya oferta:
+ * se llega a él PONIENDO la oferta (finalOfferCop), y el panel usa esta lista para mostrar ese
+ * formulario. Sin oferta no hay nada que aceptar, así que "aceptada" sí exige que exista.
+ */
 export function allowedNext(r: { status: TradeInStatus; orderId: string | null; finalOfferCop: number | null }): TradeInStatus[] {
   return TRANSITIONS[r.status].filter((s) => {
     if (s === "cancelada" && r.orderId) return false; // ya se descontó en un pedido
-    if ((s === "oferta_enviada" || s === "aceptada") && r.finalOfferCop == null) return false; // falta la oferta
+    if (s === "aceptada" && r.finalOfferCop == null) return false; // falta la oferta
     return true;
   });
 }
@@ -565,6 +570,9 @@ export async function adminUpdateTradeIn(
       }
     } else {
       status = input.status!;
+      if (status === "oferta_enviada" && r.finalOfferCop == null) {
+        throw badRequest("Para enviar la oferta escribe el valor que le pagamos al cliente.", { field: "finalOfferCop" });
+      }
       const allowed = allowedNext(r);
       if (!allowed.includes(status)) {
         throw conflict(`No se puede pasar de "${STATUS_LABEL[r.status]}" a "${STATUS_LABEL[status]}".`, {
