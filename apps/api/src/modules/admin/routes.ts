@@ -1,7 +1,9 @@
-import { ApiError, adminEndpoints as e } from "@tienda-celu/contracts";
+import { ApiError, PRODUCT_IMAGE_MAX_BYTES, adminEndpoints as e } from "@tienda-celu/contracts";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
+import { badRequest } from "../../errors.ts";
 import { login, logout, requireStaff } from "./auth.ts";
+import { PHOTO_TOO_LARGE, photosNotConfigured, uploadProductImage } from "./images.ts";
 import { clientIpOf } from "../../lib/client-ip.ts";
 import { getOrder, listOrders, updateOrderStatus } from "./orders.ts";
 import { readPaymentProof } from "../orders/payment-proof.ts";
@@ -209,6 +211,54 @@ export const adminRoutes: FastifyPluginAsyncZod = async (app) => {
       preValidation: adminOnly,
     },
     async (req) => updatePhoneModel(db, req.params.id, req.body),
+  );
+
+  // --- Fotos de producto (0.11.0, API-08) --------------------------------------------
+  app.get(
+    e.uploadStatus.path,
+    {
+      schema: { tags, security, summary: "¿Se pueden subir fotos? (Cloudinary configurado)", response: { 200: e.uploadStatus.response, ...errors } },
+      preValidation: anyStaff,
+    },
+    async () => ({ productImages: app.imageUploader !== null }),
+  );
+  app.post(
+    e.uploadProductImage.path,
+    {
+      schema: {
+        tags,
+        security,
+        summary: "Subir una foto de producto (multipart: file) y recibir su link (solo admin)",
+        description:
+          "JPG, PNG o WEBP de máximo 10 MB. Responde 201 con `url` para guardar en `images` del producto o la variante. 409 si falta configurar Cloudinary.",
+        response: { 201: e.uploadProductImage.response, ...errors },
+      },
+      preValidation: adminOnly,
+    },
+    async (req, reply) => {
+      const uploader = app.imageUploader;
+      if (!uploader) throw photosNotConfigured();
+      if (!req.isMultipart()) throw badRequest("Envía la foto como formulario con archivo (multipart/form-data).");
+      let file: Buffer | undefined;
+      try {
+        // Las fotos pueden pesar más que un comprobante (5 MB, el límite general).
+        for await (const part of req.parts({ limits: { fileSize: PRODUCT_IMAGE_MAX_BYTES } })) {
+          if (part.type !== "file") continue;
+          if (part.fieldname !== "file" || file) {
+            await part.toBuffer();
+            continue;
+          }
+          file = await part.toBuffer();
+        }
+      } catch (err) {
+        const code = (err as { code?: string }).code ?? "";
+        if (code === "FST_REQ_FILE_TOO_LARGE") throw badRequest(PHOTO_TOO_LARGE, { field: "file" });
+        if (code.startsWith("FST_")) throw badRequest("No pudimos leer el formulario. Vuelve a intentarlo.");
+        throw err;
+      }
+      const image = await uploadProductImage(uploader, file, (err) => req.log.error({ err }, "Cloudinary: no se pudo subir la foto"));
+      return reply.status(201).send(image);
+    },
   );
 
   // --- Lo que buscan y no tenemos (0.10.0) -----------------------------------------

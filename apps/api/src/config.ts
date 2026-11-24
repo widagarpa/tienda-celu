@@ -1,4 +1,5 @@
 import { fileURLToPath } from "node:url";
+import { parseCloudinaryUrl } from "./lib/cloudinary.ts";
 
 /**
  * Configuración desde variables de entorno (ver .env.example en la raíz).
@@ -66,6 +67,11 @@ export function loadConfig() {
       /** Retoma (recibir celulares como parte de pago). Se apaga con TRADE_IN_ENABLED=false. */
       tradeInEnabled: process.env.TRADE_IN_ENABLED?.trim() !== "false",
     },
+    /**
+     * (0.11.0) Fotos de producto en Cloudinary (API-08). Sin CLOUDINARY_URL no se suben fotos
+     * (el panel sigue aceptando links). Carpeta dentro de la cuenta: CLOUDINARY_FOLDER.
+     */
+    cloudinary: parseCloudinaryUrl(process.env.CLOUDINARY_URL, process.env.CLOUDINARY_FOLDER?.trim() || "tienda-celu/productos"),
     /** Carpeta PRIVADA para archivos subidos (comprobantes). Fuera del repo y nunca servida en público. */
     uploadsDir: process.env.UPLOADS_DIR?.trim() || fileURLToPath(new URL("../storage", import.meta.url)),
     /** URL pública del front (Wompi devuelve al cliente a <publicWebUrl>/pedido/<código>). */

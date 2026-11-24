@@ -23,6 +23,7 @@ import { loadConfig, type Config } from "./config.ts";
 import { createDb } from "./db.ts";
 import { AppError } from "./errors.ts";
 import { clientIpOf } from "./lib/client-ip.ts";
+import { cloudinaryUploader, type ImageUploader } from "./lib/cloudinary.ts";
 import { adminRoutes } from "./modules/admin/routes.ts";
 import { catalogRoutes } from "./modules/catalog/routes.ts";
 import { orderRoutes } from "./modules/orders/routes.ts";
@@ -33,10 +34,18 @@ declare module "fastify" {
   interface FastifyInstance {
     db: PrismaClient;
     config: Config;
+    /** (0.11.0) Sube fotos de producto (Cloudinary). null = no configurado: el panel solo acepta links. */
+    imageUploader: ImageUploader | null;
   }
 }
 
-export type BuildOptions = { db?: PrismaClient; config?: Config; logger?: boolean };
+export type BuildOptions = {
+  db?: PrismaClient;
+  config?: Config;
+  logger?: boolean;
+  /** Para tests: un subidor falso (sin red). Sin esto se usa Cloudinary si CLOUDINARY_URL existe. */
+  imageUploader?: ImageUploader | null;
+};
 
 /** Error de salida: la respuesta no cumple el contrato (bug del back, nunca culpa del cliente). */
 class ResponseContractError extends Error {
@@ -72,6 +81,10 @@ export async function buildApp(opts: BuildOptions = {}): Promise<FastifyInstance
     if (ip !== req.ip) req.log = req.log.child({ clientIp: ip });
   });
   app.decorate("config", config);
+  app.decorate(
+    "imageUploader",
+    opts.imageUploader !== undefined ? opts.imageUploader : config.cloudinary ? cloudinaryUploader(config.cloudinary) : null,
+  );
   if (ownsDb) app.addHook("onClose", async () => db.$disconnect());
 
   // Entrada: zod del contrato. Salida: safeParse con el mismo esquema (valida y aplica defaults).

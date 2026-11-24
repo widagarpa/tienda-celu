@@ -46,6 +46,36 @@ Notas para el Chat FRONT (comportamiento de la API real, sin cambios de contrato
   La API usa `\d+`. **Arreglado también en el mock** al unir las ramas.
 - `phoneModelId` acepta también el slug del modelo (`?phoneModelId=iphone-13`).
 
+## 0.11.0 — 2026-11-24 (Chat BACK) — retrocompatible
+
+**Fotos de producto con Cloudinary** (API-08). El negocio crea una cuenta gratuita de Cloudinary. El panel
+sube la foto a la API, la API la valida y la sube firmada (el secreto nunca llega al navegador), y devuelve
+el link. El link se guarda en `images` del producto o de la variante con las rutas de siempre: sin cambios
+en `Product`.
+
+- **`POST /v1/admin/uploads/product-image`** (`adminEndpoints.uploadProductImage`, solo admin):
+  multipart/form-data con `file`. Acepta **JPG, PNG o WEBP** (`ProductImageMime`, reconocidos por su
+  contenido) de máximo **10 MB** (`PRODUCT_IMAGE_MAX_BYTES`). Responde 201 con `UploadedImage`
+  (`url`, `width`, `height`, `bytes`).
+  - 409 `CONFLICT` con `details.reason = "fotos_sin_configurar"` si la API no tiene `CLOUDINARY_URL`.
+  - 400 si el archivo no es una foto, pesa más de 10 MB o falta `file`.
+  - 500 si Cloudinary falla (el detalle queda en el log).
+- **`GET /v1/admin/uploads/status`** (`adminEndpoints.uploadStatus`, admin y staff): `UploadStatus`
+  (`{ productImages: boolean }`), para mostrar u ocultar el botón de subir.
+- API: `CLOUDINARY_URL` (`cloudinary://API_KEY:API_SECRET@CLOUD_NAME`; en Cloudinary, Settings → API
+  Keys) y, opcional, `CLOUDINARY_FOLDER` (por defecto `tienda-celu/productos`). Vacía = no se suben fotos
+  y se siguen aceptando links. Mal escrita = la API no arranca, con un mensaje que no muestra el secreto.
+  Los tests nunca usan la cuenta real.
+
+Para el Chat FRONT:
+- En el formulario de producto del panel: si `uploadStatus` dice `true`, botón "Subir foto" (cámara o
+  galería). Achicar en el navegador, como con el comprobante, ayuda con los datos móviles. Luego
+  `uploadProductImage` y agregar el `url` a `images`. Con `false`, solo links.
+- Las fotos se sirven desde `res.cloudinary.com`: permitir ese dominio en la optimización de imágenes de
+  Next si hace falta.
+- Si tu 0.10.1 (entrada `/compatibility`) se une después: va debajo de esta 0.11.0. La versión final del
+  paquete es 0.11.0.
+
 ## 0.10.0 — 2026-11-23 (Chat BACK) — retrocompatible
 
 Revisión de UX de la tienda (`ux-revision-2026-11-23`, notas compartidas de los chats).

@@ -33,7 +33,8 @@ export async function resetDb(): Promise<PrismaClient> {
 }
 
 export async function makeApp(overrides: (c: Config) => Config = (c) => c): Promise<FastifyInstance> {
-  const app = await buildApp({ db: testDb(), config: overrides(loadConfig()), logger: false });
+  // Los tests nunca suben fotos a la cuenta real, aunque el .env tenga CLOUDINARY_URL (images.test.ts usa uno falso).
+  const app = await buildApp({ db: testDb(), config: overrides({ ...loadConfig(), cloudinary: null }), logger: false });
   await app.ready();
   return app;
 }

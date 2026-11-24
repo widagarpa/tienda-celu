@@ -304,3 +304,15 @@ test("(0.10.0) búsquedas sin resultados: sugerencias opcionales y registro para
   assert.equal(SearchMissListQuery.safeParse({ days: "0" }).success, false);
   assert.equal(adminEndpoints.listSearchMisses.path, "/v1/admin/search-misses");
 });
+
+test("(0.11.0) fotos de producto: link subido, tipos y estado", async () => {
+  const { UploadedImage, UploadStatus, ProductImageMime, PRODUCT_IMAGE_MAX_BYTES, PAYMENT_PROOF_MAX_BYTES, adminEndpoints } = await import("../src/index.ts");
+  const ok = { url: "https://res.cloudinary.com/demo/image/upload/v1/tienda-celu/productos/a.jpg", width: 1200, height: 900, bytes: 180_000 };
+  assert.deepEqual(UploadedImage.parse(ok), ok);
+  assert.equal(UploadedImage.safeParse({ ...ok, url: "no-es-un-link" }).success, false);
+  assert.deepEqual(UploadStatus.parse({ productImages: false }), { productImages: false });
+  assert.deepEqual(ProductImageMime.options, ["image/jpeg", "image/png", "image/webp"]);
+  assert.ok(PRODUCT_IMAGE_MAX_BYTES > PAYMENT_PROOF_MAX_BYTES);
+  assert.equal(adminEndpoints.uploadProductImage.path, "/v1/admin/uploads/product-image");
+  assert.equal(adminEndpoints.uploadProductImage.role, "admin");
+});
