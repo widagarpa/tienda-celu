@@ -7,7 +7,7 @@ import { OrderStatusForm } from "@/components/admin/order-status-form";
 import { Card, CardTitle, PageHeader, Row, StatusPill, PageSkeleton } from "@/components/admin/ui";
 import { adminGetOrNull } from "@/lib/admin/api";
 import { customerWhatsappMessage } from "@/lib/admin/customer-message";
-import { formatDateTime, formatPhone, orderStatusText, orderTone, waToCustomer } from "@/lib/admin/labels";
+import { formatDateTime, formatPhone, orderBadge, waToCustomer } from "@/lib/admin/labels";
 import { formatCop } from "@/lib/format";
 import { normalizeOrderCode } from "@/lib/order-code";
 import { paymentLabel } from "@/lib/payment";
@@ -36,7 +36,7 @@ async function AdminOrderPageView({ params }: PageProps<"/admin/pedidos/[code]">
         back={{ href: "/admin/pedidos", label: "Pedidos" }}
         title={order.code}
         subtitle={`Hecho el ${formatDateTime(order.createdAt)}`}
-        action={<StatusPill tone={orderTone[order.status]}>{orderStatusText(order.status, pickup)}</StatusPill>}
+        action={<StatusPill tone={orderBadge(order, pickup).tone}>{orderBadge(order, pickup).label}</StatusPill>}
       />
 
       <div className="space-y-3">
@@ -138,7 +138,7 @@ async function AdminOrderPageView({ params }: PageProps<"/admin/pedidos/[code]">
           <ol className="space-y-2.5">
             {[...order.statusHistory].reverse().map((h, idx) => (
               <li key={idx} className="border-l-2 border-primary/30 pl-3 text-[13.5px]">
-                <p className="font-semibold">{orderStatusText(h.status, pickup)}</p>
+                <p className="font-semibold">{orderBadge({ status: h.status, paymentMethod: order.paymentMethod }, pickup).label}</p>
                 <p className="text-[12.5px] text-muted-foreground">{formatDateTime(h.at)}</p>
                 {h.note && <p className="mt-0.5">{h.note}</p>}
               </li>

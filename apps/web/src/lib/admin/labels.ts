@@ -1,4 +1,4 @@
-import type { Condition, Connector, OrderStatus, TradeInStatus } from "@tienda-celu/contracts";
+import type { Condition, Connector, OrderStatus, PaymentMethod, TradeInStatus } from "@tienda-celu/contracts";
 
 /** Textos del panel (WEB-13), en el lenguaje de la tienda. */
 
@@ -25,6 +25,22 @@ export function orderStatusText(status: OrderStatus, pickup: boolean) {
 }
 
 export const orderStatusOrder: OrderStatus[] = ["pendiente", "pago_en_revision", "pagado", "enviado", "entregado", "cancelado"];
+
+/**
+ * Contraentrega: el pedido sigue "pendiente" hasta que el cliente paga al recibir, pero ya hay que
+ * despacharlo. Para el panel cuenta como "por despachar", no como "esperando pago".
+ */
+export function isToShip(o: { status: OrderStatus; paymentMethod: PaymentMethod }) {
+  return o.status === "pagado" || (o.status === "pendiente" && o.paymentMethod === "contraentrega");
+}
+
+/** Texto y tono del distintivo de estado de un pedido. */
+export function orderBadge(o: { status: OrderStatus; paymentMethod: PaymentMethod }, pickup = false): { label: string; tone: Tone } {
+  if (o.status === "pendiente" && o.paymentMethod === "contraentrega") {
+    return { label: pickup ? "Por alistar · paga al recoger" : "Por despachar · contraentrega", tone: "info" };
+  }
+  return { label: orderStatusText(o.status, pickup), tone: orderTone[o.status] };
+}
 
 export const tradeInStatusLabel: Record<TradeInStatus, string> = {
   recibida: "Recibida",

@@ -6,7 +6,7 @@ import { AlertTriangle, ChevronRight, Clock, PackageCheck, Repeat, Wallet } from
 import { AdminOrderListResponse, AdminTradeInListResponse, InventoryResponse, adminEndpoints, tradeInEndpoints } from "@tienda-celu/contracts";
 import { Card, CardTitle, StatusPill, PageSkeleton } from "@/components/admin/ui";
 import { adminGet, requireStaff } from "@/lib/admin/api";
-import { formatDateTime, orderStatusLabel, orderTone } from "@/lib/admin/labels";
+import { formatDateTime, orderBadge } from "@/lib/admin/labels";
 import { formatCop } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -26,9 +26,10 @@ export default function AdminHome() {
 }
 
 async function AdminHomeView() {
-  const [user, pending, review, paid, tiNew, tiReview, tiAccepted, inventory, recent] = await Promise.all([
+  const [user, pendingList, review, paid, tiNew, tiReview, tiAccepted, inventory, recent] = await Promise.all([
     requireStaff(),
-    count("pendiente"),
+    // Los pendientes de contraentrega se despachan sin esperar el pago: se cuentan aparte.
+    adminGet(AdminOrderListResponse, adminEndpoints.listOrders.path, { status: "pendiente", pageSize: 60 }),
     count("pago_en_revision"),
     count("pagado"),
     countTradeIn("recibida"),
@@ -37,6 +38,9 @@ async function AdminHomeView() {
     adminGet(InventoryResponse, adminEndpoints.inventory.path, { lowStockOnly: "true", pageSize: 5 }),
     adminGet(AdminOrderListResponse, adminEndpoints.listOrders.path, { pageSize: 6 }),
   ]);
+  const codToShip = pendingList.items.filter((o) => o.paymentMethod === "contraentrega").length;
+  const toShip = paid + codToShip;
+  const waitingPayment = pendingList.total - codToShip;
 
   return (
     <>
@@ -49,8 +53,8 @@ async function AdminHomeView() {
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <Tile href="/admin/pedidos?estado=pago_en_revision" icon={Wallet} label="Pagos por revisar" value={review} urgent={review > 0} />
-        <Tile href="/admin/pedidos?estado=pagado" icon={PackageCheck} label="Por despachar" value={paid} urgent={paid > 0} />
-        <Tile href="/admin/pedidos?estado=pendiente" icon={Clock} label="Esperando pago" value={pending} />
+        <Tile href="/admin/pedidos?estado=por_despachar" icon={PackageCheck} label="Por despachar" value={toShip} urgent={toShip > 0} />
+        <Tile href="/admin/pedidos?estado=pendiente" icon={Clock} label="Esperando pago" value={waitingPayment} />
         <Tile href="/admin/retomas?estado=recibida" icon={Repeat} label="Retomas nuevas" value={tiNew + tiReview} urgent={tiNew > 0} />
       </div>
 
@@ -117,8 +121,8 @@ async function AdminHomeView() {
                   </span>
                   <span className="flex shrink-0 flex-col items-end gap-1">
                     <span className="text-[13.5px] font-bold">{formatCop(o.totalCop)}</span>
-                    <StatusPill tone={orderTone[o.status]} className="h-5 text-[11px]">
-                      {orderStatusLabel[o.status]}
+                    <StatusPill tone={orderBadge(o).tone} className="h-5 text-[11px]">
+                      {orderBadge(o).label}
                     </StatusPill>
                   </span>
                 </Link>

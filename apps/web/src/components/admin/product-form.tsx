@@ -76,7 +76,7 @@ export function ProductForm({
         if (mode === "edit" && product) {
           run(() => updateProductAction(product.id, fields), { success: "Producto guardado." });
         } else {
-          const variants = variantKeys.map((k) => readVariant(fd, `v${k}.`, "create"));
+          const variants = variantKeys.map((k) => readVariant(fd, `v${k}.`, "create", fields.name));
           run(() => createProductAction({ ...fields, variants }), {
             refresh: false,
             onOk: (p) => router.push(`/admin/productos/${p.id}?nuevo=1`),

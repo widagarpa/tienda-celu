@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { AdminVariant, Condition } from "@tienda-celu/contracts";
 import { Label, inputClass, selectClass } from "@/components/form/fields";
+import { autoSku } from "@/lib/admin/sku";
 import { Check, intField, textField } from "./form-bits";
 
 /**
@@ -46,8 +47,10 @@ export function VariantFields({
         />
       </div>
       <div>
-        <Label htmlFor={n("sku")}>SKU</Label>
-        <input id={n("sku")} name={n("sku")} required maxLength={64} defaultValue={variant?.sku} placeholder="IP13-128-NEG-A" className={inputClass} />
+        <Label htmlFor={n("sku")} optional>
+          SKU
+        </Label>
+        <input id={n("sku")} name={n("sku")} maxLength={64} defaultValue={variant?.sku} placeholder="Vacío: se crea solo" className={inputClass} />
       </div>
       {mode === "create" ? (
         <div>
@@ -112,8 +115,11 @@ export function VariantFields({
   );
 }
 
-/** Lee los campos de VariantFields de un FormData en la forma del contrato. */
-export function readVariant(fd: FormData, prefix: string, mode: "create" | "edit") {
+/**
+ * Lee los campos de VariantFields de un FormData en la forma del contrato. Con el nombre del producto,
+ * un SKU vacío se crea solo (autoSku).
+ */
+export function readVariant(fd: FormData, prefix: string, mode: "create" | "edit", productName?: string) {
   const n = (k: string) => `${prefix}${k}`;
   const type = String(fd.get(n("condition")) ?? "nuevo");
   const condition =
@@ -123,9 +129,10 @@ export function readVariant(fd: FormData, prefix: string, mode: "create" | "edit
   const compare = intField(fd, n("compareAtPriceCop"));
   const imei = type === "reacondicionado" ? textField(fd, n("imei")) : undefined;
   const serial = type === "reacondicionado" ? textField(fd, n("serial")) : undefined;
+  const label = textField(fd, n("label"));
   return {
-    label: textField(fd, n("label")),
-    sku: textField(fd, n("sku")),
+    label,
+    sku: textField(fd, n("sku")) ?? (productName ? autoSku(productName, label ?? "", condition) : undefined),
     priceCop: intField(fd, n("priceCop")),
     // Al editar, vacío = quitar la oferta / el dato.
     compareAtPriceCop: mode === "edit" ? (compare ?? null) : compare,
