@@ -13,7 +13,9 @@ export const SYNONYMS: Readonly<Record<string, string>> = {
   carcasa: "forro",
   carcasas: "forro",
   forros: "forro",
+  // estuche / case = forro: la cubierta del celular, del control o de los audífonos (negocio, 2026-11-24)
   case: "forro",
+  cases: "forro",
   mica: "vidrio",
   micas: "vidrio",
   protector: "vidrio",

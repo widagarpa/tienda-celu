@@ -67,9 +67,10 @@ export const productDescriptions: Record<string, string> = {
     "Audífonos de diadema JBL inalámbricos por Bluetooth. Escríbenos por WhatsApp para confirmar el modelo exacto y la duración de la batería.",
 
   // --- Genéricos -----------------------------------------------------------------
-  // "case" y no "estuche": es como lo dice la gente para el de los audífonos (pedido del negocio).
+  // Ni "estuche" ni "case": para el negocio (y la gente) esas palabras son sinónimo de FORRO, la
+  // cubierta del celular, del control o de los audífonos. La caja que los carga es la "cajita de carga".
   "audifonos-inalambricos-bluetooth":
-    "Tipo botón con case de carga. Hasta 20 horas con el case.",
+    "Audífonos tipo botón que se guardan y se cargan en su cajita. Hasta 20 horas de uso con las recargas de la cajita.",
   "forro-silicona-iphone-13":
     "Forro de silicona suave al tacto, hecho a la medida del iPhone 13. Cuida el celular de rayones y golpes leves.",
   "forro-antichoque-galaxy-a15":

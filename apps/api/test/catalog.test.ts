@@ -261,6 +261,10 @@ describe("búsqueda (q)", () => {
   test("sinónimos de cómo busca la gente", async () => {
     assert.ok((await slugs("q=funda iphone 13")).includes("forro-silicona-iphone-13"));
     assert.ok((await slugs("q=estuche")).every((s) => s.startsWith("forro")));
+    // estuche / case = forro (también en plural)
+    for (const q of ["case iphone 13", "cases iphone 13", "estuches iphone 13"]) {
+      assert.ok((await slugs(`q=${q}`)).includes("forro-silicona-iphone-13"), q);
+    }
     assert.ok((await slugs("q=carcasa a15")).includes("forro-antichoque-galaxy-a15"));
     assert.ok((await slugs("q=mica a15")).includes("vidrio-templado-9d-galaxy-a15-a25"));
     assert.ok((await slugs("q=protector iphone 11")).includes("vidrio-templado-9d-iphone-11"));
