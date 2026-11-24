@@ -91,9 +91,25 @@ Para el Chat FRONT:
   `SearchMiss` (`query`, `example`, `category?`, `phoneModelId?`, `phoneModelName?`, `count`,
   `firstSearchedAt`, `lastSearchedAt`), más buscadas primero. Query `days` (1–365, 30 por defecto) y
   `limit` (1–200, 50 por defecto).
-- Límite conocido: "cargador samsung a05s" da 0 aunque el cargador 25W tipo C sí le sirve, porque la
-  búsqueda no reconoce el modelo en los productos universales. Las sugerencias sí lo muestran, pero el
-  registro la anota como faltante. Siguiente paso: que la búsqueda entienda el modelo.
+- ~~Límite conocido: "cargador samsung a05s" daba 0~~ → resuelto: la búsqueda entiende el modelo (ver la
+  sección siguiente).
+
+### La búsqueda entiende el modelo (API-03, sin cambio de esquema)
+- Si `q` nombra un modelo (nombre o alias, como palabras seguidas) **y algo más**, también trae lo que
+  le sirve a ese modelo con el resto de palabras, con la misma regla que el selector (`fitsPhoneModel`,
+  conector incluido). Así aparecen universales cuyo texto no nombra el modelo:
+  - "cargador samsung a05s": antes 0, ahora el cargador 25W tipo C, el cable C a C, el cargador de
+    carro y el power bank.
+  - "cable iphone 14": el cargador Lightning, y ya no el cable tipo C.
+  - "audífonos para iphone 13": los audífonos Bluetooth.
+- "iphone 13 pro", "galaxy s24 ultra", etc. **no** cuentan como el iPhone 13 o el S24. Las palabras pro,
+  max, plus, ultra, mini, lite, fe, 5g, se, etc., justo después del nombre, indican otro modelo. Las
+  sugerencias tampoco quitan esas palabras: "forro iphone 13 pro" no sugiere el forro del 13.
+- Si `q` es solo el modelo ("iphone 13"), se sigue buscando como texto: el celular y lo que lo nombra,
+  sin llenar la lista de universales.
+- Registro: si escribió el modelo, la búsqueda se guarda como en el selector. "forro iphone 14" se guarda
+  como `query: "forro"` con `phoneModelId` del iPhone 14, la misma fila que buscar "forro" con "Mi celu:
+  iPhone 14". Solo cambian los comentarios de `SearchMiss.query` y `SearchMiss.phoneModelId`.
 
 Para el Chat FRONT:
 - En `/buscar`, cuando `total` es 0 y llegan `suggestions`, mostrar "Quizás te sirva" con esas
