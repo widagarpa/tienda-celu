@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Inicio" };
 
-const count = (status: string) => adminGet(AdminOrderListResponse, adminEndpoints.listOrders.path, { status, pageSize: 1 }).then((r) => r.total);
+const count = (query: Record<string, unknown>) => adminGet(AdminOrderListResponse, adminEndpoints.listOrders.path, { ...query, pageSize: 1 }).then((r) => r.total);
 const countTradeIn = (status: string) =>
   adminGet(AdminTradeInListResponse, tradeInEndpoints.adminList.path, { status, pageSize: 1 }).then((r) => r.total);
 
@@ -26,21 +26,21 @@ export default function AdminHome() {
 }
 
 async function AdminHomeView() {
-  const [user, pendingList, review, paid, tiNew, tiReview, tiAccepted, inventory, recent] = await Promise.all([
+  const [user, pending, review, paid, toShip, tiNew, tiReview, tiAccepted, inventory, recent] = await Promise.all([
     requireStaff(),
-    // Los pendientes de contraentrega se despachan sin esperar el pago: se cuentan aparte.
-    adminGet(AdminOrderListResponse, adminEndpoints.listOrders.path, { status: "pendiente", pageSize: 60 }),
-    count("pago_en_revision"),
-    count("pagado"),
+    count({ status: "pendiente" }),
+    count({ status: "pago_en_revision" }),
+    count({ status: "pagado" }),
+    // (0.13.0) Pagados + contraentrega pendientes: los de contraentrega se despachan sin esperar el pago.
+    count({ toShip: true }),
     countTradeIn("recibida"),
     countTradeIn("en_revision"),
     countTradeIn("aceptada"),
     adminGet(InventoryResponse, adminEndpoints.inventory.path, { lowStockOnly: "true", pageSize: 5 }),
     adminGet(AdminOrderListResponse, adminEndpoints.listOrders.path, { pageSize: 6 }),
   ]);
-  const codToShip = pendingList.items.filter((o) => o.paymentMethod === "contraentrega").length;
-  const toShip = paid + codToShip;
-  const waitingPayment = pendingList.total - codToShip;
+  // Los pendientes de contraentrega están en "por despachar", no esperando pago.
+  const waitingPayment = pending - (toShip - paid);
 
   return (
     <>

@@ -15,17 +15,7 @@ import { VariantFields, readVariant } from "./variant-fields";
 type Open = { id: string; panel: "editar" | "stock" } | null;
 
 /** Variantes de un producto: precio, condición, stock y alertas. */
-export function VariantList({
-  productId,
-  productName,
-  variants,
-  canEdit,
-}: {
-  productId: string;
-  productName: string;
-  variants: AdminVariant[];
-  canEdit: boolean;
-}) {
+export function VariantList({ productId, variants, canEdit }: { productId: string; variants: AdminVariant[]; canEdit: boolean }) {
   const [open, setOpen] = useState<Open>(null);
   const [adding, setAdding] = useState(false);
   const toggle = (id: string, panel: "editar" | "stock") =>
@@ -84,7 +74,7 @@ export function VariantList({
                 {open.panel === "stock" ? (
                   <StockAdjust variantId={v.id} stock={v.stock} />
                 ) : (
-                  <VariantForm variant={v} productId={productId} productName={productName} onDone={() => setOpen(null)} />
+                  <VariantForm variant={v} productId={productId} onDone={() => setOpen(null)} />
                 )}
               </div>
             )}
@@ -96,7 +86,7 @@ export function VariantList({
         (adding ? (
           <div className="rounded-xl border bg-card p-3.5">
             <p className="mb-2 text-[13px] font-bold text-muted-foreground">Nueva variante</p>
-            <VariantForm productId={productId} productName={productName} onDone={() => setAdding(false)} />
+            <VariantForm productId={productId} onDone={() => setAdding(false)} />
           </div>
         ) : (
           <button
@@ -111,17 +101,7 @@ export function VariantList({
   );
 }
 
-function VariantForm({
-  variant,
-  productId,
-  productName,
-  onDone,
-}: {
-  variant?: AdminVariant;
-  productId: string;
-  productName: string;
-  onDone: () => void;
-}) {
+function VariantForm({ variant, productId, onDone }: { variant?: AdminVariant; productId: string; onDone: () => void }) {
   const mode = variant ? "edit" : "create";
   const { run, pending, error } = useAdminAction();
   return (
@@ -130,7 +110,7 @@ function VariantForm({
       className="space-y-3"
       onSubmit={(ev) => {
         ev.preventDefault();
-        const data = readVariant(new FormData(ev.currentTarget), "", mode, productName);
+        const data = readVariant(new FormData(ev.currentTarget), "", mode);
         run(() => (variant ? updateVariantAction(variant.id, data) : createVariantAction(productId, data)), { onOk: onDone });
       }}
     >

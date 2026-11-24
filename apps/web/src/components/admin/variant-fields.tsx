@@ -3,7 +3,6 @@
 import { useState } from "react";
 import type { AdminVariant, Condition } from "@tienda-celu/contracts";
 import { Label, inputClass, selectClass } from "@/components/form/fields";
-import { autoSku } from "@/lib/admin/sku";
 import { Check, intField, textField } from "./form-bits";
 
 /**
@@ -116,10 +115,10 @@ export function VariantFields({
 }
 
 /**
- * Lee los campos de VariantFields de un FormData en la forma del contrato. Con el nombre del producto,
- * un SKU vacío se crea solo (autoSku).
+ * Lee los campos de VariantFields de un FormData en la forma del contrato. Un SKU vacío no se manda:
+ * la API arma uno legible y único (0.13.0).
  */
-export function readVariant(fd: FormData, prefix: string, mode: "create" | "edit", productName?: string) {
+export function readVariant(fd: FormData, prefix: string, mode: "create" | "edit") {
   const n = (k: string) => `${prefix}${k}`;
   const type = String(fd.get(n("condition")) ?? "nuevo");
   const condition =
@@ -129,10 +128,9 @@ export function readVariant(fd: FormData, prefix: string, mode: "create" | "edit
   const compare = intField(fd, n("compareAtPriceCop"));
   const imei = type === "reacondicionado" ? textField(fd, n("imei")) : undefined;
   const serial = type === "reacondicionado" ? textField(fd, n("serial")) : undefined;
-  const label = textField(fd, n("label"));
   return {
-    label,
-    sku: textField(fd, n("sku")) ?? (productName ? autoSku(productName, label ?? "", condition) : undefined),
+    label: textField(fd, n("label")),
+    sku: textField(fd, n("sku")),
     priceCop: intField(fd, n("priceCop")),
     // Al editar, vacío = quitar la oferta / el dato.
     compareAtPriceCop: mode === "edit" ? (compare ?? null) : compare,

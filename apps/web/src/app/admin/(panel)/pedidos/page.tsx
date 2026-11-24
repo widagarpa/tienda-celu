@@ -4,7 +4,7 @@ import Link from "next/link";
 import { AdminOrderListResponse, OrderStatus, adminEndpoints } from "@tienda-celu/contracts";
 import { EmptyState, FilterChips, PageHeader, PageSkeleton, Pager, SearchBox, StatusPill, withQuery } from "@/components/admin/ui";
 import { adminGet } from "@/lib/admin/api";
-import { formatDateTime, isToShip, orderBadge, orderStatusLabel, orderStatusOrder } from "@/lib/admin/labels";
+import { formatDateTime, orderBadge, orderStatusLabel, orderStatusOrder } from "@/lib/admin/labels";
 import { formatCop } from "@/lib/format";
 import { paymentLabel } from "@/lib/payment";
 
@@ -12,19 +12,8 @@ export const metadata: Metadata = { title: "Pedidos" };
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
-/** Filtro propio del panel (la API filtra por un solo estado): pagados + contraentrega pendientes. */
+/** (0.13.0) Pagados + contraentrega pendientes: lo que hay que despachar (`toShip` de la API). */
 const TO_SHIP = "por_despachar";
-
-async function toShipOrders(q: string | undefined) {
-  const path = adminEndpoints.listOrders.path;
-  const [paid, pending] = await Promise.all([
-    adminGet(AdminOrderListResponse, path, { status: "pagado", q, pageSize: 60 }),
-    adminGet(AdminOrderListResponse, path, { status: "pendiente", q, pageSize: 60 }),
-  ]);
-  const items = [...paid.items, ...pending.items.filter(isToShip)].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  const truncated = paid.total > paid.items.length || pending.total > pending.items.length;
-  return { items, total: items.length, page: 1, pageSize: Math.max(1, items.length), truncated };
-}
 
 export default function AdminOrdersPage({ searchParams }: PageProps<"/admin/pedidos">) {
   return (
@@ -43,9 +32,12 @@ async function OrdersView({ searchParams }: Pick<PageProps<"/admin/pedidos">, "s
   const q = one(sp.q)?.trim() || undefined;
   const page = Math.max(1, Number(one(sp.page)) || 1);
 
-  const data = toShipView
-    ? await toShipOrders(q)
-    : { ...(await adminGet(AdminOrderListResponse, adminEndpoints.listOrders.path, { status, q, page, pageSize: 20 })), truncated: false };
+  const data = await adminGet(AdminOrderListResponse, adminEndpoints.listOrders.path, {
+    ...(toShipView ? { toShip: true } : { status }),
+    q,
+    page,
+    pageSize: 20,
+  });
 
   return (
     <>
@@ -59,7 +51,6 @@ async function OrdersView({ searchParams }: Pick<PageProps<"/admin/pedidos">, "s
           ...orderStatusOrder.map((s) => ({ key: s, label: orderStatusLabel[s], href: withQuery("/admin/pedidos", { estado: s, q }) })),
         ]}
       />
-      {data.truncated && <p className="mb-2 text-[12.5px] text-muted-foreground">Se muestran los 120 más recientes.</p>}
 
       {data.items.length === 0 ? (
         <EmptyState>{toShipView ? "No hay pedidos por despachar." : q || status ? "No hay pedidos con ese filtro." : "Todavía no hay pedidos."}</EmptyState>
