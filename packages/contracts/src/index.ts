@@ -6,6 +6,7 @@
 export * from "./primitives.ts";
 export * from "./catalog.ts";
 export * from "./compatibility.ts";
+export * from "./images.ts";
 export * from "./orders.ts";
 export * from "./chat.ts";
 export * from "./errors.ts";
