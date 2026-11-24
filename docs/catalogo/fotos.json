@@ -1,0 +1,4984 @@
+{
+ "productos": [
+  {
+   "slug": "alcatel-1",
+   "producto": "Alcatel 1",
+   "marca": "Alcatel",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única",
+    "Única"
+   ],
+   "filas": [
+    56,
+    59
+   ],
+   "estado": "ok",
+   "imagen": "https://www.alcatelmobile.com/legacy/wp-content/uploads/2021/06/A1_560x700_black.png",
+   "pagina": "https://www.alcatelmobile.com/legacy/product/smartphone/alcatel1/alcatel-1-2021/",
+   "color": "Negro",
+   "archivo": "docs/catalogo/fotos/alcatel-1.webp",
+   "avisos": [],
+   "nota": "Alcatel 1 (2021)"
+  },
+  {
+   "slug": "alcatel-1041",
+   "producto": "Alcatel 1041",
+   "marca": "Alcatel",
+   "categoria": "celulares",
+   "subcategoria": "Teléfonos básicos",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    7
+   ],
+   "estado": "ok",
+   "imagen": "https://www.alcatelmobile.com/wp-content/uploads/2025/06/K2_Alcatel-1041_Dark-Night-Grey_Frontcompressed-90.png",
+   "pagina": "https://www.alcatelmobile.com/feature-phones/phone-1041/",
+   "color": "Gris oscuro",
+   "archivo": "docs/catalogo/fotos/alcatel-1041.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "alcatel-1s",
+   "producto": "Alcatel 1S",
+   "marca": "Alcatel",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    57
+   ],
+   "estado": "ok",
+   "imagen": "https://www.alcatelmobile.com/legacy/wp-content/uploads/2021/01/Alcatel-1S-2021_513x599-1.png",
+   "pagina": "https://www.alcatelmobile.com/legacy/product/smartphone/alcatel1/alcatel-1s-2021/",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/alcatel-1s.webp",
+   "avisos": [],
+   "nota": "Alcatel 1S (2021)"
+  },
+  {
+   "slug": "alcatel-1v",
+   "producto": "Alcatel 1V",
+   "marca": "Alcatel",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    58
+   ],
+   "estado": "ok",
+   "imagen": "https://www.alcatelmobile.com/legacy/wp-content/uploads/2021/11/560x700-1.png",
+   "pagina": "https://www.alcatelmobile.com/legacy/product/smartphone/alcatel1/alcatel-1v-2021/",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/alcatel-1v.webp",
+   "avisos": [],
+   "nota": "Alcatel 1V (2021)"
+  },
+  {
+   "slug": "amazon-echo-dot-alexa",
+   "producto": "Amazon Echo Dot (Alexa)",
+   "marca": "Amazon",
+   "categoria": "audio",
+   "subcategoria": "Asistentes de voz",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    45
+   ],
+   "estado": "ok",
+   "imagen": "https://m.media-amazon.com/images/I/71hNp8d9WvL._AC_SL1500_.jpg",
+   "pagina": "https://www.amazon.com/dp/B09B8V1LZ3",
+   "color": "Carbón",
+   "archivo": "docs/catalogo/fotos/amazon-echo-dot-alexa.webp",
+   "avisos": [],
+   "nota": "Echo Dot (5.ª generación)"
+  },
+  {
+   "slug": "amazon-echo-dot-max-alexa",
+   "producto": "Amazon Echo Dot Max (Alexa)",
+   "marca": "Amazon",
+   "categoria": "audio",
+   "subcategoria": "Asistentes de voz",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    46
+   ],
+   "estado": "ok",
+   "imagen": "https://m.media-amazon.com/images/I/71gsx-TXFZL._AC_SL1500_.jpg",
+   "pagina": "https://www.amazon.com/dp/B0D6SZKGT4",
+   "color": "Blanco",
+   "archivo": "docs/catalogo/fotos/amazon-echo-dot-max-alexa.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "amazon-echo-kids-alexa",
+   "producto": "Amazon Echo Kids (Alexa)",
+   "marca": "Amazon",
+   "categoria": "audio",
+   "subcategoria": "Asistentes de voz",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    44
+   ],
+   "estado": "sin-foto",
+   "imagen": null,
+   "pagina": null,
+   "color": null,
+   "archivo": null,
+   "avisos": [],
+   "nota": "Las fotos oficiales del Echo Dot Kids traen fondo de ambiente. Usar foto propia."
+  },
+  {
+   "slug": "amazon-echo-show-5-alexa",
+   "producto": "Amazon Echo Show 5 (Alexa)",
+   "marca": "Amazon",
+   "categoria": "audio",
+   "subcategoria": "Asistentes de voz",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    47
+   ],
+   "estado": "ok",
+   "imagen": "https://m.media-amazon.com/images/I/51iVkKCRK4L._AC_SL1500_.jpg",
+   "pagina": "https://www.amazon.com/dp/B0BZXT6R57",
+   "color": "Carbón",
+   "archivo": "docs/catalogo/fotos/amazon-echo-show-5-alexa.webp",
+   "avisos": [],
+   "nota": "Echo Show 5 (3.ª generación); la foto puede traer el soporte"
+  },
+  {
+   "slug": "amazon-echo-show-8-alexa",
+   "producto": "Amazon Echo Show 8 (Alexa)",
+   "marca": "Amazon",
+   "categoria": "audio",
+   "subcategoria": "Asistentes de voz",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    48
+   ],
+   "estado": "sin-foto",
+   "imagen": null,
+   "pagina": null,
+   "color": null,
+   "archivo": null,
+   "avisos": [],
+   "nota": "Las fotos oficiales del Echo Show 8 traen fondo de ambiente. Usar foto propia."
+  },
+  {
+   "slug": "apple-magic-keyboard-11",
+   "producto": "Apple Magic Keyboard 11\"",
+   "marca": "Apple",
+   "categoria": "accesorios",
+   "subcategoria": "Para iPad",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "11\""
+   ],
+   "filas": [
+    205
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/MWR03?wid=2000&hei=2000&fmt=png-alpha",
+   "pagina": "https://www.apple.com/shop/product/mwr03ll/a/",
+   "color": "Blanco",
+   "archivo": "docs/catalogo/fotos/apple-magic-keyboard-11.webp",
+   "avisos": [],
+   "nota": "Magic Keyboard para iPad Pro 11\" (M5), inglés (EE. UU.)"
+  },
+  {
+   "slug": "apple-pencil-usb-c",
+   "producto": "Apple Pencil (USB-C)",
+   "marca": "Apple",
+   "categoria": "accesorios",
+   "subcategoria": "Para iPad",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    215
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/MUWA3?wid=2000&hei=2000&fmt=png-alpha",
+   "pagina": "https://www.apple.com/co/shop/accessories/all",
+   "color": "Blanco",
+   "archivo": "docs/catalogo/fotos/apple-pencil-usb-c.webp",
+   "avisos": [],
+   "nota": "MUWA3"
+  },
+  {
+   "slug": "apple-pencil-pro",
+   "producto": "Apple Pencil Pro",
+   "marca": "Apple",
+   "categoria": "accesorios",
+   "subcategoria": "Para iPad",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    216
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/MX2D3?wid=2000&hei=2000&fmt=png-alpha",
+   "pagina": "https://www.apple.com/co/shop/accessories/all",
+   "color": "Blanco",
+   "archivo": "docs/catalogo/fotos/apple-pencil-pro.webp",
+   "avisos": [],
+   "nota": "MX2D3"
+  },
+  {
+   "slug": "airpods-3",
+   "producto": "AirPods 3",
+   "marca": "Apple",
+   "categoria": "audio",
+   "subcategoria": "Audífonos",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    226
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/MME73?wid=2000&hei=2000&fmt=png-alpha",
+   "pagina": "https://www.apple.com/co/shop/accessories/all",
+   "color": "Blanco",
+   "archivo": "docs/catalogo/fotos/airpods-3.webp",
+   "avisos": [],
+   "nota": "MME73"
+  },
+  {
+   "slug": "airpods-4",
+   "producto": "AirPods 4",
+   "marca": "Apple",
+   "categoria": "audio",
+   "subcategoria": "Audífonos",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    227
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/MXP63?wid=2000&hei=2000&fmt=png-alpha",
+   "pagina": "https://www.apple.com/co/shop/accessories/all",
+   "color": "Blanco",
+   "archivo": "docs/catalogo/fotos/airpods-4.webp",
+   "avisos": [],
+   "nota": "MXP63"
+  },
+  {
+   "slug": "airpods-4-con-cancelacion-de-ruido",
+   "producto": "AirPods 4 con cancelación de ruido",
+   "marca": "Apple",
+   "categoria": "audio",
+   "subcategoria": "Audífonos",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    228
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/MXP93?wid=2000&hei=2000&fmt=png-alpha",
+   "pagina": "https://www.apple.com/co/shop/accessories/all",
+   "color": "Blanco",
+   "archivo": "docs/catalogo/fotos/airpods-4-con-cancelacion-de-ruido.webp",
+   "avisos": [],
+   "nota": "MXP93"
+  },
+  {
+   "slug": "airpods-max-2",
+   "producto": "AirPods Max 2",
+   "marca": "Apple",
+   "categoria": "audio",
+   "subcategoria": "Audífonos",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    214
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/airpods-max-select-202409-midnight?wid=2000&hei=2000&fmt=png-alpha",
+   "pagina": "https://www.apple.com/shop/buy-airpods/airpods-max-2",
+   "color": "Medianoche",
+   "archivo": "docs/catalogo/fotos/airpods-max-2.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "airpods-pro-3",
+   "producto": "AirPods Pro 3",
+   "marca": "Apple",
+   "categoria": "audio",
+   "subcategoria": "Audífonos",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    229
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/airpods-pro-3-hero-select-202509?wid=2000&hei=2000&fmt=png-alpha",
+   "pagina": "https://www.apple.com/shop/buy-airpods/airpods-pro-3",
+   "color": "Blanco",
+   "archivo": "docs/catalogo/fotos/airpods-pro-3.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "apple-earpods-usb-c",
+   "producto": "Apple EarPods USB-C",
+   "marca": "Apple",
+   "categoria": "audio",
+   "subcategoria": "Audífonos",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    221
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/MTJY3?wid=2000&hei=2000&fmt=png-alpha",
+   "pagina": "https://www.apple.com/co/shop/accessories/all",
+   "color": "Blanco",
+   "archivo": "docs/catalogo/fotos/apple-earpods-usb-c.webp",
+   "avisos": [],
+   "nota": "EarPods USB-C (MTJY3)"
+  },
+  {
+   "slug": "adaptador-apple-usb-c-a-hdmi",
+   "producto": "Adaptador Apple USB-C a HDMI",
+   "marca": "Apple",
+   "categoria": "cargadores",
+   "subcategoria": "Adaptadores",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    218
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/MW5M3?wid=2000&hei=2000&fmt=png-alpha",
+   "pagina": "https://www.apple.com/co/shop/accessories/all",
+   "color": "Blanco",
+   "archivo": "docs/catalogo/fotos/adaptador-apple-usb-c-a-hdmi.webp",
+   "avisos": [],
+   "nota": "Adaptador multipuerto USB-C a AV digital (MW5M3)"
+  },
+  {
+   "slug": "cable-apple-usb-c-a-lightning",
+   "producto": "Cable Apple USB-C a Lightning",
+   "marca": "Apple",
+   "categoria": "cargadores",
+   "subcategoria": "Cables",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "1 m",
+    "2 m"
+   ],
+   "filas": [
+    222,
+    223
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/MUQ93?wid=2000&hei=2000&fmt=png-alpha",
+   "pagina": "https://www.apple.com/co/shop/accessories/all",
+   "color": "Blanco",
+   "archivo": "docs/catalogo/fotos/cable-apple-usb-c-a-lightning.webp",
+   "avisos": [],
+   "nota": "Cable USB-C a Lightning (MUQ93)"
+  },
+  {
+   "slug": "cable-apple-usb-c-a-usb-c",
+   "producto": "Cable Apple USB-C a USB-C",
+   "marca": "Apple",
+   "categoria": "cargadores",
+   "subcategoria": "Cables",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    224
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/MQKJ3?wid=2000&hei=2000&fmt=png-alpha",
+   "pagina": "https://www.apple.com/co/shop/accessories/all",
+   "color": "Blanco",
+   "archivo": "docs/catalogo/fotos/cable-apple-usb-c-a-usb-c.webp",
+   "avisos": [],
+   "nota": "Cable de carga USB-C trenzado 60 W (MQKJ3)"
+  },
+  {
+   "slug": "cargador-apple-140w-para-macbook",
+   "producto": "Cargador Apple 140W para MacBook",
+   "marca": "Apple",
+   "categoria": "cargadores",
+   "subcategoria": "Cargadores",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    225
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/MW2M3?wid=2000&hei=2000&fmt=png-alpha",
+   "pagina": "https://www.apple.com/co/shop/accessories/all",
+   "color": "Blanco",
+   "archivo": "docs/catalogo/fotos/cargador-apple-140w-para-macbook.webp",
+   "avisos": [],
+   "nota": "Adaptador USB-C de 140 W (MW2M3)"
+  },
+  {
+   "slug": "cargador-apple-20w-usb-c",
+   "producto": "Cargador Apple 20W USB-C",
+   "marca": "Apple",
+   "categoria": "cargadores",
+   "subcategoria": "Cargadores",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    217
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/MHJA3?wid=2000&hei=2000&fmt=png-alpha",
+   "pagina": "https://www.apple.com/co/shop/accessories/all",
+   "color": "Blanco",
+   "archivo": "docs/catalogo/fotos/cargador-apple-20w-usb-c.webp",
+   "avisos": [],
+   "nota": "Adaptador de corriente USB-C de 20 W (MHJA3)"
+  },
+  {
+   "slug": "cargador-apple-40w-cabeza",
+   "producto": "Cargador Apple 40W (cabeza)",
+   "marca": "Apple",
+   "categoria": "cargadores",
+   "subcategoria": "Cargadores",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    220
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/MGKN4?wid=2000&hei=2000&fmt=png-alpha",
+   "pagina": "https://www.apple.com/shop/product/mgkn4am/a/40w-dynamic-power-adapter-with-60w-max",
+   "color": "Blanco",
+   "archivo": "docs/catalogo/fotos/cargador-apple-40w-cabeza.webp",
+   "avisos": [],
+   "nota": "Adaptador dinámico de 40 W (MGKN4)"
+  },
+  {
+   "slug": "cargador-apple-original-cabeza",
+   "producto": "Cargador Apple original (cabeza)",
+   "marca": "Apple",
+   "categoria": "cargadores",
+   "subcategoria": "Cargadores",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Sin caja"
+   ],
+   "filas": [
+    219
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/MHJA3?wid=2000&hei=2000&fmt=png-alpha",
+   "pagina": "https://www.apple.com/co/shop/accessories/all",
+   "color": "Blanco",
+   "archivo": "docs/catalogo/fotos/cargador-apple-original-cabeza.webp",
+   "avisos": [],
+   "nota": "Foto del adaptador de 20 W: confirmar la potencia de la cabeza"
+  },
+  {
+   "slug": "iphone-13",
+   "producto": "iPhone 13",
+   "marca": "Apple",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Reacondicionado (CPO)"
+   ],
+   "variantes": [
+    "256 GB"
+   ],
+   "filas": [
+    234
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-13-finish-select-202207-6-1inch-midnight?wid=4000&hei=2250&fmt=png",
+   "pagina": "https://www.apple.com/co/shop/buy-iphone",
+   "color": "Medianoche",
+   "archivo": "docs/catalogo/fotos/iphone-13.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "iphone-13-pro-max",
+   "producto": "iPhone 13 Pro Max",
+   "marca": "Apple",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Reacondicionado"
+   ],
+   "variantes": [
+    "128 GB"
+   ],
+   "filas": [
+    251
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-13-pro-max-graphite-select?wid=2000&hei=2000&fmt=png-alpha",
+   "pagina": "https://www.apple.com/co/shop/buy-iphone",
+   "color": "Grafito",
+   "archivo": "docs/catalogo/fotos/iphone-13-pro-max.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "iphone-14",
+   "producto": "iPhone 14",
+   "marca": "Apple",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Reacondicionado"
+   ],
+   "variantes": [
+    "128 GB"
+   ],
+   "filas": [
+    252
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-14-finish-select-202209-6-1inch-midnight?wid=4000&hei=2250&fmt=png",
+   "pagina": "https://www.apple.com/co/shop/buy-iphone",
+   "color": "Medianoche",
+   "archivo": "docs/catalogo/fotos/iphone-14.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "iphone-14-plus",
+   "producto": "iPhone 14 Plus",
+   "marca": "Apple",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Reacondicionado (CPO)"
+   ],
+   "variantes": [
+    "eSIM"
+   ],
+   "filas": [
+    235
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-14-finish-select-202209-6-7inch-midnight?wid=4000&hei=2250&fmt=png",
+   "pagina": "https://www.apple.com/co/shop/buy-iphone",
+   "color": "Medianoche",
+   "archivo": "docs/catalogo/fotos/iphone-14-plus.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "iphone-14-pro",
+   "producto": "iPhone 14 Pro",
+   "marca": "Apple",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Reacondicionado"
+   ],
+   "variantes": [
+    "256 GB",
+    "512 GB"
+   ],
+   "filas": [
+    253,
+    254
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-14-pro-finish-select-202209-6-1inch-spaceblack?wid=4000&hei=2250&fmt=png",
+   "pagina": "https://www.apple.com/co/shop/buy-iphone",
+   "color": "Negro espacial",
+   "archivo": "docs/catalogo/fotos/iphone-14-pro.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "iphone-14-pro-max",
+   "producto": "iPhone 14 Pro Max",
+   "marca": "Apple",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Reacondicionado"
+   ],
+   "variantes": [
+    "128 GB"
+   ],
+   "filas": [
+    255
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-14-pro-finish-select-202209-6-7inch-spaceblack?wid=4000&hei=2250&fmt=png",
+   "pagina": "https://www.apple.com/co/shop/buy-iphone",
+   "color": "Negro espacial",
+   "archivo": "docs/catalogo/fotos/iphone-14-pro-max.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "iphone-15",
+   "producto": "iPhone 15",
+   "marca": "Apple",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo",
+    "Reacondicionado"
+   ],
+   "variantes": [
+    "128 GB · SIM física",
+    "128 GB"
+   ],
+   "filas": [
+    236,
+    256
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-15-finish-select-202309-6-1inch-black?wid=4000&hei=2250&fmt=png",
+   "pagina": "https://www.apple.com/co/shop/buy-iphone",
+   "color": "Negro",
+   "archivo": "docs/catalogo/fotos/iphone-15.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "iphone-15-plus",
+   "producto": "iPhone 15 Plus",
+   "marca": "Apple",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Reacondicionado"
+   ],
+   "variantes": [
+    "128 GB"
+   ],
+   "filas": [
+    257
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-15-finish-select-202309-6-7inch-black?wid=4000&hei=2250&fmt=png",
+   "pagina": "https://www.apple.com/co/shop/buy-iphone",
+   "color": "Negro",
+   "archivo": "docs/catalogo/fotos/iphone-15-plus.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "iphone-15-pro",
+   "producto": "iPhone 15 Pro",
+   "marca": "Apple",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo",
+    "Reacondicionado (CPO)",
+    "Reacondicionado"
+   ],
+   "variantes": [
+    "128 GB",
+    "256 GB",
+    "128 GB",
+    "512 GB"
+   ],
+   "filas": [
+    237,
+    238,
+    258,
+    260
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-15-pro-finish-select-202309-6-1inch-blacktitanium?wid=4000&hei=2250&fmt=png",
+   "pagina": "https://www.apple.com/co/shop/buy-iphone",
+   "color": "Titanio negro",
+   "archivo": "docs/catalogo/fotos/iphone-15-pro.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "iphone-15-pro-max",
+   "producto": "iPhone 15 Pro Max",
+   "marca": "Apple",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Reacondicionado"
+   ],
+   "variantes": [
+    "256 GB"
+   ],
+   "filas": [
+    259
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-15-pro-finish-select-202309-6-7inch-blacktitanium?wid=4000&hei=2250&fmt=png",
+   "pagina": "https://www.apple.com/co/shop/buy-iphone",
+   "color": "Titanio negro",
+   "archivo": "docs/catalogo/fotos/iphone-15-pro-max.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "iphone-16",
+   "producto": "iPhone 16",
+   "marca": "Apple",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo",
+    "Reacondicionado"
+   ],
+   "variantes": [
+    "128 GB · SIM física",
+    "128 GB"
+   ],
+   "filas": [
+    239,
+    262
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-16-finish-select-202409-6-1inch-black?wid=4000&hei=2250&fmt=png",
+   "pagina": "https://www.apple.com/co/shop/buy-iphone",
+   "color": "Negro",
+   "archivo": "docs/catalogo/fotos/iphone-16.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "iphone-16-plus",
+   "producto": "iPhone 16 Plus",
+   "marca": "Apple",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Reacondicionado"
+   ],
+   "variantes": [
+    "128 GB"
+   ],
+   "filas": [
+    263
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-16-finish-select-202409-6-7inch-black?wid=4000&hei=2250&fmt=png",
+   "pagina": "https://www.apple.com/co/shop/buy-iphone",
+   "color": "Negro",
+   "archivo": "docs/catalogo/fotos/iphone-16-plus.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "iphone-16-pro",
+   "producto": "iPhone 16 Pro",
+   "marca": "Apple",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Reacondicionado"
+   ],
+   "variantes": [
+    "128 GB"
+   ],
+   "filas": [
+    264
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-16-pro-finish-select-202409-6-3inch-blacktitanium?wid=4000&hei=2250&fmt=png",
+   "pagina": "https://www.apple.com/co/shop/buy-iphone",
+   "color": "Titanio negro",
+   "archivo": "docs/catalogo/fotos/iphone-16-pro.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "iphone-16-pro-max",
+   "producto": "iPhone 16 Pro Max",
+   "marca": "Apple",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Reacondicionado (CPO)",
+    "Reacondicionado"
+   ],
+   "variantes": [
+    "256 GB",
+    "512 GB",
+    "256 GB"
+   ],
+   "filas": [
+    240,
+    241,
+    265
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-16-pro-finish-select-202409-6-9inch-blacktitanium?wid=4000&hei=2250&fmt=png",
+   "pagina": "https://www.apple.com/co/shop/buy-iphone",
+   "color": "Titanio negro",
+   "archivo": "docs/catalogo/fotos/iphone-16-pro-max.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "iphone-16e",
+   "producto": "iPhone 16e",
+   "marca": "Apple",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Reacondicionado"
+   ],
+   "variantes": [
+    "128 GB"
+   ],
+   "filas": [
+    261
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-16e-finish-select-202502-black?wid=4000&hei=2250&fmt=png",
+   "pagina": "https://www.apple.com/co/shop/buy-iphone",
+   "color": "Negro",
+   "archivo": "docs/catalogo/fotos/iphone-16e.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "iphone-17",
+   "producto": "iPhone 17",
+   "marca": "Apple",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "256 GB · SIM física · Sin activar",
+    "256 GB · SIM física"
+   ],
+   "filas": [
+    242,
+    243
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-17-finish-select-202509-black?wid=4000&hei=2250&fmt=png",
+   "pagina": "https://www.apple.com/co/shop/buy-iphone",
+   "color": "Negro",
+   "archivo": "docs/catalogo/fotos/iphone-17.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "iphone-17-air",
+   "producto": "iPhone 17 Air",
+   "marca": "Apple",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Reacondicionado"
+   ],
+   "variantes": [
+    "256 GB"
+   ],
+   "filas": [
+    266
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-air-finish-select-spaceblack-202509?wid=2400&hei=2400&fmt=png-alpha",
+   "pagina": "https://www.apple.com/co/shop/buy-iphone",
+   "color": "Negro espacial",
+   "archivo": "docs/catalogo/fotos/iphone-17-air.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "iphone-17-pro",
+   "producto": "iPhone 17 Pro",
+   "marca": "Apple",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo",
+    "Reacondicionado"
+   ],
+   "variantes": [
+    "512 GB",
+    "1 TB",
+    "256 GB",
+    "512 GB"
+   ],
+   "filas": [
+    244,
+    245,
+    267,
+    268
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-17-pro-finish-select-cosmicorange-202509?wid=2000&hei=2000&fmt=png-alpha",
+   "pagina": "https://www.apple.com/shop/buy-iphone/iphone-17-pro",
+   "color": "Naranja cósmico",
+   "archivo": "docs/catalogo/fotos/iphone-17-pro.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "iphone-17-pro-max",
+   "producto": "iPhone 17 Pro Max",
+   "marca": "Apple",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo",
+    "Reacondicionado"
+   ],
+   "variantes": [
+    "2 TB",
+    "256 GB"
+   ],
+   "filas": [
+    246,
+    269
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-17-pro-max-finish-select-cosmicorange-202509?wid=2400&hei=2400&fmt=png-alpha",
+   "pagina": "https://www.apple.com/co/shop/buy-iphone",
+   "color": "Naranja cósmico",
+   "archivo": "docs/catalogo/fotos/iphone-17-pro-max.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "iphone-18-pro",
+   "producto": "iPhone 18 Pro",
+   "marca": "Apple",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "256 GB · SIM física",
+    "512 GB"
+   ],
+   "filas": [
+    247,
+    248
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-18-pro-finish-select-202609-6-3inch-silver?wid=4000&hei=2250&fmt=png",
+   "pagina": "https://www.apple.com/co/shop/buy-iphone",
+   "color": "Plata",
+   "archivo": "docs/catalogo/fotos/iphone-18-pro.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "iphone-18-pro-max",
+   "producto": "iPhone 18 Pro Max",
+   "marca": "Apple",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "256 GB · Borgoña, azul o blanco"
+   ],
+   "filas": [
+    249
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-18-pro-finish-select-202609-6-9inch-burgundy?wid=4000&hei=2250&fmt=png",
+   "pagina": "https://www.apple.com/co/shop/buy-iphone",
+   "color": "Borgoña",
+   "archivo": "docs/catalogo/fotos/iphone-18-pro-max.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "iphone-duos-por-confirmar",
+   "producto": "iPhone Dúos (por confirmar)",
+   "marca": "Apple",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "512 GB"
+   ],
+   "filas": [
+    250
+   ],
+   "estado": "omitido",
+   "imagen": null,
+   "pagina": null,
+   "color": null,
+   "archivo": null,
+   "avisos": [],
+   "nota": "No se sabe qué producto es 'DÚOS'."
+  },
+  {
+   "slug": "macbook-air-m5",
+   "producto": "MacBook Air M5",
+   "marca": "Apple",
+   "categoria": "computadores",
+   "subcategoria": "MacBook",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "15\" · 16 GB + 512 GB",
+    "13\" · 16 GB + 512 GB"
+   ],
+   "filas": [
+    212,
+    213
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/mba13-midnight-select-202503?wid=2400&hei=2400&fmt=png-alpha",
+   "pagina": "https://www.apple.com/shop/buy-mac/macbook-air",
+   "color": "Medianoche",
+   "archivo": "docs/catalogo/fotos/macbook-air-m5.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "macbook-neo",
+   "producto": "MacBook Neo",
+   "marca": "Apple",
+   "categoria": "computadores",
+   "subcategoria": "MacBook",
+   "condiciones": [
+    "Reacondicionado (CPO)",
+    "Nuevo"
+   ],
+   "variantes": [
+    "256 GB",
+    "256 GB"
+   ],
+   "filas": [
+    210,
+    211
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/macbook-neo-color-select-202603-silver-512gb?wid=2400&hei=2400&fmt=png-alpha",
+   "pagina": "https://www.apple.com/shop/buy-mac/macbook-neo",
+   "color": "Plata",
+   "archivo": "docs/catalogo/fotos/macbook-neo.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "apple-watch-series-11",
+   "producto": "Apple Watch Series 11",
+   "marca": "Apple",
+   "categoria": "relojes",
+   "subcategoria": "Smartwatch",
+   "condiciones": [
+    "Nuevo",
+    "Reacondicionado"
+   ],
+   "variantes": [
+    "42 mm",
+    "46 mm"
+   ],
+   "filas": [
+    231,
+    232
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/refurb-42-s11-alum-jet-sport-band-black?wid=2000&hei=2000&fmt=png-alpha",
+   "pagina": "https://www.apple.com/shop/buy-watch/apple-watch",
+   "color": "Negro azabache",
+   "archivo": "docs/catalogo/fotos/apple-watch-series-11.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "apple-watch-ultra-2",
+   "producto": "Apple Watch Ultra 2",
+   "marca": "Apple",
+   "categoria": "relojes",
+   "subcategoria": "Smartwatch",
+   "condiciones": [
+    "Reacondicionado (CPO)"
+   ],
+   "variantes": [
+    "49 mm"
+   ],
+   "filas": [
+    230
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/refurb-49-ultra-black-titanium-ocean-black?wid=2000&hei=2000&fmt=png-alpha",
+   "pagina": "https://www.apple.com/shop/refurbished/watch",
+   "color": "Titanio negro",
+   "archivo": "docs/catalogo/fotos/apple-watch-ultra-2.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "apple-watch-ultra-4",
+   "producto": "Apple Watch Ultra 4",
+   "marca": "Apple",
+   "categoria": "relojes",
+   "subcategoria": "Smartwatch",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "49 mm"
+   ],
+   "filas": [
+    233
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/MKAY4_VW_34FR+watch-case-49-titanium-black-ultra4_VW_34FR+watch-face-49-ultra4_VW_34FR_GEO_US?wid=2000&hei=2000&fmt=png-alpha",
+   "pagina": "https://www.apple.com/shop/buy-watch/apple-watch-ultra",
+   "color": "Titanio negro",
+   "archivo": "docs/catalogo/fotos/apple-watch-ultra-4.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "ipad-11-a16",
+   "producto": "iPad 11\" (A16)",
+   "marca": "Apple",
+   "categoria": "tablets",
+   "subcategoria": "iPad",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "128 GB",
+    "256 GB"
+   ],
+   "filas": [
+    208,
+    209
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/ipad-finish-select-202503-silver-wifi?wid=2400&hei=2400&fmt=png-alpha",
+   "pagina": "https://www.apple.com/shop/buy-ipad/ipad",
+   "color": "Plata",
+   "archivo": "docs/catalogo/fotos/ipad-11-a16.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "ipad-air-11-m4",
+   "producto": "iPad Air 11\" (M4)",
+   "marca": "Apple",
+   "categoria": "tablets",
+   "subcategoria": "iPad",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "128 GB"
+   ],
+   "filas": [
+    207
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/ipad-air-finish-select-gallery-202405-11inch-space-gray-wifi?wid=2400&hei=2400&fmt=png-alpha",
+   "pagina": "https://www.apple.com/shop/buy-ipad/ipad-air",
+   "color": "Gris espacial",
+   "archivo": "docs/catalogo/fotos/ipad-air-11-m4.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "ipad-pro-11-m5",
+   "producto": "iPad Pro 11\" (M5)",
+   "marca": "Apple",
+   "categoria": "tablets",
+   "subcategoria": "iPad",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    206
+   ],
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/ipad-pro-11-select-wifi-spaceblack-202405?wid=2400&hei=2400&fmt=png-alpha",
+   "pagina": "https://www.apple.com/shop/buy-ipad/ipad-pro",
+   "color": "Negro espacial",
+   "archivo": "docs/catalogo/fotos/ipad-pro-11-m5.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "bose-s1-pro-plus",
+   "producto": "Bose S1 Pro+",
+   "marca": "Bose",
+   "categoria": "audio",
+   "subcategoria": "Parlantes",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    28
+   ],
+   "estado": "ok",
+   "imagen": "https://assets.bosecreative.com/transform/5f0e68ae-9885-4beb-a58e-19cf72d707e6/s1_pro_plus_4b_positions_1?io=transform:crop,height:1920,width:1920,path:square&quality=95",
+   "pagina": "https://www.bose.com/p/portable-pa/s1-pro-wireless-pa-system/S1PROP-SPEAKERWIRELESS.html",
+   "color": "Negro",
+   "archivo": "docs/catalogo/fotos/bose-s1-pro-plus.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "bose-soundlink-flex",
+   "producto": "Bose SoundLink Flex",
+   "marca": "Bose",
+   "categoria": "audio",
+   "subcategoria": "Parlantes",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    29
+   ],
+   "estado": "ok",
+   "imagen": "https://assets.bosecreative.com/transform/df7ada48-10b4-4d7d-b852-2b06772e3d57/SLFLXII_Set_SF_PDP_Gallery_01?quality=95",
+   "pagina": "https://www.bose.com/p/holiday-sets/SET-SLFLXII-SLFLXII.html",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/bose-soundlink-flex.webp",
+   "avisos": [],
+   "nota": "Foto del set de 2 (2.ª generación): confirmar"
+  },
+  {
+   "slug": "portatil-compumax-core-i3",
+   "producto": "Portátil Compumax Core i3",
+   "marca": "Compumax",
+   "categoria": "computadores",
+   "subcategoria": "Portátiles",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "16 GB + 512 GB"
+   ],
+   "filas": [
+    52
+   ],
+   "estado": "sin-foto",
+   "imagen": null,
+   "pagina": null,
+   "color": null,
+   "archivo": null,
+   "avisos": [],
+   "nota": "La lista no dice el modelo exacto del portátil Compumax. Confirmar el modelo para buscar la foto."
+  },
+  {
+   "slug": "dron-dji-fly-more-combo",
+   "producto": "Dron DJI (Fly More Combo)",
+   "marca": "DJI",
+   "categoria": "otros",
+   "subcategoria": "Drones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    11
+   ],
+   "estado": "omitido",
+   "imagen": null,
+   "pagina": null,
+   "color": null,
+   "archivo": null,
+   "avisos": [],
+   "nota": "Falta el modelo del dron."
+  },
+  {
+   "slug": "fly-fy-100",
+   "producto": "Fly Fy 100",
+   "marca": "Fly",
+   "categoria": "celulares",
+   "subcategoria": "Teléfonos básicos",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    6
+   ],
+   "estado": "sin-foto",
+   "imagen": null,
+   "pagina": null,
+   "color": null,
+   "archivo": null,
+   "avisos": [],
+   "nota": "No hay foto oficial de Fly (solo de otras tiendas). Usar foto propia o pedirla al distribuidor."
+  },
+  {
+   "slug": "tablet-fly-go-pad",
+   "producto": "Tablet Fly Go Pad",
+   "marca": "Fly",
+   "categoria": "tablets",
+   "subcategoria": "Tablets Android",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Incluye teclado y mouse",
+    "Incluye teclado y mouse"
+   ],
+   "filas": [
+    12,
+    13
+   ],
+   "estado": "sin-foto",
+   "imagen": null,
+   "pagina": null,
+   "color": null,
+   "archivo": null,
+   "avisos": [],
+   "nota": "No hay foto oficial de Fly (solo de otras tiendas). Usar foto propia o pedirla al distribuidor."
+  },
+  {
+   "slug": "tablet-fly-go-pad-gamer-4g",
+   "producto": "Tablet Fly Go Pad Gamer 4G",
+   "marca": "Fly",
+   "categoria": "tablets",
+   "subcategoria": "Tablets Android",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    14
+   ],
+   "estado": "sin-foto",
+   "imagen": null,
+   "pagina": null,
+   "color": null,
+   "archivo": null,
+   "avisos": [],
+   "nota": "No hay foto oficial de Fly (solo de otras tiendas). Usar foto propia o pedirla al distribuidor."
+  },
+  {
+   "slug": "portatil-hp-core-i3",
+   "producto": "Portátil HP Core i3",
+   "marca": "HP",
+   "categoria": "computadores",
+   "subcategoria": "Portátiles",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "15\" · 8 GB + 512 GB",
+    "14\" · 8 GB + 512 GB"
+   ],
+   "filas": [
+    50,
+    51
+   ],
+   "estado": "sin-foto",
+   "imagen": null,
+   "pagina": null,
+   "color": null,
+   "archivo": null,
+   "avisos": [],
+   "nota": "La lista no dice el modelo exacto (solo \"HP Core i3 15 pulgadas\"). Confirmar el modelo para buscar la foto."
+  },
+  {
+   "slug": "harman-kardon-onyx-studio-9",
+   "producto": "Harman Kardon Onyx Studio 9",
+   "marca": "Harman Kardon",
+   "categoria": "audio",
+   "subcategoria": "Parlantes",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    42
+   ],
+   "estado": "ok",
+   "imagen": "https://www.harmankardon.com/dw/image/v2/BFND_PRD/on/demandware.static/-/Sites-masterCatalog_Harman/default/dw32427fef/HK_ONYX_STUDIO_9_BLACK_HERO_063_x1_(1).png",
+   "pagina": "https://www.harmankardon.com/ONYX-STUDIO-9.html",
+   "color": "Negro",
+   "archivo": "docs/catalogo/fotos/harman-kardon-onyx-studio-9.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "harman-kardon-play-3",
+   "producto": "Harman Kardon Play 3",
+   "marca": "Harman Kardon",
+   "categoria": "audio",
+   "subcategoria": "Parlantes",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    43
+   ],
+   "estado": "ok",
+   "imagen": "https://www.harmankardon.com/dw/image/v2/BFND_PRD/on/demandware.static/-/Sites-masterCatalog_Harman/default/dw23b67a70/HK_GO_AND_PLAY_3_HERO_BLACK_43488_x7.png",
+   "pagina": "https://www.harmankardon.com/GO-PLAY-3.html",
+   "color": "Negro",
+   "archivo": "docs/catalogo/fotos/harman-kardon-play-3.webp",
+   "avisos": [],
+   "nota": "Harman Kardon Go + Play 3"
+  },
+  {
+   "slug": "audifonos-honor",
+   "producto": "Audífonos Honor",
+   "marca": "Honor",
+   "categoria": "audio",
+   "subcategoria": "Audífonos",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    68
+   ],
+   "estado": "omitido",
+   "imagen": null,
+   "pagina": null,
+   "color": null,
+   "archivo": null,
+   "avisos": [],
+   "nota": "Falta el modelo de los audífonos."
+  },
+  {
+   "slug": "honor-choice-t10",
+   "producto": "Honor Choice T10",
+   "marca": "Honor",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "4 GB + 64 GB"
+   ],
+   "filas": [
+    70
+   ],
+   "estado": "ok",
+   "imagen": "https://www.honor.com/content/dam/honor/common/product-list/honor-choice/t10/t10-list-silver.png",
+   "pagina": "https://www.honor.com/np/honor-choice/t10/spec/",
+   "color": "Plata",
+   "archivo": "docs/catalogo/fotos/honor-choice-t10.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "honor-play-10",
+   "producto": "Honor Play 10",
+   "marca": "Honor",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "4 GB + 64 GB",
+    "4 GB + 128 GB"
+   ],
+   "filas": [
+    74,
+    75
+   ],
+   "estado": "ok",
+   "imagen": "https://www.honor.com/content/dam/honor/common/product-list/product-series/honor-play10/list/honor-play10-green-list.png",
+   "pagina": "https://www.honor.com/lk/phones/honor-play10/",
+   "color": "Verde",
+   "archivo": "docs/catalogo/fotos/honor-play-10.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "honor-play-20a",
+   "producto": "Honor Play 20a",
+   "marca": "Honor",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "4 GB + 64 GB"
+   ],
+   "filas": [
+    73
+   ],
+   "estado": "ok",
+   "imagen": "https://www.honor.com/content/dam/honor/common/product-list/product-series/honor-play20-a/honor-play20-a-blue-list.png",
+   "pagina": "https://www.honor.com/ae-en/phones/honor-play20-a/spec/",
+   "color": "Azul",
+   "archivo": "docs/catalogo/fotos/honor-play-20a.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "honor-x6e",
+   "producto": "Honor X6e",
+   "marca": "Honor",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "256 GB"
+   ],
+   "filas": [
+    71
+   ],
+   "estado": "ok",
+   "imagen": "https://www.honor.com/content/dam/honor/common/product-list/product-series/honor-x6e/honor-x6e-list-gold.png",
+   "pagina": "https://www.honor.com/global/phones/honor-x6e/spec/",
+   "color": "Dorado",
+   "archivo": "docs/catalogo/fotos/honor-x6e.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "honor-x7d",
+   "producto": "Honor X7d",
+   "marca": "Honor",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "8 GB + 256 GB"
+   ],
+   "filas": [
+    72
+   ],
+   "estado": "ok",
+   "imagen": "https://www.honor.com/content/dam/honor/common/product-list/product-series/honor-x7d/honor-x7d-gold-list.png",
+   "pagina": "https://www.honor.com/global/phones/honor-x7d/spec/",
+   "color": "Dorado",
+   "archivo": "docs/catalogo/fotos/honor-x7d.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "honor-x9d-5g",
+   "producto": "Honor X9d 5G",
+   "marca": "Honor",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "8 GB + 256 GB",
+    "8 GB + 512 GB"
+   ],
+   "filas": [
+    76,
+    77
+   ],
+   "estado": "ok",
+   "imagen": "https://www.honor.com/content/dam/honor/common/product-list/product-series/honor-x9d/honor-x9d-red-list.png",
+   "pagina": "https://www.honor.com/global/phones/honor-x9d/",
+   "color": "Rojo",
+   "archivo": "docs/catalogo/fotos/honor-x9d-5g.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "honor-watch-2i",
+   "producto": "Honor Watch 2i",
+   "marca": "Honor",
+   "categoria": "relojes",
+   "subcategoria": "Smartwatch",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    69
+   ],
+   "estado": "ok",
+   "imagen": "https://www-file.honor.com/content/dam/honor/common/product-list/honor-choice/rossini-smartwatch-2i/en/rossini-smartwatch-2i-white-id.png",
+   "pagina": "https://www.honor.com/global/honor-choice/watch-2i/",
+   "color": "Blanco",
+   "archivo": "docs/catalogo/fotos/honor-watch-2i.webp",
+   "avisos": [],
+   "nota": "HONOR CHOICE Watch 2i"
+  },
+  {
+   "slug": "honor-pad-x8d",
+   "producto": "Honor Pad X8D",
+   "marca": "Honor",
+   "categoria": "tablets",
+   "subcategoria": "Tablets Android",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "4 GB + 128 GB · Incluye estuche"
+   ],
+   "filas": [
+    26
+   ],
+   "estado": "sin-foto",
+   "imagen": null,
+   "pagina": null,
+   "color": null,
+   "archivo": null,
+   "avisos": [],
+   "nota": "Honor solo muestra el Pad X8a/X8b; no encontré foto del Pad X8d. Usar foto propia o confirmar el modelo."
+  },
+  {
+   "slug": "huawei-matepad-se",
+   "producto": "Huawei MatePad SE",
+   "marca": "Huawei",
+   "categoria": "tablets",
+   "subcategoria": "Tablets Android",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "6 GB + 128 GB"
+   ],
+   "filas": [
+    27
+   ],
+   "estado": "ok",
+   "imagen": "https://shop-cdn.huawei.com/my/pms/uomcdn/MYHW/pms/202405/gbom/6942103124846/800_800_A4FD1E1FCB409A88A04C3732B89167A7mp.png",
+   "pagina": "https://consumer.huawei.com/my/offer/tablets/matepad-se-11-buy/",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/huawei-matepad-se.webp",
+   "avisos": [],
+   "nota": "HUAWEI MatePad SE 11\""
+  },
+  {
+   "slug": "infinix-hot-70",
+   "producto": "Infinix Hot 70",
+   "marca": "Infinix",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "8 GB + 256 GB"
+   ],
+   "filas": [
+    110
+   ],
+   "estado": "ok",
+   "imagen": "https://global.pro.infinixmobility.com/media/wysiwyg/X6895_X6895B_HOT70_Family_series_Base_4.webp",
+   "pagina": "https://wap.infinixmobility.com/specs/hot-70 |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/infinix-hot-70.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "infinix-hot-70-pro-5g",
+   "producto": "Infinix Hot 70 Pro 5G",
+   "marca": "Infinix",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "8 GB + 256 GB"
+   ],
+   "filas": [
+    111
+   ],
+   "estado": "ok",
+   "imagen": "https://global.pro.infinixmobility.com/media/wysiwyg/X6896_HOT_70_Pro_5G_Family_series.webp",
+   "pagina": "https://wap.latam.infinixmobility.com/specs/hot-70-pro-5g%2B |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/infinix-hot-70-pro-5g.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "infinix-note-60-pro",
+   "producto": "Infinix Note 60 Pro",
+   "marca": "Infinix",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "8 GB + 256 GB"
+   ],
+   "filas": [
+    109
+   ],
+   "estado": "ok",
+   "imagen": "https://global.pro.infinixmobility.com/media/wysiwyg/x6878_note60pro_family-new.webp",
+   "pagina": "https://wap.mx.infinixmobility.com/specs/note-60-pro |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/infinix-note-60-pro.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "infinix-note-edge-5g",
+   "producto": "Infinix Note Edge 5G",
+   "marca": "Infinix",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "8 GB + 256 GB"
+   ],
+   "filas": [
+    108
+   ],
+   "estado": "ok",
+   "imagen": "https://global.pro.infinixmobility.com/media/wysiwyg/x6887_note_edge_family_1_.webp",
+   "pagina": "https://wap.infinixmobility.com/specs/note-edge |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/infinix-note-edge-5g.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "infinix-smart-20",
+   "producto": "Infinix Smart 20",
+   "marca": "Infinix",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "4 GB + 64 GB",
+    "4 GB + 128 GB"
+   ],
+   "filas": [
+    106,
+    107
+   ],
+   "estado": "ok",
+   "imagen": "https://southeast-asia.pro.infinixmobility.com/media/catalog/product/x/6/x6840_x6840b_smart_20_base_1_1_4.png",
+   "pagina": "https://wap.my.infinixmobility.com/smartphones |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/infinix-smart-20.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "infinix-band-x",
+   "producto": "Infinix Band X",
+   "marca": "Infinix",
+   "categoria": "relojes",
+   "subcategoria": "Bandas",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    105
+   ],
+   "estado": "ok",
+   "imagen": "https://global.pro.infinixmobility.com/media/wysiwyg/XW4B_famili.png",
+   "pagina": "https://wap.infinixmobility.com/specs/xband",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/infinix-band-x.webp",
+   "avisos": [],
+   "nota": "Infinix XBAND"
+  },
+  {
+   "slug": "itel-a100c",
+   "producto": "Itel A100C",
+   "marca": "Itel",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "128 GB"
+   ],
+   "filas": [
+    62
+   ],
+   "estado": "ok",
+   "imagen": "https://www.itel-life.com/fileadmin/assets/img/plp/A100C/Blue.png",
+   "pagina": "https://www.itel-life.com/products/phone/a-series/a100c",
+   "color": "Azul",
+   "archivo": "docs/catalogo/fotos/itel-a100c.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "itel-a100cs",
+   "producto": "Itel A100CS",
+   "marca": "Itel",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "128 GB",
+    "64 GB"
+   ],
+   "filas": [
+    63,
+    64
+   ],
+   "estado": "ok",
+   "imagen": "https://www.itel-life.com/fileadmin/assets/img/plp/A100CS/A100Cs-Cloud_White.png",
+   "pagina": "https://www.itel-life.com/products/phone/a-series/a100cs",
+   "color": "Blanco",
+   "archivo": "docs/catalogo/fotos/itel-a100cs.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "itel-a200",
+   "producto": "Itel A200",
+   "marca": "Itel",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "128 GB",
+    "64 GB"
+   ],
+   "filas": [
+    65,
+    66
+   ],
+   "estado": "ok",
+   "imagen": "https://www.itel-life.com/fileadmin/user_upload/Vibe_Purple.png",
+   "pagina": "https://www.itel-life.com/products/phone/a-series/a200",
+   "color": "Morado",
+   "archivo": "docs/catalogo/fotos/itel-a200.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "itel-a50cs",
+   "producto": "Itel A50CS",
+   "marca": "Itel",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "64 GB"
+   ],
+   "filas": [
+    67
+   ],
+   "estado": "ok",
+   "imagen": "https://www.itel-life.com/fileadmin/assets/img/plp/A50C/blue-50c.png",
+   "pagina": "https://www.itel-life.com/products/phone/a-series/a50c",
+   "color": "Azul",
+   "archivo": "docs/catalogo/fotos/itel-a50cs.webp",
+   "avisos": [],
+   "nota": "Foto del itel A50C (la lista dice A50CS)"
+  },
+  {
+   "slug": "itel-fit-020-plus",
+   "producto": "Itel Fit 020 Plus",
+   "marca": "Itel",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    61
+   ],
+   "estado": "omitido",
+   "imagen": null,
+   "pagina": null,
+   "color": null,
+   "archivo": null,
+   "avisos": [],
+   "nota": "No se sabe qué es (¿celular, reloj?)."
+  },
+  {
+   "slug": "itel-fit-o23-plus",
+   "producto": "Itel Fit O23 Plus",
+   "marca": "Itel",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    60
+   ],
+   "estado": "omitido",
+   "imagen": null,
+   "pagina": null,
+   "color": null,
+   "archivo": null,
+   "avisos": [],
+   "nota": "No se sabe qué es (¿celular, reloj?)."
+  },
+  {
+   "slug": "jbl-boombox-3",
+   "producto": "JBL Boombox 3",
+   "marca": "JBL",
+   "categoria": "audio",
+   "subcategoria": "Parlantes",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    39
+   ],
+   "estado": "ok",
+   "imagen": "https://global.jbl.com/dw/image/v2/BFND_PRD/on/demandware.static/-/Sites-masterCatalog_Harman/default/dw10cb1df1/1_JBL_BOOMBOX_3_HERO_BLACK_33216_x2.png",
+   "pagina": "https://global.jbl.com/bluetooth-speakers/BOOMBOX-3-.html",
+   "color": "Negro",
+   "archivo": "docs/catalogo/fotos/jbl-boombox-3.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "jbl-boombox-4",
+   "producto": "JBL Boombox 4",
+   "marca": "JBL",
+   "categoria": "audio",
+   "subcategoria": "Parlantes",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    40
+   ],
+   "estado": "ok",
+   "imagen": "https://global.jbl.com/dw/image/v2/BFND_PRD/on/demandware.static/-/Sites-masterCatalog_Harman/default/dwe154c3b4/LS_JBL_BOOMBOX_4_HERO_BLACK_0019_x4.png",
+   "pagina": "https://global.jbl.com/bluetooth-speakers/BOOMBOX-4.html",
+   "color": "Negro",
+   "archivo": "docs/catalogo/fotos/jbl-boombox-4.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "jbl-charge-5",
+   "producto": "JBL Charge 5",
+   "marca": "JBL",
+   "categoria": "audio",
+   "subcategoria": "Parlantes",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    35
+   ],
+   "estado": "ok",
+   "imagen": "https://global.jbl.com/dw/image/v2/BFND_PRD/on/demandware.static/-/Sites-masterCatalog_Harman/default/dw65eaac1a/JBL_CHARGE5_HERO_BLACK_0046_x1.png",
+   "pagina": "https://global.jbl.com/bluetooth-speakers/CHARGE5-.html",
+   "color": "Negro",
+   "archivo": "docs/catalogo/fotos/jbl-charge-5.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "jbl-charge-6",
+   "producto": "JBL Charge 6",
+   "marca": "JBL",
+   "categoria": "audio",
+   "subcategoria": "Parlantes",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    36
+   ],
+   "estado": "ok",
+   "imagen": "https://www.jbl.com/dw/image/v2/BFND_PRD/on/demandware.static/-/Sites-masterCatalog_Harman/default/dwa6318660/LS_JBL_CHARGE_6_BLACK_HERO_071_x1.png",
+   "pagina": "https://www.jbl.com/JBLCHARGE6BLKAM.html",
+   "color": "Negro",
+   "archivo": "docs/catalogo/fotos/jbl-charge-6.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "jbl-clip-5",
+   "producto": "JBL Clip 5",
+   "marca": "JBL",
+   "categoria": "audio",
+   "subcategoria": "Parlantes",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    33
+   ],
+   "estado": "ok",
+   "imagen": "https://www.jbl.com/dw/image/v2/BFND_PRD/on/demandware.static/-/Sites-masterCatalog_Harman/default/dwae057234/JBL_CLIP_5_HERO_BLACK_48128_x6.png",
+   "pagina": "https://www.jbl.com/JBLCLIP5BLKAM.html",
+   "color": "Negro",
+   "archivo": "docs/catalogo/fotos/jbl-clip-5.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "jbl-extreme-4",
+   "producto": "JBL Extreme 4",
+   "marca": "JBL",
+   "categoria": "audio",
+   "subcategoria": "Parlantes",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    38
+   ],
+   "estado": "ok",
+   "imagen": "https://www.jbl.com/dw/image/v2/BFND_PRD/on/demandware.static/-/Sites-masterCatalog_Harman/default/dwca9663e5/JBL_XTREME_4_HERO_BLACK_47136_X2_(1).png",
+   "pagina": "https://www.jbl.com/XTREME-4.html",
+   "color": "Negro",
+   "archivo": "docs/catalogo/fotos/jbl-extreme-4.webp",
+   "avisos": [],
+   "nota": "JBL lo llama Xtreme 4"
+  },
+  {
+   "slug": "jbl-extreme-5",
+   "producto": "JBL Extreme 5",
+   "marca": "JBL",
+   "categoria": "audio",
+   "subcategoria": "Parlantes",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    37
+   ],
+   "estado": "ok",
+   "imagen": "https://www.jbl.com/dw/image/v2/BFND_PRD/on/demandware.static/-/Sites-masterCatalog_Harman/default/dw146e8720/LS_JBL_XTREME_5_3_4_RIGHT_BLACK_0060_x3.png",
+   "pagina": "https://www.jbl.com/XTREME-5.html",
+   "color": "Negro",
+   "archivo": "docs/catalogo/fotos/jbl-extreme-5.webp",
+   "avisos": [],
+   "nota": "JBL lo llama Xtreme 5"
+  },
+  {
+   "slug": "jbl-flip-7",
+   "producto": "JBL Flip 7",
+   "marca": "JBL",
+   "categoria": "audio",
+   "subcategoria": "Parlantes",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    34
+   ],
+   "estado": "ok",
+   "imagen": "https://www.jbl.com/dw/image/v2/BFND_PRD/on/demandware.static/-/Sites-masterCatalog_Harman/default/dw582e6b32/LS_JBL_FLIP_7_HERO_TURQUOISE_066_x2.png",
+   "pagina": "https://www.jbl.com/FLIP-7.html",
+   "color": "Turquesa",
+   "archivo": "docs/catalogo/fotos/jbl-flip-7.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "jbl-go-4",
+   "producto": "JBL Go 4",
+   "marca": "JBL",
+   "categoria": "audio",
+   "subcategoria": "Parlantes",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    31
+   ],
+   "estado": "ok",
+   "imagen": "https://ca.jbl.com/dw/image/v2/AAUJ_PRD/on/demandware.static/-/Sites-masterCatalog_Harman/default/dwe7151277/JBL_GO_4_HERO_BLACK_48156_x4.png",
+   "pagina": "https://ca.jbl.com/en_CA/GO-4.html",
+   "color": "Negro",
+   "archivo": "docs/catalogo/fotos/jbl-go-4.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "jbl-go-5",
+   "producto": "JBL Go 5",
+   "marca": "JBL",
+   "categoria": "audio",
+   "subcategoria": "Parlantes",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    32
+   ],
+   "estado": "ok",
+   "imagen": "https://www.jbl.com/dw/image/v2/BFND_PRD/on/demandware.static/-/Sites-masterCatalog_Harman/default/dw1f511e5e/LS_JBL_GO5_HERO_BLACK_0007_x4.png",
+   "pagina": "https://www.jbl.com/GO-5.html",
+   "color": "Negro",
+   "archivo": "docs/catalogo/fotos/jbl-go-5.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "jbl-partybox-on-the-go-essential",
+   "producto": "JBL PartyBox On-The-Go Essential",
+   "marca": "JBL",
+   "categoria": "audio",
+   "subcategoria": "Parlantes",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    41
+   ],
+   "estado": "ok",
+   "imagen": "https://www.jbl.com/dw/image/v2/BFND_PRD/on/demandware.static/-/Sites-masterCatalog_Harman/default/dw9782873c/JBL_PARTYBOX_OTG_ESSENTIAL_3_4_RIGHT_2_MICS_46573_x1.png",
+   "pagina": "https://www.jbl.com/PARTYBOX-ON-THE-GO-ESSENTIAL.html",
+   "color": "Negro",
+   "archivo": "docs/catalogo/fotos/jbl-partybox-on-the-go-essential.webp",
+   "avisos": [],
+   "nota": "La foto trae 2 micrófonos; confirmar cuántos incluye"
+  },
+  {
+   "slug": "jbl-tube-buds",
+   "producto": "JBL Tube Buds",
+   "marca": "JBL",
+   "categoria": "audio",
+   "subcategoria": "Audífonos",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    30
+   ],
+   "estado": "ok",
+   "imagen": "https://www.jbl.com/dw/image/v2/BFND_PRD/on/demandware.static/-/Sites-masterCatalog_Harman/default/dw4a29e5f3/01.LS_JBL_Tune_Buds_2_ProductImage_Hero_Black.png",
+   "pagina": "https://www.jbl.com/TUNE-BUDS-2.html",
+   "color": "Negro",
+   "archivo": "docs/catalogo/fotos/jbl-tube-buds.webp",
+   "avisos": [],
+   "nota": "Foto de los JBL Tune Buds 2: confirmar si la lista (\"Tube Buds\") son los Tune Buds o los Tune Buds 2"
+  },
+  {
+   "slug": "portatil-lenovo-core-i3",
+   "producto": "Portátil Lenovo Core i3",
+   "marca": "Lenovo",
+   "categoria": "computadores",
+   "subcategoria": "Portátiles",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "14\" · 8 GB + 512 GB"
+   ],
+   "filas": [
+    49
+   ],
+   "estado": "sin-foto",
+   "imagen": null,
+   "pagina": null,
+   "color": null,
+   "archivo": null,
+   "avisos": [],
+   "nota": "La lista no dice el modelo exacto (solo \"Lenovo Core i3 14 pulgadas\"). Confirmar el modelo para buscar la foto."
+  },
+  {
+   "slug": "lenovo-tab",
+   "producto": "Lenovo Tab",
+   "marca": "Lenovo",
+   "categoria": "tablets",
+   "subcategoria": "Tablets Android",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "4 GB + 64 GB",
+    "4 GB + 128 GB · Incluye audífonos"
+   ],
+   "filas": [
+    24,
+    25
+   ],
+   "estado": "ok",
+   "imagen": "https://p2-ofp.static.pub//fes/cms/2024/10/29/unn3ugnotxzcl2h3nzhvqy8fv2utqw910908.png",
+   "pagina": "https://www.lenovo.com/my/en/p/tablets/android-tablets/lenovo-tab-series/lenovo-tab/len103l0025 |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/lenovo-tab.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "lenovo-tab-plus",
+   "producto": "Lenovo Tab Plus",
+   "marca": "Lenovo",
+   "categoria": "tablets",
+   "subcategoria": "Tablets Android",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "11\" · 8 GB + 256 GB · Incluye estuche"
+   ],
+   "filas": [
+    23
+   ],
+   "estado": "ok",
+   "imagen": "https://p2-ofp.static.pub//fes/cms/2024/04/02/ktc2e0nyhy9kgheh7b6sraf3t5lg78015342.png",
+   "pagina": "https://www.lenovo.com/us/en/p/tablets/android-tablets/lenovo-tab-series/lenovo-tab-plus/len103l0024 |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/lenovo-tab-plus.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "consola-xbox-series-s",
+   "producto": "Consola Xbox Series S",
+   "marca": "Microsoft",
+   "categoria": "gaming",
+   "subcategoria": "Consolas",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "512 GB",
+    "1 TB"
+   ],
+   "filas": [
+    53,
+    54
+   ],
+   "estado": "ok",
+   "imagen": "https://cms-assets.xboxservices.com/assets/bf/b0/bfb06f23-4c87-4c58-b4d9-ed25d3a739b9.png?n=389964_Hero-Gallery-0_A1_857x676.png",
+   "pagina": "https://www.xbox.com/en-US/consoles/xbox-series-s",
+   "color": "Blanco",
+   "archivo": "docs/catalogo/fotos/consola-xbox-series-s.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "motorola-edge-50-fusion",
+   "producto": "Motorola Edge 50 Fusion",
+   "marca": "Motorola",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "8 GB + 256 GB",
+    "12 GB + 512 GB"
+   ],
+   "filas": [
+    102,
+    103
+   ],
+   "estado": "ok",
+   "imagen": "https://p3-ofp.static.pub//fes/cms/2025/01/22/5r953ic2vwvedwugsqhcb0a9gaxz4g210097.png",
+   "pagina": "https://www.motorola.com/au/en/p/phones/motorola-edge/50-fusion/pmipmgy39md |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/motorola-edge-50-fusion.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "motorola-edge-60-fusion",
+   "producto": "Motorola Edge 60 Fusion",
+   "marca": "Motorola",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "4 GB + 128 GB"
+   ],
+   "filas": [
+    104
+   ],
+   "estado": "ok",
+   "imagen": "https://p1-ofp.static.pub/ShareResource/edge60fusion/edge60fusion.png",
+   "pagina": "https://www.motorola.com/au/en/p/phones/motorola-edge/60-fusion/pmipmhq40mz |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/motorola-edge-60-fusion.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "motorola-moto-g-5g",
+   "producto": "Motorola Moto G 5G",
+   "marca": "Motorola",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "64 GB"
+   ],
+   "filas": [
+    94
+   ],
+   "estado": "ok",
+   "imagen": "https://p1-ofp.static.pub//fes/cms/2025/01/29/1e62tl9lfscodbqst8t7mlzr349d60885311.png",
+   "pagina": "https://www.motorola.com/us/en/p/phones/moto-g/moto-g-2025/pmipmhh39mq",
+   "color": "Gris",
+   "archivo": "docs/catalogo/fotos/motorola-moto-g-5g.webp",
+   "avisos": [],
+   "nota": "Foto del moto g 5G (2025)"
+  },
+  {
+   "slug": "motorola-moto-g06",
+   "producto": "Motorola Moto G06",
+   "marca": "Motorola",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "4 GB + 128 GB",
+    "4 GB + 256 GB"
+   ],
+   "filas": [
+    95,
+    96
+   ],
+   "estado": "ok",
+   "imagen": "https://p2-ofp.static.pub/MOTO/g06/G_06_arabesque_bundle_product.png",
+   "pagina": "https://www.motorola.com/ie/en/p/phones/moto-g/moto-g06/pmipmhy42mh |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/motorola-moto-g06.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "motorola-moto-g17",
+   "producto": "Motorola Moto G17",
+   "marca": "Motorola",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "256 GB"
+   ],
+   "filas": [
+    97
+   ],
+   "estado": "revisar",
+   "imagen": "https://p2-ofp.static.pub//fes/cms/2026/10/01/le2pt2ftty3rohcr4iz6hfeo7s28b8517149.png",
+   "pagina": "https://www.motorola.com/ie/en/p/phones/moto-g/17/pmipmjn44mj |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/motorola-moto-g17.webp",
+   "avisos": [
+    "La foto oficial trae un moto tag (el accesorio verde redondo); confirmar si viene incluido o usar foto propia."
+   ],
+   "nota": ""
+  },
+  {
+   "slug": "motorola-moto-g17-power",
+   "producto": "Motorola Moto G17 Power",
+   "marca": "Motorola",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "256 GB"
+   ],
+   "filas": [
+    98
+   ],
+   "estado": "revisar",
+   "imagen": "https://p1-ofp.static.pub//fes/cms/2026/10/01/l42b2tbjq9dmxfh2o0m577wgmc4w1u255621.png",
+   "pagina": "https://www.motorola.com/ie/en/p/phones/moto-g/17/pmipmjn44mj",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/motorola-moto-g17-power.webp",
+   "avisos": [
+    "La foto oficial trae un moto tag (el accesorio verde redondo); confirmar si viene incluido o usar foto propia."
+   ],
+   "nota": "Foto del moto g17: confirmar que el g17 power se ve igual"
+  },
+  {
+   "slug": "motorola-moto-g5-plus",
+   "producto": "Motorola Moto G5 Plus",
+   "marca": "Motorola",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    93
+   ],
+   "estado": "sin-foto",
+   "imagen": null,
+   "pagina": null,
+   "color": null,
+   "archivo": null,
+   "avisos": [],
+   "nota": "La lista dice \"MOTO G5 PLUS\" (modelo de 2017). Confirmar si es ese o el moto g05."
+  },
+  {
+   "slug": "motorola-moto-g56-5g",
+   "producto": "Motorola Moto G56 5G",
+   "marca": "Motorola",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "8 GB + 256 GB"
+   ],
+   "filas": [
+    99
+   ],
+   "estado": "ok",
+   "imagen": "https://p2-ofp.static.pub/MOTO/g56/g56.png",
+   "pagina": "https://www.motorola.com/rf/en/p/phones/moto-g/56-5g/pmipmhu41mg |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/motorola-moto-g56-5g.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "motorola-moto-g67",
+   "producto": "Motorola Moto G67",
+   "marca": "Motorola",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "8 GB + 256 GB"
+   ],
+   "filas": [
+    100
+   ],
+   "estado": "ok",
+   "imagen": "https://p2-ofp.static.pub//fes/cms/2026/01/28/g23i7skigdek9lqzpgw2f9uhkmjm3z877038.png",
+   "pagina": "https://www.motorola.com/ie/en/p/phones/moto-g/67/pmipmjh43mu |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/motorola-moto-g67.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "motorola-moto-g77",
+   "producto": "Motorola Moto G77",
+   "marca": "Motorola",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "8 GB + 256 GB · Incluye balón FIFA"
+   ],
+   "filas": [
+    101
+   ],
+   "estado": "ok",
+   "imagen": "https://p1-ofp.static.pub//fes/cms/2026/01/27/we8au11g3xdajfwiyixz6zo2cdqg1n652162.png",
+   "pagina": "https://www.motorola.com/we/en/p/phones/moto-g/77/pmipmjh43mw |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/motorola-moto-g77.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "consola-nintendo-switch-2",
+   "producto": "Consola Nintendo Switch 2",
+   "marca": "Nintendo",
+   "categoria": "gaming",
+   "subcategoria": "Consolas",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    55
+   ],
+   "estado": "ok",
+   "imagen": "https://assets.nintendo.com/image/upload/f_png/q_auto/ncom/My%20Nintendo%20Store/EN-US/Nintendo%20Switch%202/Hardware/123669-nintendo-switch-2-docked-2000x2000",
+   "pagina": "https://www.nintendo.com/us/store/products/nintendo-switch-2-system-123669/ |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/consola-nintendo-switch-2.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "nokia-110",
+   "producto": "Nokia 110",
+   "marca": "Nokia",
+   "categoria": "celulares",
+   "subcategoria": "Teléfonos básicos",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    9
+   ],
+   "estado": "sin-foto",
+   "imagen": null,
+   "pagina": null,
+   "color": null,
+   "archivo": "docs/catalogo/fotos/nokia-110.webp",
+   "avisos": [],
+   "nota": "Las fotos oficiales del Nokia 110 traen fondo de color o de ambiente. Usar foto propia."
+  },
+  {
+   "slug": "nokia-6300-4g",
+   "producto": "Nokia 6300 4G",
+   "marca": "Nokia",
+   "categoria": "celulares",
+   "subcategoria": "Teléfonos básicos",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    8
+   ],
+   "estado": "ok",
+   "imagen": "https://cdn.sanity.io/images/nsyec4mj/production/c19899d87bb4e2b43fa09d9f3f6e6289f4d2f492-3264x4000.png",
+   "pagina": "https://www.hmd.com/en_eg/nokia-6300-4g |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/nokia-6300-4g.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "poco-c71",
+   "producto": "Poco C71",
+   "marca": "Poco",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "3 GB + 64 GB",
+    "4 GB + 64 GB",
+    "4 GB + 128 GB"
+   ],
+   "filas": [
+    120,
+    121,
+    122
+   ],
+   "estado": "ok",
+   "imagen": "https://i02.appmifile.com/283_item_sg/18/04/2025/1f9aff4197484547e9f6c85321c0ade6.png",
+   "pagina": "https://www.mi.com/sg/product/poco-c71/buy/ |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/poco-c71.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "poco-c81-pro",
+   "producto": "Poco C81 Pro",
+   "marca": "Poco",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "256 GB"
+   ],
+   "filas": [
+    123
+   ],
+   "estado": "ok",
+   "imagen": "https://i02.appmifile.com/776_item_sg/13/05/2026/b0b1318b92eeb58348dab4ae34b2aa03.png",
+   "pagina": "https://www.mi.com/sg/product/poco-c81-pro/buy/ |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/poco-c81-pro.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "poco-f8-pro",
+   "producto": "Poco F8 Pro",
+   "marca": "Poco",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "12 GB + 256 GB"
+   ],
+   "filas": [
+    129
+   ],
+   "estado": "ok",
+   "imagen": "https://i02.appmifile.com/600_item_sa/24/11/2025/4a32f410cb9ca80883b15608b949b2c5.png",
+   "pagina": "https://www.mi.com/sa-en/product/poco-f8-pro/buy/ |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/poco-f8-pro.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "poco-m8-5g",
+   "producto": "Poco M8 5G",
+   "marca": "Poco",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "8 GB + 256 GB"
+   ],
+   "filas": [
+    124
+   ],
+   "estado": "ok",
+   "imagen": "https://i02.appmifile.com/955_item_sa/04/01/2026/42cda414cd3452fc2b8c465b1723946c.png",
+   "pagina": "https://www.mi.com/sa-en/product/poco-m8-5g/buy/ |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/poco-m8-5g.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "poco-m8-pro-5g",
+   "producto": "Poco M8 Pro 5G",
+   "marca": "Poco",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "8 GB + 256 GB",
+    "8 GB + 512 GB"
+   ],
+   "filas": [
+    125,
+    126
+   ],
+   "estado": "ok",
+   "imagen": "https://i05.appmifile.com/166_item_uk/04/01/2026/be341a1fe225df67e49e9b6cce45026b.png",
+   "pagina": "https://www.mi.com/uk/product/poco-m8-pro-5g/buy/ |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/poco-m8-pro-5g.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "poco-x8-pro-max",
+   "producto": "Poco X8 Pro Max",
+   "marca": "Poco",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "12 GB + 256 GB",
+    "12 GB + 512 GB"
+   ],
+   "filas": [
+    127,
+    128
+   ],
+   "estado": "ok",
+   "imagen": "https://i05.appmifile.com/317_item_uk/16/03/2026/574c8c36f02f5aae95b48b64b14418c3.png",
+   "pagina": "https://www.mi.com/uk/product/poco-x8-pro-max/buy/ |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/poco-x8-pro-max.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "tablet-x-pad-30e-4g",
+   "producto": "Tablet X Pad 30E 4G",
+   "marca": "Por confirmar",
+   "categoria": "tablets",
+   "subcategoria": "Tablets Android",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    18
+   ],
+   "estado": "omitido",
+   "imagen": null,
+   "pagina": null,
+   "color": null,
+   "archivo": null,
+   "avisos": [],
+   "nota": "Falta la marca."
+  },
+  {
+   "slug": "realme-c75",
+   "producto": "Realme C75",
+   "marca": "Realme",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "8 GB + 256 GB"
+   ],
+   "filas": [
+    130
+   ],
+   "estado": "revisar",
+   "imagen": "https://static2.realme.net/images/realme-c75/1731917999279485a266c13b843d9b00e13c77244604b.webp",
+   "pagina": "https://www.realme.com/global/realme-c75 |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/realme-c75.webp",
+   "avisos": [
+    "La foto oficial trae un efecto de agua (es de publicidad); se ve bien pero no es una foto limpia."
+   ],
+   "nota": ""
+  },
+  {
+   "slug": "realme-note-80",
+   "producto": "Realme Note 80",
+   "marca": "Realme",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "4 GB + 128 GB"
+   ],
+   "filas": [
+    131
+   ],
+   "estado": "ok",
+   "imagen": "https://static2.realme.net/images/realme-note80/1772158694909f91ab01e2c2d495bbbf184afecdce746.webp",
+   "pagina": "https://www.realme.com/ph/realme-note80 |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/realme-note-80.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "samsung-galaxy-buds-core",
+   "producto": "Samsung Galaxy Buds Core",
+   "marca": "Samsung",
+   "categoria": "audio",
+   "subcategoria": "Audífonos",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    132
+   ],
+   "estado": "ok",
+   "imagen": "https://images.samsung.com/is/image/samsung/p6pim/levant/sm-r410nzkamea/gallery/levant-galaxy-buds-core-r410-sm-r410nzkamea-547814708?wid=2400&hei=2400&fmt=png-alpha",
+   "pagina": "https://www.samsung.com/levant/audio-sound/galaxy-buds/galaxy-buds-core-black-sm-r410nzkamea/",
+   "color": "Negro",
+   "archivo": "docs/catalogo/fotos/samsung-galaxy-buds-core.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "cabeza-de-cargador-samsung-25w",
+   "producto": "Cabeza de cargador Samsung 25W",
+   "marca": "Samsung",
+   "categoria": "cargadores",
+   "subcategoria": "Cargadores",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    136
+   ],
+   "estado": "ok",
+   "imagen": "https://images.samsung.com/is/image/samsung/p6pim/us/ep-t2510nbegus/gallery/us-25w-power-adapter-ep-t2510-ep-t2510nbegus-000?wid=2400&hei=2400&fmt=png-alpha",
+   "pagina": "https://www.samsung.com/us/mobile-accessories/25w-pd-power-adapter-black-sku-ep-t2510nbegus/",
+   "color": "Negro",
+   "archivo": "docs/catalogo/fotos/cabeza-de-cargador-samsung-25w.webp",
+   "avisos": [],
+   "nota": "Solo la cabeza, enchufe de patas planas (EP-T2510N)"
+  },
+  {
+   "slug": "cabeza-de-cargador-samsung-45w",
+   "producto": "Cabeza de cargador Samsung 45W",
+   "marca": "Samsung",
+   "categoria": "cargadores",
+   "subcategoria": "Cargadores",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    139
+   ],
+   "estado": "sin-foto",
+   "imagen": null,
+   "pagina": null,
+   "color": null,
+   "archivo": null,
+   "avisos": [],
+   "nota": "No hay foto oficial de la cabeza sola con enchufe de patas planas (las de Samsung son de enchufe europeo o inglés). Usar foto propia."
+  },
+  {
+   "slug": "cable-samsung-usb-c-a-usb-c",
+   "producto": "Cable Samsung USB-C a USB-C",
+   "marca": "Samsung",
+   "categoria": "cargadores",
+   "subcategoria": "Cables",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    140
+   ],
+   "estado": "ok",
+   "imagen": "https://images.samsung.com/is/image/samsung/nz/galaxy-note10/gallery/nz-usb-c2c-cable-ep-da705bbegww-frontblack-175601215?wid=2400&hei=2400&fmt=png-alpha",
+   "pagina": "https://www.samsung.com/nz/mobile-accessories/usb-c2c-cable-ep-da705bbegww/",
+   "color": "Negro",
+   "archivo": "docs/catalogo/fotos/cable-samsung-usb-c-a-usb-c.webp",
+   "avisos": [],
+   "nota": "Cable 3A de 1 m (EP-DA705)"
+  },
+  {
+   "slug": "cargador-samsung-25w",
+   "producto": "Cargador Samsung 25W",
+   "marca": "Samsung",
+   "categoria": "cargadores",
+   "subcategoria": "Cargadores",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    138
+   ],
+   "estado": "ok",
+   "imagen": "https://images.samsung.com/is/image/samsung/p6pim/us/ep-t2510xbegus/gallery/us-25w-power-adapter-ep-t2510-579798-ep-t2510xbegus-551043400?wid=2400&hei=2400&fmt=png-alpha",
+   "pagina": "https://www.samsung.com/us/mobile-accessories/25w-pd-power-adapter-with-usb-c-cable-black-sku-ep-t2510xbegus/",
+   "color": "Negro",
+   "archivo": "docs/catalogo/fotos/cargador-samsung-25w.webp",
+   "avisos": [],
+   "nota": "Cabeza con cable USB-C, enchufe de patas planas (EP-T2510X)"
+  },
+  {
+   "slug": "cargador-samsung-45w",
+   "producto": "Cargador Samsung 45W",
+   "marca": "Samsung",
+   "categoria": "cargadores",
+   "subcategoria": "Cargadores",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    137
+   ],
+   "estado": "ok",
+   "imagen": "https://images.samsung.com/is/image/samsung/p6pim/us/ep-t4511xbegus/gallery/us-45w-power-adapter-ep-t4511-ep-t4511xbegus-549253730?wid=2400&hei=2400&fmt=png-alpha",
+   "pagina": "https://www.samsung.com/us/mobile-accessories/45w-pd-power-adapter-with-5a-usb-c-cable-black-sku-ep-t4511xbegus/",
+   "color": "Negro",
+   "archivo": "docs/catalogo/fotos/cargador-samsung-45w.webp",
+   "avisos": [],
+   "nota": "Foto de la caja (cabeza + cable 5A); es la única oficial con enchufe de patas planas"
+  },
+  {
+   "slug": "samsung-galaxy-a02s",
+   "producto": "Samsung Galaxy A02s",
+   "marca": "Samsung",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "32 GB"
+   ],
+   "filas": [
+    141
+   ],
+   "estado": "ok",
+   "imagen": "https://images.samsung.com/is/image/samsung/p6pim/ae/sm-a025fzremea/gallery/ae-galaxy-a02s-a025-371863-sm-a025fzremea-387743706?wid=2400&hei=2400&fmt=png-alpha",
+   "pagina": "https://www.samsung.com/ae/support/model/SM-A025FZREMEA/",
+   "color": "Rojo",
+   "archivo": "docs/catalogo/fotos/samsung-galaxy-a02s.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "samsung-galaxy-a07",
+   "producto": "Samsung Galaxy A07",
+   "marca": "Samsung",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "4 GB + 64 GB",
+    "4 GB + 128 GB",
+    "6 GB + 128 GB"
+   ],
+   "filas": [
+    142,
+    143,
+    144
+   ],
+   "estado": "ok",
+   "imagen": "https://images.samsung.com/is/image/samsung/p6pim/levant/sm-a075fzkgmea/gallery/levant-galaxy-a07-sm-a075-sm-a075fzkgmea-548675754?wid=2400&hei=2400&fmt=png-alpha",
+   "pagina": "https://www.samsung.com/levant/business/smartphones/galaxy-a/galaxy-a07-black-128gb-sm-a075fzkgmea/buy/",
+   "color": "Negro",
+   "archivo": "docs/catalogo/fotos/samsung-galaxy-a07.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "samsung-galaxy-a27-5g",
+   "producto": "Samsung Galaxy A27 5G",
+   "marca": "Samsung",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "8 GB + 256 GB"
+   ],
+   "filas": [
+    146
+   ],
+   "estado": "ok",
+   "imagen": "https://images.samsung.com/is/image/samsung/p6pim/us/sm-a276uzkaxaa/gallery/us-galaxy-a27-5g-sm-a276-sm-a276uzkaxaa-554050970?wid=2400&hei=2400&fmt=png-alpha",
+   "pagina": "https://www.samsung.com/us/smartphones/galaxy-a27-5g/buy/",
+   "color": "Negro",
+   "archivo": "docs/catalogo/fotos/samsung-galaxy-a27-5g.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "samsung-galaxy-a37-5g",
+   "producto": "Samsung Galaxy A37 5G",
+   "marca": "Samsung",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "6 GB + 128 GB",
+    "8 GB + 256 GB"
+   ],
+   "filas": [
+    147,
+    148
+   ],
+   "estado": "ok",
+   "imagen": "https://images.samsung.com/is/image/samsung/p6pim/africa_en/sm-a376blvvafb/gallery/africa-en-galaxy-a37-5g-sm-a376-586305-sm-a376blvvafb-551890434?wid=2400&hei=2400&fmt=png-alpha",
+   "pagina": "https://www.samsung.com/africa_en/smartphones/galaxy-a/galaxy-a37-5g-awesome-lavender-256gb-sm-a376blvvafb/",
+   "color": "Lavanda",
+   "archivo": "docs/catalogo/fotos/samsung-galaxy-a37-5g.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "samsung-galaxy-a56-5g",
+   "producto": "Samsung Galaxy A56 5G",
+   "marca": "Samsung",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "8 GB + 256 GB"
+   ],
+   "filas": [
+    145
+   ],
+   "estado": "ok",
+   "imagen": "https://images.samsung.com/is/image/samsung/p6pim/africa_en/sm-a566bliwafb/gallery/africa-en-galaxy-a56-5g-sm-a566-sm-a566bliwafb-545398609?wid=2400&hei=2400&fmt=png-alpha",
+   "pagina": "https://www.samsung.com/africa_en/smartphones/galaxy-a/galaxy-a56-5g-awesome-pink-256gb-sm-a566bliwafb/",
+   "color": "Rosado (Awesome Pink)",
+   "archivo": "docs/catalogo/fotos/samsung-galaxy-a56-5g.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "samsung-galaxy-a57-5g",
+   "producto": "Samsung Galaxy A57 5G",
+   "marca": "Samsung",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "8 GB + 256 GB"
+   ],
+   "filas": [
+    149
+   ],
+   "estado": "ok",
+   "imagen": "https://images.samsung.com/is/image/samsung/p6pim/us/sm-a576udbaxaa/gallery/us-galaxy-a57-5g-sm-a576-sm-a576udbaxaa-551691213?wid=2400&hei=2400&fmt=png-alpha",
+   "pagina": "https://www.samsung.com/us/smartphones/galaxy-a57-5g/buy/",
+   "color": "Azul marino",
+   "archivo": "docs/catalogo/fotos/samsung-galaxy-a57-5g.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "samsung-galaxy-s23-ultra",
+   "producto": "Samsung Galaxy S23 Ultra",
+   "marca": "Samsung",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Reacondicionado"
+   ],
+   "variantes": [
+    "12 GB + 256 GB"
+   ],
+   "filas": [
+    150
+   ],
+   "estado": "ok",
+   "imagen": "https://images.samsung.com/is/image/samsung/p6pim/nz/2302/gallery/nz-galaxy-s23-s918-sm-s918bzkbxnz-534855492?wid=2400&hei=2400&fmt=png-alpha",
+   "pagina": "https://www.samsung.com/nz/smartphones/galaxy-s/galaxy-s23-ultra-phantom-black-256gb-sm-s918bzkbxnz/buy/",
+   "color": "Negro",
+   "archivo": "docs/catalogo/fotos/samsung-galaxy-s23-ultra.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "samsung-galaxy-s25-fe",
+   "producto": "Samsung Galaxy S25 FE",
+   "marca": "Samsung",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "8 GB + 256 GB"
+   ],
+   "filas": [
+    151
+   ],
+   "estado": "ok",
+   "imagen": "https://images.samsung.com/is/image/samsung/p6pim/us/sm5s731udbaxaa/gallery/us-galaxy-s25-fe-sm-s731-583011-sm5s731udbaxaa-551384318?wid=2400&hei=2400&fmt=png-alpha",
+   "pagina": "https://www.samsung.com/us/smartphones/galaxy-s-series/certified-re-newed-store/",
+   "color": "Azul marino",
+   "archivo": "docs/catalogo/fotos/samsung-galaxy-s25-fe.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "samsung-galaxy-s25-ultra",
+   "producto": "Samsung Galaxy S25 Ultra",
+   "marca": "Samsung",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "12 GB + 256 GB",
+    "12 GB + 512 GB"
+   ],
+   "filas": [
+    154,
+    155
+   ],
+   "estado": "ok",
+   "imagen": "https://images.samsung.com/is/image/samsung/p6pim/us/sm5s938uzsfxaa/gallery/us-galaxy-s25-s938-570119-sm5s938uzsfxaa-549841187?wid=2400&hei=2400&fmt=png-alpha",
+   "pagina": "https://www.samsung.com/us/smartphones/galaxy-s-series/certified-re-newed-store/",
+   "color": "Titanio plata",
+   "archivo": "docs/catalogo/fotos/samsung-galaxy-s25-ultra.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "samsung-galaxy-s26-fe",
+   "producto": "Samsung Galaxy S26 FE",
+   "marca": "Samsung",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "8 GB + 256 GB",
+    "8 GB + 512 GB"
+   ],
+   "filas": [
+    152,
+    153
+   ],
+   "estado": "ok",
+   "imagen": "https://images.samsung.com/is/image/samsung/p6pim/pe/sm-s741bzvlltp/gallery/pe-galaxy-s26-fe-sm-s741-sm-s741bzvlltp-554448691?wid=2400&hei=2400&fmt=png-alpha",
+   "pagina": "https://www.samsung.com/pe/business/smartphones/galaxy-s/galaxy-s26-fe-blueberry-128gb-sm-s741bzvlltp/buy/",
+   "color": "Azul (Blueberry)",
+   "archivo": "docs/catalogo/fotos/samsung-galaxy-s26-fe.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "samsung-galaxy-s26-ultra",
+   "producto": "Samsung Galaxy S26 Ultra",
+   "marca": "Samsung",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "12 GB + 256 GB",
+    "12 GB + 512 GB"
+   ],
+   "filas": [
+    156,
+    157
+   ],
+   "estado": "ok",
+   "imagen": "https://images.samsung.com/is/image/samsung/p6pim/us/s2602/gallery/us-galaxy-s26-ultra-s948-sm-s948uzvexaa-550994053?wid=2400&hei=2400&fmt=png-alpha",
+   "pagina": "https://www.samsung.com/us/smartphones/galaxy-s26-ultra/buy/",
+   "color": "Violeta",
+   "archivo": "docs/catalogo/fotos/samsung-galaxy-s26-ultra.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "samsung-galaxy-z-flip-8",
+   "producto": "Samsung Galaxy Z Flip 8",
+   "marca": "Samsung",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "12 GB + 512 GB"
+   ],
+   "filas": [
+    158
+   ],
+   "estado": "ok",
+   "imagen": "https://images.samsung.com/is/image/samsung/p6pim/us/f2607/gallery/us-galaxy-zflip8-f776-sm-f776uzkaxaa-553843340?wid=2400&hei=2400&fmt=png-alpha",
+   "pagina": "https://www.samsung.com/us/smartphones/galaxy-z-flip8/buy/",
+   "color": "Grafito",
+   "archivo": "docs/catalogo/fotos/samsung-galaxy-z-flip-8.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "samsung-galaxy-z-fold-8",
+   "producto": "Samsung Galaxy Z Fold 8",
+   "marca": "Samsung",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "12 GB + 256 GB"
+   ],
+   "filas": [
+    159
+   ],
+   "estado": "ok",
+   "imagen": "https://images.samsung.com/is/image/samsung/p6pim/us/f2607/gallery/us-galaxy-z-fold8-f971-600257-sm-f971uzkaxaa-553841306?wid=2400&hei=2400&fmt=png-alpha",
+   "pagina": "https://www.samsung.com/us/smartphones/galaxy-z-fold8/buy/",
+   "color": "Grafito",
+   "archivo": "docs/catalogo/fotos/samsung-galaxy-z-fold-8.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "samsung-galaxy-z-fold-8-ultra",
+   "producto": "Samsung Galaxy Z Fold 8 Ultra",
+   "marca": "Samsung",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "12 GB + 256 GB",
+    "12 GB + 512 GB",
+    "16 GB + 1 TB"
+   ],
+   "filas": [
+    160,
+    161,
+    162
+   ],
+   "estado": "ok",
+   "imagen": "https://images.samsung.com/is/image/samsung/p6pim/us/f2607/gallery/us-galaxy-z-fold8-ultra-f976-600251-sm-f976uzwexaa-553839681?wid=2400&hei=2400&fmt=png-alpha",
+   "pagina": "https://www.samsung.com/us/smartphones/galaxy-z-fold8-ultra/buy/",
+   "color": "Crema",
+   "archivo": "docs/catalogo/fotos/samsung-galaxy-z-fold-8-ultra.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "samsung-galaxy-watch-8",
+   "producto": "Samsung Galaxy Watch 8",
+   "marca": "Samsung",
+   "categoria": "relojes",
+   "subcategoria": "Smartwatch",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "40 mm",
+    "44 mm"
+   ],
+   "filas": [
+    133,
+    134
+   ],
+   "estado": "ok",
+   "imagen": "https://image-us.samsung.com/us/galaxy-watch8/designstudio/SM-L330NDA_ET-SNL33LB.jpg",
+   "pagina": "https://www.samsung.com/us/watches/galaxy-watch8/buy/",
+   "color": "Grafito",
+   "archivo": "docs/catalogo/fotos/samsung-galaxy-watch-8.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "samsung-galaxy-watch-8-classic",
+   "producto": "Samsung Galaxy Watch 8 Classic",
+   "marca": "Samsung",
+   "categoria": "relojes",
+   "subcategoria": "Smartwatch",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    135
+   ],
+   "estado": "revisar",
+   "imagen": "https://image-us.samsung.com/us/galaxy-watch8-classic/designstudio/SM-L500NZK_ET-SLL50LB.jpg",
+   "pagina": "https://www.samsung.com/us/watches/galaxy-watch8-classic/buy/",
+   "color": "Negro",
+   "archivo": "docs/catalogo/fotos/samsung-galaxy-watch-8-classic.webp",
+   "avisos": [
+    "Baja resolución: el producto mide 405x479 px en la original; se ve borroso."
+   ],
+   "nota": ""
+  },
+  {
+   "slug": "samsung-galaxy-tab-a11",
+   "producto": "Samsung Galaxy Tab A11",
+   "marca": "Samsung",
+   "categoria": "tablets",
+   "subcategoria": "Tablets Android",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "8 GB + 128 GB"
+   ],
+   "filas": [
+    16
+   ],
+   "estado": "ok",
+   "imagen": "https://images.samsung.com/is/image/samsung/p6pim/levant/sm-x133nzaamea/gallery/levant-galaxy-tab-a11-sm-x130-565718-sm-x133nzaamea-549202938?wid=2400&hei=2400&fmt=png-alpha",
+   "pagina": "https://www.samsung.com/levant/tablets/galaxy-tab-a/galaxy-tab-a11-gray-64gb-sm-x133nzaamea/buy/",
+   "color": "Gris",
+   "archivo": "docs/catalogo/fotos/samsung-galaxy-tab-a11.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "samsung-galaxy-tab-a11-plus",
+   "producto": "Samsung Galaxy Tab A11+",
+   "marca": "Samsung",
+   "categoria": "tablets",
+   "subcategoria": "Tablets Android",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "6 GB + 128 GB"
+   ],
+   "filas": [
+    17
+   ],
+   "estado": "ok",
+   "imagen": "https://images.samsung.com/is/image/samsung/p6pim/us/sm-x238uzaaxaa/gallery/us-galaxy-tab-a11-plus-sm-x230-574009-sm-x238uzaaxaa-550465635?wid=2400&hei=2400&fmt=png-alpha",
+   "pagina": "https://www.samsung.com/us/tablets/galaxy-tab-a11-plus/buy/",
+   "color": "Gris",
+   "archivo": "docs/catalogo/fotos/samsung-galaxy-tab-a11-plus.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "samsung-galaxy-tab-s10-fe-plus",
+   "producto": "Samsung Galaxy Tab S10 FE+",
+   "marca": "Samsung",
+   "categoria": "tablets",
+   "subcategoria": "Tablets Android",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "13\" · 12 GB + 128 GB"
+   ],
+   "filas": [
+    15
+   ],
+   "estado": "ok",
+   "imagen": "https://images.samsung.com/is/image/samsung/p6pim/ie/sm-x626bzareub/gallery/ie-galaxy-tab-s10-fe-plus-sm-x626-542871-sm-x626bzareub-545677910?wid=2400&hei=2400&fmt=png-alpha",
+   "pagina": "https://www.samsung.com/ie/business/tablets/galaxy-tab-s/galaxy-tab-s10-fe-plus-grey-128gb-5g-sm-x626bzareub/",
+   "color": "Gris",
+   "archivo": "docs/catalogo/fotos/samsung-galaxy-tab-s10-fe-plus.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "antena-starlink-mini",
+   "producto": "Antena Starlink Mini",
+   "marca": "Starlink",
+   "categoria": "otros",
+   "subcategoria": "Internet satelital",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    10
+   ],
+   "estado": "revisar",
+   "imagen": "https://starlink.com/public-files/Starlink_Mini_500x500.png",
+   "pagina": "https://starlink.com/ |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/antena-starlink-mini.webp",
+   "avisos": [
+    "Baja resolución: el producto mide 222x88 px en la original; se ve borroso."
+   ],
+   "nota": ""
+  },
+  {
+   "slug": "tecno-camon-50-pro-5g",
+   "producto": "Tecno Camon 50 Pro 5G",
+   "marca": "Tecno",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "8 GB + 256 GB"
+   ],
+   "filas": [
+    119
+   ],
+   "estado": "ok",
+   "imagen": "https://d13pvy8xd75yde.cloudfront.net/camon/cn5c-%E6%99%A8%E6%9B%A6%E8%93%9D.png",
+   "pagina": "https://www.tecno-mobile.com/rdc/telephones/tech-specs/techspecs/camon-50-pro/ |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/tecno-camon-50-pro-5g.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "tecno-pova-2-curve-5g",
+   "producto": "Tecno Pova 2 Curve 5G",
+   "marca": "Tecno",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "8 GB + 256 GB"
+   ],
+   "filas": [
+    117
+   ],
+   "estado": "ok",
+   "imagen": "https://d13pvy8xd75yde.cloudfront.net/ph/1.png",
+   "pagina": "https://www.tecno-mobile.com/phones/tech-specs/techspecs/pova-curve-2-5g/",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/tecno-pova-2-curve-5g.webp",
+   "avisos": [],
+   "nota": "Tecno lo llama POVA Curve 2 5G"
+  },
+  {
+   "slug": "tecno-pova-6-5g",
+   "producto": "Tecno Pova 6 5G",
+   "marca": "Tecno",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "8 GB + 256 GB"
+   ],
+   "filas": [
+    118
+   ],
+   "estado": "sin-foto",
+   "imagen": null,
+   "pagina": null,
+   "color": null,
+   "archivo": null,
+   "avisos": [],
+   "nota": "Tecno tiene POVA 6 Pro 5G y POVA 6 Neo 5G: confirmar cuál es."
+  },
+  {
+   "slug": "tecno-pova-slim-5g",
+   "producto": "Tecno Pova Slim 5G",
+   "marca": "Tecno",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "8 GB + 256 GB · Incluye reloj"
+   ],
+   "filas": [
+    115
+   ],
+   "estado": "ok",
+   "imagen": "https://d13pvy8xd75yde.cloudfront.net/global/phones/km9/%E7%99%BD%E8%89%B2.png",
+   "pagina": "https://www.tecno-mobile.com/phones/tech-specs/techspecs/pova-slim-5g/",
+   "color": "Blanco",
+   "archivo": "docs/catalogo/fotos/tecno-pova-slim-5g.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "tecno-spark-30-5g",
+   "producto": "Tecno Spark 30 5G",
+   "marca": "Tecno",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "8 GB + 256 GB"
+   ],
+   "filas": [
+    114
+   ],
+   "estado": "ok",
+   "imagen": "https://d13pvy8xd75yde.cloudfront.net/global/spark-30-5g/KL8_lan.png",
+   "pagina": "https://www.tecno-mobile.com/my/phones/tech-specs/techspecs/spark-30-5g/",
+   "color": "Azul",
+   "archivo": "docs/catalogo/fotos/tecno-spark-30-5g.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "tecno-spark-50-5g",
+   "producto": "Tecno Spark 50 5G",
+   "marca": "Tecno",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "8 GB + 256 GB"
+   ],
+   "filas": [
+    116
+   ],
+   "estado": "ok",
+   "imagen": "https://d13pvy8xd75yde.cloudfront.net/global/spark-50-5g_kn8/800%2A800/KN8-%E9%A6%99%E6%A7%9F%E8%89%B2.png",
+   "pagina": "https://www.tecno-mobile.com/phones/tech-specs/techspecs/spark-50-5g/ |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/tecno-spark-50-5g.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "tecno-spark-go-3",
+   "producto": "Tecno Spark Go 3",
+   "marca": "Tecno",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "4 GB + 64 GB"
+   ],
+   "filas": [
+    113
+   ],
+   "estado": "ok",
+   "imagen": "https://d13pvy8xd75yde.cloudfront.net/global/sparkgo3-pop20/800%2A800/KN3-%E6%B7%B1%E8%93%9D%E8%89%B2.png",
+   "pagina": "https://www.tecno-mobile.com/phones/tech-specs/techspecs/spark-go-3/",
+   "color": "Azul oscuro",
+   "archivo": "docs/catalogo/fotos/tecno-spark-go-3.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "reloj-tecno",
+   "producto": "Reloj Tecno",
+   "marca": "Tecno",
+   "categoria": "relojes",
+   "subcategoria": "Smartwatch",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    112
+   ],
+   "estado": "omitido",
+   "imagen": null,
+   "pagina": null,
+   "color": null,
+   "archivo": null,
+   "avisos": [],
+   "nota": "Falta el modelo del reloj."
+  },
+  {
+   "slug": "tecno-megapad",
+   "producto": "Tecno MegaPad",
+   "marca": "Tecno",
+   "categoria": "tablets",
+   "subcategoria": "Tablets Android",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "4 GB + 256 GB"
+   ],
+   "filas": [
+    22
+   ],
+   "estado": "sin-foto",
+   "imagen": null,
+   "pagina": null,
+   "color": null,
+   "archivo": null,
+   "avisos": [],
+   "nota": "Tecno tiene MegaPad 10 y MegaPad 11: confirmar cuál es (la lista dice 4 GB + 256 GB)."
+  },
+  {
+   "slug": "parlante-xiaomi-30w",
+   "producto": "Parlante Xiaomi 30W",
+   "marca": "Xiaomi",
+   "categoria": "audio",
+   "subcategoria": "Parlantes",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    186
+   ],
+   "estado": "ok",
+   "imagen": "https://i02.appmifile.com/837_operator_sg/22/08/2025/10d8eb816203ea75228c476e08ae2258.png",
+   "pagina": "https://www.mi.com/ae-en/product/xiaomi-sound-outdoor/buy/",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/parlante-xiaomi-30w.webp",
+   "avisos": [],
+   "nota": "Xiaomi Sound Outdoor 30W"
+  },
+  {
+   "slug": "parlante-xiaomi-mi-google",
+   "producto": "Parlante Xiaomi Mi (Google)",
+   "marca": "Xiaomi",
+   "categoria": "audio",
+   "subcategoria": "Parlantes",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    184
+   ],
+   "estado": "ok",
+   "imagen": "https://i05.appmifile.com/504_item_se/27/02/2025/6552902a705bc104ac2365456a0fb439.png",
+   "pagina": "https://www.mi.com/se/product/mi-smart-speaker/",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/parlante-xiaomi-mi-google.webp",
+   "avisos": [],
+   "nota": "Mi Smart Speaker (Asistente de Google)"
+  },
+  {
+   "slug": "parlante-xiaomi-mi-2-google",
+   "producto": "Parlante Xiaomi Mi 2 (Google)",
+   "marca": "Xiaomi",
+   "categoria": "audio",
+   "subcategoria": "Parlantes",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    185
+   ],
+   "estado": "sin-foto",
+   "imagen": null,
+   "pagina": null,
+   "color": null,
+   "archivo": null,
+   "avisos": [],
+   "nota": "No sé qué modelo es \"Mi Google 2\": confirmar el nombre exacto."
+  },
+  {
+   "slug": "xiaomi-redmi-buds-6",
+   "producto": "Xiaomi Redmi Buds 6",
+   "marca": "Xiaomi",
+   "categoria": "audio",
+   "subcategoria": "Audífonos",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    193
+   ],
+   "estado": "ok",
+   "imagen": "https://i02.appmifile.com/450_operator_sg/20/12/2024/506936f0e6bb63fe015b6e61c83c0585.jpg",
+   "pagina": "https://www.mi.com/au/product/redmi-buds-6/specs/ |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/xiaomi-redmi-buds-6.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "xiaomi-redmi-buds-6-play",
+   "producto": "Xiaomi Redmi Buds 6 Play",
+   "marca": "Xiaomi",
+   "categoria": "audio",
+   "subcategoria": "Audífonos",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    192
+   ],
+   "estado": "ok",
+   "imagen": "https://i02.appmifile.com/613_item_ph/09/04/2026/32e3bc8e10b1e5eeb3cb14355b83b630.png",
+   "pagina": "https://www.mi.com/ph/product/redmi-buds-6-play/ |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/xiaomi-redmi-buds-6-play.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "xiaomi-redmi-buds-6-pro",
+   "producto": "Xiaomi Redmi Buds 6 Pro",
+   "marca": "Xiaomi",
+   "categoria": "audio",
+   "subcategoria": "Audífonos",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    194
+   ],
+   "estado": "ok",
+   "imagen": "https://i02.appmifile.com/964_operatorx_operatorx_opx/10/01/2025/659aea3cbf8efea894d759e3a36cb8b1.png",
+   "pagina": "https://www.mi.com/global/product/redmi-buds-6-pro/specs/ |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/xiaomi-redmi-buds-6-pro.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "xiaomi-redmi-buds-8-active",
+   "producto": "Xiaomi Redmi Buds 8 Active",
+   "marca": "Xiaomi",
+   "categoria": "audio",
+   "subcategoria": "Audífonos",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    195
+   ],
+   "estado": "ok",
+   "imagen": "https://i02.appmifile.com/126_operator_sg/02/02/2026/745403431486bfb85845669c27a87db8.jpg",
+   "pagina": "https://www.mi.com/ae-en/product/redmi-buds-8-active/specs/ |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/xiaomi-redmi-buds-8-active.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "xiaomi-redmi-buds-8-lite",
+   "producto": "Xiaomi Redmi Buds 8 Lite",
+   "marca": "Xiaomi",
+   "categoria": "audio",
+   "subcategoria": "Audífonos",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    196
+   ],
+   "estado": "ok",
+   "imagen": "https://i02.appmifile.com/302_item_au/07/01/2026/87131ef4899462099881a5a8eb2ebfd6.png",
+   "pagina": "https://www.mi.com/au/product/redmi-buds-8-lite/specs/ |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/xiaomi-redmi-buds-8-lite.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "xiaomi-redmi-buds-8-pro",
+   "producto": "Xiaomi Redmi Buds 8 Pro",
+   "marca": "Xiaomi",
+   "categoria": "audio",
+   "subcategoria": "Audífonos",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    197
+   ],
+   "estado": "ok",
+   "imagen": "https://i02.appmifile.com/358_operatorx_operatorx_xm/04/02/2026/a5473721d3881dbc6e85861aa86a5bda.png",
+   "pagina": "https://www.mi.com/global/product/redmi-buds-8-pro/ |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/xiaomi-redmi-buds-8-pro.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "power-bank-xiaomi-10-000-mah-165w",
+   "producto": "Power bank Xiaomi 10.000 mAh 165W",
+   "marca": "Xiaomi",
+   "categoria": "cargadores",
+   "subcategoria": "Power banks",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    163
+   ],
+   "estado": "ok",
+   "imagen": "https://i02.appmifile.com/147_item_au/18/09/2025/71cacce4d3c0ef29977224f333440cd1.png",
+   "pagina": "https://www.mi.com/au/product/xiaomi-165w-power-bank-10000-integrated-cable/ |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/power-bank-xiaomi-10-000-mah-165w.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "xiaomi-17-ultra",
+   "producto": "Xiaomi 17 Ultra",
+   "marca": "Xiaomi",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "16 GB + 512 GB"
+   ],
+   "filas": [
+    183
+   ],
+   "estado": "ok",
+   "imagen": "https://i02.appmifile.com/134_item_my/14/02/2026/6e4a9abda7e7417f459ea2e83b857ca0.png",
+   "pagina": "https://www.mi.com/my/product/xiaomi-17-ultra/buy/ |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/xiaomi-17-ultra.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "xiaomi-redmi-15",
+   "producto": "Xiaomi Redmi 15",
+   "marca": "Xiaomi",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "8 GB + 256 GB"
+   ],
+   "filas": [
+    169
+   ],
+   "estado": "ok",
+   "imagen": "https://i05.appmifile.com/100_item_fr/27/08/2025/06a6d1012569989485327f71ade68d3a.png",
+   "pagina": "https://www.mi.com/fr/product/redmi-15-5g/buy/",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/xiaomi-redmi-15.webp",
+   "avisos": [],
+   "nota": "Foto del Redmi 15 5G (mismo diseño)"
+  },
+  {
+   "slug": "xiaomi-redmi-15c",
+   "producto": "Xiaomi Redmi 15C",
+   "marca": "Xiaomi",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "4 GB + 128 GB",
+    "8 GB + 256 GB"
+   ],
+   "filas": [
+    167,
+    168
+   ],
+   "estado": "ok",
+   "imagen": "https://i05.appmifile.com/901_item_de/04/09/2025/aa9c7f4f4b97434d7449641079d761df.png",
+   "pagina": "https://www.mi.com/de/product/redmi-15c/buy/ |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/xiaomi-redmi-15c.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "xiaomi-redmi-17",
+   "producto": "Xiaomi Redmi 17",
+   "marca": "Xiaomi",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "4 GB + 128 GB",
+    "4 GB + 256 GB",
+    "6 GB + 256 GB"
+   ],
+   "filas": [
+    174,
+    175,
+    176
+   ],
+   "estado": "ok",
+   "imagen": "https://i02.appmifile.com/257_operatorx_operatorx_opx/07/08/2026/230499b206c7e382e4e5fe92b0120aa3.png",
+   "pagina": "https://www.mi.com/global/product/redmi-17/specs/ |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/xiaomi-redmi-17.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "xiaomi-redmi-a7",
+   "producto": "Xiaomi Redmi A7",
+   "marca": "Xiaomi",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "64 GB"
+   ],
+   "filas": [
+    164
+   ],
+   "estado": "ok",
+   "imagen": "https://i02.appmifile.com/316_operatorx_operatorx_xm/01/06/2026/5dfdd2ec7085951aac333b85422f63aa.png",
+   "pagina": "https://www.mi.com/sg/product/redmi-a7/buy/ |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/xiaomi-redmi-a7.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "xiaomi-redmi-a7-pro",
+   "producto": "Xiaomi Redmi A7 Pro",
+   "marca": "Xiaomi",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "4 GB + 64 GB",
+    "4 GB + 128 GB"
+   ],
+   "filas": [
+    165,
+    166
+   ],
+   "estado": "ok",
+   "imagen": "https://i02.appmifile.com/43_operator_sg/19/03/2026/a94be58be7b6577b6e3f265414f16263.png",
+   "pagina": "https://www.mi.com/global/product/redmi-a7-pro/specs/ |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/xiaomi-redmi-a7-pro.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "xiaomi-redmi-note-14-pro-plus",
+   "producto": "Xiaomi Redmi Note 14 Pro+",
+   "marca": "Xiaomi",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "8 GB + 256 GB"
+   ],
+   "filas": [
+    170
+   ],
+   "estado": "ok",
+   "imagen": "https://i02.appmifile.com/321_operator_sg/10/03/2025/ad5654341f5ff7be53d3c68d098c323f.png",
+   "pagina": "https://www.mi.com/uk/product/redmi-note-14-pro-plus-5g/specs/ |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/xiaomi-redmi-note-14-pro-plus.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "xiaomi-redmi-note-15-pro-5g",
+   "producto": "Xiaomi Redmi Note 15 Pro 5G",
+   "marca": "Xiaomi",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "8 GB + 512 GB"
+   ],
+   "filas": [
+    171
+   ],
+   "estado": "ok",
+   "imagen": "https://i02.appmifile.com/369_operator_sg/19/12/2025/5e417b773a8c3d7fc4b8422498c31a0b.png",
+   "pagina": "https://www.mi.com/ae-en/product/redmi-note-15-pro-5g/specs/ |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/xiaomi-redmi-note-15-pro-5g.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "xiaomi-redmi-note-15-pro-plus-5g",
+   "producto": "Xiaomi Redmi Note 15 Pro+ 5G",
+   "marca": "Xiaomi",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "8 GB + 256 GB",
+    "12 GB + 512 GB"
+   ],
+   "filas": [
+    172,
+    173
+   ],
+   "estado": "ok",
+   "imagen": "https://i05.appmifile.com/563_item_uk/25/12/2025/3ef8452d96e771f2c0eb93c8fdcf21c4.png",
+   "pagina": "https://www.mi.com/uk/product/redmi-note-15-pro-plus-5g/buy/ |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/xiaomi-redmi-note-15-pro-plus-5g.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "xiaomi-redmi-note-17",
+   "producto": "Xiaomi Redmi Note 17",
+   "marca": "Xiaomi",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "4 GB + 128 GB",
+    "6 GB + 128 GB",
+    "6 GB + 256 GB"
+   ],
+   "filas": [
+    177,
+    178,
+    180
+   ],
+   "estado": "ok",
+   "imagen": "https://i02.appmifile.com/878_operatorx_operatorx_opx/26/08/2026/e3e8a80adf93f829ea9ebb082641b231.png",
+   "pagina": "https://www.mi.com/global/product/redmi-note-17/specs/ |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/xiaomi-redmi-note-17.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "xiaomi-redmi-note-17-5g",
+   "producto": "Xiaomi Redmi Note 17 5G",
+   "marca": "Xiaomi",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "6 GB + 128 GB"
+   ],
+   "filas": [
+    179
+   ],
+   "estado": "ok",
+   "imagen": "https://i02.appmifile.com/27_operator_sg/04/08/2026/20e6375f797abc072a8e1593143e3b8d.png",
+   "pagina": "https://www.mi.com/global/product/redmi-note-17-5g/specs/ |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/xiaomi-redmi-note-17-5g.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "xiaomi-redmi-note-17-pro-5g",
+   "producto": "Xiaomi Redmi Note 17 Pro 5G",
+   "marca": "Xiaomi",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "6 GB + 256 GB",
+    "6 GB + 512 GB"
+   ],
+   "filas": [
+    181,
+    182
+   ],
+   "estado": "ok",
+   "imagen": "https://i02.appmifile.com/486_operator_sg/24/08/2026/e62790bfad91e6bb19ba762ebacead09.png",
+   "pagina": "https://www.mi.com/global/product/redmi-note-17-pro-5g/specs/ |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/xiaomi-redmi-note-17-pro-5g.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "xiaomi-electric-scooter-4-lite",
+   "producto": "Xiaomi Electric Scooter 4 Lite",
+   "marca": "Xiaomi",
+   "categoria": "movilidad",
+   "subcategoria": "Scooters",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    198
+   ],
+   "estado": "ok",
+   "imagen": "https://i02.appmifile.com/570_operatorx_operatorx_opx/07/03/2024/617141caa1f26e8ea5ddc4c080e68ba8.png",
+   "pagina": "https://www.mi.com/global/product/xiaomi-electric-scooter-4-lite-2nd-gen/",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/xiaomi-electric-scooter-4-lite.webp",
+   "avisos": [],
+   "nota": "Foto del 4 Lite (2.ª generación)"
+  },
+  {
+   "slug": "xiaomi-electric-scooter-6",
+   "producto": "Xiaomi Electric Scooter 6",
+   "marca": "Xiaomi",
+   "categoria": "movilidad",
+   "subcategoria": "Scooters",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    200
+   ],
+   "estado": "ok",
+   "imagen": "https://i02.appmifile.com/695_operatorx_operatorx_xm/07/01/2026/6a272d615ba2cba714d44bc9a79d0461.png",
+   "pagina": "https://www.mi.com/global/product/xiaomi-electric-scooter-6/ |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/xiaomi-electric-scooter-6.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "xiaomi-electric-scooter-6-essential",
+   "producto": "Xiaomi Electric Scooter 6 Essential",
+   "marca": "Xiaomi",
+   "categoria": "movilidad",
+   "subcategoria": "Scooters",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    199
+   ],
+   "estado": "ok",
+   "imagen": "https://i02.appmifile.com/327_item_cl/10/08/2026/6135e27c59eafe7efa63528116c2fd9b.png",
+   "pagina": "https://www.mi.com/cl/product/xiaomi-electric-scooter-6-essential/buy/ |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/xiaomi-electric-scooter-6-essential.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "xiaomi-electric-scooter-6-lite",
+   "producto": "Xiaomi Electric Scooter 6 Lite",
+   "marca": "Xiaomi",
+   "categoria": "movilidad",
+   "subcategoria": "Scooters",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    201
+   ],
+   "estado": "ok",
+   "imagen": "https://i02.appmifile.com/849_operatorx_operatorx_xm/13/01/2026/479dd5fefcaa29c29cebf83731033c0c.png",
+   "pagina": "https://www.mi.com/global/product/xiaomi-electric-scooter-6-lite/ |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/xiaomi-electric-scooter-6-lite.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "xiaomi-electric-scooter-6-max",
+   "producto": "Xiaomi Electric Scooter 6 Max",
+   "marca": "Xiaomi",
+   "categoria": "movilidad",
+   "subcategoria": "Scooters",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    203
+   ],
+   "estado": "ok",
+   "imagen": "https://i05.appmifile.com/459_item_nl/09/02/2026/21ce896f89e3ad1500f24aa5e984fc65.png",
+   "pagina": "https://www.mi.com/nl/product/xiaomi-electric-scooter-6-max/buy/ |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/xiaomi-electric-scooter-6-max.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "xiaomi-electric-scooter-6-pro",
+   "producto": "Xiaomi Electric Scooter 6 Pro",
+   "marca": "Xiaomi",
+   "categoria": "movilidad",
+   "subcategoria": "Scooters",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    202
+   ],
+   "estado": "ok",
+   "imagen": "https://i02.appmifile.com/385_item_ae/09/01/2026/a9464e38fa9af12c2cd07c63f6bcb92d.png",
+   "pagina": "https://www.mi.com/ae-en/product/xiaomi-electric-scooter-6-pro/ |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/xiaomi-electric-scooter-6-pro.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "xiaomi-electric-scooter-6-ultra",
+   "producto": "Xiaomi Electric Scooter 6 Ultra",
+   "marca": "Xiaomi",
+   "categoria": "movilidad",
+   "subcategoria": "Scooters",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    204
+   ],
+   "estado": "ok",
+   "imagen": "https://i05.appmifile.com/407_item_nl/24/02/2026/5ea9677624915ceadd649514e9ceb6cc.png",
+   "pagina": "https://www.mi.com/nl/product/xiaomi-electric-scooter-6-ultra/buy/ |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/xiaomi-electric-scooter-6-ultra.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "xiaomi-redmi-watch-5-active",
+   "producto": "Xiaomi Redmi Watch 5 Active",
+   "marca": "Xiaomi",
+   "categoria": "relojes",
+   "subcategoria": "Smartwatch",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    187
+   ],
+   "estado": "ok",
+   "imagen": "https://i02.appmifile.com/385_operator_sg/11/09/2024/5d9abd2bf081d75dc3f22316161dbb1d.jpg",
+   "pagina": "https://www.mi.com/my/product/redmi-watch-5-active/specs/ |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/xiaomi-redmi-watch-5-active.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "xiaomi-redmi-watch-6-active",
+   "producto": "Xiaomi Redmi Watch 6 Active",
+   "marca": "Xiaomi",
+   "categoria": "relojes",
+   "subcategoria": "Smartwatch",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    188
+   ],
+   "estado": "ok",
+   "imagen": "https://i02.appmifile.com/851_operator_sg/01/08/2026/36fd1f30ac61e625b9fe7591ca417529.png",
+   "pagina": "https://www.mi.com/au/product/redmi-watch-6-active/specs/ |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/xiaomi-redmi-watch-6-active.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "xiaomi-smart-band-10",
+   "producto": "Xiaomi Smart Band 10",
+   "marca": "Xiaomi",
+   "categoria": "relojes",
+   "subcategoria": "Bandas",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    191
+   ],
+   "estado": "ok",
+   "imagen": "https://i02.appmifile.com/829_operator_sg/27/08/2025/f42984a7f12f061eb591cad3e5eda0e2.png",
+   "pagina": "https://www.mi.com/global/product/xiaomi-smart-band-10/specs/ |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/xiaomi-smart-band-10.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "xiaomi-smart-band-9",
+   "producto": "Xiaomi Smart Band 9",
+   "marca": "Xiaomi",
+   "categoria": "relojes",
+   "subcategoria": "Bandas",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    190
+   ],
+   "estado": "ok",
+   "imagen": "https://i02.appmifile.com/828_operatorx_operatorx_opx/26/09/2024/e4477095ab705aced7ac8236670d4fde.png",
+   "pagina": "https://www.mi.com/global/product/xiaomi-smart-band-9/specs/ |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/xiaomi-smart-band-9.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "xiaomi-smart-band-9-active",
+   "producto": "Xiaomi Smart Band 9 Active",
+   "marca": "Xiaomi",
+   "categoria": "relojes",
+   "subcategoria": "Bandas",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    189
+   ],
+   "estado": "ok",
+   "imagen": "https://i02.appmifile.com/460_operatorx_operatorx_opx/04/09/2025/00d120ab6cf83354f97c848a6bd0b2ea.png",
+   "pagina": "https://www.mi.com/global/product/xiaomi-smart-band-9-active/specs/ |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/xiaomi-smart-band-9-active.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "xiaomi-pad-2",
+   "producto": "Xiaomi Pad 2",
+   "marca": "Xiaomi",
+   "categoria": "tablets",
+   "subcategoria": "Tablets Android",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "4 GB + 128 GB",
+    "8 GB + 256 GB"
+   ],
+   "filas": [
+    20,
+    21
+   ],
+   "estado": "ok",
+   "imagen": "https://i02.appmifile.com/960_operatorx_operatorx_opx/25/06/2025/e0600c6969ac39175681aa866d2ef9bf.png",
+   "pagina": "https://www.mi.com/global/product/redmi-pad-2/specs/",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/xiaomi-pad-2.webp",
+   "avisos": [],
+   "nota": "Foto del Redmi Pad 2 (11\")"
+  },
+  {
+   "slug": "xiaomi-pad-9-7",
+   "producto": "Xiaomi Pad 9.7",
+   "marca": "Xiaomi",
+   "categoria": "tablets",
+   "subcategoria": "Tablets Android",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "4 GB + 128 GB"
+   ],
+   "filas": [
+    19
+   ],
+   "estado": "ok",
+   "imagen": "https://i02.appmifile.com/432_item_my/17/04/2026/f935408faa840fa471b8a70af8bd60d6.png",
+   "pagina": "https://www.mi.com/my/product/redmi-pad-2-9-7-inch-4g/buy/",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/xiaomi-pad-9-7.webp",
+   "avisos": [],
+   "nota": "Foto del Redmi Pad 2 9.7"
+  },
+  {
+   "slug": "zte-a31-lite",
+   "producto": "ZTE A31 Lite",
+   "marca": "ZTE",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    79
+   ],
+   "estado": "ok",
+   "imagen": "https://images.prismic.io/ztemobile/ab39e584-24ff-492a-bc91-c2f3103edea0_A31+Lite.png?auto=compress,format",
+   "pagina": "https://support.ztedevices.com/en-gl/select-product/blade-a31-lite/ |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/zte-a31-lite.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "zte-a31-plus",
+   "producto": "ZTE A31 Plus",
+   "marca": "ZTE",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    78
+   ],
+   "estado": "ok",
+   "imagen": "https://images.prismic.io/ztemobile/c2f39a79-a2ec-42df-bd48-22eea8ba0d93_A31+PLUS.png?auto=compress,format",
+   "pagina": "https://support.ztedevices.com/en-gl/select-product/blade-a31-plus/ |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/zte-a31-plus.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "zte-a35e",
+   "producto": "ZTE A35E",
+   "marca": "ZTE",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "64 GB"
+   ],
+   "filas": [
+    81
+   ],
+   "estado": "ok",
+   "imagen": "https://www.ztedevices.com/content/dam/zte-devices/global/products/smartphones/blade/zte-blade-a35e/ZTE%20Blade%20A35e-front.png",
+   "pagina": "https://www.ztedevices.com/en/products/smartphones/blade/zte-blade-a35e.html |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/zte-a35e.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "zte-a5-2020",
+   "producto": "ZTE A5 2020",
+   "marca": "ZTE",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "Única"
+   ],
+   "filas": [
+    80
+   ],
+   "estado": "ok",
+   "imagen": "https://images.prismic.io/ztemobile/84e1b309-f2e0-4ae6-b911-9f22eca035c0_A5+2020_.png?auto=compress,format",
+   "pagina": "https://support.ztedevices.com/en-gl/select-product/blade-a5-2020/ |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/zte-a5-2020.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "zte-a56",
+   "producto": "ZTE A56",
+   "marca": "ZTE",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "128 GB"
+   ],
+   "filas": [
+    82
+   ],
+   "estado": "ok",
+   "imagen": "https://www.ztedevices.com/content/dam/zte-devices/global/products/smartphones/blade/zte-blade-a56/Blade%20A56-front.png",
+   "pagina": "https://www.ztedevices.com/en/products/smartphones/blade/zte-blade-a56.html |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/zte-a56.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "zte-a57-pro",
+   "producto": "ZTE A57 Pro",
+   "marca": "ZTE",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "128 GB"
+   ],
+   "filas": [
+    83
+   ],
+   "estado": "sin-foto",
+   "imagen": null,
+   "pagina": null,
+   "color": null,
+   "archivo": null,
+   "avisos": [],
+   "nota": "No encontré el \"ZTE A57 Pro\" (solo existe el nubia A57). Confirmar el modelo."
+  },
+  {
+   "slug": "zte-nubia-air",
+   "producto": "ZTE Nubia Air",
+   "marca": "ZTE",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "8 GB + 256 GB"
+   ],
+   "filas": [
+    87
+   ],
+   "estado": "ok",
+   "imagen": "https://www.nubia.com/content/dam/zte-devices/global/products/smartphones/nubia/nubia-air/nubia%20Air-front.png",
+   "pagina": "https://www.nubia.com/en/products/smartphones/nubia/nubia-air.html |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/zte-nubia-air.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "zte-nubia-focus-2-ultra",
+   "producto": "ZTE Nubia Focus 2 Ultra",
+   "marca": "ZTE",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "8 GB + 256 GB"
+   ],
+   "filas": [
+    89
+   ],
+   "estado": "ok",
+   "imagen": "https://www.nubia.com/content/dam/zte-devices/global/products/smartphones/nubia/nubia-focus-2-ultra-5g/nubia%20Focus%202%20Ultra%205G-front.png",
+   "pagina": "https://www.nubia.com/en/products/smartphones/nubia/nubia-focus-2-ultra-5g.html |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/zte-nubia-focus-2-ultra.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "zte-nubia-focus-pro",
+   "producto": "ZTE Nubia Focus Pro",
+   "marca": "ZTE",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "8 GB + 256 GB"
+   ],
+   "filas": [
+    88
+   ],
+   "estado": "ok",
+   "imagen": "https://www.nubia.com/content/dam/zte-devices/global/products/smartphones/nubia/nubia-focus-pro-5g/nubiaFocusPro5G-front.png",
+   "pagina": "https://www.nubia.com/eu/products/smartphones/nubia/nubia-focus-pro-5g.html |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/zte-nubia-focus-pro.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "zte-nubia-music-2",
+   "producto": "ZTE Nubia Music 2",
+   "marca": "ZTE",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "4 GB + 128 GB"
+   ],
+   "filas": [
+    84
+   ],
+   "estado": "ok",
+   "imagen": "https://www.nubia.com/content/dam/zte-devices/global/products/smartphones/nubia/nubia-music-2/nubia%20Music%202-front.png",
+   "pagina": "https://www.nubia.com/en/products/smartphones/nubia/nubia-music-2.html |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/zte-nubia-music-2.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "zte-nubia-neo-05",
+   "producto": "ZTE Nubia Neo 05",
+   "marca": "ZTE",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "256 GB · Incluye accesorios"
+   ],
+   "filas": [
+    91
+   ],
+   "estado": "sin-foto",
+   "imagen": null,
+   "pagina": null,
+   "color": null,
+   "archivo": null,
+   "avisos": [],
+   "nota": "No encontré el \"nubia Neo 05\". Confirmar si es el nubia Neo 5."
+  },
+  {
+   "slug": "zte-nubia-neo-05-gt",
+   "producto": "ZTE Nubia Neo 05 GT",
+   "marca": "ZTE",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "12 GB + 512 GB · Incluye accesorios"
+   ],
+   "filas": [
+    92
+   ],
+   "estado": "ok",
+   "imagen": "https://www.nubia.com/content/dam/zte-devices/global/products/smartphones/nubia/nubia-neo-5-gt-5g/nubia%20Neo%205%20GT-front.png",
+   "pagina": "https://www.nubia.com/en/products/smartphones/nubia/nubia-neo-5-gt.html",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/zte-nubia-neo-05-gt.webp",
+   "avisos": [],
+   "nota": "Foto del nubia Neo 5 GT (la lista dice \"Neo 05 GT\")"
+  },
+  {
+   "slug": "zte-nubia-neo-3-gt",
+   "producto": "ZTE Nubia Neo 3 GT",
+   "marca": "ZTE",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "256 GB"
+   ],
+   "filas": [
+    90
+   ],
+   "estado": "ok",
+   "imagen": "https://www.nubia.com/content/dam/zte-devices/global/products/smartphones/nubia/nubia-neo-3-gt-5g/nubia%20Neo%203%20GT%205G-frontNEW.png",
+   "pagina": "https://www.nubia.com/en/products/smartphones/nubia/nubia-neo-3-gt-5g.html |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/zte-nubia-neo-3-gt.webp",
+   "avisos": [],
+   "nota": ""
+  },
+  {
+   "slug": "zte-v80-max",
+   "producto": "ZTE V80 Max",
+   "marca": "ZTE",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "256 GB"
+   ],
+   "filas": [
+    86
+   ],
+   "estado": "ok",
+   "imagen": "https://www.ztedevices.com/content/dam/nubia/global/products/smartphones/nubia/nubia-v80-max/nubia%20V80%20Max-front.png",
+   "pagina": "https://www.ztedevices.com/en/products/smartphones/nubia/nubia-v80-max.html",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/zte-v80-max.webp",
+   "avisos": [],
+   "nota": "ZTE lo vende como nubia V80 Max"
+  },
+  {
+   "slug": "zte-v80-pro",
+   "producto": "ZTE V80 Pro",
+   "marca": "ZTE",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "8 GB + 256 GB"
+   ],
+   "filas": [
+    85
+   ],
+   "estado": "revisar",
+   "imagen": "https://www.ztedevices.com/content/dam/nubia/global/products/smartphones/zte/zte-v80-pro/id-zte-v80-pro.png",
+   "pagina": "https://www.ztedevices.com/es/products/smartphones/zte/zte-v80-pro.html |",
+   "color": null,
+   "archivo": "docs/catalogo/fotos/zte-v80-pro.webp",
+   "avisos": [
+    "Baja resolución: el producto mide 390x464 px en la original; se ve borroso."
+   ],
+   "nota": ""
+  }
+ ]
+}

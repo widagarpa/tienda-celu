@@ -27,3 +27,9 @@ npm-debug.log*
 
 # Archivos subidos (comprobantes de pago): datos personales, nunca al repo
 apps/api/storage/
+
+# Fotos del catálogo: van a Cloudinary, no a git (viven en la carpeta del chat CATÁLOGO)
+docs/catalogo/fotos/
+docs/catalogo/revision-fotos/
+docs/catalogo/fotos-prueba/
+__pycache__/

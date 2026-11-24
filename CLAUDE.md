@@ -35,6 +35,9 @@ Copia `.env.example` → `.env`. Nunca subas `.env` ni claves reales.
 
 ## Reglas de colaboración entre chats
 
+**Primero lee `docs/COORDINACION.md`**: qué carpeta, rama, archivos y puertos tiene cada chat, y quién une a
+`main` y despliega.
+
 1. Cada chat trabaja en **su rama y su propio worktree**, y solo edita **su carpeta**.
 2. `packages/contracts` es la **fuente de verdad** de la API:
    - Front y back importan de `@tienda-celu/contracts`; rutas en `src/endpoints.ts`.

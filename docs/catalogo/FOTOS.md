@@ -1,0 +1,61 @@
+# Fotos del catálogo propuesto
+
+- **187 de 211 productos tienen foto**, en `docs/catalogo/fotos/<slug>.webp`: cuadrado blanco de 1200 px, producto centrado y sombra suave.
+- Cada foto tiene su fuente (página oficial de la marca), su color y sus notas en `fotos.json`.
+- Páginas para revisarlas todas juntas: `revision-fotos/`.
+- Cómo se hicieron y cómo repetirlo con productos nuevos: skill `fotos-producto` (`.claude/skills/fotos-producto`).
+
+Antes de publicar:
+- **Color**: la lista casi nunca dice el color, así que se usó el que publica la marca. Cambiarlo donde no sea el que tienes.
+- **Usados y reacondicionados**: la foto oficial sirve para el modelo; cada unidad debe llevar sus fotos reales.
+- **Derechos**: las fotos son de las marcas; úsalas solo para mostrar el producto que vendes.
+
+## Revisar (6)
+- **Motorola Moto G17**: La foto oficial trae un moto tag (el accesorio verde redondo); confirmar si viene incluido o usar foto propia.
+- **Motorola Moto G17 Power**: La foto oficial trae un moto tag (el accesorio verde redondo); confirmar si viene incluido o usar foto propia.
+- **Realme C75**: La foto oficial trae un efecto de agua (es de publicidad); se ve bien pero no es una foto limpia.
+- **Samsung Galaxy Watch 8 Classic**: Baja resolución: el producto mide 405x479 px en la original; se ve borroso.
+- **Antena Starlink Mini**: Baja resolución: el producto mide 222x88 px en la original; se ve borroso.
+- **ZTE V80 Pro**: Baja resolución: el producto mide 390x464 px en la original; se ve borroso.
+
+## Con foto, pero con algo que confirmar
+- Cargador Apple original (cabeza): Foto del adaptador de 20 W: confirmar la potencia de la cabeza
+- Bose SoundLink Flex: Foto del set de 2 (2.ª generación): confirmar
+- Itel A50CS: Foto del itel A50C (la lista dice A50CS)
+- JBL PartyBox On-The-Go Essential: La foto trae 2 micrófonos; confirmar cuántos incluye
+- JBL Tube Buds: Foto de los JBL Tune Buds 2: confirmar si la lista ("Tube Buds") son los Tune Buds o los Tune Buds 2
+- Motorola Moto G 5G: Foto del moto g 5G (2025)
+- Cargador Samsung 45W: Foto de la caja (cabeza + cable 5A); es la única oficial con enchufe de patas planas
+- Xiaomi Redmi 15: Foto del Redmi 15 5G (mismo diseño)
+- Xiaomi Electric Scooter 4 Lite: Foto del 4 Lite (2.ª generación)
+- Xiaomi Pad 2: Foto del Redmi Pad 2 (11")
+- Xiaomi Pad 9.7: Foto del Redmi Pad 2 9.7
+- ZTE Nubia Neo 05 GT: Foto del nubia Neo 5 GT (la lista dice "Neo 05 GT")
+
+## Sin foto (17)
+- **Amazon Echo Kids (Alexa)**: Las fotos oficiales del Echo Dot Kids traen fondo de ambiente. Usar foto propia.
+- **Amazon Echo Show 8 (Alexa)**: Las fotos oficiales del Echo Show 8 traen fondo de ambiente. Usar foto propia.
+- **Portátil Compumax Core i3**: La lista no dice el modelo exacto del portátil Compumax. Confirmar el modelo para buscar la foto.
+- **Fly Fy 100**: No hay foto oficial de Fly (solo de otras tiendas). Usar foto propia o pedirla al distribuidor.
+- **Tablet Fly Go Pad**: No hay foto oficial de Fly (solo de otras tiendas). Usar foto propia o pedirla al distribuidor.
+- **Tablet Fly Go Pad Gamer 4G**: No hay foto oficial de Fly (solo de otras tiendas). Usar foto propia o pedirla al distribuidor.
+- **Portátil HP Core i3**: La lista no dice el modelo exacto (solo "HP Core i3 15 pulgadas"). Confirmar el modelo para buscar la foto.
+- **Honor Pad X8D**: Honor solo muestra el Pad X8a/X8b; no encontré foto del Pad X8d. Usar foto propia o confirmar el modelo.
+- **Portátil Lenovo Core i3**: La lista no dice el modelo exacto (solo "Lenovo Core i3 14 pulgadas"). Confirmar el modelo para buscar la foto.
+- **Motorola Moto G5 Plus**: La lista dice "MOTO G5 PLUS" (modelo de 2017). Confirmar si es ese o el moto g05.
+- **Nokia 110**: Las fotos oficiales del Nokia 110 traen fondo de color o de ambiente. Usar foto propia.
+- **Cabeza de cargador Samsung 45W**: No hay foto oficial de la cabeza sola con enchufe de patas planas (las de Samsung son de enchufe europeo o inglés). Usar foto propia.
+- **Tecno Pova 6 5G**: Tecno tiene POVA 6 Pro 5G y POVA 6 Neo 5G: confirmar cuál es.
+- **Tecno MegaPad**: Tecno tiene MegaPad 10 y MegaPad 11: confirmar cuál es (la lista dice 4 GB + 256 GB).
+- **Parlante Xiaomi Mi 2 (Google)**: No sé qué modelo es "Mi Google 2": confirmar el nombre exacto.
+- **ZTE A57 Pro**: No encontré el "ZTE A57 Pro" (solo existe el nubia A57). Confirmar el modelo.
+- **ZTE Nubia Neo 05**: No encontré el "nubia Neo 05". Confirmar si es el nubia Neo 5.
+
+## No se buscó: falta saber qué producto es (7)
+- **iPhone Dúos (por confirmar)**: No se sabe qué producto es 'DÚOS'.
+- **Dron DJI (Fly More Combo)**: Falta el modelo del dron.
+- **Audífonos Honor**: Falta el modelo de los audífonos.
+- **Itel Fit 020 Plus**: No se sabe qué es (¿celular, reloj?).
+- **Itel Fit O23 Plus**: No se sabe qué es (¿celular, reloj?).
+- **Tablet X Pad 30E 4G**: Falta la marca.
+- **Reloj Tecno**: Falta el modelo del reloj.

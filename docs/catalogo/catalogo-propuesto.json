@@ -1,0 +1,4089 @@
+{
+ "ganancia": 100000,
+ "categorias": {
+  "celulares": {
+   "nombre": "Celulares",
+   "subcategorias": [
+    "Smartphones",
+    "Teléfonos básicos"
+   ]
+  },
+  "tablets": {
+   "nombre": "Tablets",
+   "subcategorias": [
+    "iPad",
+    "Tablets Android"
+   ]
+  },
+  "computadores": {
+   "nombre": "Computadores",
+   "subcategorias": [
+    "MacBook",
+    "Portátiles"
+   ]
+  },
+  "relojes": {
+   "nombre": "Relojes y bandas",
+   "subcategorias": [
+    "Smartwatch",
+    "Bandas"
+   ]
+  },
+  "audio": {
+   "nombre": "Audio",
+   "subcategorias": [
+    "Audífonos",
+    "Parlantes",
+    "Asistentes de voz"
+   ]
+  },
+  "cargadores": {
+   "nombre": "Cargadores y cables",
+   "subcategorias": [
+    "Cargadores",
+    "Cables",
+    "Adaptadores",
+    "Power banks"
+   ]
+  },
+  "accesorios": {
+   "nombre": "Accesorios",
+   "subcategorias": [
+    "Para iPad"
+   ]
+  },
+  "gaming": {
+   "nombre": "Gaming",
+   "subcategorias": [
+    "Consolas"
+   ]
+  },
+  "movilidad": {
+   "nombre": "Movilidad eléctrica",
+   "subcategorias": [
+    "Scooters"
+   ]
+  },
+  "otros": {
+   "nombre": "Más tecnología",
+   "subcategorias": [
+    "Drones",
+    "Internet satelital"
+   ]
+  }
+ },
+ "items": [
+  {
+   "fila": 6,
+   "grupoLista": "Flechas (teléfonos básicos)",
+   "nombreLista": "FLY FY 100",
+   "categoria": "celulares",
+   "subcategoria": "Teléfonos básicos",
+   "marca": "Fly",
+   "producto": "Fly Fy 100",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 85000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 7,
+   "grupoLista": "Flechas (teléfonos básicos)",
+   "nombreLista": "ALCATEL 1041",
+   "categoria": "celulares",
+   "subcategoria": "Teléfonos básicos",
+   "marca": "Alcatel",
+   "producto": "Alcatel 1041",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 100000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 8,
+   "grupoLista": "Flechas (teléfonos básicos)",
+   "nombreLista": "NOKIA 6300 4G",
+   "categoria": "celulares",
+   "subcategoria": "Teléfonos básicos",
+   "marca": "Nokia",
+   "producto": "Nokia 6300 4G",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 150000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 9,
+   "grupoLista": "Flechas (teléfonos básicos)",
+   "nombreLista": "NOKIA 110",
+   "categoria": "celulares",
+   "subcategoria": "Teléfonos básicos",
+   "marca": "Nokia",
+   "producto": "Nokia 110",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 130000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 10,
+   "grupoLista": "Antena Starlink",
+   "nombreLista": "ANTENA STARLINK MINI",
+   "categoria": "otros",
+   "subcategoria": "Internet satelital",
+   "marca": "Starlink",
+   "producto": "Antena Starlink Mini",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 450000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 11,
+   "grupoLista": "Producción y contenido",
+   "nombreLista": "DRONE DJI FLY MORE COMBO",
+   "categoria": "otros",
+   "subcategoria": "Drones",
+   "marca": "DJI",
+   "producto": "Dron DJI (Fly More Combo)",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 3850000,
+   "revisar": [
+    "¿Qué modelo de DJI? (Mini, Air, Avata…)"
+   ],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 12,
+   "grupoLista": "Tablets",
+   "nombreLista": "FLY GO PAD TECLADO + MOSUE",
+   "categoria": "tablets",
+   "subcategoria": "Tablets Android",
+   "marca": "Fly",
+   "producto": "Tablet Fly Go Pad",
+   "variante": "Incluye teclado y mouse",
+   "condicion": "Nuevo",
+   "precioLista": 450000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 13,
+   "grupoLista": "Tablets",
+   "nombreLista": "FLY GO PAD TECLADO ++ MOUSE",
+   "categoria": "tablets",
+   "subcategoria": "Tablets Android",
+   "marca": "Fly",
+   "producto": "Tablet Fly Go Pad",
+   "variante": "Incluye teclado y mouse",
+   "condicion": "Nuevo",
+   "precioLista": 500000,
+   "revisar": [
+    "Repetido (fila 12)"
+   ],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 14,
+   "grupoLista": "Tablets",
+   "nombreLista": "FLY GO PAD GAMER 4G",
+   "categoria": "tablets",
+   "subcategoria": "Tablets Android",
+   "marca": "Fly",
+   "producto": "Tablet Fly Go Pad Gamer 4G",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 370000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 15,
+   "grupoLista": "Tablets",
+   "nombreLista": "TAB S10 FE + 13” 12/128",
+   "categoria": "tablets",
+   "subcategoria": "Tablets Android",
+   "marca": "Samsung",
+   "producto": "Samsung Galaxy Tab S10 FE+",
+   "variante": "13\" · 12 GB + 128 GB",
+   "condicion": "Nuevo",
+   "precioLista": 2130000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 16,
+   "grupoLista": "Tablets",
+   "nombreLista": "TAB A11 8/128GB",
+   "categoria": "tablets",
+   "subcategoria": "Tablets Android",
+   "marca": "Samsung",
+   "producto": "Samsung Galaxy Tab A11",
+   "variante": "8 GB + 128 GB",
+   "condicion": "Nuevo",
+   "precioLista": 450000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 17,
+   "grupoLista": "Tablets",
+   "nombreLista": "TAB A11 PLUS 6/128GB",
+   "categoria": "tablets",
+   "subcategoria": "Tablets Android",
+   "marca": "Samsung",
+   "producto": "Samsung Galaxy Tab A11+",
+   "variante": "6 GB + 128 GB",
+   "condicion": "Nuevo",
+   "precioLista": 670000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 18,
+   "grupoLista": "Tablets",
+   "nombreLista": "TAB X PAD 30E 4G",
+   "categoria": "tablets",
+   "subcategoria": "Tablets Android",
+   "marca": "Por confirmar",
+   "producto": "Tablet X Pad 30E 4G",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 600000,
+   "revisar": [
+    "Marca por confirmar"
+   ],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 19,
+   "grupoLista": "Tablets",
+   "nombreLista": "XIAOMI PAD 9.7 4/128GB",
+   "categoria": "tablets",
+   "subcategoria": "Tablets Android",
+   "marca": "Xiaomi",
+   "producto": "Xiaomi Pad 9.7",
+   "variante": "4 GB + 128 GB",
+   "condicion": "Nuevo",
+   "precioLista": 550000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 20,
+   "grupoLista": "Tablets",
+   "nombreLista": "XAIOMI PAD 2 4/128GB",
+   "categoria": "tablets",
+   "subcategoria": "Tablets Android",
+   "marca": "Xiaomi",
+   "producto": "Xiaomi Pad 2",
+   "variante": "4 GB + 128 GB",
+   "condicion": "Nuevo",
+   "precioLista": 590000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 21,
+   "grupoLista": "Tablets",
+   "nombreLista": "XIAOMI PAD 2 8/256GB",
+   "categoria": "tablets",
+   "subcategoria": "Tablets Android",
+   "marca": "Xiaomi",
+   "producto": "Xiaomi Pad 2",
+   "variante": "8 GB + 256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 680000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 22,
+   "grupoLista": "Tablets",
+   "nombreLista": "TECNO MEGA PAD 4/256GB",
+   "categoria": "tablets",
+   "subcategoria": "Tablets Android",
+   "marca": "Tecno",
+   "producto": "Tecno MegaPad",
+   "variante": "4 GB + 256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 500000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 23,
+   "grupoLista": "Tablets",
+   "nombreLista": "LENOVO TAB PLUS 8/256 ESTUCHE",
+   "categoria": "tablets",
+   "subcategoria": "Tablets Android",
+   "marca": "Lenovo",
+   "producto": "Lenovo Tab Plus",
+   "variante": "11\" · 8 GB + 256 GB · Incluye estuche",
+   "condicion": "Nuevo",
+   "precioLista": 950000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')",
+    "Nota de la lista: 11”"
+   ]
+  },
+  {
+   "fila": 24,
+   "grupoLista": "Tablets",
+   "nombreLista": "LENOVO TAB 4/64GB",
+   "categoria": "tablets",
+   "subcategoria": "Tablets Android",
+   "marca": "Lenovo",
+   "producto": "Lenovo Tab",
+   "variante": "4 GB + 64 GB",
+   "condicion": "Nuevo",
+   "precioLista": 500000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 25,
+   "grupoLista": "Tablets",
+   "nombreLista": "LENOVO TAB 4/128 + AUDÍFONOS",
+   "categoria": "tablets",
+   "subcategoria": "Tablets Android",
+   "marca": "Lenovo",
+   "producto": "Lenovo Tab",
+   "variante": "4 GB + 128 GB · Incluye audífonos",
+   "condicion": "Nuevo",
+   "precioLista": 620000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 26,
+   "grupoLista": "Tablets",
+   "nombreLista": "HONOR PAD X8D 4/128 GB + ESTUCHE",
+   "categoria": "tablets",
+   "subcategoria": "Tablets Android",
+   "marca": "Honor",
+   "producto": "Honor Pad X8D",
+   "variante": "4 GB + 128 GB · Incluye estuche",
+   "condicion": "Nuevo",
+   "precioLista": 600000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 27,
+   "grupoLista": "Tablets",
+   "nombreLista": "HUAWEI MATE PAD SE 6/128GB",
+   "categoria": "tablets",
+   "subcategoria": "Tablets Android",
+   "marca": "Huawei",
+   "producto": "Huawei MatePad SE",
+   "variante": "6 GB + 128 GB",
+   "condicion": "Nuevo",
+   "precioLista": 550000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 28,
+   "grupoLista": "Sonido original",
+   "nombreLista": "BOSÉ S1 PRO PLUS",
+   "categoria": "audio",
+   "subcategoria": "Parlantes",
+   "marca": "Bose",
+   "producto": "Bose S1 Pro+",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 2600000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 29,
+   "grupoLista": "Sonido original",
+   "nombreLista": "BOSE SOUND LINK FLEX",
+   "categoria": "audio",
+   "subcategoria": "Parlantes",
+   "marca": "Bose",
+   "producto": "Bose SoundLink Flex",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 600000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 30,
+   "grupoLista": "Sonido original",
+   "nombreLista": "JBL TUBE BUDS",
+   "categoria": "audio",
+   "subcategoria": "Audífonos",
+   "marca": "JBL",
+   "producto": "JBL Tube Buds",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 280000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 31,
+   "grupoLista": "Sonido original",
+   "nombreLista": "GO 4",
+   "categoria": "audio",
+   "subcategoria": "Parlantes",
+   "marca": "JBL",
+   "producto": "JBL Go 4",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 180000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 32,
+   "grupoLista": "Sonido original",
+   "nombreLista": "GO 5",
+   "categoria": "audio",
+   "subcategoria": "Parlantes",
+   "marca": "JBL",
+   "producto": "JBL Go 5",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 200000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 33,
+   "grupoLista": "Sonido original",
+   "nombreLista": "JBL CLIP 5",
+   "categoria": "audio",
+   "subcategoria": "Parlantes",
+   "marca": "JBL",
+   "producto": "JBL Clip 5",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 200000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 34,
+   "grupoLista": "Sonido original",
+   "nombreLista": "JBL FLIP 7",
+   "categoria": "audio",
+   "subcategoria": "Parlantes",
+   "marca": "JBL",
+   "producto": "JBL Flip 7",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 430000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 35,
+   "grupoLista": "Sonido original",
+   "nombreLista": "JBL CHARGE 5",
+   "categoria": "audio",
+   "subcategoria": "Parlantes",
+   "marca": "JBL",
+   "producto": "JBL Charge 5",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 510000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 36,
+   "grupoLista": "Sonido original",
+   "nombreLista": "JBL CHARGE 6",
+   "categoria": "audio",
+   "subcategoria": "Parlantes",
+   "marca": "JBL",
+   "producto": "JBL Charge 6",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 580000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 37,
+   "grupoLista": "Sonido original",
+   "nombreLista": "JBL EXTREME 5",
+   "categoria": "audio",
+   "subcategoria": "Parlantes",
+   "marca": "JBL",
+   "producto": "JBL Extreme 5",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 1150000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 38,
+   "grupoLista": "Sonido original",
+   "nombreLista": "JBL EXTREME 4",
+   "categoria": "audio",
+   "subcategoria": "Parlantes",
+   "marca": "JBL",
+   "producto": "JBL Extreme 4",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 1000000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 39,
+   "grupoLista": "Sonido original",
+   "nombreLista": "JBL BOOMBOX 3",
+   "categoria": "audio",
+   "subcategoria": "Parlantes",
+   "marca": "JBL",
+   "producto": "JBL Boombox 3",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 1400000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 40,
+   "grupoLista": "Sonido original",
+   "nombreLista": "JBL BOOMBOX 4",
+   "categoria": "audio",
+   "subcategoria": "Parlantes",
+   "marca": "JBL",
+   "producto": "JBL Boombox 4",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 1650000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 41,
+   "grupoLista": "Sonido original",
+   "nombreLista": "JBL PARTY BOX ON THE GO ESSENTIAL",
+   "categoria": "audio",
+   "subcategoria": "Parlantes",
+   "marca": "JBL",
+   "producto": "JBL PartyBox On-The-Go Essential",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 1050000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 42,
+   "grupoLista": "Sonido original",
+   "nombreLista": "HARMAN KARDON ONYX STUDIO 9",
+   "categoria": "audio",
+   "subcategoria": "Parlantes",
+   "marca": "Harman Kardon",
+   "producto": "Harman Kardon Onyx Studio 9",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 500000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 43,
+   "grupoLista": "Sonido original",
+   "nombreLista": "HARMAN KARDON PLAY 3",
+   "categoria": "audio",
+   "subcategoria": "Parlantes",
+   "marca": "Harman Kardon",
+   "producto": "Harman Kardon Play 3",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 850000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 44,
+   "grupoLista": "Sonido original",
+   "nombreLista": "ALEXA KIDS",
+   "categoria": "audio",
+   "subcategoria": "Asistentes de voz",
+   "marca": "Amazon",
+   "producto": "Amazon Echo Kids (Alexa)",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 200000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 45,
+   "grupoLista": "Sonido original",
+   "nombreLista": "ALEXA ECHO DOT",
+   "categoria": "audio",
+   "subcategoria": "Asistentes de voz",
+   "marca": "Amazon",
+   "producto": "Amazon Echo Dot (Alexa)",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 260000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 46,
+   "grupoLista": "Sonido original",
+   "nombreLista": "ALEXA ECHO DOT MAX",
+   "categoria": "audio",
+   "subcategoria": "Asistentes de voz",
+   "marca": "Amazon",
+   "producto": "Amazon Echo Dot Max (Alexa)",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 440000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 47,
+   "grupoLista": "Sonido original",
+   "nombreLista": "ALEXA SHOW 5",
+   "categoria": "audio",
+   "subcategoria": "Asistentes de voz",
+   "marca": "Amazon",
+   "producto": "Amazon Echo Show 5 (Alexa)",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 380000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 48,
+   "grupoLista": "Sonido original",
+   "nombreLista": "ALEXA SHOW 8",
+   "categoria": "audio",
+   "subcategoria": "Asistentes de voz",
+   "marca": "Amazon",
+   "producto": "Amazon Echo Show 8 (Alexa)",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 650000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 49,
+   "grupoLista": "Portátiles",
+   "nombreLista": "LENOVO CORE I 3 8/512GB 14”",
+   "categoria": "computadores",
+   "subcategoria": "Portátiles",
+   "marca": "Lenovo",
+   "producto": "Portátil Lenovo Core i3",
+   "variante": "14\" · 8 GB + 512 GB",
+   "condicion": "Nuevo",
+   "precioLista": 1550000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 50,
+   "grupoLista": "Portátiles",
+   "nombreLista": "HP CORE I3 8/512GB 15”",
+   "categoria": "computadores",
+   "subcategoria": "Portátiles",
+   "marca": "HP",
+   "producto": "Portátil HP Core i3",
+   "variante": "15\" · 8 GB + 512 GB",
+   "condicion": "Nuevo",
+   "precioLista": 1500000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 51,
+   "grupoLista": "Portátiles",
+   "nombreLista": "HP CORE I3 8/512GB 14”",
+   "categoria": "computadores",
+   "subcategoria": "Portátiles",
+   "marca": "HP",
+   "producto": "Portátil HP Core i3",
+   "variante": "14\" · 8 GB + 512 GB",
+   "condicion": "Nuevo",
+   "precioLista": 1350000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 52,
+   "grupoLista": "Portátiles",
+   "nombreLista": "COMPUMAX CORE I3 16/512GB",
+   "categoria": "computadores",
+   "subcategoria": "Portátiles",
+   "marca": "Compumax",
+   "producto": "Portátil Compumax Core i3",
+   "variante": "16 GB + 512 GB",
+   "condicion": "Nuevo",
+   "precioLista": 1450000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 53,
+   "grupoLista": "Videojuegos",
+   "nombreLista": "XBOS SERIE S 512GB",
+   "categoria": "gaming",
+   "subcategoria": "Consolas",
+   "marca": "Microsoft",
+   "producto": "Consola Xbox Series S",
+   "variante": "512 GB",
+   "condicion": "Nuevo",
+   "precioLista": 1850000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 54,
+   "grupoLista": "Videojuegos",
+   "nombreLista": "XBOX SERIE S 1TB",
+   "categoria": "gaming",
+   "subcategoria": "Consolas",
+   "marca": "Microsoft",
+   "producto": "Consola Xbox Series S",
+   "variante": "1 TB",
+   "condicion": "Nuevo",
+   "precioLista": 2100000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 55,
+   "grupoLista": "Videojuegos",
+   "nombreLista": "NINTENDO SWITCH 2",
+   "categoria": "gaming",
+   "subcategoria": "Consolas",
+   "marca": "Nintendo",
+   "producto": "Consola Nintendo Switch 2",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 2200000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 56,
+   "grupoLista": "Alcatel",
+   "nombreLista": "ALCATEL 1",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Alcatel",
+   "producto": "Alcatel 1",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 110000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 57,
+   "grupoLista": "Alcatel",
+   "nombreLista": "ALCATEL 1S",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Alcatel",
+   "producto": "Alcatel 1S",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 150000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 58,
+   "grupoLista": "Alcatel",
+   "nombreLista": "ALCATEL 1V",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Alcatel",
+   "producto": "Alcatel 1V",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 135000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 59,
+   "grupoLista": "Itel",
+   "nombreLista": "ALCATEL 1",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Alcatel",
+   "producto": "Alcatel 1",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 110000,
+   "revisar": [
+    "Repetido (fila 56)"
+   ],
+   "notas": []
+  },
+  {
+   "fila": 60,
+   "grupoLista": "Itel",
+   "nombreLista": "FIT O23 PLUS",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Itel",
+   "producto": "Itel Fit O23 Plus",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 95000,
+   "revisar": [
+    "¿Qué es? (celular, reloj…)"
+   ],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 61,
+   "grupoLista": "Itel",
+   "nombreLista": "FIT 020 PLUS",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Itel",
+   "producto": "Itel Fit 020 Plus",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 80000,
+   "revisar": [
+    "¿Qué es? (celular, reloj…)"
+   ],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 62,
+   "grupoLista": "Itel",
+   "nombreLista": "A100 C 128",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Itel",
+   "producto": "Itel A100C",
+   "variante": "128 GB",
+   "condicion": "Nuevo",
+   "precioLista": 300000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 63,
+   "grupoLista": "Itel",
+   "nombreLista": "A100CS 128",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Itel",
+   "producto": "Itel A100CS",
+   "variante": "128 GB",
+   "condicion": "Nuevo",
+   "precioLista": 310000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 64,
+   "grupoLista": "Itel",
+   "nombreLista": "A100 CS 64GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Itel",
+   "producto": "Itel A100CS",
+   "variante": "64 GB",
+   "condicion": "Nuevo",
+   "precioLista": 270000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 65,
+   "grupoLista": "Itel",
+   "nombreLista": "A200 128GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Itel",
+   "producto": "Itel A200",
+   "variante": "128 GB",
+   "condicion": "Nuevo",
+   "precioLista": 330000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 66,
+   "grupoLista": "Itel",
+   "nombreLista": "A200 64GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Itel",
+   "producto": "Itel A200",
+   "variante": "64 GB",
+   "condicion": "Nuevo",
+   "precioLista": 295000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 67,
+   "grupoLista": "Itel",
+   "nombreLista": "A50CS 64GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Itel",
+   "producto": "Itel A50CS",
+   "variante": "64 GB",
+   "condicion": "Nuevo",
+   "precioLista": 260000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 68,
+   "grupoLista": "Honor",
+   "nombreLista": "AUDÍFONOS",
+   "categoria": "audio",
+   "subcategoria": "Audífonos",
+   "marca": "Honor",
+   "producto": "Audífonos Honor",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 100000,
+   "revisar": [
+    "¿Qué modelo?"
+   ],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 69,
+   "grupoLista": "Honor",
+   "nombreLista": "RELOJ WATCH 2i",
+   "categoria": "relojes",
+   "subcategoria": "Smartwatch",
+   "marca": "Honor",
+   "producto": "Honor Watch 2i",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 150000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 70,
+   "grupoLista": "Honor",
+   "nombreLista": "CHOICE T10 4/64GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Honor",
+   "producto": "Honor Choice T10",
+   "variante": "4 GB + 64 GB",
+   "condicion": "Nuevo",
+   "precioLista": 305000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 71,
+   "grupoLista": "Honor",
+   "nombreLista": "X6E 256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Honor",
+   "producto": "Honor X6e",
+   "variante": "256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 590000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 72,
+   "grupoLista": "Honor",
+   "nombreLista": "X7D 8/255GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Honor",
+   "producto": "Honor X7d",
+   "variante": "8 GB + 256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 735000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 73,
+   "grupoLista": "Honor",
+   "nombreLista": "PLAY 20A 4/64",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Honor",
+   "producto": "Honor Play 20a",
+   "variante": "4 GB + 64 GB",
+   "condicion": "Nuevo",
+   "precioLista": 360000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 74,
+   "grupoLista": "Honor",
+   "nombreLista": "PLAY 10 4/64GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Honor",
+   "producto": "Honor Play 10",
+   "variante": "4 GB + 64 GB",
+   "condicion": "Nuevo",
+   "precioLista": 280000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 75,
+   "grupoLista": "Honor",
+   "nombreLista": "PLAY 10 4/128GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Honor",
+   "producto": "Honor Play 10",
+   "variante": "4 GB + 128 GB",
+   "condicion": "Nuevo",
+   "precioLista": 380000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 76,
+   "grupoLista": "Honor",
+   "nombreLista": "X9D 5G 8/256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Honor",
+   "producto": "Honor X9d 5G",
+   "variante": "8 GB + 256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 1050000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 77,
+   "grupoLista": "Honor",
+   "nombreLista": "X9D 5G 8/512GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Honor",
+   "producto": "Honor X9d 5G",
+   "variante": "8 GB + 512 GB",
+   "condicion": "Nuevo",
+   "precioLista": 1250000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 78,
+   "grupoLista": "ZTE",
+   "nombreLista": "A31 PLUS",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "ZTE",
+   "producto": "ZTE A31 Plus",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 190000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 79,
+   "grupoLista": "ZTE",
+   "nombreLista": "A31 LITE",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "ZTE",
+   "producto": "ZTE A31 Lite",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 120000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 80,
+   "grupoLista": "ZTE",
+   "nombreLista": "A5 2020",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "ZTE",
+   "producto": "ZTE A5 2020",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 135000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 81,
+   "grupoLista": "ZTE",
+   "nombreLista": "A35E 64GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "ZTE",
+   "producto": "ZTE A35E",
+   "variante": "64 GB",
+   "condicion": "Nuevo",
+   "precioLista": 280000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 82,
+   "grupoLista": "ZTE",
+   "nombreLista": "A56 128GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "ZTE",
+   "producto": "ZTE A56",
+   "variante": "128 GB",
+   "condicion": "Nuevo",
+   "precioLista": 360000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 83,
+   "grupoLista": "ZTE",
+   "nombreLista": "A57 PRO 128GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "ZTE",
+   "producto": "ZTE A57 Pro",
+   "variante": "128 GB",
+   "condicion": "Nuevo",
+   "precioLista": 380000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 84,
+   "grupoLista": "ZTE",
+   "nombreLista": "NUBIA MUSIC 2 4/128GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "ZTE",
+   "producto": "ZTE Nubia Music 2",
+   "variante": "4 GB + 128 GB",
+   "condicion": "Nuevo",
+   "precioLista": 355000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 85,
+   "grupoLista": "ZTE",
+   "nombreLista": "V80 PRO 8/256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "ZTE",
+   "producto": "ZTE V80 Pro",
+   "variante": "8 GB + 256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 610000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 86,
+   "grupoLista": "ZTE",
+   "nombreLista": "V80 MAX 256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "ZTE",
+   "producto": "ZTE V80 Max",
+   "variante": "256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 440000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 87,
+   "grupoLista": "ZTE",
+   "nombreLista": "NUBIA AIR 8/256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "ZTE",
+   "producto": "ZTE Nubia Air",
+   "variante": "8 GB + 256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 750000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 88,
+   "grupoLista": "ZTE",
+   "nombreLista": "NUBIA FOCUS PRO 8/256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "ZTE",
+   "producto": "ZTE Nubia Focus Pro",
+   "variante": "8 GB + 256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 750000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 89,
+   "grupoLista": "ZTE",
+   "nombreLista": "NUBIA FOCUS 2 ULTRA 8/256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "ZTE",
+   "producto": "ZTE Nubia Focus 2 Ultra",
+   "variante": "8 GB + 256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 1000000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 90,
+   "grupoLista": "ZTE",
+   "nombreLista": "NUBUA NEO 3 256GB GT",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "ZTE",
+   "producto": "ZTE Nubia Neo 3 GT",
+   "variante": "256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 850000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 91,
+   "grupoLista": "ZTE",
+   "nombreLista": "NUBIA NEO 05 256GB + ACCESORIOS",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "ZTE",
+   "producto": "ZTE Nubia Neo 05",
+   "variante": "256 GB · Incluye accesorios",
+   "condicion": "Nuevo",
+   "precioLista": 1050000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 92,
+   "grupoLista": "ZTE",
+   "nombreLista": "NUBIA NEO 05 GT 12/512GB + ACCESORIOS",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "ZTE",
+   "producto": "ZTE Nubia Neo 05 GT",
+   "variante": "12 GB + 512 GB · Incluye accesorios",
+   "condicion": "Nuevo",
+   "precioLista": 1300000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 93,
+   "grupoLista": "Motorola",
+   "nombreLista": "MOTO G5 PLUS",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Motorola",
+   "producto": "Motorola Moto G5 Plus",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 170000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 94,
+   "grupoLista": "Motorola",
+   "nombreLista": "MOTO G 5G 64GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Motorola",
+   "producto": "Motorola Moto G 5G",
+   "variante": "64 GB",
+   "condicion": "Nuevo",
+   "precioLista": 350000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 95,
+   "grupoLista": "Motorola",
+   "nombreLista": "G06 4/128GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Motorola",
+   "producto": "Motorola Moto G06",
+   "variante": "4 GB + 128 GB",
+   "condicion": "Nuevo",
+   "precioLista": 390000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 96,
+   "grupoLista": "Motorola",
+   "nombreLista": "G06 4/256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Motorola",
+   "producto": "Motorola Moto G06",
+   "variante": "4 GB + 256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 445000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 97,
+   "grupoLista": "Motorola",
+   "nombreLista": "G17 256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Motorola",
+   "producto": "Motorola Moto G17",
+   "variante": "256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 520000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 98,
+   "grupoLista": "Motorola",
+   "nombreLista": "G17 POWER 256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Motorola",
+   "producto": "Motorola Moto G17 Power",
+   "variante": "256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 595000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 99,
+   "grupoLista": "Motorola",
+   "nombreLista": "G56 5G 8/256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Motorola",
+   "producto": "Motorola Moto G56 5G",
+   "variante": "8 GB + 256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 820000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 100,
+   "grupoLista": "Motorola",
+   "nombreLista": "G67 8/256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Motorola",
+   "producto": "Motorola Moto G67",
+   "variante": "8 GB + 256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 775000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 101,
+   "grupoLista": "Motorola",
+   "nombreLista": "G77 8/256GB + BALÓN FIFA",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Motorola",
+   "producto": "Motorola Moto G77",
+   "variante": "8 GB + 256 GB · Incluye balón FIFA",
+   "condicion": "Nuevo",
+   "precioLista": 920000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 102,
+   "grupoLista": "Motorola",
+   "nombreLista": "EDGE 50 FUSION 8/256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Motorola",
+   "producto": "Motorola Edge 50 Fusion",
+   "variante": "8 GB + 256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 750000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 103,
+   "grupoLista": "Motorola",
+   "nombreLista": "EDGE 50 FUSION 12/512GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Motorola",
+   "producto": "Motorola Edge 50 Fusion",
+   "variante": "12 GB + 512 GB",
+   "condicion": "Nuevo",
+   "precioLista": 1000000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 104,
+   "grupoLista": "Motorola",
+   "nombreLista": "MOTO EDGE 60 FUSION 4/128GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Motorola",
+   "producto": "Motorola Edge 60 Fusion",
+   "variante": "4 GB + 128 GB",
+   "condicion": "Nuevo",
+   "precioLista": 765000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 105,
+   "grupoLista": "Infinix",
+   "nombreLista": "BAND X",
+   "categoria": "relojes",
+   "subcategoria": "Bandas",
+   "marca": "Infinix",
+   "producto": "Infinix Band X",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 115000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 106,
+   "grupoLista": "Infinix",
+   "nombreLista": "SMART 20 4/64GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Infinix",
+   "producto": "Infinix Smart 20",
+   "variante": "4 GB + 64 GB",
+   "condicion": "Nuevo",
+   "precioLista": 350000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 107,
+   "grupoLista": "Infinix",
+   "nombreLista": "SMART 20 4/128GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Infinix",
+   "producto": "Infinix Smart 20",
+   "variante": "4 GB + 128 GB",
+   "condicion": "Nuevo",
+   "precioLista": 450000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 108,
+   "grupoLista": "Infinix",
+   "nombreLista": "NOTE EDGE 5G 8/256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Infinix",
+   "producto": "Infinix Note Edge 5G",
+   "variante": "8 GB + 256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 940000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 109,
+   "grupoLista": "Infinix",
+   "nombreLista": "NOTE 60 PRO 8/256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Infinix",
+   "producto": "Infinix Note 60 Pro",
+   "variante": "8 GB + 256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 1320000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 110,
+   "grupoLista": "Infinix",
+   "nombreLista": "HOT 70. 8/256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Infinix",
+   "producto": "Infinix Hot 70",
+   "variante": "8 GB + 256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 590000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 111,
+   "grupoLista": "Infinix",
+   "nombreLista": "HOT 70 PRO 5G 8/256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Infinix",
+   "producto": "Infinix Hot 70 Pro 5G",
+   "variante": "8 GB + 256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 1000000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 112,
+   "grupoLista": "Tecno",
+   "nombreLista": "RELOJ TECNO",
+   "categoria": "relojes",
+   "subcategoria": "Smartwatch",
+   "marca": "Tecno",
+   "producto": "Reloj Tecno",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 70000,
+   "revisar": [
+    "¿Qué modelo?"
+   ],
+   "notas": []
+  },
+  {
+   "fila": 113,
+   "grupoLista": "Tecno",
+   "nombreLista": "GO3 4/64GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Tecno",
+   "producto": "Tecno Spark Go 3",
+   "variante": "4 GB + 64 GB",
+   "condicion": "Nuevo",
+   "precioLista": 345000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 114,
+   "grupoLista": "Tecno",
+   "nombreLista": "SPARK 30 5G 8/256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Tecno",
+   "producto": "Tecno Spark 30 5G",
+   "variante": "8 GB + 256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 750000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 115,
+   "grupoLista": "Tecno",
+   "nombreLista": "POVA SLIM 5G 8/256GB + RELOJ",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Tecno",
+   "producto": "Tecno Pova Slim 5G",
+   "variante": "8 GB + 256 GB · Incluye reloj",
+   "condicion": "Nuevo",
+   "precioLista": 800000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 116,
+   "grupoLista": "Tecno",
+   "nombreLista": "SPARK 50 5G 8/256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Tecno",
+   "producto": "Tecno Spark 50 5G",
+   "variante": "8 GB + 256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 830000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 117,
+   "grupoLista": "Tecno",
+   "nombreLista": "POVA 2 CURVE 5G 8/256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Tecno",
+   "producto": "Tecno Pova 2 Curve 5G",
+   "variante": "8 GB + 256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 910000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 118,
+   "grupoLista": "Tecno",
+   "nombreLista": "POVA 6 5G 8/256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Tecno",
+   "producto": "Tecno Pova 6 5G",
+   "variante": "8 GB + 256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 580000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 119,
+   "grupoLista": "Tecno",
+   "nombreLista": "CAMÓN 50 PRO 5G 8/256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Tecno",
+   "producto": "Tecno Camon 50 Pro 5G",
+   "variante": "8 GB + 256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 1150000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 120,
+   "grupoLista": "Poco",
+   "nombreLista": "POCO C71 3/64",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Poco",
+   "producto": "Poco C71",
+   "variante": "3 GB + 64 GB",
+   "condicion": "Nuevo",
+   "precioLista": 305000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 121,
+   "grupoLista": "Poco",
+   "nombreLista": "POCO C71 4/64GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Poco",
+   "producto": "Poco C71",
+   "variante": "4 GB + 64 GB",
+   "condicion": "Nuevo",
+   "precioLista": 310000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 122,
+   "grupoLista": "Poco",
+   "nombreLista": "POCO C71 4/128GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Poco",
+   "producto": "Poco C71",
+   "variante": "4 GB + 128 GB",
+   "condicion": "Nuevo",
+   "precioLista": 350000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 123,
+   "grupoLista": "Poco",
+   "nombreLista": "POCO C81 PRO 256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Poco",
+   "producto": "Poco C81 Pro",
+   "variante": "256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 500000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 124,
+   "grupoLista": "Poco",
+   "nombreLista": "POCO M8 5G 8/256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Poco",
+   "producto": "Poco M8 5G",
+   "variante": "8 GB + 256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 820000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 125,
+   "grupoLista": "Poco",
+   "nombreLista": "POCO M8 PRO 5G 8/256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Poco",
+   "producto": "Poco M8 Pro 5G",
+   "variante": "8 GB + 256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 990000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 126,
+   "grupoLista": "Poco",
+   "nombreLista": "POCO M8 PRO 5G 8/512GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Poco",
+   "producto": "Poco M8 Pro 5G",
+   "variante": "8 GB + 512 GB",
+   "condicion": "Nuevo",
+   "precioLista": 1170000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 127,
+   "grupoLista": "Poco",
+   "nombreLista": "POCO X8 PRO MAX 12/256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Poco",
+   "producto": "Poco X8 Pro Max",
+   "variante": "12 GB + 256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 1670000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 128,
+   "grupoLista": "Poco",
+   "nombreLista": "POCO X8 PRO MAX 12/512GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Poco",
+   "producto": "Poco X8 Pro Max",
+   "variante": "12 GB + 512 GB",
+   "condicion": "Nuevo",
+   "precioLista": 1800000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 129,
+   "grupoLista": "Poco",
+   "nombreLista": "POCO F8 PRO 12/256",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Poco",
+   "producto": "Poco F8 Pro",
+   "variante": "12 GB + 256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 1750000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 130,
+   "grupoLista": "Realme",
+   "nombreLista": "C75 8/256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Realme",
+   "producto": "Realme C75",
+   "variante": "8 GB + 256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 600000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 131,
+   "grupoLista": "Realme",
+   "nombreLista": "NOTE 80 4/128GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Realme",
+   "producto": "Realme Note 80",
+   "variante": "4 GB + 128 GB",
+   "condicion": "Nuevo",
+   "precioLista": 500000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 132,
+   "grupoLista": "Samsung",
+   "nombreLista": "BUDS CORE",
+   "categoria": "audio",
+   "subcategoria": "Audífonos",
+   "marca": "Samsung",
+   "producto": "Samsung Galaxy Buds Core",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 100000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 133,
+   "grupoLista": "Samsung",
+   "nombreLista": "GALAXY WATCH 8 40MM",
+   "categoria": "relojes",
+   "subcategoria": "Smartwatch",
+   "marca": "Samsung",
+   "producto": "Samsung Galaxy Watch 8",
+   "variante": "40 mm",
+   "condicion": "Nuevo",
+   "precioLista": 950000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 134,
+   "grupoLista": "Samsung",
+   "nombreLista": "GALAXY WATCH 8 44MM",
+   "categoria": "relojes",
+   "subcategoria": "Smartwatch",
+   "marca": "Samsung",
+   "producto": "Samsung Galaxy Watch 8",
+   "variante": "44 mm",
+   "condicion": "Nuevo",
+   "precioLista": 1100000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 135,
+   "grupoLista": "Samsung",
+   "nombreLista": "GALAXY WATCH 8 CLASSIC",
+   "categoria": "relojes",
+   "subcategoria": "Smartwatch",
+   "marca": "Samsung",
+   "producto": "Samsung Galaxy Watch 8 Classic",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 1230000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 136,
+   "grupoLista": "Samsung",
+   "nombreLista": "CABEZA ORIGINAL 25W",
+   "categoria": "cargadores",
+   "subcategoria": "Cargadores",
+   "marca": "Samsung",
+   "producto": "Cabeza de cargador Samsung 25W",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 45000,
+   "revisar": [
+    "Confirmar qué incluye (solo cabeza o con cable)"
+   ],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 137,
+   "grupoLista": "Samsung",
+   "nombreLista": "CARGADOR ORIGINAL 45W",
+   "categoria": "cargadores",
+   "subcategoria": "Cargadores",
+   "marca": "Samsung",
+   "producto": "Cargador Samsung 45W",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 90000,
+   "revisar": [
+    "Confirmar qué incluye (solo cabeza o con cable)"
+   ],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 138,
+   "grupoLista": "Samsung",
+   "nombreLista": "CARGADOR ORIGINAL 25W",
+   "categoria": "cargadores",
+   "subcategoria": "Cargadores",
+   "marca": "Samsung",
+   "producto": "Cargador Samsung 25W",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 60000,
+   "revisar": [
+    "Confirmar qué incluye (solo cabeza o con cable)"
+   ],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 139,
+   "grupoLista": "Samsung",
+   "nombreLista": "ADAPTADOR 45W",
+   "categoria": "cargadores",
+   "subcategoria": "Cargadores",
+   "marca": "Samsung",
+   "producto": "Cabeza de cargador Samsung 45W",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 60000,
+   "revisar": [
+    "Confirmar qué incluye (solo cabeza o con cable)"
+   ],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 140,
+   "grupoLista": "Samsung",
+   "nombreLista": "CABLE C A C",
+   "categoria": "cargadores",
+   "subcategoria": "Cables",
+   "marca": "Samsung",
+   "producto": "Cable Samsung USB-C a USB-C",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 30000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 141,
+   "grupoLista": "Samsung",
+   "nombreLista": "A02S 32GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Samsung",
+   "producto": "Samsung Galaxy A02s",
+   "variante": "32 GB",
+   "condicion": "Nuevo",
+   "precioLista": 295000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 142,
+   "grupoLista": "Samsung",
+   "nombreLista": "A07 4/64GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Samsung",
+   "producto": "Samsung Galaxy A07",
+   "variante": "4 GB + 64 GB",
+   "condicion": "Nuevo",
+   "precioLista": null,
+   "revisar": [
+    "Sin precio en la lista"
+   ],
+   "notas": []
+  },
+  {
+   "fila": 143,
+   "grupoLista": "Samsung",
+   "nombreLista": "A07 4/128GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Samsung",
+   "producto": "Samsung Galaxy A07",
+   "variante": "4 GB + 128 GB",
+   "condicion": "Nuevo",
+   "precioLista": 405000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 144,
+   "grupoLista": "Samsung",
+   "nombreLista": "A07 6/128GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Samsung",
+   "producto": "Samsung Galaxy A07",
+   "variante": "6 GB + 128 GB",
+   "condicion": "Nuevo",
+   "precioLista": 420000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 145,
+   "grupoLista": "Samsung",
+   "nombreLista": "A56 5G 8/256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Samsung",
+   "producto": "Samsung Galaxy A56 5G",
+   "variante": "8 GB + 256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 1230000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 146,
+   "grupoLista": "Samsung",
+   "nombreLista": "A27 5G 8/256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Samsung",
+   "producto": "Samsung Galaxy A27 5G",
+   "variante": "8 GB + 256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 950000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 147,
+   "grupoLista": "Samsung",
+   "nombreLista": "A37 5G 6/128GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Samsung",
+   "producto": "Samsung Galaxy A37 5G",
+   "variante": "6 GB + 128 GB",
+   "condicion": "Nuevo",
+   "precioLista": 820000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 148,
+   "grupoLista": "Samsung",
+   "nombreLista": "A37 5G 8/256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Samsung",
+   "producto": "Samsung Galaxy A37 5G",
+   "variante": "8 GB + 256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 1020000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 149,
+   "grupoLista": "Samsung",
+   "nombreLista": "A57 5G 8/256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Samsung",
+   "producto": "Samsung Galaxy A57 5G",
+   "variante": "8 GB + 256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 1500000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 150,
+   "grupoLista": "Samsung",
+   "nombreLista": "S23 ULTRA 12/256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Samsung",
+   "producto": "Samsung Galaxy S23 Ultra",
+   "variante": "12 GB + 256 GB",
+   "condicion": "Reacondicionado",
+   "precioLista": 1700000,
+   "revisar": [
+    "Usado: falta grado y % de batería por unidad"
+   ],
+   "notas": [
+    "Nota de la lista: USADO"
+   ]
+  },
+  {
+   "fila": 151,
+   "grupoLista": "Samsung",
+   "nombreLista": "S25 FE 8/256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Samsung",
+   "producto": "Samsung Galaxy S25 FE",
+   "variante": "8 GB + 256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 2050000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 152,
+   "grupoLista": "Samsung",
+   "nombreLista": "S26 FE 8/256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Samsung",
+   "producto": "Samsung Galaxy S26 FE",
+   "variante": "8 GB + 256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 2200000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 153,
+   "grupoLista": "Samsung",
+   "nombreLista": "S26 FE 8/512GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Samsung",
+   "producto": "Samsung Galaxy S26 FE",
+   "variante": "8 GB + 512 GB",
+   "condicion": "Nuevo",
+   "precioLista": 2650000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 154,
+   "grupoLista": "Samsung",
+   "nombreLista": "S25 ULTRA 12/256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Samsung",
+   "producto": "Samsung Galaxy S25 Ultra",
+   "variante": "12 GB + 256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 2850000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 155,
+   "grupoLista": "Samsung",
+   "nombreLista": "S25 ULTRA 12/512GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Samsung",
+   "producto": "Samsung Galaxy S25 Ultra",
+   "variante": "12 GB + 512 GB",
+   "condicion": "Nuevo",
+   "precioLista": 2950000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 156,
+   "grupoLista": "Samsung",
+   "nombreLista": "S26 ULTRA 12/256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Samsung",
+   "producto": "Samsung Galaxy S26 Ultra",
+   "variante": "12 GB + 256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 3350000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 157,
+   "grupoLista": "Samsung",
+   "nombreLista": "S26 ULTRA 12/512GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Samsung",
+   "producto": "Samsung Galaxy S26 Ultra",
+   "variante": "12 GB + 512 GB",
+   "condicion": "Nuevo",
+   "precioLista": 3700000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 158,
+   "grupoLista": "Samsung",
+   "nombreLista": "Z FLIP 8 12/512GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Samsung",
+   "producto": "Samsung Galaxy Z Flip 8",
+   "variante": "12 GB + 512 GB",
+   "condicion": "Nuevo",
+   "precioLista": 4200000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 159,
+   "grupoLista": "Samsung",
+   "nombreLista": "Z FOLD 8 12/256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Samsung",
+   "producto": "Samsung Galaxy Z Fold 8",
+   "variante": "12 GB + 256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 5200000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 160,
+   "grupoLista": "Samsung",
+   "nombreLista": "Z FOLD 8 ULTRA 12/256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Samsung",
+   "producto": "Samsung Galaxy Z Fold 8 Ultra",
+   "variante": "12 GB + 256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 5880000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 161,
+   "grupoLista": "Samsung",
+   "nombreLista": "Z FOLD 8 ULTRA 12/512GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Samsung",
+   "producto": "Samsung Galaxy Z Fold 8 Ultra",
+   "variante": "12 GB + 512 GB",
+   "condicion": "Nuevo",
+   "precioLista": 6480000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 162,
+   "grupoLista": "Samsung",
+   "nombreLista": "Z FOLD 8 ULTRA 16/1TB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Samsung",
+   "producto": "Samsung Galaxy Z Fold 8 Ultra",
+   "variante": "16 GB + 1 TB",
+   "condicion": "Nuevo",
+   "precioLista": 7680000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 163,
+   "grupoLista": "Xiaomi",
+   "nombreLista": "POWER BANK 10.000mhp 165W",
+   "categoria": "cargadores",
+   "subcategoria": "Power banks",
+   "marca": "Xiaomi",
+   "producto": "Power bank Xiaomi 10.000 mAh 165W",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 195000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 164,
+   "grupoLista": "Xiaomi",
+   "nombreLista": "REDMI A7 64GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Xiaomi",
+   "producto": "Xiaomi Redmi A7",
+   "variante": "64 GB",
+   "condicion": "Nuevo",
+   "precioLista": 355000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 165,
+   "grupoLista": "Xiaomi",
+   "nombreLista": "REDMI A7 PRO 4/64GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Xiaomi",
+   "producto": "Xiaomi Redmi A7 Pro",
+   "variante": "4 GB + 64 GB",
+   "condicion": "Nuevo",
+   "precioLista": 365000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 166,
+   "grupoLista": "Xiaomi",
+   "nombreLista": "REDMI A7 PRO 4/128GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Xiaomi",
+   "producto": "Xiaomi Redmi A7 Pro",
+   "variante": "4 GB + 128 GB",
+   "condicion": "Nuevo",
+   "precioLista": 430000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 167,
+   "grupoLista": "Xiaomi",
+   "nombreLista": "REDMI 15C 4/128GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Xiaomi",
+   "producto": "Xiaomi Redmi 15C",
+   "variante": "4 GB + 128 GB",
+   "condicion": "Nuevo",
+   "precioLista": 455000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 168,
+   "grupoLista": "Xiaomi",
+   "nombreLista": "REDMI 15C 8/256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Xiaomi",
+   "producto": "Xiaomi Redmi 15C",
+   "variante": "8 GB + 256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 550000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 169,
+   "grupoLista": "Xiaomi",
+   "nombreLista": "REDMI 15 8/256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Xiaomi",
+   "producto": "Xiaomi Redmi 15",
+   "variante": "8 GB + 256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 605000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 170,
+   "grupoLista": "Xiaomi",
+   "nombreLista": "NOTE 14 PRO PLUS 8/256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Xiaomi",
+   "producto": "Xiaomi Redmi Note 14 Pro+",
+   "variante": "8 GB + 256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 900000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 171,
+   "grupoLista": "Xiaomi",
+   "nombreLista": "NOTE 15 PRO 5G 8/512GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Xiaomi",
+   "producto": "Xiaomi Redmi Note 15 Pro 5G",
+   "variante": "8 GB + 512 GB",
+   "condicion": "Nuevo",
+   "precioLista": 1210000,
+   "revisar": [],
+   "notas": [
+    "Nota de la lista: SIN CARGADOR"
+   ]
+  },
+  {
+   "fila": 172,
+   "grupoLista": "Xiaomi",
+   "nombreLista": "NOTE 15 PRO PLUS 5G 8/256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Xiaomi",
+   "producto": "Xiaomi Redmi Note 15 Pro+ 5G",
+   "variante": "8 GB + 256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 1170000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 173,
+   "grupoLista": "Xiaomi",
+   "nombreLista": "NOTE 15 PRO PLUS 5G 12/512GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Xiaomi",
+   "producto": "Xiaomi Redmi Note 15 Pro+ 5G",
+   "variante": "12 GB + 512 GB",
+   "condicion": "Nuevo",
+   "precioLista": 1400000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 174,
+   "grupoLista": "Xiaomi",
+   "nombreLista": "REDMI 17 4/128GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Xiaomi",
+   "producto": "Xiaomi Redmi 17",
+   "variante": "4 GB + 128 GB",
+   "condicion": "Nuevo",
+   "precioLista": 495000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 175,
+   "grupoLista": "Xiaomi",
+   "nombreLista": "REDMI 17 4/256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Xiaomi",
+   "producto": "Xiaomi Redmi 17",
+   "variante": "4 GB + 256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 600000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 176,
+   "grupoLista": "Xiaomi",
+   "nombreLista": "REDMI 17 6/256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Xiaomi",
+   "producto": "Xiaomi Redmi 17",
+   "variante": "6 GB + 256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 665000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 177,
+   "grupoLista": "Xiaomi",
+   "nombreLista": "NOTE 17 4/128GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Xiaomi",
+   "producto": "Xiaomi Redmi Note 17",
+   "variante": "4 GB + 128 GB",
+   "condicion": "Nuevo",
+   "precioLista": 630000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 178,
+   "grupoLista": "Xiaomi",
+   "nombreLista": "NOTE 17 6/128GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Xiaomi",
+   "producto": "Xiaomi Redmi Note 17",
+   "variante": "6 GB + 128 GB",
+   "condicion": "Nuevo",
+   "precioLista": 670000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 179,
+   "grupoLista": "Xiaomi",
+   "nombreLista": "NOTE 17 6/128GB 5G",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Xiaomi",
+   "producto": "Xiaomi Redmi Note 17 5G",
+   "variante": "6 GB + 128 GB",
+   "condicion": "Nuevo",
+   "precioLista": 710000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 180,
+   "grupoLista": "Xiaomi",
+   "nombreLista": "NOTE 17 6/256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Xiaomi",
+   "producto": "Xiaomi Redmi Note 17",
+   "variante": "6 GB + 256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 720000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 181,
+   "grupoLista": "Xiaomi",
+   "nombreLista": "NOTE 17 PRO 6/256GB 5G",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Xiaomi",
+   "producto": "Xiaomi Redmi Note 17 Pro 5G",
+   "variante": "6 GB + 256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 1050000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 182,
+   "grupoLista": "Xiaomi",
+   "nombreLista": "NOTE 17 PRO 6/512GB 5G",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Xiaomi",
+   "producto": "Xiaomi Redmi Note 17 Pro 5G",
+   "variante": "6 GB + 512 GB",
+   "condicion": "Nuevo",
+   "precioLista": 1300000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 183,
+   "grupoLista": "Xiaomi",
+   "nombreLista": "XIAOMI 17 ULTRA 16/512GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Xiaomi",
+   "producto": "Xiaomi 17 Ultra",
+   "variante": "16 GB + 512 GB",
+   "condicion": "Nuevo",
+   "precioLista": 4250000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 184,
+   "grupoLista": "Xiaomi",
+   "nombreLista": "PARLANTE MI GOOGLE",
+   "categoria": "audio",
+   "subcategoria": "Parlantes",
+   "marca": "Xiaomi",
+   "producto": "Parlante Xiaomi Mi (Google)",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 80000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 185,
+   "grupoLista": "Xiaomi",
+   "nombreLista": "PARLANTE MI GOOGLE 2",
+   "categoria": "audio",
+   "subcategoria": "Parlantes",
+   "marca": "Xiaomi",
+   "producto": "Parlante Xiaomi Mi 2 (Google)",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 140000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 186,
+   "grupoLista": "Xiaomi",
+   "nombreLista": "PARLANTE 30W",
+   "categoria": "audio",
+   "subcategoria": "Parlantes",
+   "marca": "Xiaomi",
+   "producto": "Parlante Xiaomi 30W",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 130000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 187,
+   "grupoLista": "Xiaomi",
+   "nombreLista": "REDMI WATCH 5 ACTIVE",
+   "categoria": "relojes",
+   "subcategoria": "Smartwatch",
+   "marca": "Xiaomi",
+   "producto": "Xiaomi Redmi Watch 5 Active",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 140000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 188,
+   "grupoLista": "Xiaomi",
+   "nombreLista": "REDMI WATCH 6 ACTIVE",
+   "categoria": "relojes",
+   "subcategoria": "Smartwatch",
+   "marca": "Xiaomi",
+   "producto": "Xiaomi Redmi Watch 6 Active",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 160000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 189,
+   "grupoLista": "Xiaomi",
+   "nombreLista": "BAND 9 ACTIVE",
+   "categoria": "relojes",
+   "subcategoria": "Bandas",
+   "marca": "Xiaomi",
+   "producto": "Xiaomi Smart Band 9 Active",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 130000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 190,
+   "grupoLista": "Xiaomi",
+   "nombreLista": "BAND 9",
+   "categoria": "relojes",
+   "subcategoria": "Bandas",
+   "marca": "Xiaomi",
+   "producto": "Xiaomi Smart Band 9",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 115000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 191,
+   "grupoLista": "Xiaomi",
+   "nombreLista": "BAND 10",
+   "categoria": "relojes",
+   "subcategoria": "Bandas",
+   "marca": "Xiaomi",
+   "producto": "Xiaomi Smart Band 10",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 165000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 192,
+   "grupoLista": "Xiaomi",
+   "nombreLista": "BUDS 6 PLAY",
+   "categoria": "audio",
+   "subcategoria": "Audífonos",
+   "marca": "Xiaomi",
+   "producto": "Xiaomi Redmi Buds 6 Play",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 60000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 193,
+   "grupoLista": "Xiaomi",
+   "nombreLista": "BUDS 6",
+   "categoria": "audio",
+   "subcategoria": "Audífonos",
+   "marca": "Xiaomi",
+   "producto": "Xiaomi Redmi Buds 6",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 175000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 194,
+   "grupoLista": "Xiaomi",
+   "nombreLista": "BUDS 6 PRO",
+   "categoria": "audio",
+   "subcategoria": "Audífonos",
+   "marca": "Xiaomi",
+   "producto": "Xiaomi Redmi Buds 6 Pro",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 275000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 195,
+   "grupoLista": "Xiaomi",
+   "nombreLista": "BUDS 8 ACTIVE",
+   "categoria": "audio",
+   "subcategoria": "Audífonos",
+   "marca": "Xiaomi",
+   "producto": "Xiaomi Redmi Buds 8 Active",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 95000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 196,
+   "grupoLista": "Xiaomi",
+   "nombreLista": "BUDS 8 LITE",
+   "categoria": "audio",
+   "subcategoria": "Audífonos",
+   "marca": "Xiaomi",
+   "producto": "Xiaomi Redmi Buds 8 Lite",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 100000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 197,
+   "grupoLista": "Xiaomi",
+   "nombreLista": "BUDS 8 PRO",
+   "categoria": "audio",
+   "subcategoria": "Audífonos",
+   "marca": "Xiaomi",
+   "producto": "Xiaomi Redmi Buds 8 Pro",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 300000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 198,
+   "grupoLista": "Xiaomi",
+   "nombreLista": "SCOTER 4 LITE",
+   "categoria": "movilidad",
+   "subcategoria": "Scooters",
+   "marca": "Xiaomi",
+   "producto": "Xiaomi Electric Scooter 4 Lite",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 1050000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 199,
+   "grupoLista": "Xiaomi",
+   "nombreLista": "SCOTER 6 ESSENTIAL",
+   "categoria": "movilidad",
+   "subcategoria": "Scooters",
+   "marca": "Xiaomi",
+   "producto": "Xiaomi Electric Scooter 6 Essential",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 1150000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 200,
+   "grupoLista": "Xiaomi",
+   "nombreLista": "SCOTER 6",
+   "categoria": "movilidad",
+   "subcategoria": "Scooters",
+   "marca": "Xiaomi",
+   "producto": "Xiaomi Electric Scooter 6",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 1650000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 201,
+   "grupoLista": "Xiaomi",
+   "nombreLista": "SCOTER 6 LITE",
+   "categoria": "movilidad",
+   "subcategoria": "Scooters",
+   "marca": "Xiaomi",
+   "producto": "Xiaomi Electric Scooter 6 Lite",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 1250000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 202,
+   "grupoLista": "Xiaomi",
+   "nombreLista": "SCOTER 6 PRO",
+   "categoria": "movilidad",
+   "subcategoria": "Scooters",
+   "marca": "Xiaomi",
+   "producto": "Xiaomi Electric Scooter 6 Pro",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 2200000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 203,
+   "grupoLista": "Xiaomi",
+   "nombreLista": "SCOTER 6 MAX",
+   "categoria": "movilidad",
+   "subcategoria": "Scooters",
+   "marca": "Xiaomi",
+   "producto": "Xiaomi Electric Scooter 6 Max",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 2600000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 204,
+   "grupoLista": "Xiaomi",
+   "nombreLista": "SCOTER 6 ULTRA",
+   "categoria": "movilidad",
+   "subcategoria": "Scooters",
+   "marca": "Xiaomi",
+   "producto": "Xiaomi Electric Scooter 6 Ultra",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 3100000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 205,
+   "grupoLista": "Apple – iPad, Mac y teclado",
+   "nombreLista": "MAGIC KEYBOARD 11”",
+   "categoria": "accesorios",
+   "subcategoria": "Para iPad",
+   "marca": "Apple",
+   "producto": "Apple Magic Keyboard 11\"",
+   "variante": "11\"",
+   "condicion": "Nuevo",
+   "precioLista": 1000000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 206,
+   "grupoLista": "Apple – iPad, Mac y teclado",
+   "nombreLista": "IPAD PRO M5 11",
+   "categoria": "tablets",
+   "subcategoria": "iPad",
+   "marca": "Apple",
+   "producto": "iPad Pro 11\" (M5)",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 3850000,
+   "revisar": [
+    "¿Cuánto almacenamiento?"
+   ],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 207,
+   "grupoLista": "Apple – iPad, Mac y teclado",
+   "nombreLista": "IPAD AIR M4 11 128GB",
+   "categoria": "tablets",
+   "subcategoria": "iPad",
+   "marca": "Apple",
+   "producto": "iPad Air 11\" (M4)",
+   "variante": "128 GB",
+   "condicion": "Nuevo",
+   "precioLista": 2420000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 208,
+   "grupoLista": "Apple – iPad, Mac y teclado",
+   "nombreLista": "IPAD 11 A16 128GB",
+   "categoria": "tablets",
+   "subcategoria": "iPad",
+   "marca": "Apple",
+   "producto": "iPad 11\" (A16)",
+   "variante": "128 GB",
+   "condicion": "Nuevo",
+   "precioLista": 1550000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 209,
+   "grupoLista": "Apple – iPad, Mac y teclado",
+   "nombreLista": "IPAD 11 A16 256GB",
+   "categoria": "tablets",
+   "subcategoria": "iPad",
+   "marca": "Apple",
+   "producto": "iPad 11\" (A16)",
+   "variante": "256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 1820000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 210,
+   "grupoLista": "Apple – iPad, Mac y teclado",
+   "nombreLista": "MacBook NEO CPO 256",
+   "categoria": "computadores",
+   "subcategoria": "MacBook",
+   "marca": "Apple",
+   "producto": "MacBook Neo",
+   "variante": "256 GB",
+   "condicion": "Reacondicionado (CPO)",
+   "precioLista": 2200000,
+   "revisar": [
+    "CPO: ¿se vende como nuevo o como reacondicionado?"
+   ],
+   "notas": []
+  },
+  {
+   "fila": 211,
+   "grupoLista": "Apple – iPad, Mac y teclado",
+   "nombreLista": "MacBook NEO 256GB",
+   "categoria": "computadores",
+   "subcategoria": "MacBook",
+   "marca": "Apple",
+   "producto": "MacBook Neo",
+   "variante": "256 GB",
+   "condicion": "Nuevo",
+   "precioLista": 2550000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 212,
+   "grupoLista": "Apple – iPad, Mac y teclado",
+   "nombreLista": "MacBook AIR M5 15” 16/512GB",
+   "categoria": "computadores",
+   "subcategoria": "MacBook",
+   "marca": "Apple",
+   "producto": "MacBook Air M5",
+   "variante": "15\" · 16 GB + 512 GB",
+   "condicion": "Nuevo",
+   "precioLista": 4650000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 213,
+   "grupoLista": "Apple – iPad, Mac y teclado",
+   "nombreLista": "MacBook AIR M5 13” 16/512GB",
+   "categoria": "computadores",
+   "subcategoria": "MacBook",
+   "marca": "Apple",
+   "producto": "MacBook Air M5",
+   "variante": "13\" · 16 GB + 512 GB",
+   "condicion": "Nuevo",
+   "precioLista": 4450000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 214,
+   "grupoLista": "Apple – Accesorios",
+   "nombreLista": "AIRPODS MAX 2",
+   "categoria": "audio",
+   "subcategoria": "Audífonos",
+   "marca": "Apple",
+   "producto": "AirPods Max 2",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 1760000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 215,
+   "grupoLista": "Apple – Accesorios",
+   "nombreLista": "PENCIL USB C",
+   "categoria": "accesorios",
+   "subcategoria": "Para iPad",
+   "marca": "Apple",
+   "producto": "Apple Pencil (USB-C)",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 300000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 216,
+   "grupoLista": "Apple – Accesorios",
+   "nombreLista": "PENCIL PRO",
+   "categoria": "accesorios",
+   "subcategoria": "Para iPad",
+   "marca": "Apple",
+   "producto": "Apple Pencil Pro",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 400000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 217,
+   "grupoLista": "Apple – Accesorios",
+   "nombreLista": "ADAPTADOR 20W",
+   "categoria": "cargadores",
+   "subcategoria": "Cargadores",
+   "marca": "Apple",
+   "producto": "Cargador Apple 20W USB-C",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 45000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 218,
+   "grupoLista": "Apple – Accesorios",
+   "nombreLista": "ADAPTADOR USB - HDMI",
+   "categoria": "cargadores",
+   "subcategoria": "Adaptadores",
+   "marca": "Apple",
+   "producto": "Adaptador Apple USB-C a HDMI",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 90000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 219,
+   "grupoLista": "Apple – Accesorios",
+   "nombreLista": "CABEZA ORIGINAL APPLE",
+   "categoria": "cargadores",
+   "subcategoria": "Cargadores",
+   "marca": "Apple",
+   "producto": "Cargador Apple original (cabeza)",
+   "variante": "Sin caja",
+   "condicion": "Nuevo",
+   "precioLista": 90000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')",
+    "Nota de la lista: SIN CAJA"
+   ]
+  },
+  {
+   "fila": 220,
+   "grupoLista": "Apple – Accesorios",
+   "nombreLista": "CABEZA 40w",
+   "categoria": "cargadores",
+   "subcategoria": "Cargadores",
+   "marca": "Apple",
+   "producto": "Cargador Apple 40W (cabeza)",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 85000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 221,
+   "grupoLista": "Apple – Accesorios",
+   "nombreLista": "AUDÍFONOS CABLE TIPO C",
+   "categoria": "audio",
+   "subcategoria": "Audífonos",
+   "marca": "Apple",
+   "producto": "Apple EarPods USB-C",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 55000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 222,
+   "grupoLista": "Apple – Accesorios",
+   "nombreLista": "CABLE TC - Lightning",
+   "categoria": "cargadores",
+   "subcategoria": "Cables",
+   "marca": "Apple",
+   "producto": "Cable Apple USB-C a Lightning",
+   "variante": "1 m",
+   "condicion": "Nuevo",
+   "precioLista": 40000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 223,
+   "grupoLista": "Apple – Accesorios",
+   "nombreLista": "CABLE TC - Lightning 2M",
+   "categoria": "cargadores",
+   "subcategoria": "Cables",
+   "marca": "Apple",
+   "producto": "Cable Apple USB-C a Lightning",
+   "variante": "2 m",
+   "condicion": "Nuevo",
+   "precioLista": 55000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 224,
+   "grupoLista": "Apple – Accesorios",
+   "nombreLista": "CABLE TC - TC",
+   "categoria": "cargadores",
+   "subcategoria": "Cables",
+   "marca": "Apple",
+   "producto": "Cable Apple USB-C a USB-C",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 45000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 225,
+   "grupoLista": "Apple – Accesorios",
+   "nombreLista": "CARGADOR MacBook 140W",
+   "categoria": "cargadores",
+   "subcategoria": "Cargadores",
+   "marca": "Apple",
+   "producto": "Cargador Apple 140W para MacBook",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 150000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 226,
+   "grupoLista": "Apple – Accesorios",
+   "nombreLista": "AIRPODS 3",
+   "categoria": "audio",
+   "subcategoria": "Audífonos",
+   "marca": "Apple",
+   "producto": "AirPods 3",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 300000,
+   "revisar": [
+    "Open box (caja abierta): ¿se vende como nuevo?"
+   ],
+   "notas": [
+    "Nota de la lista: open box"
+   ]
+  },
+  {
+   "fila": 227,
+   "grupoLista": "Apple – Accesorios",
+   "nombreLista": "AIRPODS 4",
+   "categoria": "audio",
+   "subcategoria": "Audífonos",
+   "marca": "Apple",
+   "producto": "AirPods 4",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 400000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 228,
+   "grupoLista": "Apple – Accesorios",
+   "nombreLista": "AIRPOS 4 ANC",
+   "categoria": "audio",
+   "subcategoria": "Audífonos",
+   "marca": "Apple",
+   "producto": "AirPods 4 con cancelación de ruido",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 550000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 229,
+   "grupoLista": "Apple – Accesorios",
+   "nombreLista": "AIRPOS PRO 3",
+   "categoria": "audio",
+   "subcategoria": "Audífonos",
+   "marca": "Apple",
+   "producto": "AirPods Pro 3",
+   "variante": "Única",
+   "condicion": "Nuevo",
+   "precioLista": 730000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 230,
+   "grupoLista": "Apple – Accesorios",
+   "nombreLista": "APPLE WATCH ULTRA 2 49MM CPO",
+   "categoria": "relojes",
+   "subcategoria": "Smartwatch",
+   "marca": "Apple",
+   "producto": "Apple Watch Ultra 2",
+   "variante": "49 mm",
+   "condicion": "Reacondicionado (CPO)",
+   "precioLista": 2350000,
+   "revisar": [
+    "CPO: ¿se vende como nuevo o como reacondicionado?"
+   ],
+   "notas": []
+  },
+  {
+   "fila": 231,
+   "grupoLista": "Apple – Accesorios",
+   "nombreLista": "APPLE WATCH SERIE 11 42MM",
+   "categoria": "relojes",
+   "subcategoria": "Smartwatch",
+   "marca": "Apple",
+   "producto": "Apple Watch Series 11",
+   "variante": "42 mm",
+   "condicion": "Nuevo",
+   "precioLista": 1260000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 232,
+   "grupoLista": "Apple – Accesorios",
+   "nombreLista": "APPLE WATCH SERIE 11 46MM USADO CON CAJA",
+   "categoria": "relojes",
+   "subcategoria": "Smartwatch",
+   "marca": "Apple",
+   "producto": "Apple Watch Series 11",
+   "variante": "46 mm",
+   "condicion": "Reacondicionado",
+   "precioLista": 1150000,
+   "revisar": [
+    "Usado: falta grado y % de batería por unidad"
+   ],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')",
+    "Usado con caja"
+   ]
+  },
+  {
+   "fila": 233,
+   "grupoLista": "Apple – Accesorios",
+   "nombreLista": "APPLE WATCH ULTRA 4 499mm",
+   "categoria": "relojes",
+   "subcategoria": "Smartwatch",
+   "marca": "Apple",
+   "producto": "Apple Watch Ultra 4",
+   "variante": "49 mm",
+   "condicion": "Nuevo",
+   "precioLista": 3000000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 234,
+   "grupoLista": "iPhone nuevo",
+   "nombreLista": "iPhone 13 256GB CPO",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Apple",
+   "producto": "iPhone 13",
+   "variante": "256 GB",
+   "condicion": "Reacondicionado (CPO)",
+   "precioLista": 1600000,
+   "revisar": [
+    "CPO: ¿se vende como nuevo o como reacondicionado?"
+   ],
+   "notas": []
+  },
+  {
+   "fila": 235,
+   "grupoLista": "iPhone nuevo",
+   "nombreLista": "iPhone 14 PLUS E SIM CPO",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Apple",
+   "producto": "iPhone 14 Plus",
+   "variante": "eSIM",
+   "condicion": "Reacondicionado (CPO)",
+   "precioLista": 1450000,
+   "revisar": [
+    "¿Cuánto almacenamiento?",
+    "CPO: ¿se vende como nuevo o como reacondicionado?"
+   ],
+   "notas": []
+  },
+  {
+   "fila": 236,
+   "grupoLista": "iPhone nuevo",
+   "nombreLista": "iPhone 15 128GB FISICA A",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Apple",
+   "producto": "iPhone 15",
+   "variante": "128 GB · SIM física",
+   "condicion": "Nuevo",
+   "precioLista": 2150000,
+   "revisar": [
+    "¿Qué significa la 'A'? (¿grado A?)"
+   ],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 237,
+   "grupoLista": "iPhone nuevo",
+   "nombreLista": "iPhone 15 PRO 128GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Apple",
+   "producto": "iPhone 15 Pro",
+   "variante": "128 GB",
+   "condicion": "Nuevo",
+   "precioLista": 2350000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 238,
+   "grupoLista": "iPhone nuevo",
+   "nombreLista": "iPhone 15 PRO 256GB CPO",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Apple",
+   "producto": "iPhone 15 Pro",
+   "variante": "256 GB",
+   "condicion": "Reacondicionado (CPO)",
+   "precioLista": 2500000,
+   "revisar": [
+    "CPO: ¿se vende como nuevo o como reacondicionado?"
+   ],
+   "notas": []
+  },
+  {
+   "fila": 239,
+   "grupoLista": "iPhone nuevo",
+   "nombreLista": "iPhone 16 128GB FÍSICA A",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Apple",
+   "producto": "iPhone 16",
+   "variante": "128 GB · SIM física",
+   "condicion": "Nuevo",
+   "precioLista": 2400000,
+   "revisar": [
+    "¿Qué significa la 'A'? (¿grado A?)"
+   ],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 240,
+   "grupoLista": "iPhone nuevo",
+   "nombreLista": "iPhone 16 PRO MAX 256 CPO",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Apple",
+   "producto": "iPhone 16 Pro Max",
+   "variante": "256 GB",
+   "condicion": "Reacondicionado (CPO)",
+   "precioLista": 3450000,
+   "revisar": [
+    "CPO: ¿se vende como nuevo o como reacondicionado?",
+    "Precio raro: 512 GB cuesta igual o menos que 256 GB"
+   ],
+   "notas": []
+  },
+  {
+   "fila": 241,
+   "grupoLista": "iPhone nuevo",
+   "nombreLista": "iPhone 16 PRO MAX 512GB CPO",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Apple",
+   "producto": "iPhone 16 Pro Max",
+   "variante": "512 GB",
+   "condicion": "Reacondicionado (CPO)",
+   "precioLista": 3450000,
+   "revisar": [
+    "CPO: ¿se vende como nuevo o como reacondicionado?",
+    "Precio raro: 512 GB cuesta igual o menos que 256 GB"
+   ],
+   "notas": []
+  },
+  {
+   "fila": 242,
+   "grupoLista": "iPhone nuevo",
+   "nombreLista": "iPhone 17 256FÍSICA (SIN ACTIVAR)",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Apple",
+   "producto": "iPhone 17",
+   "variante": "256 GB · SIM física · Sin activar",
+   "condicion": "Nuevo",
+   "precioLista": 3100000,
+   "revisar": [],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 243,
+   "grupoLista": "iPhone nuevo",
+   "nombreLista": "iPhone 17 256GB FISICA",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Apple",
+   "producto": "iPhone 17",
+   "variante": "256 GB · SIM física",
+   "condicion": "Nuevo",
+   "precioLista": 2800000,
+   "revisar": [
+    "¿Qué significa la 'A'? (¿grado A?)"
+   ],
+   "notas": [
+    "Nota de la lista: A"
+   ]
+  },
+  {
+   "fila": 244,
+   "grupoLista": "iPhone nuevo",
+   "nombreLista": "iPhone 17 PRO 512GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Apple",
+   "producto": "iPhone 17 Pro",
+   "variante": "512 GB",
+   "condicion": "Nuevo",
+   "precioLista": 4200000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 245,
+   "grupoLista": "iPhone nuevo",
+   "nombreLista": "iPhone 17 PRO 1TB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Apple",
+   "producto": "iPhone 17 Pro",
+   "variante": "1 TB",
+   "condicion": "Nuevo",
+   "precioLista": 4750000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 246,
+   "grupoLista": "iPhone nuevo",
+   "nombreLista": "iPhone 17 PRO MAX 2 TB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Apple",
+   "producto": "iPhone 17 Pro Max",
+   "variante": "2 TB",
+   "condicion": "Nuevo",
+   "precioLista": 5850000,
+   "revisar": [],
+   "notas": []
+  },
+  {
+   "fila": 247,
+   "grupoLista": "iPhone nuevo",
+   "nombreLista": "iPhone 18 PRO 256 FÍSICA",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Apple",
+   "producto": "iPhone 18 Pro",
+   "variante": "256 GB · SIM física",
+   "condicion": "Nuevo",
+   "precioLista": 5150000,
+   "revisar": [
+    "Precio raro: 512 GB cuesta igual o menos que 256 GB · SIM física"
+   ],
+   "notas": []
+  },
+  {
+   "fila": 248,
+   "grupoLista": "iPhone nuevo",
+   "nombreLista": "iPhone 18 PRO 512GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Apple",
+   "producto": "iPhone 18 Pro",
+   "variante": "512 GB",
+   "condicion": "Nuevo",
+   "precioLista": 4950000,
+   "revisar": [
+    "Precio raro: 512 GB cuesta igual o menos que 256 GB · SIM física"
+   ],
+   "notas": []
+  },
+  {
+   "fila": 249,
+   "grupoLista": "iPhone nuevo",
+   "nombreLista": "iPhone 18 PRO MAX 256 BORGOÑA, AZUL Y BLACO",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Apple",
+   "producto": "iPhone 18 Pro Max",
+   "variante": "256 GB · Borgoña, azul o blanco",
+   "condicion": "Nuevo",
+   "precioLista": null,
+   "revisar": [
+    "Sin precio en la lista"
+   ],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 250,
+   "grupoLista": "iPhone nuevo",
+   "nombreLista": "DÚOS 512GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Apple",
+   "producto": "iPhone Dúos (por confirmar)",
+   "variante": "512 GB",
+   "condicion": "Nuevo",
+   "precioLista": 9250000,
+   "revisar": [
+    "¿Qué producto es 'DÚOS'?"
+   ],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 251,
+   "grupoLista": "iPhone usado",
+   "nombreLista": "iPhone 13 PRO MAX 128GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Apple",
+   "producto": "iPhone 13 Pro Max",
+   "variante": "128 GB",
+   "condicion": "Reacondicionado",
+   "precioLista": 1700000,
+   "revisar": [
+    "Usado: falta grado y % de batería por unidad"
+   ],
+   "notas": [
+    "Nota de la lista: GRADO A"
+   ]
+  },
+  {
+   "fila": 252,
+   "grupoLista": "iPhone usado",
+   "nombreLista": "iPhone 14 128GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Apple",
+   "producto": "iPhone 14",
+   "variante": "128 GB",
+   "condicion": "Reacondicionado",
+   "precioLista": 1350000,
+   "revisar": [
+    "Usado: falta grado y % de batería por unidad"
+   ],
+   "notas": []
+  },
+  {
+   "fila": 253,
+   "grupoLista": "iPhone usado",
+   "nombreLista": "iPhone 14 PRO 256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Apple",
+   "producto": "iPhone 14 Pro",
+   "variante": "256 GB",
+   "condicion": "Reacondicionado",
+   "precioLista": 1750000,
+   "revisar": [
+    "Usado: falta grado y % de batería por unidad",
+    "Precio raro: 512 GB cuesta igual o menos que 256 GB"
+   ],
+   "notas": []
+  },
+  {
+   "fila": 254,
+   "grupoLista": "iPhone usado",
+   "nombreLista": "iPhone 14 PRO 512GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Apple",
+   "producto": "iPhone 14 Pro",
+   "variante": "512 GB",
+   "condicion": "Reacondicionado",
+   "precioLista": 1700000,
+   "revisar": [
+    "Usado: falta grado y % de batería por unidad",
+    "Precio raro: 512 GB cuesta igual o menos que 256 GB"
+   ],
+   "notas": []
+  },
+  {
+   "fila": 255,
+   "grupoLista": "iPhone usado",
+   "nombreLista": "iPhone 14 PRO MAX 128GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Apple",
+   "producto": "iPhone 14 Pro Max",
+   "variante": "128 GB",
+   "condicion": "Reacondicionado",
+   "precioLista": 1900000,
+   "revisar": [
+    "Usado: falta grado y % de batería por unidad"
+   ],
+   "notas": [
+    "Nota de la lista: GRADO A"
+   ]
+  },
+  {
+   "fila": 256,
+   "grupoLista": "iPhone usado",
+   "nombreLista": "iPhone 15 128GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Apple",
+   "producto": "iPhone 15",
+   "variante": "128 GB",
+   "condicion": "Reacondicionado",
+   "precioLista": 1500000,
+   "revisar": [
+    "Usado: falta grado y % de batería por unidad"
+   ],
+   "notas": []
+  },
+  {
+   "fila": 257,
+   "grupoLista": "iPhone usado",
+   "nombreLista": "iPhone 15 PLUS 128GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Apple",
+   "producto": "iPhone 15 Plus",
+   "variante": "128 GB",
+   "condicion": "Reacondicionado",
+   "precioLista": 1480000,
+   "revisar": [
+    "Usado: falta grado y % de batería por unidad"
+   ],
+   "notas": []
+  },
+  {
+   "fila": 258,
+   "grupoLista": "iPhone usado",
+   "nombreLista": "iPhone 15 PRO 128GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Apple",
+   "producto": "iPhone 15 Pro",
+   "variante": "128 GB",
+   "condicion": "Reacondicionado",
+   "precioLista": 1900000,
+   "revisar": [
+    "Usado: falta grado y % de batería por unidad"
+   ],
+   "notas": []
+  },
+  {
+   "fila": 259,
+   "grupoLista": "iPhone usado",
+   "nombreLista": "iPhone 15 PRO MAX 256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Apple",
+   "producto": "iPhone 15 Pro Max",
+   "variante": "256 GB",
+   "condicion": "Reacondicionado",
+   "precioLista": 2300000,
+   "revisar": [
+    "Usado: falta grado y % de batería por unidad"
+   ],
+   "notas": []
+  },
+  {
+   "fila": 260,
+   "grupoLista": "iPhone usado",
+   "nombreLista": "iPhone 15 PRO 512GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Apple",
+   "producto": "iPhone 15 Pro",
+   "variante": "512 GB",
+   "condicion": "Reacondicionado",
+   "precioLista": 2150000,
+   "revisar": [
+    "Usado: falta grado y % de batería por unidad"
+   ],
+   "notas": []
+  },
+  {
+   "fila": 261,
+   "grupoLista": "iPhone usado",
+   "nombreLista": "iPhone 16E 128GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Apple",
+   "producto": "iPhone 16e",
+   "variante": "128 GB",
+   "condicion": "Reacondicionado",
+   "precioLista": 1350000,
+   "revisar": [
+    "Usado: falta grado y % de batería por unidad"
+   ],
+   "notas": [
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
+   ]
+  },
+  {
+   "fila": 262,
+   "grupoLista": "iPhone usado",
+   "nombreLista": "iPhone 16 128GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Apple",
+   "producto": "iPhone 16",
+   "variante": "128 GB",
+   "condicion": "Reacondicionado",
+   "precioLista": 2000000,
+   "revisar": [
+    "Usado: falta grado y % de batería por unidad"
+   ],
+   "notas": []
+  },
+  {
+   "fila": 263,
+   "grupoLista": "iPhone usado",
+   "nombreLista": "iPhone 16 PLUS 128GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Apple",
+   "producto": "iPhone 16 Plus",
+   "variante": "128 GB",
+   "condicion": "Reacondicionado",
+   "precioLista": 2000000,
+   "revisar": [
+    "Usado: falta grado y % de batería por unidad"
+   ],
+   "notas": [
+    "Nota de la lista: (PROMO)"
+   ]
+  },
+  {
+   "fila": 264,
+   "grupoLista": "iPhone usado",
+   "nombreLista": "iPhone 16 PRO 128",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Apple",
+   "producto": "iPhone 16 Pro",
+   "variante": "128 GB",
+   "condicion": "Reacondicionado",
+   "precioLista": 2300000,
+   "revisar": [
+    "Usado: falta grado y % de batería por unidad"
+   ],
+   "notas": []
+  },
+  {
+   "fila": 265,
+   "grupoLista": "iPhone usado",
+   "nombreLista": "iPhone 16 PRO MAX 256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Apple",
+   "producto": "iPhone 16 Pro Max",
+   "variante": "256 GB",
+   "condicion": "Reacondicionado",
+   "precioLista": 2700000,
+   "revisar": [
+    "Usado: falta grado y % de batería por unidad"
+   ],
+   "notas": []
+  },
+  {
+   "fila": 266,
+   "grupoLista": "iPhone usado",
+   "nombreLista": "iPhone 17 AIR 256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Apple",
+   "producto": "iPhone 17 Air",
+   "variante": "256 GB",
+   "condicion": "Reacondicionado",
+   "precioLista": 2450000,
+   "revisar": [
+    "Usado: falta grado y % de batería por unidad"
+   ],
+   "notas": []
+  },
+  {
+   "fila": 267,
+   "grupoLista": "iPhone usado",
+   "nombreLista": "iPhone 17 PRO 256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Apple",
+   "producto": "iPhone 17 Pro",
+   "variante": "256 GB",
+   "condicion": "Reacondicionado",
+   "precioLista": 3500000,
+   "revisar": [
+    "Revisar precio (la lista trae otro valor)",
+    "Usado: falta grado y % de batería por unidad"
+   ],
+   "notas": [
+    "Nota de la lista: En la lista original aparece también \"-3450\" (revisar precio)"
+   ]
+  },
+  {
+   "fila": 268,
+   "grupoLista": "iPhone usado",
+   "nombreLista": "iPhone 17 PRO 512GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Apple",
+   "producto": "iPhone 17 Pro",
+   "variante": "512 GB",
+   "condicion": "Reacondicionado",
+   "precioLista": 3600000,
+   "revisar": [
+    "Usado: falta grado y % de batería por unidad"
+   ],
+   "notas": []
+  },
+  {
+   "fila": 269,
+   "grupoLista": "iPhone usado",
+   "nombreLista": "iPhone 17 PRO MAX 256GB",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "marca": "Apple",
+   "producto": "iPhone 17 Pro Max",
+   "variante": "256 GB",
+   "condicion": "Reacondicionado",
+   "precioLista": 3700000,
+   "revisar": [
+    "Revisar precio (la lista trae otro valor)",
+    "Usado: falta grado y % de batería por unidad"
+   ],
+   "notas": [
+    "Nota de la lista: En la lista original aparece también \"-3750\" (revisar precio)"
+   ]
+  }
+ ]
+}
