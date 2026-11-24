@@ -53,9 +53,20 @@ Públicas (contrato `endpoints`): `GET /health`, `GET /v1/products`, `GET /v1/pr
 `GET /v1/phone-models`, `GET /v1/phone-models/:slug`, `POST /v1/cart/quote`, `POST /v1/checkout`,
 `GET /v1/orders/track/:code`. Extra: `GET /health/db`.
 
+Catálogo (`GET /v1/products`, contratos 0.9.0 y 0.10.0):
+- El resumen trae las variantes livianas, así la home y las tarjetas se arman en 1 llamada.
+- Los agotados van al final en cualquier orden.
+- **Compatibilidad**: la regla está en el contrato (`fitsPhoneModel`). Un cargador, audio o accesorio
+  sin modelos listados le sirve a todos, salvo que tenga conector (Lightning / USB-C / micro USB): en
+  ese caso solo a los modelos con ese conector.
+- **Búsqueda**: ignora tildes, entiende sinónimos y reconoce el modelo ("cargador a05s" trae lo que le
+  sirve al A05s; "iphone 13 pro" no es el iPhone 13).
+- Si no encuentra nada, trae `suggestions` y anota la búsqueda (sin datos personales) para el panel.
+
 Admin (contrato `adminEndpoints`, `Authorization: Bearer <token>`): login/logout/me, CRUD de
-productos y variantes, compatibilidad, modelos de celular, ajuste de stock con bitácora,
-inventario con alerta de stock bajo, pedidos (listar, detalle, cambiar estado). Roles: `admin`
+productos y variantes, compatibilidad y conector, modelos de celular, ajuste de stock con bitácora,
+inventario con alerta de stock bajo, pedidos (listar, detalle, cambiar estado), "lo que buscan y no
+tenemos" (`GET /v1/admin/search-misses`). Roles: `admin`
 (todo) y `staff` (ve todo, ajusta stock y cambia estados; no edita productos ni precios).
 El admin gestiona el equipo en `/v1/admin/users` (crear, rol, desactivar, desbloquear, restablecer
 clave; siempre queda al menos un admin activo) y cada usuario cambia su clave en

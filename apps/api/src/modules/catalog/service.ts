@@ -10,7 +10,7 @@ import {
 import type { z } from "zod";
 import { normalize } from "../../lib/text.ts";
 import { publicProductInclude, toPhoneModel, toProduct, toSummary, type ProductRow } from "./mappers.ts";
-import { buildSearchText, searchWords } from "./search.ts";
+import { MODEL_SUFFIXES, buildSearchText, findPhoneModel, searchWords } from "./search.ts";
 
 type Db = PrismaClient | Prisma.TransactionClient;
 type ListQuery = z.output<typeof ProductListQuerySchema>;
@@ -100,6 +100,26 @@ const MAX_RELAXED_WORDS = 8;
 
 const wordWhere = (w: string): Prisma.ProductWhereInput => ({ searchText: { contains: w } });
 
+/** Modelos para reconocerlos en el texto de una búsqueda (son pocos; orden fijo para empates). */
+export function phoneModelsForSearch(db: Db) {
+  return db.phoneModel.findMany({ select: { id: true, name: true, aliases: true, connector: true }, orderBy: { id: "asc" } });
+}
+
+/**
+ * Condición de texto: todas las palabras en el producto. Si además la búsqueda nombra un modelo y algo
+ * más ("cargador a05s", "audífonos iphone 13"), también vale el resto de palabras en un producto que
+ * le sirva a ese modelo (misma regla del selector, con conector): así aparece un universal aunque su
+ * texto no nombre el modelo. Si solo nombra el modelo ("iphone 13"), se sigue buscando como texto.
+ */
+async function textWhere(db: Db, words: string[]): Promise<Prisma.ProductWhereInput[]> {
+  if (words.length === 0) return [];
+  const allWords: Prisma.ProductWhereInput = { AND: words.map(wordWhere) };
+  if (words.length < 2) return [allWords];
+  const found = findPhoneModel(words, await phoneModelsForSearch(db));
+  if (!found || found.rest.length === 0) return [allWords];
+  return [{ OR: [allWords, { AND: [...found.rest.map(wordWhere), compatibleWhere(found.model)] }] }];
+}
+
 export async function listProducts(db: Db, q: ListQuery): Promise<ProductListResponse> {
   const words = searchWords(q.q);
   /** Todo menos las palabras: las sugerencias relajan solo el texto, no los filtros que eligió. */
@@ -123,7 +143,7 @@ export async function listProducts(db: Db, q: ListQuery): Promise<ProductListRes
   // El catálogo de una tienda familiar es de cientos de productos: se ordena y pagina en memoria
   // porque "precio desde" es un agregado de variantes. Si crece a miles, desnormalizar minPriceCop.
   const rows = await db.product.findMany({
-    where: { AND: [...filters, ...words.map(wordWhere)] },
+    where: { AND: [...filters, ...(await textWhere(db, words))] },
     include: publicProductInclude,
   });
 
@@ -161,9 +181,12 @@ export async function listProducts(db: Db, q: ListQuery): Promise<ProductListRes
  */
 async function suggestProducts(db: Db, filters: Prisma.ProductWhereInput[], words: string[]): Promise<ProductSummary[]> {
   if (words.length > MAX_RELAXED_WORDS) return [];
-  const allButOne = words.map((_, skip): Prisma.ProductWhereInput => ({
-    AND: words.filter((_, i) => i !== skip).map(wordWhere),
-  }));
+  // Nunca se quita una palabra que cambia el modelo: sin "pro", "forro iphone 13 pro" sugeriría el
+  // forro del 13, que no le sirve al 13 Pro.
+  const allButOne = words.flatMap((skipped, skip): Prisma.ProductWhereInput[] =>
+    MODEL_SUFFIXES.has(skipped) ? [] : [{ AND: words.filter((_, i) => i !== skip).map(wordWhere) }],
+  );
+  if (allButOne.length === 0) return [];
   const rows = await db.product.findMany({
     where: { AND: [...filters, { variants: { some: { isActive: true, stock: { gt: 0 } } } }, { OR: allButOne }] },
     include: publicProductInclude,

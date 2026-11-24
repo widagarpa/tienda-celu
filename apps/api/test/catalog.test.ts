@@ -15,7 +15,7 @@ import {
 import type { FastifyInstance } from "fastify";
 import { buildApp } from "../src/app.ts";
 import { loadConfig } from "../src/config.ts";
-import { buildSearchText, searchWords } from "../src/modules/catalog/search.ts";
+import { buildSearchText, findPhoneModel, searchWords } from "../src/modules/catalog/search.ts";
 import { STAFF, auth, call, closeAll, loginAs, makeApp, resetDb, testDb } from "./helpers.ts";
 
 /** App con un cliente de Prisma propio (por ejemplo, uno que cuenta consultas). */
@@ -299,6 +299,49 @@ describe("búsqueda (q)", () => {
     assert.equal(r[0], "iphone-15-nuevo");
   });
 
+  test("si nombra un modelo, trae lo que le sirve aunque su texto no lo nombre", async () => {
+    const a05s = await slugs("q=cargador samsung a05s");
+    for (const s of ["cargador-carga-rapida-25w-tipo-c", "cable-usb-c-a-usb-c-trenzado", "cargador-carro-doble-puerto", "power-bank-10000-mah"]) {
+      assert.ok(a05s.includes(s), s);
+    }
+    assert.ok(!a05s.includes("cargador-iphone-20w-cable-lightning"));
+    // El conector manda también aquí: al iPhone 14 (Lightning) no le sale el cable tipo C
+    const ip14 = await slugs("q=cable iphone 14");
+    assert.ok(ip14.includes("cargador-iphone-20w-cable-lightning"));
+    assert.ok(!ip14.includes("cable-usb-c-a-usb-c-trenzado"));
+    assert.ok((await slugs("q=audífonos para iphone 13")).includes("audifonos-inalambricos-bluetooth"));
+    // "iphone 13 pro" es otro modelo: no trae el forro del 13, ni siquiera como sugerencia
+    const pro = await list("q=forro iphone 13 pro");
+    assert.ok(![...pro.items, ...(pro.suggestions ?? [])].some((p) => p.slug === "forro-silicona-iphone-13"));
+    // Solo el modelo se sigue buscando como texto: el celular y lo que lo nombra, no todos los universales
+    const solo = await slugs("q=iphone 13");
+    assert.equal(solo[0], "iphone-13-reacondicionado");
+    assert.ok(!solo.includes("parlante-bluetooth-portatil"));
+  });
+
+  test("funciones puras: reconoce el modelo en la búsqueda (y el 13 Pro no es el 13)", () => {
+    const models = [
+      { id: "pm_iphone13", name: "iPhone 13", aliases: ["ip 13", "iphone13"] },
+      { id: "pm_galaxya05s", name: "Galaxy A05s", aliases: ["a05s", "a05", "samsung a05s"] },
+      { id: "pm_redminote13", name: "Redmi Note 13", aliases: ["note 13", "redmi 13"] },
+      { id: "pm_redmi13c", name: "Redmi 13C", aliases: ["13c", "redmi13c"] },
+    ];
+    const find = (q: string) => {
+      const r = findPhoneModel(searchWords(q), models);
+      return r && [r.model.id, r.rest];
+    };
+    assert.deepEqual(find("cargador samsung a05s"), ["pm_galaxya05s", ["cargador"]]);
+    assert.deepEqual(find("Fundas para el iPhone 13"), ["pm_iphone13", ["forro"]]);
+    assert.deepEqual(find("vidrio ip 13"), ["pm_iphone13", ["vidrio"]]);
+    assert.deepEqual(find("iphone13 vidrio"), ["pm_iphone13", ["vidrio"]]);
+    assert.deepEqual(find("forro redmi note 13"), ["pm_redminote13", ["forro"]]); // el nombre largo gana a "note 13"
+    assert.deepEqual(find("cable redmi 13c"), ["pm_redmi13c", ["cable"]]); // "13c" no es "13"
+    assert.deepEqual(find("iphone 13"), ["pm_iphone13", []]);
+    assert.equal(find("forro iphone 13 pro"), null);
+    assert.equal(find("galaxy a05s ultra"), null);
+    assert.equal(find("cargador tipo c"), null);
+  });
+
   test("funciones puras: palabras y texto de búsqueda", () => {
     assert.deepEqual(searchWords("Fundas para el iPhone 13"), ["forro", "iphone", "13"]);
     assert.deepEqual(searchWords("  "), []);
@@ -417,21 +460,22 @@ describe("búsquedas sin resultados (API-03, contrato 0.10.0)", () => {
     assert.ok(r.suggestions!.every((p) => p.category === "forros"));
   });
 
-  test("registro: agrupa sinónimos, guarda el modelo y no cuenta búsquedas filtradas ni con resultados", async () => {
+  test("registro: agrupa sinónimos y el modelo (escrito o del selector); no cuenta filtradas ni con resultados", async () => {
     await testDb().searchMiss.deleteMany();
     for (const q of ["funda iPhone 14", "forro iphone 14", "FORRO   iphone 14"]) await list(`q=${encodeURIComponent(q)}`);
-    await list("q=forro&phoneModelId=iphone-14"); // forros para iPhone 14: no hay
+    await list("q=forro&phoneModelId=iphone-14"); // con el selector "Mi celu": la misma fila
+    await list("q=funda nokia 3310"); // sin un modelo conocido: tal cual
     await list("q=forro iphone 14&maxPriceCop=1000"); // con precio, el cero puede ser por el filtro
     await list("q=forro iphone 14&page=2");
     await list("q=forro"); // con resultados
 
     const items = await misses();
     assert.equal(items.length, 2, JSON.stringify(items));
-    const general = items.find((m) => m.query === "forro iphone 14");
-    assert.deepEqual([general?.count, general?.example, general?.phoneModelId], [3, "FORRO iphone 14", undefined]);
-    const forModel = items.find((m) => m.query === "forro");
-    assert.deepEqual([forModel?.count, forModel?.phoneModelId, forModel?.phoneModelName], [1, "pm_iphone14", "iPhone 14"]);
-    assert.equal(items[0]!.query, "forro iphone 14", "más buscadas primero");
+    const forIphone14 = items.find((m) => m.query === "forro" && m.phoneModelId === "pm_iphone14");
+    assert.deepEqual([forIphone14?.count, forIphone14?.phoneModelName, forIphone14?.example], [4, "iPhone 14", "forro"]);
+    const nokia = items.find((m) => m.query === "forro nokia 3310");
+    assert.deepEqual([nokia?.count, nokia?.phoneModelId, nokia?.example], [1, undefined, "funda nokia 3310"]);
+    assert.equal(items[0]!.query, "forro", "más buscadas primero");
   });
 
   test("el panel filtra por días y exige sesión", async () => {

@@ -303,12 +303,15 @@ export const AdminPhoneModelUpdate = AdminPhoneModelCreate.partial();
  * Sin datos personales.
  */
 export const SearchMiss = z.object({
-  /** Palabras normalizadas (sin tildes, con sinónimos): "funda iPhone 14" y "forro iphone 14" son la misma. */
+  /**
+   * Palabras normalizadas (sin tildes, con sinónimos), sin el modelo si lo escribió: "funda iPhone 14",
+   * "forro iphone 14" y "forro" con el selector en iPhone 14 son la misma fila ("forro" · iPhone 14).
+   */
   query: z.string(),
   /** La última forma en que alguien lo escribió. */
   example: z.string(),
   category: Category.optional(),
-  /** Si buscaba "solo para mi celular". */
+  /** Para qué celular lo buscaba: el del selector "Mi celu" o el que escribió en la búsqueda. */
   phoneModelId: Id.optional(),
   phoneModelName: z.string().optional(),
   /** Veces que se buscó desde `firstSearchedAt` (aprox.: la web guarda resultados unos minutos). */
