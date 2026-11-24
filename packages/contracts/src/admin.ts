@@ -330,6 +330,38 @@ export const SearchMissListQuery = z.object({
 export const SearchMissListResponse = z.object({ items: z.array(SearchMiss) });
 
 // ---------------------------------------------------------------------------
+// (0.11.0) Fotos de producto (API-08): el panel sube la foto y guarda el link que devuelve
+// ---------------------------------------------------------------------------
+
+/** Peso máximo de una foto de producto (el límite de la cuenta gratuita de Cloudinary). */
+export const PRODUCT_IMAGE_MAX_BYTES = 10 * 1024 * 1024;
+
+/** Tipos aceptados (la API los reconoce por sus primeros bytes, no por el nombre). */
+export const ProductImageMime = z.enum(["image/jpeg", "image/png", "image/webp"]);
+
+/** Foto ya subida a Cloudinary: su `url` va en `images` del producto o de la variante. */
+export const UploadedImage = z.object({
+  url: z.url(),
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+  bytes: z.number().int().nonnegative(),
+});
+
+/** `?check=true` además prueba las llaves contra Cloudinary (sin subir nada). */
+export const UploadStatusQuery = z.object({ check: QueryBoolean.optional() });
+
+/**
+ * ¿Se pueden subir fotos? false = falta CLOUDINARY_URL o está mal escrita (se siguen aceptando links).
+ * - `verified`: solo con `?check=true`; true si Cloudinary aceptó las llaves.
+ * - `reason`: qué corregir (CLOUDINARY_URL mal escrita, llaves rechazadas…), sin mostrar el secreto.
+ */
+export const UploadStatus = z.object({
+  productImages: z.boolean(),
+  verified: z.boolean().optional(),
+  reason: z.string().optional(),
+});
+
+// ---------------------------------------------------------------------------
 // Rutas
 // ---------------------------------------------------------------------------
 
@@ -367,6 +399,23 @@ export const adminEndpoints = {
   /** (0.10.0) "Lo que buscan y no tenemos": búsquedas sin resultados, más buscadas primero. */
   listSearchMisses: { method: "GET", path: "/v1/admin/search-misses", query: SearchMissListQuery, response: SearchMissListResponse },
 
+  /**
+   * (0.11.0) ¿Está configurada la subida de fotos? Para mostrar u ocultar el botón en el panel.
+   * `?check=true` prueba las llaves con Cloudinary ("Probar conexión").
+   */
+  uploadStatus: { method: "GET", path: "/v1/admin/uploads/status", query: UploadStatusQuery, response: UploadStatus },
+  /**
+   * (0.11.0) Sube una foto de producto (multipart/form-data, campo `file`: JPG, PNG o WEBP de máximo
+   * 10 MB) y responde 201 con su `url`. 409 si falta configurar Cloudinary; 400 si el archivo no sirve.
+   */
+  uploadProductImage: {
+    method: "POST",
+    path: "/v1/admin/uploads/product-image",
+    contentType: "multipart/form-data",
+    response: UploadedImage,
+    role: "admin",
+  },
+
   /** (0.4.0) Empleados. Siempre queda al menos un admin activo. */
   listStaff: { method: "GET", path: "/v1/admin/users", response: StaffListResponse, role: "admin" },
   createStaff: { method: "POST", path: "/v1/admin/users", body: StaffCreate, response: StaffAccount, role: "admin" },
@@ -390,6 +439,10 @@ export type AdminProductListResponse = z.output<typeof AdminProductListResponse>
 export type SearchMiss = z.output<typeof SearchMiss>;
 export type SearchMissListQuery = z.input<typeof SearchMissListQuery>;
 export type SearchMissListResponse = z.output<typeof SearchMissListResponse>;
+export type ProductImageMime = z.output<typeof ProductImageMime>;
+export type UploadedImage = z.output<typeof UploadedImage>;
+export type UploadStatus = z.output<typeof UploadStatus>;
+export type UploadStatusQuery = z.input<typeof UploadStatusQuery>;
 export type AdminVariantCreate = z.input<typeof AdminVariantCreate>;
 export type AdminVariantUpdate = z.input<typeof AdminVariantUpdate>;
 export type AdminProductCreate = z.input<typeof AdminProductCreate>;
