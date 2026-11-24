@@ -46,6 +46,13 @@ Notas para el Chat FRONT (comportamiento de la API real, sin cambios de contrato
   La API usa `\d+`. **Arreglado también en el mock** al unir las ramas.
 - `phoneModelId` acepta también el slug del modelo (`?phoneModelId=iphone-13`).
 
+## 0.10.1 — 2026-11-23 (Chat FRONT) — retrocompatible
+
+- Nueva entrada del paquete: **`@tienda-celu/contracts/compatibility`** (`src/compatibility.ts`, sin zod).
+  La web usa `fitsPhoneModel` en el navegador (home, "Mi celu") sin cargar todo el contrato: importar
+  cualquier valor de `@tienda-celu/contracts` mete zod (~38 KB) en el JavaScript de la página. Sin cambios
+  en esquemas ni rutas.
+
 ## 0.10.0 — 2026-11-23 (Chat BACK) — retrocompatible
 
 Revisión de UX de la tienda (`ux-revision-2026-11-23`, notas compartidas de los chats).
