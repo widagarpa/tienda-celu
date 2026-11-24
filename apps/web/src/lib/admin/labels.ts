@@ -1,6 +1,13 @@
-import type { Condition, OrderStatus, TradeInStatus } from "@tienda-celu/contracts";
+import type { Condition, Connector, OrderStatus, TradeInStatus } from "@tienda-celu/contracts";
 
 /** Textos del panel (WEB-13), en el lenguaje de la tienda. */
+
+/** (0.10.0) Conector de cables, cargadores con cable y audífonos de cable. */
+export const connectorLabel: Record<Connector, string> = {
+  lightning: "Lightning (iPhone 5 al 14)",
+  usb_c: "USB-C (iPhone 15 en adelante y casi todo Android)",
+  micro_usb: "Micro USB (Android económicos)",
+};
 
 export const orderStatusLabel: Record<OrderStatus, string> = {
   pendiente: "Pendiente de pago",

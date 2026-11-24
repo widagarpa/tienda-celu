@@ -3,9 +3,11 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Trash2 } from "lucide-react";
-import type { AdminProduct, Category, PhoneModel } from "@tienda-celu/contracts";
+import type { AdminProduct, Category, Connector, PhoneModel } from "@tienda-celu/contracts";
+import { UNIVERSAL_CATEGORIES } from "@tienda-celu/contracts/compatibility";
 import { createProductAction, updateProductAction } from "@/actions/admin";
 import { Label, inputClass, selectClass } from "@/components/form/fields";
+import { connectorLabel } from "@/lib/admin/labels";
 import { categoryMeta, categoryOrder, qualityLabel } from "@/lib/categories";
 import { Check, FormMessage, SubmitButton, intField, textField } from "./form-bits";
 import { ModelPicker } from "./model-picker";
@@ -32,6 +34,8 @@ export function ProductForm({
   const [variantKeys, setVariantKeys] = useState<number[]>([0]);
   const { run, pending, error, done } = useAdminAction();
   const isPhone = category === "celulares";
+  // El conector solo cuenta en cargadores, audio y accesorios sin modelos elegidos (regla del contrato).
+  const usesConnector = (UNIVERSAL_CATEGORIES as readonly Category[]).includes(category);
 
   return (
     <form
@@ -51,6 +55,7 @@ export function ProductForm({
           .filter(Boolean);
         const quality = textField(fd, "quality");
         const phoneModelId = textField(fd, "phoneModelId");
+        const connector = textField(fd, "connector") as Connector | undefined;
         const fields = {
           name: textField(fd, "name"),
           slug: textField(fd, "slug"),
@@ -60,6 +65,8 @@ export function ProductForm({
           quality: isPhone ? null : (quality ?? null),
           phoneModelId: isPhone ? (phoneModelId ?? null) : null,
           compatibleModelIds: isPhone ? [] : compatible,
+          // null = no depende de un conector (también limpia el dato si cambió la categoría).
+          connector: usesConnector ? (connector ?? null) : null,
           warrantyMonths: intField(fd, "warrantyMonths") ?? 0,
           images,
           tags,
@@ -126,6 +133,23 @@ export function ProductForm({
               </select>
             </div>
             <ModelPicker models={phoneModels} selected={compatible} onChange={setCompatible} disabled={!canEdit} />
+            {usesConnector && (
+              <div>
+                <Label htmlFor="connector">Conector</Label>
+                <select id="connector" name="connector" defaultValue={product?.connector ?? ""} className={selectClass}>
+                  <option value="">No depende de un conector</option>
+                  {Object.entries(connectorLabel).map(([k, v]) => (
+                    <option key={k} value={k}>
+                      {v}
+                    </option>
+                  ))}
+                </select>
+                <p className="mt-1 text-[12px] text-muted-foreground">
+                  Para cables, cargadores con cable y audífonos de cable. Si no eliges celulares arriba, solo se muestra a los que
+                  tienen este conector (un cable USB-C no le sale a un iPhone 14).
+                </p>
+              </div>
+            )}
           </>
         )}
 
