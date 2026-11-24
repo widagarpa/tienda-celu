@@ -68,6 +68,7 @@ const SYNONYMS: Record<string, string> = {
   carcasas: "forro",
   forros: "forro",
   case: "forro",
+  cases: "forro",
   mica: "vidrio",
   micas: "vidrio",
   protector: "vidrio",

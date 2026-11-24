@@ -132,7 +132,7 @@ export function ProductForm({
                 ))}
               </select>
             </div>
-            <ModelPicker models={phoneModels} selected={compatible} onChange={setCompatible} disabled={!canEdit} />
+            <ModelPicker models={phoneModels} selected={compatible} onChange={setCompatible} disabled={!canEdit} universal={usesConnector} />
             {usesConnector && (
               <div>
                 <Label htmlFor="connector">Conector</Label>

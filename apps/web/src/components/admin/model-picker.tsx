@@ -5,17 +5,23 @@ import { X } from "lucide-react";
 import type { PhoneModel } from "@tienda-celu/contracts";
 import { inputClass } from "@/components/form/fields";
 
-/** Elegir modelos de celular compatibles (forros, vidrios…). Ninguno = universal. */
+/**
+ * Elegir modelos de celular compatibles (forros, vidrios…). Sin ninguno, un cargador o unos audífonos
+ * (categoría universal) le sirven a todos; un forro o un vidrio no sale en "¿Cuál es tu celular?",
+ * como el forro de un control o de unos audífonos.
+ */
 export function ModelPicker({
   models,
   selected,
   onChange,
   disabled,
+  universal,
 }: {
   models: PhoneModel[];
   selected: string[];
   onChange: (ids: string[]) => void;
   disabled?: boolean;
+  universal?: boolean;
 }) {
   const [filter, setFilter] = useState("");
   const byId = useMemo(() => new Map(models.map((m) => [m.id, m])), [models]);
@@ -35,7 +41,15 @@ export function ModelPicker({
     <div>
       <p className="mb-1.5 text-[13px] font-semibold">
         Celulares compatibles{" "}
-        <span className="font-normal text-muted-foreground">({selected.length === 0 ? "ninguno = sirve para todos" : selected.length})</span>
+        <span className="font-normal text-muted-foreground">
+          (
+          {selected.length > 0
+            ? selected.length
+            : universal
+              ? "ninguno = sirve para todos"
+              : "ninguno = no es para un celular, como el forro de un control o de audífonos"}
+          )
+        </span>
       </p>
       {selected.length > 0 && (
         <ul className="mb-2 flex flex-wrap gap-1.5">
