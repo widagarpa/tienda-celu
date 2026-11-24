@@ -60,17 +60,24 @@ en `Product`.
   - 409 `CONFLICT` con `details.reason = "fotos_sin_configurar"` si la API no tiene `CLOUDINARY_URL`.
   - 400 si el archivo no es una foto, pesa más de 10 MB o falta `file`.
   - 500 si Cloudinary falla (el detalle queda en el log).
-- **`GET /v1/admin/uploads/status`** (`adminEndpoints.uploadStatus`, admin y staff): `UploadStatus`
-  (`{ productImages: boolean }`), para mostrar u ocultar el botón de subir.
+- **`GET /v1/admin/uploads/status`** (`adminEndpoints.uploadStatus`, admin y staff): `UploadStatus`, para
+  mostrar u ocultar el botón de subir.
+  - `productImages`: si se pueden subir fotos.
+  - `reason?`: qué corregir, por ejemplo si `CLOUDINARY_URL` está mal escrita.
+  - `verified?`: solo con **`?check=true`** ("Probar conexión"). Prueba las llaves contra Cloudinary
+    (`GET /ping` de su Admin API) sin subir nada.
 - API: `CLOUDINARY_URL` (`cloudinary://API_KEY:API_SECRET@CLOUD_NAME`; en Cloudinary, Settings → API
   Keys) y, opcional, `CLOUDINARY_FOLDER` (por defecto `tienda-celu/productos`). Vacía = no se suben fotos
-  y se siguen aceptando links. Mal escrita = la API no arranca, con un mensaje que no muestra el secreto.
-  Los tests nunca usan la cuenta real.
+  y se siguen aceptando links. Acepta los errores típicos al pegarla (con `CLOUDINARY_URL=` adelante o
+  entre comillas). Si igual está mal (o trae los textos de ejemplo `<your_api_key>`), **la API no se
+  cae**: las fotos quedan apagadas, se avisa al arrancar y `reason` explica qué corregir, sin mostrar el
+  secreto. Los tests nunca usan la cuenta real.
 
 Para el Chat FRONT:
 - En el formulario de producto del panel: si `uploadStatus` dice `true`, botón "Subir foto" (cámara o
   galería). Achicar en el navegador, como con el comprobante, ayuda con los datos móviles. Luego
-  `uploadProductImage` y agregar el `url` a `images`. Con `false`, solo links.
+  `uploadProductImage` y agregar el `url` a `images`. Con `false`, solo links, y mostrar `reason` si llega.
+- En "Más" del panel (admin), un botón "Probar conexión con Cloudinary" (`uploadStatus` con `check=true`).
 - Las fotos se sirven desde `res.cloudinary.com`: permitir ese dominio en la optimización de imágenes de
   Next si hace falta.
 - Si tu 0.10.1 (entrada `/compatibility`) se une después: va debajo de esta 0.11.0. La versión final del

@@ -316,3 +316,14 @@ test("(0.11.0) fotos de producto: link subido, tipos y estado", async () => {
   assert.equal(adminEndpoints.uploadProductImage.path, "/v1/admin/uploads/product-image");
   assert.equal(adminEndpoints.uploadProductImage.role, "admin");
 });
+
+test("(0.11.0) estado de las fotos: verificación de llaves y motivo, ambos opcionales", async () => {
+  const { UploadStatus, UploadStatusQuery } = await import("../src/index.ts");
+  assert.deepEqual(UploadStatus.parse({ productImages: true, verified: false, reason: "Cloudinary rechazó las llaves" }), {
+    productImages: true,
+    verified: false,
+    reason: "Cloudinary rechazó las llaves",
+  });
+  assert.deepEqual(UploadStatusQuery.parse({ check: "true" }), { check: true });
+  assert.deepEqual(UploadStatusQuery.parse({}), {});
+});

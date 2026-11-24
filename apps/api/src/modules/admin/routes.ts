@@ -217,10 +217,27 @@ export const adminRoutes: FastifyPluginAsyncZod = async (app) => {
   app.get(
     e.uploadStatus.path,
     {
-      schema: { tags, security, summary: "¿Se pueden subir fotos? (Cloudinary configurado)", response: { 200: e.uploadStatus.response, ...errors } },
+      schema: {
+        tags,
+        security,
+        summary: "¿Se pueden subir fotos? (Cloudinary configurado; ?check=true prueba las llaves)",
+        description:
+          "Sin `check`, solo dice si hay CLOUDINARY_URL válida (o `reason` si está mal escrita). Con `check=true`, además prueba las llaves contra Cloudinary sin subir nada (`verified`).",
+        querystring: e.uploadStatus.query,
+        response: { 200: e.uploadStatus.response, ...errors },
+      },
       preValidation: anyStaff,
     },
-    async () => ({ productImages: app.imageUploader !== null }),
+    async (req) => {
+      const store = app.imageStore;
+      if (!store) {
+        const problem = app.config.cloudinaryProblem;
+        return problem ? { productImages: false, reason: problem } : { productImages: false };
+      }
+      if (!req.query.check) return { productImages: true };
+      const result = await store.check();
+      return result.ok ? { productImages: true, verified: true } : { productImages: true, verified: false, reason: result.reason };
+    },
   );
   app.post(
     e.uploadProductImage.path,
@@ -236,8 +253,8 @@ export const adminRoutes: FastifyPluginAsyncZod = async (app) => {
       preValidation: adminOnly,
     },
     async (req, reply) => {
-      const uploader = app.imageUploader;
-      if (!uploader) throw photosNotConfigured();
+      const store = app.imageStore;
+      if (!store) throw photosNotConfigured(app.config.cloudinaryProblem);
       if (!req.isMultipart()) throw badRequest("Envía la foto como formulario con archivo (multipart/form-data).");
       let file: Buffer | undefined;
       try {
@@ -256,7 +273,7 @@ export const adminRoutes: FastifyPluginAsyncZod = async (app) => {
         if (code.startsWith("FST_")) throw badRequest("No pudimos leer el formulario. Vuelve a intentarlo.");
         throw err;
       }
-      const image = await uploadProductImage(uploader, file, (err) => req.log.error({ err }, "Cloudinary: no se pudo subir la foto"));
+      const image = await uploadProductImage(store, file, (err) => req.log.error({ err }, "Cloudinary: no se pudo subir la foto"));
       return reply.status(201).send(image);
     },
   );

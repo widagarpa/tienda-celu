@@ -109,8 +109,14 @@ guarda en `images` del producto o de la variante. Para activarlo:
    (producción). Es un secreto: no va al repo ni al chat.
 4. Opcional: `CLOUDINARY_FOLDER` (por defecto `tienda-celu/productos`).
 
-`GET /v1/admin/uploads/status` dice si está activo. Sin `CLOUDINARY_URL`, subir responde 409 y el panel sigue
-aceptando links. Los tests usan un Cloudinary falso: nunca suben a la cuenta real.
+En Railway, una variable nueva queda **preparada** (en morado, "Apply N changes") hasta que se da **Deploy**.
+Y el código de las fotos solo llega a producción cuando se vuelve a desplegar la API con este `main`.
+
+`GET /v1/admin/uploads/status` dice si está activo, y con `?check=true` prueba las llaves contra Cloudinary sin
+subir nada. Si `CLOUDINARY_URL` está mal escrita, **la API no se cae**: las fotos quedan apagadas, se avisa en
+el log al arrancar, y el estado (`reason`) dice qué corregir sin mostrar el secreto. Se aceptan los errores
+típicos al pegarla (con `CLOUDINARY_URL=` adelante o entre comillas). Sin `CLOUDINARY_URL`, subir responde 409
+y el panel sigue aceptando links. Los tests usan un Cloudinary falso: nunca suben a la cuenta real.
 
 ## Comprobante de transferencia (WEB-14)
 

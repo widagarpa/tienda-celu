@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import { parseCloudinaryUrl } from "./lib/cloudinary.ts";
+import { readCloudinaryUrl } from "./lib/cloudinary.ts";
 
 /**
  * Configuración desde variables de entorno (ver .env.example en la raíz).
@@ -23,6 +23,8 @@ export type Config = ReturnType<typeof loadConfig>;
 
 export function loadConfig() {
   const env = process.env.NODE_ENV ?? "development";
+  // Nunca tumba la API: si viene mal escrita, las fotos quedan apagadas y se avisa al arrancar.
+  const cloudinaryEnv = readCloudinaryUrl(process.env.CLOUDINARY_URL, process.env.CLOUDINARY_FOLDER?.trim() || "tienda-celu/productos");
   return {
     env,
     isProduction: env === "production",
@@ -71,7 +73,9 @@ export function loadConfig() {
      * (0.11.0) Fotos de producto en Cloudinary (API-08). Sin CLOUDINARY_URL no se suben fotos
      * (el panel sigue aceptando links). Carpeta dentro de la cuenta: CLOUDINARY_FOLDER.
      */
-    cloudinary: parseCloudinaryUrl(process.env.CLOUDINARY_URL, process.env.CLOUDINARY_FOLDER?.trim() || "tienda-celu/productos"),
+    cloudinary: cloudinaryEnv.config,
+    /** Si CLOUDINARY_URL vino mal escrita: qué corregir (sin el secreto). Las fotos quedan apagadas. */
+    cloudinaryProblem: cloudinaryEnv.problem,
     /** Carpeta PRIVADA para archivos subidos (comprobantes). Fuera del repo y nunca servida en público. */
     uploadsDir: process.env.UPLOADS_DIR?.trim() || fileURLToPath(new URL("../storage", import.meta.url)),
     /** URL pública del front (Wompi devuelve al cliente a <publicWebUrl>/pedido/<código>). */

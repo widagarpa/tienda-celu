@@ -347,8 +347,19 @@ export const UploadedImage = z.object({
   bytes: z.number().int().nonnegative(),
 });
 
-/** ¿Se pueden subir fotos? false = falta configurar Cloudinary en la API (se siguen aceptando links). */
-export const UploadStatus = z.object({ productImages: z.boolean() });
+/** `?check=true` además prueba las llaves contra Cloudinary (sin subir nada). */
+export const UploadStatusQuery = z.object({ check: QueryBoolean.optional() });
+
+/**
+ * ¿Se pueden subir fotos? false = falta CLOUDINARY_URL o está mal escrita (se siguen aceptando links).
+ * - `verified`: solo con `?check=true`; true si Cloudinary aceptó las llaves.
+ * - `reason`: qué corregir (CLOUDINARY_URL mal escrita, llaves rechazadas…), sin mostrar el secreto.
+ */
+export const UploadStatus = z.object({
+  productImages: z.boolean(),
+  verified: z.boolean().optional(),
+  reason: z.string().optional(),
+});
 
 // ---------------------------------------------------------------------------
 // Rutas
@@ -388,8 +399,11 @@ export const adminEndpoints = {
   /** (0.10.0) "Lo que buscan y no tenemos": búsquedas sin resultados, más buscadas primero. */
   listSearchMisses: { method: "GET", path: "/v1/admin/search-misses", query: SearchMissListQuery, response: SearchMissListResponse },
 
-  /** (0.11.0) ¿Está configurada la subida de fotos? Para mostrar u ocultar el botón en el panel. */
-  uploadStatus: { method: "GET", path: "/v1/admin/uploads/status", response: UploadStatus },
+  /**
+   * (0.11.0) ¿Está configurada la subida de fotos? Para mostrar u ocultar el botón en el panel.
+   * `?check=true` prueba las llaves con Cloudinary ("Probar conexión").
+   */
+  uploadStatus: { method: "GET", path: "/v1/admin/uploads/status", query: UploadStatusQuery, response: UploadStatus },
   /**
    * (0.11.0) Sube una foto de producto (multipart/form-data, campo `file`: JPG, PNG o WEBP de máximo
    * 10 MB) y responde 201 con su `url`. 409 si falta configurar Cloudinary; 400 si el archivo no sirve.
@@ -428,6 +442,7 @@ export type SearchMissListResponse = z.output<typeof SearchMissListResponse>;
 export type ProductImageMime = z.output<typeof ProductImageMime>;
 export type UploadedImage = z.output<typeof UploadedImage>;
 export type UploadStatus = z.output<typeof UploadStatus>;
+export type UploadStatusQuery = z.input<typeof UploadStatusQuery>;
 export type AdminVariantCreate = z.input<typeof AdminVariantCreate>;
 export type AdminVariantUpdate = z.input<typeof AdminVariantUpdate>;
 export type AdminProductCreate = z.input<typeof AdminProductCreate>;
