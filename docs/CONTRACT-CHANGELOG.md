@@ -46,6 +46,38 @@ Notas para el Chat FRONT (comportamiento de la API real, sin cambios de contrato
   La API usa `\d+`. **Arreglado también en el mock** al unir las ramas.
 - `phoneModelId` acepta también el slug del modelo (`?phoneModelId=iphone-13`).
 
+## 0.12.0 — 2026-11-24 (Chat BACK) — retrocompatible
+
+**Fotos rápidas** (API-08). Que el peso de las fotos no le quite velocidad a la tienda.
+
+- **API: cada foto se guarda ya achicada.** La subida firma la transformación "incoming"
+  `c_limit,w_1600,h_1600` (`PRODUCT_IMAGE_MAX_PX = 1600`). Una foto de celular de 4000 px y varios MB
+  queda en máximo 1600 px por lado, sin agrandar nunca las pequeñas.
+- **Nuevo `src/images.ts` (sin zod, entrada `@tienda-celu/contracts/images`):**
+  - `cloudinaryImageUrl(url, { width, quality? })` → la misma foto del ancho pedido, en AVIF o WebP según
+    el navegador (`f_auto`), con calidad automática (`q_auto`) y sin agrandar (`c_limit`), servida desde el
+    CDN de Cloudinary. Un link que no es de Cloudinary se devuelve igual.
+  - `cloudinaryLoader` (con la forma del `loader` de next/image) e `isCloudinaryUrl`.
+- `package.json` del contrato: entradas `./images` y `./compatibility`, esta última igual a la que agregó
+  el FRONT, para que `main` quede coherente.
+
+Medido el 2026-11-24 desde Colombia, con una foto pública de 1,1 MB (`samples/people/bicycle.jpg` de la
+cuenta demo de Cloudinary) y el mismo `Accept` que un navegador. Comparado contra el optimizador de Next
+de la tienda en producción (Railway, EE. UU.):
+
+| Tamaño | Cloudinary CDN (`cloudinaryImageUrl`) | Optimizador de Next (hoy) |
+|---|---|---|
+| Tarjeta, 640 px | 21 KB AVIF · 0,14 s (1.ª vez 0,30 s) | 29 KB WebP · 0,33 s (1.ª vez 1,70 s) |
+| Ficha, 1200 px | 44 KB AVIF · 0,14 s (1.ª vez 0,30 s) | 74 KB WebP · 0,40 s (1.ª vez 0,78 s) |
+
+Para el Chat FRONT:
+- En `ProductThumb`, para fotos de Cloudinary, pasar `loader: cloudinaryLoader` a `getImageProps`
+  (import desde `@tienda-celu/contracts/images`). Los demás links siguen con el optimizador de Next.
+  `sizes`, `fill` y `preload` quedan igual: Next arma el `srcset` con `deviceSizes` y cada ancho sale del
+  CDN.
+- Con todas las fotos en Cloudinary, se puede dejar `images.remotePatterns` solo en `res.cloudinary.com`.
+- Opcional: `<link rel="preconnect" href="https://res.cloudinary.com">` en el layout, para la primera foto.
+
 ## 0.11.0 — 2026-11-24 (Chat BACK) — retrocompatible
 
 **Fotos de producto con Cloudinary** (API-08). El negocio crea una cuenta gratuita de Cloudinary. El panel

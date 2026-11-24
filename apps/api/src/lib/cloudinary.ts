@@ -4,7 +4,10 @@
  * https://cloudinary.com/documentation/upload_images#generating_authentication_signatures
  */
 import { createHash } from "node:crypto";
-import type { ProductImageMime, UploadedImage } from "@tienda-celu/contracts";
+import { PRODUCT_IMAGE_MAX_PX, type ProductImageMime, type UploadedImage } from "@tienda-celu/contracts";
+
+/** Achicar al guardar, sin agrandar nunca: c_limit al lado más largo (contrato 0.12.0). */
+export const INCOMING_TRANSFORMATION = `c_limit,w_${PRODUCT_IMAGE_MAX_PX},h_${PRODUCT_IMAGE_MAX_PX}`;
 
 export type CloudinaryConfig = { cloudName: string; apiKey: string; apiSecret: string; folder: string };
 
@@ -89,12 +92,16 @@ export function cloudinaryStore(cfg: CloudinaryConfig, deps: { fetch?: typeof fe
 
   const upload: ImageStore["upload"] = async (file, contentType) => {
     const timestamp = Math.floor(now() / 1000);
+    // Se guarda ya achicada (transformación "incoming", firmada): una foto de celular de 4000 px y
+    // varios MB queda en máximo 1600 px por lado. La web pide después cada tamaño con cloudinaryImageUrl.
+    const signed = { folder: cfg.folder, timestamp, transformation: INCOMING_TRANSFORMATION };
     const form = new FormData();
     form.append("file", new Blob([new Uint8Array(file)], { type: contentType }), `foto.${EXTENSION[contentType]}`);
     form.append("api_key", cfg.apiKey);
     form.append("timestamp", String(timestamp));
     form.append("folder", cfg.folder);
-    form.append("signature", cloudinarySignature({ folder: cfg.folder, timestamp }, cfg.apiSecret));
+    form.append("transformation", INCOMING_TRANSFORMATION);
+    form.append("signature", cloudinarySignature(signed, cfg.apiSecret));
 
     const res = await doFetch(`${base}/image/upload`, { method: "POST", body: form, signal: AbortSignal.timeout(30_000) });
     const body = (await res.json().catch(() => null)) as CloudinaryResponse | null;
