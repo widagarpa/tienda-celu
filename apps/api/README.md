@@ -96,6 +96,28 @@ Los valores y porcentajes del seed son ILUSTRATIVOS: el negocio los ajusta en el
 
 **Recoger en tienda** se activa al configurar `STORE_ADDRESS` (y ciudad y horario) en el `.env`.
 
+## Fotos de producto con Cloudinary (API-08)
+
+El panel sube la foto a `POST /v1/admin/uploads/product-image` (solo admin, JPG/PNG/WEBP de máximo 10 MB).
+La API la sube firmada a Cloudinary (el secreto nunca llega al navegador) y responde con el link, que se
+guarda en `images` del producto o de la variante. Para activarlo:
+
+1. Crear una cuenta gratuita en Cloudinary.
+2. En Cloudinary → **Settings → API Keys**, copiar la "API environment variable"
+   (`cloudinary://API_KEY:API_SECRET@CLOUD_NAME`).
+3. Pegarla como `CLOUDINARY_URL=` en el `.env` de la raíz (desarrollo) y como variable de la API en Railway
+   (producción). Es un secreto: no va al repo ni al chat.
+4. Opcional: `CLOUDINARY_FOLDER` (por defecto `tienda-celu/productos`).
+
+En Railway, una variable nueva queda **preparada** (en morado, "Apply N changes") hasta que se da **Deploy**.
+Y el código de las fotos solo llega a producción cuando se vuelve a desplegar la API con este `main`.
+
+`GET /v1/admin/uploads/status` dice si está activo, y con `?check=true` prueba las llaves contra Cloudinary sin
+subir nada. Si `CLOUDINARY_URL` está mal escrita, **la API no se cae**: las fotos quedan apagadas, se avisa en
+el log al arrancar, y el estado (`reason`) dice qué corregir sin mostrar el secreto. Se aceptan los errores
+típicos al pegarla (con `CLOUDINARY_URL=` adelante o entre comillas). Sin `CLOUDINARY_URL`, subir responde 409
+y el panel sigue aceptando links. Los tests usan un Cloudinary falso: nunca suben a la cuenta real.
+
 ## Comprobante de transferencia (WEB-14)
 
 `POST /v1/orders/:code/payment-proof` (multipart: `file`, `whatsapp`, `note`): JPG, PNG, WEBP o PDF de máximo
