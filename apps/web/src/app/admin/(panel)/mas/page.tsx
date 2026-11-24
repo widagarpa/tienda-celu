@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { Boxes, ChevronRight, ExternalLink, KeyRound, LogOut, SearchX, Tags, Users } from "lucide-react";
 import { logoutAction } from "@/actions/admin";
+import { CloudinaryCheck } from "@/components/admin/cloudinary-check";
 import { PageHeader, PageSkeleton } from "@/components/admin/ui";
 import { requireStaff } from "@/lib/admin/api";
 
@@ -44,6 +45,7 @@ async function MorePageView() {
           </li>
         ))}
       </ul>
+      {user.role === "admin" && <CloudinaryCheck />}
       <div className="mt-4 grid gap-2 sm:grid-cols-2">
         <Link href="/" target="_blank" className="flex h-12 items-center justify-center gap-2 rounded-lg bg-secondary text-sm font-semibold hover:bg-accent">
           Ver la tienda <ExternalLink className="size-4" aria-hidden />

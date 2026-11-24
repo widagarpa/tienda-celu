@@ -1,5 +1,6 @@
 import { getImageProps } from "next/image";
 import type { Category } from "@tienda-celu/contracts";
+import { cloudinaryLoader, isCloudinaryUrl } from "@tienda-celu/contracts/images";
 import { categoryMeta } from "@/lib/categories";
 import { isRealPhoto, photoSizes } from "@/lib/images";
 import { cn } from "@/lib/utils";
@@ -33,8 +34,17 @@ export function ProductThumb({
 }) {
   const Icon = categoryMeta[category].icon;
   // Con getImageProps, `preload` solo quita la carga diferida: la prioridad alta se pide aparte.
+  // Fotos de Cloudinary (0.12.0): cada ancho del srcset sale directo de su CDN; los demás links, del optimizador de Next.
   const photo = isRealPhoto(src)
-    ? getImageProps({ src, alt, fill: true, sizes, preload, fetchPriority: preload ? "high" : undefined }).props
+    ? getImageProps({
+        src,
+        alt,
+        fill: true,
+        sizes,
+        preload,
+        fetchPriority: preload ? "high" : undefined,
+        loader: isCloudinaryUrl(src) ? cloudinaryLoader : undefined,
+      }).props
     : null;
   return (
     <div className={cn("relative aspect-square overflow-hidden bg-white", className)}>

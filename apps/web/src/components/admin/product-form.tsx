@@ -11,6 +11,7 @@ import { connectorLabel } from "@/lib/admin/labels";
 import { categoryMeta, categoryOrder, qualityLabel } from "@/lib/categories";
 import { Check, FormMessage, SubmitButton, intField, textField } from "./form-bits";
 import { ModelPicker } from "./model-picker";
+import { PhotoField } from "./photo-field";
 import { useAdminAction } from "./use-action";
 import { VariantFields, readVariant } from "./variant-fields";
 
@@ -22,10 +23,13 @@ export function ProductForm({
   product,
   phoneModels,
   canEdit,
+  uploads = { enabled: false },
 }: {
   product?: AdminProduct;
   phoneModels: PhoneModel[];
   canEdit: boolean;
+  /** (API-08) Si la API puede subir fotos a Cloudinary; si no, `reason` dice qué falta. */
+  uploads?: { enabled: boolean; reason?: string };
 }) {
   const mode = product ? "edit" : "create";
   const router = useRouter();
@@ -167,19 +171,7 @@ export function ProductForm({
             placeholder="Qué incluye, garantía, detalles de la unidad…"
           />
         </div>
-        <div>
-          <Label htmlFor="images">Fotos (un link por línea)</Label>
-          <textarea
-            id="images"
-            name="images"
-            rows={3}
-            required
-            defaultValue={product?.images.map((i) => i.url).join("\n")}
-            className={`${inputClass} h-auto py-2.5 font-mono text-[12.5px]`}
-            placeholder="https://…/foto-frente.jpg"
-          />
-          <p className="mt-1 text-[12px] text-muted-foreground">La primera es la portada. Subir fotos desde el celular llegará con el almacenamiento de imágenes.</p>
-        </div>
+        <PhotoField defaultUrls={product?.images.map((i) => i.url) ?? []} uploads={uploads} disabled={!canEdit} />
         <div className="grid grid-cols-2 gap-3">
           <div>
             <Label htmlFor="warrantyMonths">Garantía (meses)</Label>

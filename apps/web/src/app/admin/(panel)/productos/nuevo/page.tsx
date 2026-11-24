@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ProductForm } from "@/components/admin/product-form";
 import { PageHeader, PageSkeleton } from "@/components/admin/ui";
-import { requireStaff } from "@/lib/admin/api";
+import { getUploadStatus, requireStaff } from "@/lib/admin/api";
 import { listPhoneModels } from "@/lib/api";
 
 export const metadata: Metadata = { title: "Nuevo producto" };
@@ -17,11 +17,11 @@ export default function NewProductPage() {
 }
 
 async function NewProductPageView() {
-  const [, models] = await Promise.all([requireStaff("admin"), listPhoneModels()]);
+  const [, models, uploads] = await Promise.all([requireStaff("admin"), listPhoneModels(), getUploadStatus()]);
   return (
     <>
       <PageHeader back={{ href: "/admin/productos", label: "Productos" }} title="Nuevo producto" />
-      <ProductForm phoneModels={models.items} canEdit />
+      <ProductForm phoneModels={models.items} canEdit uploads={{ enabled: uploads.productImages, reason: uploads.reason }} />
     </>
   );
 }

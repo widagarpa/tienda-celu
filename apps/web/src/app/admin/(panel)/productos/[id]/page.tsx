@@ -8,7 +8,7 @@ import { FormMessage } from "@/components/admin/form-bits";
 import { ProductForm } from "@/components/admin/product-form";
 import { PageHeader, PageSkeleton } from "@/components/admin/ui";
 import { VariantList } from "@/components/admin/variant-list";
-import { adminGetOrNull, requireStaff } from "@/lib/admin/api";
+import { adminGetOrNull, getUploadStatus, requireStaff } from "@/lib/admin/api";
 import { formatDateTime } from "@/lib/admin/labels";
 import { listPhoneModels } from "@/lib/api";
 
@@ -23,7 +23,7 @@ export default function AdminProductPage(props: PageProps<"/admin/productos/[id]
 }
 
 async function AdminProductPageView({ params, searchParams }: PageProps<"/admin/productos/[id]">) {
-  const [{ id }, sp, user, models] = await Promise.all([params, searchParams, requireStaff(), listPhoneModels()]);
+  const [{ id }, sp, user, models, uploads] = await Promise.all([params, searchParams, requireStaff(), listPhoneModels(), getUploadStatus()]);
   const product = await adminGetOrNull(AdminProduct, buildPath(adminEndpoints.getProduct.path, { id }));
   if (!product) notFound();
   const canEdit = user.role === "admin";
@@ -56,7 +56,7 @@ async function AdminProductPageView({ params, searchParams }: PageProps<"/admin/
         <VariantList productId={product.id} productName={product.name} variants={product.variants} canEdit={canEdit} />
         <section>
           <h2 className="mb-2 text-[15px] font-bold">Datos del producto</h2>
-          <ProductForm product={product} phoneModels={models.items} canEdit={canEdit} />
+          <ProductForm product={product} phoneModels={models.items} canEdit={canEdit} uploads={{ enabled: uploads.productImages, reason: uploads.reason }} />
         </section>
       </div>
     </>

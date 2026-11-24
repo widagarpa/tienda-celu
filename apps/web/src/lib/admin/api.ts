@@ -2,7 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { ApiError, StaffUser, adminEndpoints, type StaffRole } from "@tienda-celu/contracts";
+import { ApiError, StaffUser, UploadStatus, adminEndpoints, type StaffRole } from "@tienda-celu/contracts";
 import type { z } from "zod";
 import type { Result } from "@/lib/api/types";
 import { API_TIMEOUT_MS, API_URL } from "@/lib/api-url";
@@ -21,7 +21,8 @@ export async function getAdminToken(): Promise<string | null> {
   return (await cookies()).get(ADMIN_COOKIE)?.value ?? null;
 }
 
-type Init = { method?: string; body?: unknown; query?: Record<string, unknown>; token?: string | null };
+/** `form`: multipart/form-data (subir fotos); fetch pone el content-type con su boundary. */
+type Init = { method?: string; body?: unknown; form?: FormData; query?: Record<string, unknown>; token?: string | null };
 
 async function call(path: string, init: Init = {}) {
   const url = new URL(path, API_URL);
@@ -46,7 +47,7 @@ async function call(path: string, init: Init = {}) {
     return await fetch(url, {
       method: init.method ?? "GET",
       headers,
-      body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
+      body: init.form ?? (init.body !== undefined ? JSON.stringify(init.body) : undefined),
       cache: "no-store",
       signal: abort.signal,
     });
@@ -101,6 +102,20 @@ export async function adminSend<T extends z.ZodType>(
     ok: false,
     error: e.success ? e.data.error : { code: "INTERNAL_ERROR", message: "Algo falló. Inténtalo de nuevo." },
   };
+}
+
+/**
+ * (API-08) ¿Se pueden subir fotos? Nunca falla: si la API no responde o es una versión sin fotos,
+ * el formulario sigue aceptando links.
+ */
+export async function getUploadStatus(): Promise<z.output<typeof UploadStatus>> {
+  try {
+    const res = await call(adminEndpoints.uploadStatus.path);
+    if (!res.ok) return { productImages: false };
+    return UploadStatus.parse(await res.json());
+  } catch {
+    return { productImages: false };
+  }
 }
 
 /** Usuario con sesión. null si no hay sesión válida. */

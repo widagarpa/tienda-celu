@@ -19,6 +19,8 @@ import {
   ChangeOwnPassword,
   InventoryMovement,
   OkResponse,
+  PRODUCT_IMAGE_MAX_BYTES,
+  ProductImageMime,
   StaffAccount,
   StaffCreate,
   StaffUpdate,
@@ -28,6 +30,8 @@ import {
   TradeInPriceUpdate,
   TradeInSettings,
   UpdateOrderStatusRequest,
+  UploadStatus,
+  UploadedImage,
   adminEndpoints as e,
   buildPath,
   tradeInEndpoints as t,
@@ -117,6 +121,43 @@ export async function createProductAction(input: unknown) {
 
 export async function updateProductAction(id: string, input: unknown) {
   return send(input, AdminProductUpdate, AdminProduct, buildPath(e.updateProduct.path, { id }), "PATCH", ["catalogo"]);
+}
+
+/**
+ * (API-08) Sube una foto de producto: la API la valida, la sube firmada a Cloudinary y devuelve el
+ * link, que el formulario agrega a las fotos del producto. El navegador ya la achicó.
+ */
+export async function uploadProductImageAction(form: FormData): Promise<Result<UploadedImage>> {
+  const fail = (message: string): Fail => ({ ok: false, error: { code: "VALIDATION_ERROR", message } });
+  const file = form.get("file");
+  if (!(file instanceof File) || file.size === 0) return fail("Elige una foto.");
+  if (!ProductImageMime.safeParse(file.type).success) return fail("La foto debe ser JPG, PNG o WEBP.");
+  if (file.size > PRODUCT_IMAGE_MAX_BYTES) return fail("La foto pesa más de 10 MB.");
+
+  const out = new FormData();
+  out.set("file", file, file.name || "foto.jpg");
+  const res = await adminRawCall(e.uploadProductImage.path, { method: "POST", form: out });
+  if (res.status === 401) redirect("/admin/login?vencida=1");
+  const json: unknown = await res.json().catch(() => null);
+  if (res.ok) return { ok: true, data: UploadedImage.parse(json) };
+  const err = ApiError.safeParse(json);
+  if (!err.success) return { ok: false, error: { code: "INTERNAL_ERROR", message: "No se pudo subir la foto. Inténtalo de nuevo." } };
+  const reason = (err.data.error.details as { reason?: string } | undefined)?.reason;
+  if (reason === "fotos_sin_configurar") {
+    return { ok: false, error: { ...err.data.error, message: "Falta conectar Cloudinary en la API. Mientras tanto, pega links de fotos." } };
+  }
+  return { ok: false, error: err.data.error };
+}
+
+/** (API-08) "Probar conexión": prueba las llaves de Cloudinary sin subir nada. */
+export async function checkUploadsAction(): Promise<Result<UploadStatus>> {
+  const res = await adminRawCall(e.uploadStatus.path, { query: { check: "true" } });
+  if (res.status === 401) redirect("/admin/login?vencida=1");
+  const json: unknown = await res.json().catch(() => null);
+  const ok = UploadStatus.safeParse(json);
+  if (res.ok && ok.success) return { ok: true, data: ok.data };
+  const err = ApiError.safeParse(json);
+  return { ok: false, error: err.success ? err.data.error : { code: "INTERNAL_ERROR", message: "No se pudo consultar la API." } };
 }
 
 export async function createVariantAction(productId: string, input: unknown) {
