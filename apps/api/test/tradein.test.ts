@@ -180,7 +180,14 @@ describe("formulario, oferta y descuento (API-16)", () => {
   test("la tienda pone la oferta; el cliente la acepta con su WhatsApp", async () => {
     const noOffer = await adminPatch(code, { status: "aceptada" });
     assert.equal(noOffer.status, 409); // sin oferta no se puede aceptar
-    assert.equal((await adminPatch(code, { status: "en_revision" })).status, 200);
+    const reviewing = await adminPatch(code, { status: "en_revision" });
+    assert.equal(reviewing.status, 200);
+    // El panel muestra el formulario de oferta solo si "oferta_enviada" está en la lista: sin oferta
+    // todavía debe estar (se llega poniendo el valor), pero no "aceptada".
+    assert.deepEqual(reviewing.body.allowedNextStatuses, ["oferta_enviada", "rechazada", "cancelada"]);
+    const statusOnly = await adminPatch(code, { status: "oferta_enviada" });
+    assert.equal(statusOnly.status, 400); // pasar a oferta sin escribir el valor
+    assert.match(statusOnly.body.error.message, /escribe el valor/);
     const offer = await adminPatch(code, { finalOfferCop: 500_000, note: "Rayón visible en el marco" });
     assert.equal(offer.status, 200, JSON.stringify(offer.body));
     assert.equal(offer.body.status, "oferta_enviada");
