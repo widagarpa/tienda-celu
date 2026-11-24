@@ -68,13 +68,13 @@ export const productDescriptions: Record<string, string> = {
 
   // --- Genéricos que no tenían descripción -------------------------------------
   "forro-silicona-iphone-13":
-    "Forro de silicona suave al tacto, hecho a la medida del iPhone 13. Protege contra rayones y golpes leves.",
+    "Forro de silicona suave al tacto, hecho a la medida del iPhone 13. Cuida el celular de rayones y golpes leves.",
   "forro-antichoque-galaxy-a15":
     "Forro antichoque con esquinas reforzadas, hecho a la medida del Galaxy A15.",
   "forro-antichoque-moto-g54":
     "Forro antichoque con esquinas reforzadas, hecho a la medida del Moto g54 5G.",
   "vidrio-templado-redmi-note-13":
-    "Vidrio templado para la pantalla del Redmi Note 13: la protege de rayones y golpes.",
+    "Vidrio templado para la pantalla del Redmi Note 13: la cuida de rayones y golpes.",
   "parlante-bluetooth-portatil":
     "Parlante portátil Bluetooth y recargable, para la música en la casa o de paseo.",
   "base-carga-doble-control-ps5":
