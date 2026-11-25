@@ -87,9 +87,10 @@ subcategoría; hasta entonces el catálogo usa los nombres visibles ("Smartphone
 ## Pendiente
 - Las 6 filas que siguen en "Revisar" (arriba).
 - **Filtro iPhone / Android** (según el BACK, 2026-11-25): la tienda lo saca del modelo del celular (`phoneModelId`),
-  y los del catálogo no lo tienen. Al desactivar los de demostración, ese filtro queda sin celulares. El BACK
-  propone deducirlo de la marca en la API (Apple → iPhone, el resto → Android) y se lo consulta al usuario.
-  Conviene que ese arreglo esté antes de desactivar los de demostración en producción.
+  y los del catálogo no lo tienen. El arreglo ya está en `feat/back` 9eb4003: un celular sin modelo toma el sistema
+  de su marca (Apple → iPhone, el resto → Android). En local, "iPhone" pasó de 6 a 17 celulares y "Android" de 9 a
+  90. Falta unirlo a `main` y desplegarlo, con el OK del usuario, **antes** de desactivar los de demostración en
+  producción. El Nokia 6300 4G y el Alcatel 1041 salen en "Android" hasta que exista la subcategoría (0.14.0).
 - **Destacados del inicio** (opcional): la portada muestra los 24 primeros: primero los disponibles, luego los
   destacados y luego los más recientes. Sin destacados salen los más recientes, así que no queda vacía. Si el
   usuario escoge destacados, salen primero.

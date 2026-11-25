@@ -46,9 +46,11 @@ python -I docs/catalogo/scripts/cargar_catalogo.py --api https://api-production-
 ```
 
 Orden en producción, cada paso primero sin la última opción, para simular:
-1. `desactivar_demo.py --api … --produccion --desactivar`: desactiva los 45 productos de demostración del seed
+1. El BACK une a `main` y despliega la API con el arreglo del filtro iPhone / Android (`feat/back` 9eb4003), con el
+   OK del usuario. Si se desactivan los de demostración antes, esos filtros quedan vacíos hasta ese despliegue.
+2. `desactivar_demo.py --api … --produccion --desactivar`: desactiva los 45 productos de demostración del seed
    (decisión del 2026-11-25). Pide escribir DESACTIVAR.
-2. `cargar_catalogo.py --api … --produccion --cargar`: crea el catálogo.
+3. `cargar_catalogo.py --api … --produccion --cargar`: crea el catálogo.
 
 Después de cambiar precios o datos en el catálogo (por ejemplo, tras la revisión de la ganancia), `--actualizar`
 pone al día lo que ya está cargado: precio y condición de las variantes, garantía, calidad, conector y nombre.
