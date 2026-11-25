@@ -276,6 +276,9 @@ for r in rows:
         if ov[1] is not None:
             var, extras = [ov[1]], []
         revisar.extend(ov[2])
+    # Cada CPO es un producto aparte ("iPhone 13 CPO"): la garantía va por producto y la del CPO es de 6 meses.
+    if cond == "Reacondicionado (CPO)" and not name.endswith(" CPO"):
+        name = f"{name} CPO"
     dec = DECIDIDO.get(r["fila"]) or DECIDIDO.get(raw) or {}
     brand = dec.get("marca", brand)
     cat, sub = dec.get("categoria", cat), dec.get("subcategoria", sub)

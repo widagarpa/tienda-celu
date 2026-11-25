@@ -26,7 +26,7 @@ Las fotos se hacen con la skill `fotos-producto` (`.claude/skills/fotos-producto
 ## Cargar a la tienda
 
 `scripts/cargar_catalogo.py` crea en la tienda, por la API del panel, los productos con "Sí" en "¿Primera carga?"
-(al 2026-11-25: 175 filas, 141 productos). Sube sus fotos a Cloudinary por la API y deja un registro en `cargas/`,
+(al 2026-11-25: 175 filas, 142 productos). Sube sus fotos a Cloudinary por la API y deja un registro en `cargas/`,
 que no va a git. Sin `--cargar` solo simula. No repite: salta los productos que ya existen (mismo slug).
 
 En local (API de :4000, con el usuario de desarrollo del README de la API):
@@ -45,8 +45,14 @@ python -I docs/catalogo/scripts/cargar_catalogo.py --api https://api-production-
 python -I docs/catalogo/scripts/cargar_catalogo.py --api https://api-production-3a29638e.up.railway.app --produccion --cargar
 ```
 
-Antes de cargar en producción hay que decidir qué hacer con los 45 productos de demostración que tiene (ver
-`DECISIONES.md`).
+Orden en producción, cada paso primero sin la última opción, para simular:
+1. `desactivar_demo.py --api … --produccion --desactivar`: desactiva los 45 productos de demostración del seed
+   (decisión del 2026-11-25). Pide escribir DESACTIVAR.
+2. `cargar_catalogo.py --api … --produccion --cargar`: crea el catálogo.
+
+Después de cambiar precios o datos en el catálogo (por ejemplo, tras la revisión de la ganancia), `--actualizar`
+pone al día lo que ya está cargado: precio y condición de las variantes, garantía, calidad, conector y nombre.
+Nunca toca el stock ni las fotos, ni borra nada.
 
 Si en local alguien corre `npm run db:seed`, se borra la carga, porque el seed vacía las tablas. Para recuperarla
 basta con volver a correr el script: las fotos no se suben otra vez, porque sus links quedan en `cargas/`.
@@ -54,5 +60,5 @@ basta con volver a correr el script: las fotos no se suben otra vez, porque sus 
 Cómo queda cada producto (`scripts/reglas.py`):
 - **Calidad:** "original" en todo lo que no es celular, como pone el panel por defecto.
 - **Conector:** cables, EarPods y adaptador HDMI, para el filtro "¿Cuál es tu celular?".
-- **CPO:** la variante dice "Certificado (CPO)".
-- **Garantía:** no se manda, así que queda en 0 y la tienda no la muestra. Falta que el negocio la decida.
+- **CPO:** cada CPO es un producto aparte, "iPhone 13 CPO".
+- **Garantía:** 12 meses lo nuevo y 6 meses el CPO, según la condición.

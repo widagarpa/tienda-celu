@@ -8,8 +8,12 @@ CATEGORIAS_TIENDA = {"celulares", "forros", "vidrios", "cargadores", "audio", "g
 
 STOCK_INICIAL = 5
 
-# CPO: reacondicionado grado A con 100 % de batería.
+# CPO: reacondicionado grado A con 100 % de batería. Cada CPO es un producto aparte ("iPhone 13 CPO"), porque la
+# garantía va por producto y la del CPO no es la del nuevo.
 CONDICION_CPO = {"type": "reacondicionado", "grade": "A", "batteryHealth": 100}
+
+# Garantía en meses según la condición (usuario, 2026-11-25): lo nuevo 1 año; lo usado y el CPO, 6 meses.
+GARANTIA_MESES = {"nuevo": 12, "reacondicionado": 6}
 
 # Conector que entra al celular (cables y audífonos de cable), para el filtro "¿Cuál es tu celular?". Lo que no está
 # aquí no depende de un conector: cabezas de cargador, power bank, parlantes…
@@ -28,11 +32,8 @@ def calidad(categoria):
 
 
 def etiqueta(item):
-    """Texto de la variante en la tienda. El CPO lo dice, además de la condición."""
-    v = item["variante"]
-    if item["condicion"] == "Reacondicionado (CPO)":
-        return "Certificado (CPO)" if v == "Única" else f"{v} · Certificado (CPO)"
-    return v
+    """Texto de la variante en la tienda. Lo de CPO ya lo dice el nombre del producto."""
+    return item["variante"]
 
 
 def condicion(item):
@@ -42,6 +43,14 @@ def condicion(item):
     if item["condicion"] == "Reacondicionado (CPO)":
         return dict(CONDICION_CPO)
     raise ValueError(f"Fila {item['fila']}: los reacondicionados se cargan desde el panel, no con el script")
+
+
+def garantia(filas):
+    """Meses de garantía de un producto. Todas sus filas deben tener la misma condición."""
+    tipos = {condicion(it)["type"] for it in filas}
+    if len(tipos) != 1:
+        raise ValueError(f"{filas[0]['producto']}: mezcla nuevo y reacondicionado; la garantía va por producto")
+    return GARANTIA_MESES[tipos.pop()]
 
 
 # Estados de fotos.json que tienen archivo listo para subir.

@@ -6,9 +6,12 @@ Las toma el usuario. Aquí queda lo decidido, para el Excel de revisión y para 
 |---|---|---|
 | Stock inicial | **5 unidades** de cada producto, por ahora. Después se ajustan en el panel. | 2026-11-25 |
 | Ganancia | Fija para celulares y para lo caro; % para lo demás (ver abajo). **Sin redondeo.** Se revisa **fila por fila** en el Excel. | 2026-11-25 |
-| CPO | Se publican como **reacondicionado grado A con 100 % de batería**. Si una unidad trae menos, se cambia en el panel. | 2026-11-25 |
+| CPO | Se publican como **reacondicionado grado A con 100 % de batería**. Si una unidad trae menos, se cambia en el panel. Cada CPO es un **producto aparte** ("iPhone 13 CPO"), porque la garantía va por producto. | 2026-11-25 |
 | Reacondicionados (usados) | **No entran en la carga del catálogo.** Se cargan desde el panel cuando cada unidad esté en la tienda, con su grado, su batería y fotos reales. | 2026-11-25 |
+| Garantía | **Lo nuevo, 12 meses** (celulares, accesorios, audio, consolas). **Lo usado y el CPO, 6 meses.** | 2026-11-25 |
 | Categorías | Se carga ya lo que cabe en las categorías de hoy. Al BACK se le piden las categorías nuevas y la subcategoría; lo demás se carga cuando estén. | 2026-11-25 |
+| Productos de demostración | Los 45 del seed que hay en producción se **desactivan todos** antes de la carga real (`scripts/desactivar_demo.py`). No se borran: se pueden volver a activar en el panel. | 2026-11-25 |
+| Forros y vidrios | Los sube el usuario más adelante, por referencia y con sus fotos. Mientras tanto esas secciones quedan vacías. | 2026-11-25 |
 
 ## Ganancia
 
@@ -82,11 +85,6 @@ un producto con una categoría que la web no conoce tumba la tienda. El BACK tam
 subcategoría; hasta entonces el catálogo usa los nombres visibles ("Smartphones", "Parlantes"…).
 
 ## Pendiente
-- **Productos de demostración en producción:** según el BACK (2026-11-25), la tienda de verdad tiene 45 productos
-  públicos y todos son del seed: 15 celulares, 8 forros, 7 vidrios, 5 cargadores, 4 gaming, 3 audio y 3 accesorios.
-  Hay que decidir qué hacer con ellos antes de la carga real. Ojo: el catálogo real no trae forros ni vidrios.
-- **Garantía** de cada producto: hoy no se manda y la tienda no la muestra. El panel propone 3 meses para los
-  celulares y 0 para lo demás.
 - Las 6 filas que siguen en "Revisar" (arriba).
 - Colores de las fotos: la lista casi nunca dice el color, y la foto usa el que publica la marca (columna "Color en
   la foto").

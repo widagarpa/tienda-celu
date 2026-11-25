@@ -5,15 +5,19 @@ Uso, desde la raíz del repo:
   python -I docs/catalogo/scripts/cargar_catalogo.py --cargar        # carga de verdad en local
   python -I docs/catalogo/scripts/cargar_catalogo.py --api https://LA-API --produccion          # simula en producción
   python -I docs/catalogo/scripts/cargar_catalogo.py --api https://LA-API --produccion --cargar
+  ... --actualizar   # además pone al día los productos que ya existen (datos, precios y variantes nuevas)
 
 - Qué carga: las filas con "Sí" en "¿Primera carga?" del Excel (reglas.py), agrupadas por producto, con el precio
-  de venta del JSON, 5 unidades y el CPO como reacondicionado A con 100 % de batería.
+  de venta del JSON, 5 unidades, la garantía por condición y el CPO como reacondicionado A con 100 % de batería.
+- Con --actualizar, en los productos que ya existen cambia nombre, categoría, marca, calidad, conector, garantía,
+  precio y condición de las variantes, y crea las variantes que falten. Nunca toca el stock ni las fotos, ni borra
+  nada: las variantes que sobran solo las avisa.
 - Credenciales: variables de entorno TIENDA_ADMIN_EMAIL y TIENDA_ADMIN_PASSWORD; en producción, si faltan, el script
   las pide (la clave sin mostrarla). En local, si faltan, usa el usuario de desarrollo que documenta
   apps/api/README.md (solo sirve en localhost). Nunca van en el código ni en el chat.
 - Fotos: sube cada archivo de docs/catalogo/fotos/ por la API (Cloudinary) una sola vez y guarda el link en
   docs/catalogo/cargas/fotos-subidas.json, por API.
-- No repite: si ya hay un producto con el mismo slug, lo salta. Se puede correr varias veces.
+- No repite: si ya hay un producto con el mismo slug, no lo crea otra vez. Se puede correr varias veces.
 - Cada corrida deja su registro en docs/catalogo/cargas/ (no va a git).
 """
 import argparse
@@ -35,7 +39,7 @@ from collections import Counter, OrderedDict
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)
 from reglas import (  # noqa: E402
-    CONECTOR, FOTO_LISTA, STOCK_INICIAL, calidad, condicion, etiqueta, foto_por_producto, motivos_sin_carga,
+    CONECTOR, FOTO_LISTA, STOCK_INICIAL, calidad, condicion, etiqueta, foto_por_producto, garantia, motivos_sin_carga,
 )
 
 CATALOGO = os.path.normpath(os.path.join(AQUI, ".."))  # docs/catalogo
@@ -175,8 +179,8 @@ def armar_productos(catalogo, fotos):
             sys.exit(f"{nombre}: hay una variante sin precio de venta")
         cuerpo = {
             "slug": s, "name": nombre, "category": categoria, "brand": cargables[0]["marca"],
-            "quality": calidad(categoria), "images": [{"_foto": principal["archivo"], "alt": nombre}],
-            "variants": variantes,
+            "quality": calidad(categoria), "warrantyMonths": garantia(cargables),
+            "images": [{"_foto": principal["archivo"], "alt": nombre}], "variants": variantes,
         }
         if CONECTOR.get(nombre):
             cuerpo["connector"] = CONECTOR[nombre]
@@ -197,11 +201,34 @@ def sha256(ruta):
     return hashlib.sha256(open(ruta, "rb").read()).hexdigest()
 
 
+CAMPOS_PRODUCTO = ("name", "category", "brand", "quality", "connector", "warrantyMonths")
+
+
+def diferencias(actual, c):
+    """Qué cambiar en un producto que ya existe para que quede como el catálogo (sin tocar stock ni fotos)."""
+    campos = {k: c.get(k) for k in CAMPOS_PRODUCTO if (actual.get(k) or None) != (c.get(k) or None)}
+    activas = {v["label"]: v for v in actual["variants"] if v.get("isActive", True)}
+    cambiar, crear = [], []
+    for v in c["variants"]:
+        a = activas.get(v["label"])
+        if a is None:
+            crear.append(v)
+            continue
+        cambio = {k: v[k] for k in ("priceCop", "condition") if a.get(k) != v[k]}
+        if cambio:
+            cambiar.append({"id": a["id"], "label": v["label"], "cambio": cambio})
+    etiquetas = {v["label"] for v in c["variants"]}
+    sobran = [label for label in activas if label not in etiquetas]
+    return campos, cambiar, crear, sobran
+
+
 def main():
     ap = argparse.ArgumentParser(description="Carga el catálogo propuesto en la tienda (BIZ-02).")
     ap.add_argument("--api", default=os.environ.get("TIENDA_API", "http://localhost:4000"), help="URL de la API")
     ap.add_argument("--cargar", action="store_true", help="carga de verdad (sin esto solo simula)")
     ap.add_argument("--produccion", action="store_true", help="confirma que la API no es la local")
+    ap.add_argument("--actualizar", action="store_true",
+                    help="también pone al día los productos que ya existen (no toca stock ni fotos, no borra nada)")
     ap.add_argument("--solo", type=int, help="carga solo los primeros N productos nuevos (para probar)")
     ap.add_argument("--producto", action="append", default=[], help="slug de un producto (se puede repetir)")
     args = ap.parse_args()
@@ -246,85 +273,162 @@ def main():
     if args.solo is not None:
         nuevos = nuevos[: args.solo]
 
+    # Con --actualizar: qué hay que cambiar en los que ya existen.
+    al_dia, cambios = 0, []
+    if args.actualizar:
+        for p in ya:
+            c = p["cuerpo"]
+            st, actual = api.pedir("GET", f"/v1/admin/products/{existentes[c['slug']]}")
+            if st != 200:
+                sys.exit(f"No pude leer {c['slug']} ({st}): {mensaje(actual)}")
+            campos, cambiar, crear, sobran = diferencias(actual, c)
+            if campos or cambiar or crear or sobran:
+                cambios.append({"p": p, "id": actual["id"], "campos": campos, "cambiar": cambiar, "crear": crear,
+                                "sobran": sobran})
+            else:
+                al_dia += 1
+
     cache_todo = json.load(open(CACHE_FOTOS, encoding="utf-8")) if os.path.exists(CACHE_FOTOS) else {}
     cache = cache_todo.setdefault(base, {})
-    por_subir = sorted({f for p in nuevos for f in fotos_del(p)
-                        if f not in cache or cache[f]["sha256"] != sha256(os.path.join(RAIZ, f))})
+    necesarias = [f for p in nuevos for f in fotos_del(p)]
+    necesarias += [v["_foto"] for ch in cambios for v in ch["crear"] if v.get("_foto")]
+    por_subir = sorted({f for f in necesarias if f not in cache or cache[f]["sha256"] != sha256(os.path.join(RAIZ, f))})
 
     variantes = sum(len(p["cuerpo"]["variants"]) for p in nuevos)
     print(f"API: {base} ({'local' if local else 'PRODUCCIÓN'})  ·  {'CARGA' if args.cargar else 'SIMULACIÓN'}")
     print(f"Productos del catálogo que entran: {len(productos)} ({sum(len(p['filas']) for p in productos)} filas)")
-    muestra = ", ".join(p["cuerpo"]["slug"] for p in ya[:8]) + (", …" if len(ya) > 8 else "")
-    print(f"Ya existen (mismo slug, se saltan): {len(ya)}" + (f": {muestra}" if ya else ""))
+    if args.actualizar:
+        print(f"Ya existen: {len(ya)} ({al_dia} al día, {len(cambios)} por poner al día)")
+        resumen = Counter(k for ch in cambios for k in ch["campos"])
+        if resumen:
+            print("  Datos del producto que cambian:", dict(resumen))
+        print(f"  Variantes con otro precio o condición: {sum(len(ch['cambiar']) for ch in cambios)}  ·  "
+              f"variantes nuevas: {sum(len(ch['crear']) for ch in cambios)}")
+        for ch in cambios:
+            s = ch["p"]["cuerpo"]["slug"]
+            for v in ch["cambiar"]:
+                print(f"  ~ {s} · {v['label']}: {v['cambio']}")
+            for v in ch["crear"]:
+                print(f"  + {s} · variante nueva '{v['label']}' · {pesos(v['priceCop'])}")
+            if ch["sobran"]:
+                print(f"  ! {s}: tiene variantes que ya no están en el catálogo (no se tocan): {ch['sobran']}")
+    else:
+        muestra = ", ".join(p["cuerpo"]["slug"] for p in ya[:8]) + (", …" if len(ya) > 8 else "")
+        print(f"Ya existen (se saltan; --actualizar los pone al día): {len(ya)}" + (f": {muestra}" if ya else ""))
     print(f"Por crear: {len(nuevos)} productos, {variantes} variantes, {STOCK_INICIAL} unidades cada una")
     print(f"Fotos por subir: {len(por_subir)} (ya subidas a esta API: {len(cache)})")
-    print("Por categoría:", dict(Counter(p["cuerpo"]["category"] for p in nuevos)))
+    if nuevos:
+        print("Por categoría:", dict(Counter(p["cuerpo"]["category"] for p in nuevos)))
     for p in nuevos:
         c = p["cuerpo"]
         precios = [v["priceCop"] for v in c["variants"]]
         rango = pesos(min(precios)) + (f" a {pesos(max(precios))}" if max(precios) != min(precios) else "")
-        print(f"  + {c['slug']} · {c['name']} · {len(c['variants'])} var. · {rango}")
+        print(f"  + {c['slug']} · {c['name']} · {len(c['variants'])} var. · {rango} · garantía {c['warrantyMonths']} meses")
 
     if not args.cargar:
-        print("\nSimulación: no se subió ni se creó nada. Para cargar, agrega --cargar.")
+        print("\nSimulación: no se subió, ni se creó, ni se cambió nada. Para hacerlo, agrega --cargar.")
+        return
+    if not nuevos and not cambios:
+        print("\nNo hay nada que hacer.")
         return
 
-    st, r = api.pedir("GET", "/v1/admin/uploads/status", consulta={"check": "true"})
-    if st != 200 or not r.get("productImages") or r.get("verified") is False:
-        sys.exit(f"La API no puede subir fotos a Cloudinary: {mensaje(r)}")
+    if por_subir:
+        st, r = api.pedir("GET", "/v1/admin/uploads/status", consulta={"check": "true"})
+        if st != 200 or not r.get("productImages") or r.get("verified") is False:
+            sys.exit(f"La API no puede subir fotos a Cloudinary: {mensaje(r)}")
     if not local:
-        resp = input(f"\nVas a crear {len(nuevos)} productos en {base}. Escribe CARGAR para seguir: ")
+        resp = input(f"\nVas a crear {len(nuevos)} productos y poner al día {len(cambios)} en {base}. "
+                     f"Escribe CARGAR para seguir: ")
         if resp.strip() != "CARGAR":
-            sys.exit("Cancelado: no se subió ni se creó nada.")
+            sys.exit("Cancelado: no se subió, ni se creó, ni se cambió nada.")
 
     os.makedirs(CARGAS, exist_ok=True)
     marca = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
-    registro = {"api": base, "fecha": marca, "creados": [], "existian": [p["cuerpo"]["slug"] for p in ya], "errores": []}
+    registro = {"api": base, "fecha": marca, "creados": [], "actualizados": [],
+                "existian": [p["cuerpo"]["slug"] for p in ya], "errores": []}
     ruta_registro = os.path.join(CARGAS, f"{marca}-{host.replace(':', '_')}.json")
 
     def guardar():
         json.dump(cache_todo, open(CACHE_FOTOS, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         json.dump(registro, open(ruta_registro, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
+    def url_de(f):
+        """Link de la foto en Cloudinary; la sube por la API si todavía no está."""
+        ruta = os.path.join(RAIZ, f)
+        h = sha256(ruta)
+        if f in cache and cache[f]["sha256"] == h:
+            return cache[f]["url"]
+        st, r = api.subir_foto(ruta)
+        if st not in (200, 201):
+            raise RuntimeError(f"subir {f} ({st}): {mensaje(r)}")
+        cache[f] = {"sha256": h, "url": r["url"], "subida": marca}
+        return r["url"]
+
+    def variante_api(c, v):
+        cuerpo_v = {k: val for k, val in v.items() if k != "_foto"}
+        if v.get("_foto"):
+            cuerpo_v["images"] = [{"url": url_de(v["_foto"]), "alt": f"{c['name']} · {v['label']}"}]
+        return cuerpo_v
+
+    def error(slug_p, paso, st, r):
+        registro["errores"].append({"slug": slug_p, "paso": paso, "status": st, "mensaje": mensaje(r)})
+        print(f"    ✗ {paso} ({st}): {mensaje(r)}")
+
     for i, p in enumerate(nuevos, start=1):
         c = p["cuerpo"]
         print(f"[{i}/{len(nuevos)}] {c['name']}")
-        error = None
-        for f in fotos_del(p):
-            ruta = os.path.join(RAIZ, f)
-            h = sha256(ruta)
-            if f in cache and cache[f]["sha256"] == h:
-                continue
-            st, r = api.subir_foto(ruta)
-            if st not in (200, 201):
-                error = {"slug": c["slug"], "paso": f"subir {f}", "status": st, "mensaje": mensaje(r)}
-                break
-            cache[f] = {"sha256": h, "url": r["url"], "subida": marca}
-        if error:
-            print(f"    ✗ {error['paso']}: {error['mensaje']}")
-            registro["errores"].append(error)
+        try:
+            cuerpo = {k: val for k, val in c.items() if k not in ("images", "variants")}
+            cuerpo["images"] = [{"url": url_de(img["_foto"]), "alt": img["alt"]} for img in c["images"]]
+            cuerpo["variants"] = [variante_api(c, v) for v in c["variants"]]
+        except RuntimeError as e:
+            error(c["slug"], "fotos", None, {"error": {"message": str(e)}})
             guardar()
             continue
-        cuerpo = json.loads(json.dumps(c))
-        cuerpo["images"] = [{"url": cache[img.pop("_foto")]["url"], **img} for img in cuerpo["images"]]
-        for v in cuerpo["variants"]:
-            if v.get("_foto"):
-                v["images"] = [{"url": cache[v.pop("_foto")]["url"], "alt": f"{c['name']} · {v['label']}"}]
         st, r = api.pedir("POST", "/v1/admin/products", cuerpo)
         if st in (200, 201):
-            registro["creados"].append({"slug": r["slug"], "id": r["id"], "nombre": r["name"], "variantes": len(r["variants"]),
-                                        "filas": p["filas"]})
+            registro["creados"].append({"slug": r["slug"], "id": r["id"], "nombre": r["name"],
+                                        "variantes": len(r["variants"]), "filas": p["filas"]})
             print(f"    ✓ creado ({len(r['variants'])} var.)")
         elif st == 409:
-            registro["existian"].append(c["slug"])
-            print("    = ya existía (se salta)")
+            print("    = ya existía (no se crea otra vez)")
         else:
-            registro["errores"].append({"slug": c["slug"], "paso": "crear", "status": st, "mensaje": mensaje(r)})
-            print(f"    ✗ crear ({st}): {mensaje(r)}")
+            error(c["slug"], "crear", st, r)
+        guardar()
+
+    for i, ch in enumerate(cambios, start=1):
+        c = ch["p"]["cuerpo"]
+        print(f"[al día {i}/{len(cambios)}] {c['name']}")
+        hecho = []
+        if ch["campos"]:
+            st, r = api.pedir("PATCH", f"/v1/admin/products/{ch['id']}", ch["campos"])
+            if st == 200:
+                hecho.append({"producto": ch["campos"]})
+            else:
+                error(c["slug"], "datos del producto", st, r)
+        for v in ch["cambiar"]:
+            st, r = api.pedir("PATCH", f"/v1/admin/variants/{v['id']}", v["cambio"])
+            if st == 200:
+                hecho.append({"variante": v["label"], **v["cambio"]})
+            else:
+                error(c["slug"], f"variante {v['label']}", st, r)
+        for v in ch["crear"]:
+            try:
+                cuerpo_v = variante_api(c, v)
+            except RuntimeError as e:
+                error(c["slug"], f"foto de {v['label']}", None, {"error": {"message": str(e)}})
+                continue
+            st, r = api.pedir("POST", f"/v1/admin/products/{ch['id']}/variants", cuerpo_v)
+            if st in (200, 201):
+                hecho.append({"variante nueva": v["label"]})
+            else:
+                error(c["slug"], f"crear variante {v['label']}", st, r)
+        registro["actualizados"].append({"slug": c["slug"], "id": ch["id"], "hecho": hecho, "sobran": ch["sobran"]})
+        print(f"    ✓ {len(hecho)} cambio(s)" + (f"; sobran sin tocar: {ch['sobran']}" if ch["sobran"] else ""))
         guardar()
 
     guardar()
-    print(f"\nCreados: {len(registro['creados'])}  ·  ya existían: {len(registro['existian'])}  ·  "
+    print(f"\nCreados: {len(registro['creados'])}  ·  puestos al día: {len(registro['actualizados'])}  ·  "
           f"errores: {len(registro['errores'])}")
     print(f"Registro: {os.path.relpath(ruta_registro, RAIZ)}")
     if registro["errores"]:
