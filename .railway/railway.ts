@@ -17,7 +17,7 @@
  * SECRETOS Y DATOS DE LA TIENDA (panel de Railway; luego aquí como preserve()):
  *   Ya creados (abajo como preserve()):
  *     api: CLIENT_IP_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD, STORE_HOURS, STORE_WHATSAPP_NUMBER,
- *          STORE_ADDRESS
+ *          STORE_ADDRESS, CLOUDINARY_URL
  *     web: NEXT_PUBLIC_WHATSAPP_NUMBER, NEXT_PUBLIC_INSTAGRAM_URL, GOOGLE_SITE_VERIFICATION,
  *          NEXT_PUBLIC_STORE_LEGAL_NAME, NEXT_PUBLIC_STORE_EMAIL
  *          (CLIENT_IP_SECRET de la web es una referencia: ${{api.CLIENT_IP_SECRET}})
@@ -93,6 +93,8 @@ export default defineRailway(() => {
       // Secretos ya creados en el panel (preserve = deja el valor que está en Railway).
       // Los demás de la lista SECRETOS se agregan aquí cuando existan.
       CLIENT_IP_SECRET: preserve(),
+      // Fotos de producto (API-08), aplicada el 2026-11-24. Sin ella, el panel solo acepta links.
+      CLOUDINARY_URL: preserve(),
       ADMIN_EMAIL: preserve(),
       ADMIN_PASSWORD: preserve(),
       STORE_HOURS: preserve(),
