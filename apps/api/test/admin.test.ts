@@ -268,6 +268,32 @@ describe("productos y variantes (API-08)", () => {
     assert.equal(off.body.connector, undefined);
     assert.equal(await shows("phoneModelId=pm_galaxya55"), true);
   });
+
+  test("(API-15) celular sin modelo: el filtro iPhone / Android usa su marca", async () => {
+    const create = async (category: string, brand: string, name: string) => {
+      const res = await as(adminToken, "POST", "/v1/admin/products", {
+        name,
+        category,
+        brand,
+        images: [{ url: "https://res.cloudinary.com/demo/producto.png" }],
+        variants: [{ label: "Único", priceCop: 3_000_000, stock: 2, condition: { type: "nuevo" } }],
+      });
+      assert.equal(res.status, 201, JSON.stringify(res.body));
+      return AdminProduct.parse(res.body).id;
+    };
+    // Así llega el catálogo real: celulares sin phoneModelId
+    const iphone = await create("celulares", "apple", "iPhone 18 Pro"); // la marca no distingue mayúsculas
+    const galaxy = await create("celulares", "Samsung", "Galaxy S26 Ultra");
+    // Un forro sin modelos no entra al filtro por su marca: la regla es solo para celulares
+    const forro = await create("forros", "Apple", "Forro MagSafe transparente");
+    const shows = async (query: string, id: string) =>
+      (await call(app, `/v1/products?pageSize=60&${query}`)).body.items.some((i: { id: string }) => i.id === id);
+
+    assert.deepEqual([await shows("os=ios", iphone), await shows("os=android", iphone)], [true, false]);
+    assert.deepEqual([await shows("os=ios", galaxy), await shows("os=android", galaxy)], [false, true]);
+    assert.deepEqual([await shows("os=ios", forro), await shows("os=android", forro)], [false, false]);
+    assert.equal(await shows("os=ios&category=celulares", iphone), true);
+  });
 });
 
 describe("inventario (API-09)", () => {
