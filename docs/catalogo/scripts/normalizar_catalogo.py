@@ -1,7 +1,8 @@
 """Lista de precios (Excel del mayorista) -> catálogo propuesto para la tienda.
 
 Lee la hoja "Lista de precios", limpia nombres, separa modelo y variante, asigna categoría y
-subcategoría, agrupa variantes del mismo modelo y marca lo que el negocio debe revisar.
+subcategoría, agrupa variantes del mismo modelo, marca lo que el negocio debe revisar y propone la
+ganancia de cada fila (reglas en ganancia.py).
 Salida: JSON (para importar) en el directorio que se pase como argumento.
 """
 import json
@@ -15,6 +16,7 @@ import os
 import openpyxl
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ganancia import LIMITE_FIJA, TRAMOS_FIJOS, TRAMOS_PORCENTAJE, precio_venta, propuesta  # noqa: E402
 from overrides import OVR  # noqa: E402
 
 SRC = sys.argv[1]
@@ -22,7 +24,6 @@ OUT_JSON = sys.argv[2]
 
 wb = openpyxl.load_workbook(SRC, data_only=True)
 ws = wb["Lista de precios"]
-ganancia = ws["C2"].value
 rows = []
 for i, r in enumerate(ws.iter_rows(min_row=6, values_only=True), start=6):
     if not any(c is not None for c in r):
@@ -289,10 +290,11 @@ for r in rows:
         revisar.append("Open box (caja abierta): ¿se vende como nuevo?")
     if re.search(r"revisar precio", nota, flags=re.I):
         revisar.append("Revisar precio (la lista trae otro valor)")
+    # Decidido el 2026-11-25 (DECISIONES.md): ya no se preguntan.
     if cond == "Reacondicionado":
-        revisar.append("Usado: falta grado y % de batería por unidad")
+        notas.append("Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)")
     if cond == "Reacondicionado (CPO)":
-        revisar.append("CPO: ¿se vende como nuevo o como reacondicionado?")
+        notas.append("CPO: sale como reacondicionado grado A con 100 % de batería")
     if brand == "Por confirmar":
         revisar.append("Marca por confirmar")
     if extras:
@@ -331,7 +333,36 @@ for (_prod, _cond), vs in grupos.items():
                     if msg not in v["revisar"]:
                         v["revisar"].append(msg)
 
-json.dump({"ganancia": ganancia, "categorias": {k: {"nombre": v[0], "subcategorias": v[1]} for k, v in CATEGORIAS.items()}, "items": items},
+for it in items:
+    it["ganancia"] = propuesta(it)
+    it["precioVenta"] = precio_venta(it["precioLista"], it["ganancia"])
+
+
+def pesos(n):
+    return "$ " + f"{n:,}".replace(",", ".")
+
+
+# Ganancia que deja un producto más caro que otro de la misma subcategoría que en la lista cuesta más
+# (pasa en el límite entre % y ganancia fija).
+por_sub = OrderedDict()
+for it in items:
+    if it["precioVenta"]:
+        por_sub.setdefault((it["categoria"], it["subcategoria"]), []).append(it)
+for vs in por_sub.values():
+    for a in vs:
+        mas_baratos = [b for b in vs if b["precioLista"] > a["precioLista"] and b["precioVenta"] < a["precioVenta"]]
+        if mas_baratos:
+            b = min(mas_baratos, key=lambda x: x["precioVenta"])
+            a["revisar"].append(f"Ganancia: queda en {pesos(a['precioVenta'])}, más caro que {b['producto']} "
+                                f"({pesos(b['precioVenta'])}), que en la lista cuesta más")
+
+reglas_ganancia = {
+    "limiteFija": LIMITE_FIJA,
+    "fija": [{"menorQue": t, "gama": g, "ganancia": v} for t, g, v in TRAMOS_FIJOS],
+    "porcentaje": [{"hasta": h, "porcentaje": p} for h, p in TRAMOS_PORCENTAJE],
+}
+json.dump({"reglasGanancia": reglas_ganancia,
+           "categorias": {k: {"nombre": v[0], "subcategorias": v[1]} for k, v in CATEGORIAS.items()}, "items": items},
           open(OUT_JSON, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 productos = OrderedDict()
 for it in items:

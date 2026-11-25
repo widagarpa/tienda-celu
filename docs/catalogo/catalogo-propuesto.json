@@ -1,5 +1,58 @@
 {
- "ganancia": 100000,
+ "reglasGanancia": {
+  "limiteFija": 500000,
+  "fija": [
+   {
+    "menorQue": 300000,
+    "gama": "gama baja",
+    "ganancia": 50000
+   },
+   {
+    "menorQue": 600000,
+    "gama": "gama baja",
+    "ganancia": 75000
+   },
+   {
+    "menorQue": 1200000,
+    "gama": "gama media",
+    "ganancia": 75000
+   },
+   {
+    "menorQue": 2000000,
+    "gama": "gama media",
+    "ganancia": 100000
+   },
+   {
+    "menorQue": 3000000,
+    "gama": "tope de gama",
+    "ganancia": 100000
+   },
+   {
+    "menorQue": 5000000,
+    "gama": "tope de gama",
+    "ganancia": 150000
+   },
+   {
+    "menorQue": null,
+    "gama": "tope de gama",
+    "ganancia": 200000
+   }
+  ],
+  "porcentaje": [
+   {
+    "hasta": 100000,
+    "porcentaje": 65
+   },
+   {
+    "hasta": 300000,
+    "porcentaje": 45
+   },
+   {
+    "hasta": 500000,
+    "porcentaje": 33
+   }
+  ]
+ },
  "categorias": {
   "celulares": {
    "nombre": "Celulares",
@@ -85,7 +138,13 @@
    "condicion": "Nuevo",
    "precioLista": 85000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 50000
+   },
+   "precioVenta": 135000
   },
   {
    "fila": 7,
@@ -99,7 +158,13 @@
    "condicion": "Nuevo",
    "precioLista": 100000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 50000
+   },
+   "precioVenta": 150000
   },
   {
    "fila": 8,
@@ -113,7 +178,13 @@
    "condicion": "Nuevo",
    "precioLista": 150000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 50000
+   },
+   "precioVenta": 200000
   },
   {
    "fila": 9,
@@ -127,7 +198,13 @@
    "condicion": "Nuevo",
    "precioLista": 130000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 50000
+   },
+   "precioVenta": 180000
   },
   {
    "fila": 10,
@@ -141,7 +218,13 @@
    "condicion": "Nuevo",
    "precioLista": 450000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 33
+   },
+   "precioVenta": 598500
   },
   {
    "fila": 11,
@@ -159,7 +242,13 @@
    ],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 150000
+   },
+   "precioVenta": 4000000
   },
   {
    "fila": 12,
@@ -175,7 +264,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 33
+   },
+   "precioVenta": 598500
   },
   {
    "fila": 13,
@@ -189,11 +284,18 @@
    "condicion": "Nuevo",
    "precioLista": 500000,
    "revisar": [
-    "Repetido (fila 12)"
+    "Repetido (fila 12)",
+    "Ganancia: queda en $ 665.000, más caro que Xiaomi Pad 9.7 ($ 625.000), que en la lista cuesta más"
    ],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 33
+   },
+   "precioVenta": 665000
   },
   {
    "fila": 14,
@@ -209,7 +311,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 33
+   },
+   "precioVenta": 492100
   },
   {
    "fila": 15,
@@ -225,7 +333,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 2230000
   },
   {
    "fila": 16,
@@ -241,7 +355,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 33
+   },
+   "precioVenta": 598500
   },
   {
    "fila": 17,
@@ -257,7 +377,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 745000
   },
   {
    "fila": 18,
@@ -275,7 +401,13 @@
    ],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 675000
   },
   {
    "fila": 19,
@@ -289,7 +421,13 @@
    "condicion": "Nuevo",
    "precioLista": 550000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 625000
   },
   {
    "fila": 20,
@@ -305,7 +443,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 665000
   },
   {
    "fila": 21,
@@ -319,7 +463,13 @@
    "condicion": "Nuevo",
    "precioLista": 680000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 755000
   },
   {
    "fila": 22,
@@ -332,10 +482,18 @@
    "variante": "4 GB + 256 GB",
    "condicion": "Nuevo",
    "precioLista": 500000,
-   "revisar": [],
+   "revisar": [
+    "Ganancia: queda en $ 665.000, más caro que Xiaomi Pad 9.7 ($ 625.000), que en la lista cuesta más"
+   ],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 33
+   },
+   "precioVenta": 665000
   },
   {
    "fila": 23,
@@ -352,7 +510,13 @@
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')",
     "Nota de la lista: 11”"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 1025000
   },
   {
    "fila": 24,
@@ -365,8 +529,16 @@
    "variante": "4 GB + 64 GB",
    "condicion": "Nuevo",
    "precioLista": 500000,
-   "revisar": [],
-   "notas": []
+   "revisar": [
+    "Ganancia: queda en $ 665.000, más caro que Xiaomi Pad 9.7 ($ 625.000), que en la lista cuesta más"
+   ],
+   "notas": [],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 33
+   },
+   "precioVenta": 665000
   },
   {
    "fila": 25,
@@ -380,7 +552,13 @@
    "condicion": "Nuevo",
    "precioLista": 620000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 695000
   },
   {
    "fila": 26,
@@ -394,7 +572,13 @@
    "condicion": "Nuevo",
    "precioLista": 600000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 675000
   },
   {
    "fila": 27,
@@ -410,7 +594,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 625000
   },
   {
    "fila": 28,
@@ -426,7 +616,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 2700000
   },
   {
    "fila": 29,
@@ -442,7 +638,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 675000
   },
   {
    "fila": 30,
@@ -456,7 +658,13 @@
    "condicion": "Nuevo",
    "precioLista": 280000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 45
+   },
+   "precioVenta": 406000
   },
   {
    "fila": 31,
@@ -470,7 +678,13 @@
    "condicion": "Nuevo",
    "precioLista": 180000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 45
+   },
+   "precioVenta": 261000
   },
   {
    "fila": 32,
@@ -484,7 +698,13 @@
    "condicion": "Nuevo",
    "precioLista": 200000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 45
+   },
+   "precioVenta": 290000
   },
   {
    "fila": 33,
@@ -498,7 +718,13 @@
    "condicion": "Nuevo",
    "precioLista": 200000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 45
+   },
+   "precioVenta": 290000
   },
   {
    "fila": 34,
@@ -512,7 +738,13 @@
    "condicion": "Nuevo",
    "precioLista": 430000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 33
+   },
+   "precioVenta": 571900
   },
   {
    "fila": 35,
@@ -526,7 +758,13 @@
    "condicion": "Nuevo",
    "precioLista": 510000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 585000
   },
   {
    "fila": 36,
@@ -540,7 +778,13 @@
    "condicion": "Nuevo",
    "precioLista": 580000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 655000
   },
   {
    "fila": 37,
@@ -554,7 +798,13 @@
    "condicion": "Nuevo",
    "precioLista": 1150000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 1225000
   },
   {
    "fila": 38,
@@ -568,7 +818,13 @@
    "condicion": "Nuevo",
    "precioLista": 1000000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 1075000
   },
   {
    "fila": 39,
@@ -582,7 +838,13 @@
    "condicion": "Nuevo",
    "precioLista": 1400000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 1500000
   },
   {
    "fila": 40,
@@ -596,7 +858,13 @@
    "condicion": "Nuevo",
    "precioLista": 1650000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 1750000
   },
   {
    "fila": 41,
@@ -612,7 +880,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 1125000
   },
   {
    "fila": 42,
@@ -625,8 +899,16 @@
    "variante": "Única",
    "condicion": "Nuevo",
    "precioLista": 500000,
-   "revisar": [],
-   "notas": []
+   "revisar": [
+    "Ganancia: queda en $ 665.000, más caro que JBL Charge 5 ($ 585.000), que en la lista cuesta más"
+   ],
+   "notas": [],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 33
+   },
+   "precioVenta": 665000
   },
   {
    "fila": 43,
@@ -640,7 +922,13 @@
    "condicion": "Nuevo",
    "precioLista": 850000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 925000
   },
   {
    "fila": 44,
@@ -656,7 +944,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 45
+   },
+   "precioVenta": 290000
   },
   {
    "fila": 45,
@@ -672,7 +966,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 45
+   },
+   "precioVenta": 377000
   },
   {
    "fila": 46,
@@ -688,7 +988,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 33
+   },
+   "precioVenta": 585200
   },
   {
    "fila": 47,
@@ -704,7 +1010,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 33
+   },
+   "precioVenta": 505400
   },
   {
    "fila": 48,
@@ -720,7 +1032,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 725000
   },
   {
    "fila": 49,
@@ -736,7 +1054,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 1650000
   },
   {
    "fila": 50,
@@ -752,7 +1076,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 1600000
   },
   {
    "fila": 51,
@@ -768,7 +1098,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 1450000
   },
   {
    "fila": 52,
@@ -784,7 +1120,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 1550000
   },
   {
    "fila": 53,
@@ -800,7 +1142,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 1950000
   },
   {
    "fila": 54,
@@ -816,7 +1164,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 2200000
   },
   {
    "fila": 55,
@@ -832,7 +1186,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 2300000
   },
   {
    "fila": 56,
@@ -846,7 +1206,13 @@
    "condicion": "Nuevo",
    "precioLista": 110000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 50000
+   },
+   "precioVenta": 160000
   },
   {
    "fila": 57,
@@ -860,7 +1226,13 @@
    "condicion": "Nuevo",
    "precioLista": 150000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 50000
+   },
+   "precioVenta": 200000
   },
   {
    "fila": 58,
@@ -874,7 +1246,13 @@
    "condicion": "Nuevo",
    "precioLista": 135000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 50000
+   },
+   "precioVenta": 185000
   },
   {
    "fila": 59,
@@ -890,7 +1268,13 @@
    "revisar": [
     "Repetido (fila 56)"
    ],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 50000
+   },
+   "precioVenta": 160000
   },
   {
    "fila": 60,
@@ -908,7 +1292,13 @@
    ],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 50000
+   },
+   "precioVenta": 145000
   },
   {
    "fila": 61,
@@ -926,7 +1316,13 @@
    ],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 50000
+   },
+   "precioVenta": 130000
   },
   {
    "fila": 62,
@@ -942,7 +1338,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 375000
   },
   {
    "fila": 63,
@@ -958,7 +1360,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 385000
   },
   {
    "fila": 64,
@@ -974,7 +1382,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 50000
+   },
+   "precioVenta": 320000
   },
   {
    "fila": 65,
@@ -988,7 +1402,13 @@
    "condicion": "Nuevo",
    "precioLista": 330000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 405000
   },
   {
    "fila": 66,
@@ -1002,7 +1422,13 @@
    "condicion": "Nuevo",
    "precioLista": 295000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 50000
+   },
+   "precioVenta": 345000
   },
   {
    "fila": 67,
@@ -1016,7 +1442,13 @@
    "condicion": "Nuevo",
    "precioLista": 260000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 50000
+   },
+   "precioVenta": 310000
   },
   {
    "fila": 68,
@@ -1034,7 +1466,13 @@
    ],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 65
+   },
+   "precioVenta": 165000
   },
   {
    "fila": 69,
@@ -1050,7 +1488,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 45
+   },
+   "precioVenta": 217500
   },
   {
    "fila": 70,
@@ -1064,7 +1508,13 @@
    "condicion": "Nuevo",
    "precioLista": 305000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 380000
   },
   {
    "fila": 71,
@@ -1080,7 +1530,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 665000
   },
   {
    "fila": 72,
@@ -1096,7 +1552,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 810000
   },
   {
    "fila": 73,
@@ -1112,7 +1574,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 435000
   },
   {
    "fila": 74,
@@ -1126,7 +1594,13 @@
    "condicion": "Nuevo",
    "precioLista": 280000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 50000
+   },
+   "precioVenta": 330000
   },
   {
    "fila": 75,
@@ -1140,7 +1614,13 @@
    "condicion": "Nuevo",
    "precioLista": 380000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 455000
   },
   {
    "fila": 76,
@@ -1156,7 +1636,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 1125000
   },
   {
    "fila": 77,
@@ -1172,7 +1658,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 1350000
   },
   {
    "fila": 78,
@@ -1186,7 +1678,13 @@
    "condicion": "Nuevo",
    "precioLista": 190000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 50000
+   },
+   "precioVenta": 240000
   },
   {
    "fila": 79,
@@ -1200,7 +1698,13 @@
    "condicion": "Nuevo",
    "precioLista": 120000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 50000
+   },
+   "precioVenta": 170000
   },
   {
    "fila": 80,
@@ -1214,7 +1718,13 @@
    "condicion": "Nuevo",
    "precioLista": 135000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 50000
+   },
+   "precioVenta": 185000
   },
   {
    "fila": 81,
@@ -1228,7 +1738,13 @@
    "condicion": "Nuevo",
    "precioLista": 280000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 50000
+   },
+   "precioVenta": 330000
   },
   {
    "fila": 82,
@@ -1242,7 +1758,13 @@
    "condicion": "Nuevo",
    "precioLista": 360000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 435000
   },
   {
    "fila": 83,
@@ -1256,7 +1778,13 @@
    "condicion": "Nuevo",
    "precioLista": 380000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 455000
   },
   {
    "fila": 84,
@@ -1270,7 +1798,13 @@
    "condicion": "Nuevo",
    "precioLista": 355000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 430000
   },
   {
    "fila": 85,
@@ -1284,7 +1818,13 @@
    "condicion": "Nuevo",
    "precioLista": 610000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 685000
   },
   {
    "fila": 86,
@@ -1298,7 +1838,13 @@
    "condicion": "Nuevo",
    "precioLista": 440000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 515000
   },
   {
    "fila": 87,
@@ -1312,7 +1858,13 @@
    "condicion": "Nuevo",
    "precioLista": 750000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 825000
   },
   {
    "fila": 88,
@@ -1326,7 +1878,13 @@
    "condicion": "Nuevo",
    "precioLista": 750000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 825000
   },
   {
    "fila": 89,
@@ -1340,7 +1898,13 @@
    "condicion": "Nuevo",
    "precioLista": 1000000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 1075000
   },
   {
    "fila": 90,
@@ -1356,7 +1920,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 925000
   },
   {
    "fila": 91,
@@ -1370,7 +1940,13 @@
    "condicion": "Nuevo",
    "precioLista": 1050000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 1125000
   },
   {
    "fila": 92,
@@ -1384,7 +1960,13 @@
    "condicion": "Nuevo",
    "precioLista": 1300000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 1400000
   },
   {
    "fila": 93,
@@ -1398,7 +1980,13 @@
    "condicion": "Nuevo",
    "precioLista": 170000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 50000
+   },
+   "precioVenta": 220000
   },
   {
    "fila": 94,
@@ -1412,7 +2000,13 @@
    "condicion": "Nuevo",
    "precioLista": 350000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 425000
   },
   {
    "fila": 95,
@@ -1426,7 +2020,13 @@
    "condicion": "Nuevo",
    "precioLista": 390000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 465000
   },
   {
    "fila": 96,
@@ -1440,7 +2040,13 @@
    "condicion": "Nuevo",
    "precioLista": 445000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 520000
   },
   {
    "fila": 97,
@@ -1454,7 +2060,13 @@
    "condicion": "Nuevo",
    "precioLista": 520000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 595000
   },
   {
    "fila": 98,
@@ -1468,7 +2080,13 @@
    "condicion": "Nuevo",
    "precioLista": 595000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 670000
   },
   {
    "fila": 99,
@@ -1482,7 +2100,13 @@
    "condicion": "Nuevo",
    "precioLista": 820000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 895000
   },
   {
    "fila": 100,
@@ -1496,7 +2120,13 @@
    "condicion": "Nuevo",
    "precioLista": 775000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 850000
   },
   {
    "fila": 101,
@@ -1512,7 +2142,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 995000
   },
   {
    "fila": 102,
@@ -1528,7 +2164,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 825000
   },
   {
    "fila": 103,
@@ -1544,7 +2186,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 1075000
   },
   {
    "fila": 104,
@@ -1560,7 +2208,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 840000
   },
   {
    "fila": 105,
@@ -1574,7 +2228,13 @@
    "condicion": "Nuevo",
    "precioLista": 115000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 45
+   },
+   "precioVenta": 166750
   },
   {
    "fila": 106,
@@ -1588,7 +2248,13 @@
    "condicion": "Nuevo",
    "precioLista": 350000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 425000
   },
   {
    "fila": 107,
@@ -1602,7 +2268,13 @@
    "condicion": "Nuevo",
    "precioLista": 450000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 525000
   },
   {
    "fila": 108,
@@ -1616,7 +2288,13 @@
    "condicion": "Nuevo",
    "precioLista": 940000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 1015000
   },
   {
    "fila": 109,
@@ -1630,7 +2308,13 @@
    "condicion": "Nuevo",
    "precioLista": 1320000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 1420000
   },
   {
    "fila": 110,
@@ -1646,7 +2330,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 665000
   },
   {
    "fila": 111,
@@ -1660,7 +2350,13 @@
    "condicion": "Nuevo",
    "precioLista": 1000000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 1075000
   },
   {
    "fila": 112,
@@ -1676,7 +2372,13 @@
    "revisar": [
     "¿Qué modelo?"
    ],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 65
+   },
+   "precioVenta": 115500
   },
   {
    "fila": 113,
@@ -1692,7 +2394,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 420000
   },
   {
    "fila": 114,
@@ -1706,7 +2414,13 @@
    "condicion": "Nuevo",
    "precioLista": 750000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 825000
   },
   {
    "fila": 115,
@@ -1720,7 +2434,13 @@
    "condicion": "Nuevo",
    "precioLista": 800000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 875000
   },
   {
    "fila": 116,
@@ -1734,7 +2454,13 @@
    "condicion": "Nuevo",
    "precioLista": 830000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 905000
   },
   {
    "fila": 117,
@@ -1748,7 +2474,13 @@
    "condicion": "Nuevo",
    "precioLista": 910000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 985000
   },
   {
    "fila": 118,
@@ -1762,7 +2494,13 @@
    "condicion": "Nuevo",
    "precioLista": 580000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 655000
   },
   {
    "fila": 119,
@@ -1778,7 +2516,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 1225000
   },
   {
    "fila": 120,
@@ -1792,7 +2536,13 @@
    "condicion": "Nuevo",
    "precioLista": 305000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 380000
   },
   {
    "fila": 121,
@@ -1806,7 +2556,13 @@
    "condicion": "Nuevo",
    "precioLista": 310000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 385000
   },
   {
    "fila": 122,
@@ -1820,7 +2576,13 @@
    "condicion": "Nuevo",
    "precioLista": 350000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 425000
   },
   {
    "fila": 123,
@@ -1834,7 +2596,13 @@
    "condicion": "Nuevo",
    "precioLista": 500000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 575000
   },
   {
    "fila": 124,
@@ -1848,7 +2616,13 @@
    "condicion": "Nuevo",
    "precioLista": 820000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 895000
   },
   {
    "fila": 125,
@@ -1862,7 +2636,13 @@
    "condicion": "Nuevo",
    "precioLista": 990000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 1065000
   },
   {
    "fila": 126,
@@ -1876,7 +2656,13 @@
    "condicion": "Nuevo",
    "precioLista": 1170000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 1245000
   },
   {
    "fila": 127,
@@ -1890,7 +2676,13 @@
    "condicion": "Nuevo",
    "precioLista": 1670000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 1770000
   },
   {
    "fila": 128,
@@ -1904,7 +2696,13 @@
    "condicion": "Nuevo",
    "precioLista": 1800000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 1900000
   },
   {
    "fila": 129,
@@ -1918,7 +2716,13 @@
    "condicion": "Nuevo",
    "precioLista": 1750000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 1850000
   },
   {
    "fila": 130,
@@ -1932,7 +2736,13 @@
    "condicion": "Nuevo",
    "precioLista": 600000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 675000
   },
   {
    "fila": 131,
@@ -1946,7 +2756,13 @@
    "condicion": "Nuevo",
    "precioLista": 500000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 575000
   },
   {
    "fila": 132,
@@ -1960,7 +2776,13 @@
    "condicion": "Nuevo",
    "precioLista": 100000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 65
+   },
+   "precioVenta": 165000
   },
   {
    "fila": 133,
@@ -1974,7 +2796,13 @@
    "condicion": "Nuevo",
    "precioLista": 950000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 1025000
   },
   {
    "fila": 134,
@@ -1988,7 +2816,13 @@
    "condicion": "Nuevo",
    "precioLista": 1100000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 1175000
   },
   {
    "fila": 135,
@@ -2002,7 +2836,13 @@
    "condicion": "Nuevo",
    "precioLista": 1230000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 1330000
   },
   {
    "fila": 136,
@@ -2020,7 +2860,13 @@
    ],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 65
+   },
+   "precioVenta": 74250
   },
   {
    "fila": 137,
@@ -2038,7 +2884,13 @@
    ],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 65
+   },
+   "precioVenta": 148500
   },
   {
    "fila": 138,
@@ -2056,7 +2908,13 @@
    ],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 65
+   },
+   "precioVenta": 99000
   },
   {
    "fila": 139,
@@ -2074,7 +2932,13 @@
    ],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 65
+   },
+   "precioVenta": 99000
   },
   {
    "fila": 140,
@@ -2090,7 +2954,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 65
+   },
+   "precioVenta": 49500
   },
   {
    "fila": 141,
@@ -2106,7 +2976,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 50000
+   },
+   "precioVenta": 345000
   },
   {
    "fila": 142,
@@ -2122,7 +2998,9 @@
    "revisar": [
     "Sin precio en la lista"
    ],
-   "notas": []
+   "notas": [],
+   "ganancia": null,
+   "precioVenta": null
   },
   {
    "fila": 143,
@@ -2136,7 +3014,13 @@
    "condicion": "Nuevo",
    "precioLista": 405000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 480000
   },
   {
    "fila": 144,
@@ -2150,7 +3034,13 @@
    "condicion": "Nuevo",
    "precioLista": 420000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 495000
   },
   {
    "fila": 145,
@@ -2164,7 +3054,13 @@
    "condicion": "Nuevo",
    "precioLista": 1230000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 1330000
   },
   {
    "fila": 146,
@@ -2178,7 +3074,13 @@
    "condicion": "Nuevo",
    "precioLista": 950000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 1025000
   },
   {
    "fila": 147,
@@ -2192,7 +3094,13 @@
    "condicion": "Nuevo",
    "precioLista": 820000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 895000
   },
   {
    "fila": 148,
@@ -2206,7 +3114,13 @@
    "condicion": "Nuevo",
    "precioLista": 1020000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 1095000
   },
   {
    "fila": 149,
@@ -2220,7 +3134,13 @@
    "condicion": "Nuevo",
    "precioLista": 1500000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 1600000
   },
   {
    "fila": 150,
@@ -2233,12 +3153,17 @@
    "variante": "12 GB + 256 GB",
    "condicion": "Reacondicionado",
    "precioLista": 1700000,
-   "revisar": [
-    "Usado: falta grado y % de batería por unidad"
-   ],
+   "revisar": [],
    "notas": [
-    "Nota de la lista: USADO"
-   ]
+    "Nota de la lista: USADO",
+    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
+   ],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 1800000
   },
   {
    "fila": 151,
@@ -2252,7 +3177,13 @@
    "condicion": "Nuevo",
    "precioLista": 2050000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular tope de gama",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 2150000
   },
   {
    "fila": 152,
@@ -2266,7 +3197,13 @@
    "condicion": "Nuevo",
    "precioLista": 2200000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular tope de gama",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 2300000
   },
   {
    "fila": 153,
@@ -2280,7 +3217,13 @@
    "condicion": "Nuevo",
    "precioLista": 2650000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular tope de gama",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 2750000
   },
   {
    "fila": 154,
@@ -2294,7 +3237,13 @@
    "condicion": "Nuevo",
    "precioLista": 2850000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular tope de gama",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 2950000
   },
   {
    "fila": 155,
@@ -2308,7 +3257,13 @@
    "condicion": "Nuevo",
    "precioLista": 2950000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular tope de gama",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 3050000
   },
   {
    "fila": 156,
@@ -2322,7 +3277,13 @@
    "condicion": "Nuevo",
    "precioLista": 3350000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular tope de gama",
+    "tipo": "fija",
+    "valor": 150000
+   },
+   "precioVenta": 3500000
   },
   {
    "fila": 157,
@@ -2336,7 +3297,13 @@
    "condicion": "Nuevo",
    "precioLista": 3700000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular tope de gama",
+    "tipo": "fija",
+    "valor": 150000
+   },
+   "precioVenta": 3850000
   },
   {
    "fila": 158,
@@ -2350,7 +3317,13 @@
    "condicion": "Nuevo",
    "precioLista": 4200000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular tope de gama",
+    "tipo": "fija",
+    "valor": 150000
+   },
+   "precioVenta": 4350000
   },
   {
    "fila": 159,
@@ -2364,7 +3337,13 @@
    "condicion": "Nuevo",
    "precioLista": 5200000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular tope de gama",
+    "tipo": "fija",
+    "valor": 200000
+   },
+   "precioVenta": 5400000
   },
   {
    "fila": 160,
@@ -2378,7 +3357,13 @@
    "condicion": "Nuevo",
    "precioLista": 5880000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular tope de gama",
+    "tipo": "fija",
+    "valor": 200000
+   },
+   "precioVenta": 6080000
   },
   {
    "fila": 161,
@@ -2392,7 +3377,13 @@
    "condicion": "Nuevo",
    "precioLista": 6480000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular tope de gama",
+    "tipo": "fija",
+    "valor": 200000
+   },
+   "precioVenta": 6680000
   },
   {
    "fila": 162,
@@ -2406,7 +3397,13 @@
    "condicion": "Nuevo",
    "precioLista": 7680000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular tope de gama",
+    "tipo": "fija",
+    "valor": 200000
+   },
+   "precioVenta": 7880000
   },
   {
    "fila": 163,
@@ -2422,7 +3419,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 45
+   },
+   "precioVenta": 282750
   },
   {
    "fila": 164,
@@ -2436,7 +3439,13 @@
    "condicion": "Nuevo",
    "precioLista": 355000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 430000
   },
   {
    "fila": 165,
@@ -2450,7 +3459,13 @@
    "condicion": "Nuevo",
    "precioLista": 365000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 440000
   },
   {
    "fila": 166,
@@ -2464,7 +3479,13 @@
    "condicion": "Nuevo",
    "precioLista": 430000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 505000
   },
   {
    "fila": 167,
@@ -2478,7 +3499,13 @@
    "condicion": "Nuevo",
    "precioLista": 455000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 530000
   },
   {
    "fila": 168,
@@ -2492,7 +3519,13 @@
    "condicion": "Nuevo",
    "precioLista": 550000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 625000
   },
   {
    "fila": 169,
@@ -2506,7 +3539,13 @@
    "condicion": "Nuevo",
    "precioLista": 605000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 680000
   },
   {
    "fila": 170,
@@ -2522,7 +3561,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 975000
   },
   {
    "fila": 171,
@@ -2538,7 +3583,13 @@
    "revisar": [],
    "notas": [
     "Nota de la lista: SIN CARGADOR"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 1310000
   },
   {
    "fila": 172,
@@ -2554,7 +3605,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 1245000
   },
   {
    "fila": 173,
@@ -2570,7 +3627,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 1500000
   },
   {
    "fila": 174,
@@ -2584,7 +3647,13 @@
    "condicion": "Nuevo",
    "precioLista": 495000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 570000
   },
   {
    "fila": 175,
@@ -2598,7 +3667,13 @@
    "condicion": "Nuevo",
    "precioLista": 600000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 675000
   },
   {
    "fila": 176,
@@ -2612,7 +3687,13 @@
    "condicion": "Nuevo",
    "precioLista": 665000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 740000
   },
   {
    "fila": 177,
@@ -2626,7 +3707,13 @@
    "condicion": "Nuevo",
    "precioLista": 630000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 705000
   },
   {
    "fila": 178,
@@ -2640,7 +3727,13 @@
    "condicion": "Nuevo",
    "precioLista": 670000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 745000
   },
   {
    "fila": 179,
@@ -2654,7 +3747,13 @@
    "condicion": "Nuevo",
    "precioLista": 710000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 785000
   },
   {
    "fila": 180,
@@ -2668,7 +3767,13 @@
    "condicion": "Nuevo",
    "precioLista": 720000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 795000
   },
   {
    "fila": 181,
@@ -2682,7 +3787,13 @@
    "condicion": "Nuevo",
    "precioLista": 1050000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 1125000
   },
   {
    "fila": 182,
@@ -2696,7 +3807,13 @@
    "condicion": "Nuevo",
    "precioLista": 1300000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 1400000
   },
   {
    "fila": 183,
@@ -2710,7 +3827,13 @@
    "condicion": "Nuevo",
    "precioLista": 4250000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular tope de gama",
+    "tipo": "fija",
+    "valor": 150000
+   },
+   "precioVenta": 4400000
   },
   {
    "fila": 184,
@@ -2726,7 +3849,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 65
+   },
+   "precioVenta": 132000
   },
   {
    "fila": 185,
@@ -2742,7 +3871,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 45
+   },
+   "precioVenta": 203000
   },
   {
    "fila": 186,
@@ -2758,7 +3893,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 45
+   },
+   "precioVenta": 188500
   },
   {
    "fila": 187,
@@ -2772,7 +3913,13 @@
    "condicion": "Nuevo",
    "precioLista": 140000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 45
+   },
+   "precioVenta": 203000
   },
   {
    "fila": 188,
@@ -2786,7 +3933,13 @@
    "condicion": "Nuevo",
    "precioLista": 160000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 45
+   },
+   "precioVenta": 232000
   },
   {
    "fila": 189,
@@ -2800,7 +3953,13 @@
    "condicion": "Nuevo",
    "precioLista": 130000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 45
+   },
+   "precioVenta": 188500
   },
   {
    "fila": 190,
@@ -2814,7 +3973,13 @@
    "condicion": "Nuevo",
    "precioLista": 115000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 45
+   },
+   "precioVenta": 166750
   },
   {
    "fila": 191,
@@ -2828,7 +3993,13 @@
    "condicion": "Nuevo",
    "precioLista": 165000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 45
+   },
+   "precioVenta": 239250
   },
   {
    "fila": 192,
@@ -2842,7 +4013,13 @@
    "condicion": "Nuevo",
    "precioLista": 60000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 65
+   },
+   "precioVenta": 99000
   },
   {
    "fila": 193,
@@ -2856,7 +4033,13 @@
    "condicion": "Nuevo",
    "precioLista": 175000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 45
+   },
+   "precioVenta": 253750
   },
   {
    "fila": 194,
@@ -2870,7 +4053,13 @@
    "condicion": "Nuevo",
    "precioLista": 275000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 45
+   },
+   "precioVenta": 398750
   },
   {
    "fila": 195,
@@ -2884,7 +4073,13 @@
    "condicion": "Nuevo",
    "precioLista": 95000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 65
+   },
+   "precioVenta": 156750
   },
   {
    "fila": 196,
@@ -2898,7 +4093,13 @@
    "condicion": "Nuevo",
    "precioLista": 100000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 65
+   },
+   "precioVenta": 165000
   },
   {
    "fila": 197,
@@ -2912,7 +4113,13 @@
    "condicion": "Nuevo",
    "precioLista": 300000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 45
+   },
+   "precioVenta": 435000
   },
   {
    "fila": 198,
@@ -2928,7 +4135,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 1125000
   },
   {
    "fila": 199,
@@ -2944,7 +4157,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 1225000
   },
   {
    "fila": 200,
@@ -2960,7 +4179,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 1750000
   },
   {
    "fila": 201,
@@ -2976,7 +4201,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 1350000
   },
   {
    "fila": 202,
@@ -2992,7 +4223,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 2300000
   },
   {
    "fila": 203,
@@ -3008,7 +4245,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 2700000
   },
   {
    "fila": 204,
@@ -3024,7 +4267,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 150000
+   },
+   "precioVenta": 3250000
   },
   {
    "fila": 205,
@@ -3040,7 +4289,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 1075000
   },
   {
    "fila": 206,
@@ -3058,7 +4313,13 @@
    ],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 150000
+   },
+   "precioVenta": 4000000
   },
   {
    "fila": 207,
@@ -3074,7 +4335,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 2520000
   },
   {
    "fila": 208,
@@ -3090,7 +4357,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 1650000
   },
   {
    "fila": 209,
@@ -3106,7 +4379,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 1920000
   },
   {
    "fila": 210,
@@ -3119,10 +4398,16 @@
    "variante": "256 GB",
    "condicion": "Reacondicionado (CPO)",
    "precioLista": 2200000,
-   "revisar": [
-    "CPO: ¿se vende como nuevo o como reacondicionado?"
+   "revisar": [],
+   "notas": [
+    "CPO: sale como reacondicionado grado A con 100 % de batería"
    ],
-   "notas": []
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 2300000
   },
   {
    "fila": 211,
@@ -3136,7 +4421,13 @@
    "condicion": "Nuevo",
    "precioLista": 2550000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 2650000
   },
   {
    "fila": 212,
@@ -3150,7 +4441,13 @@
    "condicion": "Nuevo",
    "precioLista": 4650000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 150000
+   },
+   "precioVenta": 4800000
   },
   {
    "fila": 213,
@@ -3164,7 +4461,13 @@
    "condicion": "Nuevo",
    "precioLista": 4450000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 150000
+   },
+   "precioVenta": 4600000
   },
   {
    "fila": 214,
@@ -3178,7 +4481,13 @@
    "condicion": "Nuevo",
    "precioLista": 1760000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 1860000
   },
   {
    "fila": 215,
@@ -3194,7 +4503,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 45
+   },
+   "precioVenta": 435000
   },
   {
    "fila": 216,
@@ -3210,7 +4525,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 33
+   },
+   "precioVenta": 532000
   },
   {
    "fila": 217,
@@ -3226,7 +4547,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 65
+   },
+   "precioVenta": 74250
   },
   {
    "fila": 218,
@@ -3242,7 +4569,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 65
+   },
+   "precioVenta": 148500
   },
   {
    "fila": 219,
@@ -3259,7 +4592,13 @@
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')",
     "Nota de la lista: SIN CAJA"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 65
+   },
+   "precioVenta": 148500
   },
   {
    "fila": 220,
@@ -3275,7 +4614,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 65
+   },
+   "precioVenta": 140250
   },
   {
    "fila": 221,
@@ -3291,7 +4636,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 65
+   },
+   "precioVenta": 90750
   },
   {
    "fila": 222,
@@ -3307,7 +4658,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 65
+   },
+   "precioVenta": 66000
   },
   {
    "fila": 223,
@@ -3323,7 +4680,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 65
+   },
+   "precioVenta": 90750
   },
   {
    "fila": 224,
@@ -3339,7 +4702,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 65
+   },
+   "precioVenta": 74250
   },
   {
    "fila": 225,
@@ -3355,7 +4724,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 45
+   },
+   "precioVenta": 217500
   },
   {
    "fila": 226,
@@ -3373,7 +4748,13 @@
    ],
    "notas": [
     "Nota de la lista: open box"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 45
+   },
+   "precioVenta": 435000
   },
   {
    "fila": 227,
@@ -3387,7 +4768,13 @@
    "condicion": "Nuevo",
    "precioLista": 400000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 33
+   },
+   "precioVenta": 532000
   },
   {
    "fila": 228,
@@ -3403,7 +4790,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 625000
   },
   {
    "fila": 229,
@@ -3419,7 +4812,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 805000
   },
   {
    "fila": 230,
@@ -3432,10 +4831,16 @@
    "variante": "49 mm",
    "condicion": "Reacondicionado (CPO)",
    "precioLista": 2350000,
-   "revisar": [
-    "CPO: ¿se vende como nuevo o como reacondicionado?"
+   "revisar": [],
+   "notas": [
+    "CPO: sale como reacondicionado grado A con 100 % de batería"
    ],
-   "notas": []
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 2450000
   },
   {
    "fila": 231,
@@ -3451,7 +4856,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 1360000
   },
   {
    "fila": 232,
@@ -3464,13 +4875,18 @@
    "variante": "46 mm",
    "condicion": "Reacondicionado",
    "precioLista": 1150000,
-   "revisar": [
-    "Usado: falta grado y % de batería por unidad"
-   ],
+   "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')",
+    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)",
     "Usado con caja"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 1225000
   },
   {
    "fila": 233,
@@ -3486,7 +4902,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Fija (más de $500.000)",
+    "tipo": "fija",
+    "valor": 150000
+   },
+   "precioVenta": 3150000
   },
   {
    "fila": 234,
@@ -3499,10 +4921,16 @@
    "variante": "256 GB",
    "condicion": "Reacondicionado (CPO)",
    "precioLista": 1600000,
-   "revisar": [
-    "CPO: ¿se vende como nuevo o como reacondicionado?"
+   "revisar": [],
+   "notas": [
+    "CPO: sale como reacondicionado grado A con 100 % de batería"
    ],
-   "notas": []
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 1700000
   },
   {
    "fila": 235,
@@ -3516,10 +4944,17 @@
    "condicion": "Reacondicionado (CPO)",
    "precioLista": 1450000,
    "revisar": [
-    "¿Cuánto almacenamiento?",
-    "CPO: ¿se vende como nuevo o como reacondicionado?"
+    "¿Cuánto almacenamiento?"
    ],
-   "notas": []
+   "notas": [
+    "CPO: sale como reacondicionado grado A con 100 % de batería"
+   ],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 1550000
   },
   {
    "fila": 236,
@@ -3537,7 +4972,13 @@
    ],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Celular tope de gama",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 2250000
   },
   {
    "fila": 237,
@@ -3551,7 +4992,13 @@
    "condicion": "Nuevo",
    "precioLista": 2350000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular tope de gama",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 2450000
   },
   {
    "fila": 238,
@@ -3564,10 +5011,16 @@
    "variante": "256 GB",
    "condicion": "Reacondicionado (CPO)",
    "precioLista": 2500000,
-   "revisar": [
-    "CPO: ¿se vende como nuevo o como reacondicionado?"
+   "revisar": [],
+   "notas": [
+    "CPO: sale como reacondicionado grado A con 100 % de batería"
    ],
-   "notas": []
+   "ganancia": {
+    "grupo": "Celular tope de gama",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 2600000
   },
   {
    "fila": 239,
@@ -3585,7 +5038,13 @@
    ],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Celular tope de gama",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 2500000
   },
   {
    "fila": 240,
@@ -3599,10 +5058,17 @@
    "condicion": "Reacondicionado (CPO)",
    "precioLista": 3450000,
    "revisar": [
-    "CPO: ¿se vende como nuevo o como reacondicionado?",
     "Precio raro: 512 GB cuesta igual o menos que 256 GB"
    ],
-   "notas": []
+   "notas": [
+    "CPO: sale como reacondicionado grado A con 100 % de batería"
+   ],
+   "ganancia": {
+    "grupo": "Celular tope de gama",
+    "tipo": "fija",
+    "valor": 150000
+   },
+   "precioVenta": 3600000
   },
   {
    "fila": 241,
@@ -3616,10 +5082,17 @@
    "condicion": "Reacondicionado (CPO)",
    "precioLista": 3450000,
    "revisar": [
-    "CPO: ¿se vende como nuevo o como reacondicionado?",
     "Precio raro: 512 GB cuesta igual o menos que 256 GB"
    ],
-   "notas": []
+   "notas": [
+    "CPO: sale como reacondicionado grado A con 100 % de batería"
+   ],
+   "ganancia": {
+    "grupo": "Celular tope de gama",
+    "tipo": "fija",
+    "valor": 150000
+   },
+   "precioVenta": 3600000
   },
   {
    "fila": 242,
@@ -3635,7 +5108,13 @@
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Celular tope de gama",
+    "tipo": "fija",
+    "valor": 150000
+   },
+   "precioVenta": 3250000
   },
   {
    "fila": 243,
@@ -3653,7 +5132,13 @@
    ],
    "notas": [
     "Nota de la lista: A"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Celular tope de gama",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 2900000
   },
   {
    "fila": 244,
@@ -3667,7 +5152,13 @@
    "condicion": "Nuevo",
    "precioLista": 4200000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular tope de gama",
+    "tipo": "fija",
+    "valor": 150000
+   },
+   "precioVenta": 4350000
   },
   {
    "fila": 245,
@@ -3681,7 +5172,13 @@
    "condicion": "Nuevo",
    "precioLista": 4750000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular tope de gama",
+    "tipo": "fija",
+    "valor": 150000
+   },
+   "precioVenta": 4900000
   },
   {
    "fila": 246,
@@ -3695,7 +5192,13 @@
    "condicion": "Nuevo",
    "precioLista": 5850000,
    "revisar": [],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular tope de gama",
+    "tipo": "fija",
+    "valor": 200000
+   },
+   "precioVenta": 6050000
   },
   {
    "fila": 247,
@@ -3711,7 +5214,13 @@
    "revisar": [
     "Precio raro: 512 GB cuesta igual o menos que 256 GB · SIM física"
    ],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular tope de gama",
+    "tipo": "fija",
+    "valor": 200000
+   },
+   "precioVenta": 5350000
   },
   {
    "fila": 248,
@@ -3727,7 +5236,13 @@
    "revisar": [
     "Precio raro: 512 GB cuesta igual o menos que 256 GB · SIM física"
    ],
-   "notas": []
+   "notas": [],
+   "ganancia": {
+    "grupo": "Celular tope de gama",
+    "tipo": "fija",
+    "valor": 150000
+   },
+   "precioVenta": 5100000
   },
   {
    "fila": 249,
@@ -3745,7 +5260,9 @@
    ],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": null,
+   "precioVenta": null
   },
   {
    "fila": 250,
@@ -3763,7 +5280,13 @@
    ],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+   ],
+   "ganancia": {
+    "grupo": "Celular tope de gama",
+    "tipo": "fija",
+    "valor": 200000
+   },
+   "precioVenta": 9450000
   },
   {
    "fila": 251,
@@ -3776,12 +5299,17 @@
    "variante": "128 GB",
    "condicion": "Reacondicionado",
    "precioLista": 1700000,
-   "revisar": [
-    "Usado: falta grado y % de batería por unidad"
-   ],
+   "revisar": [],
    "notas": [
-    "Nota de la lista: GRADO A"
-   ]
+    "Nota de la lista: GRADO A",
+    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
+   ],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 1800000
   },
   {
    "fila": 252,
@@ -3794,10 +5322,16 @@
    "variante": "128 GB",
    "condicion": "Reacondicionado",
    "precioLista": 1350000,
-   "revisar": [
-    "Usado: falta grado y % de batería por unidad"
+   "revisar": [],
+   "notas": [
+    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
    ],
-   "notas": []
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 1450000
   },
   {
    "fila": 253,
@@ -3811,10 +5345,17 @@
    "condicion": "Reacondicionado",
    "precioLista": 1750000,
    "revisar": [
-    "Usado: falta grado y % de batería por unidad",
     "Precio raro: 512 GB cuesta igual o menos que 256 GB"
    ],
-   "notas": []
+   "notas": [
+    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
+   ],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 1850000
   },
   {
    "fila": 254,
@@ -3828,10 +5369,17 @@
    "condicion": "Reacondicionado",
    "precioLista": 1700000,
    "revisar": [
-    "Usado: falta grado y % de batería por unidad",
     "Precio raro: 512 GB cuesta igual o menos que 256 GB"
    ],
-   "notas": []
+   "notas": [
+    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
+   ],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 1800000
   },
   {
    "fila": 255,
@@ -3844,12 +5392,17 @@
    "variante": "128 GB",
    "condicion": "Reacondicionado",
    "precioLista": 1900000,
-   "revisar": [
-    "Usado: falta grado y % de batería por unidad"
-   ],
+   "revisar": [],
    "notas": [
-    "Nota de la lista: GRADO A"
-   ]
+    "Nota de la lista: GRADO A",
+    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
+   ],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 2000000
   },
   {
    "fila": 256,
@@ -3862,10 +5415,16 @@
    "variante": "128 GB",
    "condicion": "Reacondicionado",
    "precioLista": 1500000,
-   "revisar": [
-    "Usado: falta grado y % de batería por unidad"
+   "revisar": [],
+   "notas": [
+    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
    ],
-   "notas": []
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 1600000
   },
   {
    "fila": 257,
@@ -3878,10 +5437,16 @@
    "variante": "128 GB",
    "condicion": "Reacondicionado",
    "precioLista": 1480000,
-   "revisar": [
-    "Usado: falta grado y % de batería por unidad"
+   "revisar": [],
+   "notas": [
+    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
    ],
-   "notas": []
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 1580000
   },
   {
    "fila": 258,
@@ -3894,10 +5459,16 @@
    "variante": "128 GB",
    "condicion": "Reacondicionado",
    "precioLista": 1900000,
-   "revisar": [
-    "Usado: falta grado y % de batería por unidad"
+   "revisar": [],
+   "notas": [
+    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
    ],
-   "notas": []
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 2000000
   },
   {
    "fila": 259,
@@ -3910,10 +5481,16 @@
    "variante": "256 GB",
    "condicion": "Reacondicionado",
    "precioLista": 2300000,
-   "revisar": [
-    "Usado: falta grado y % de batería por unidad"
+   "revisar": [],
+   "notas": [
+    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
    ],
-   "notas": []
+   "ganancia": {
+    "grupo": "Celular tope de gama",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 2400000
   },
   {
    "fila": 260,
@@ -3926,10 +5503,16 @@
    "variante": "512 GB",
    "condicion": "Reacondicionado",
    "precioLista": 2150000,
-   "revisar": [
-    "Usado: falta grado y % de batería por unidad"
+   "revisar": [],
+   "notas": [
+    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
    ],
-   "notas": []
+   "ganancia": {
+    "grupo": "Celular tope de gama",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 2250000
   },
   {
    "fila": 261,
@@ -3942,12 +5525,17 @@
    "variante": "128 GB",
    "condicion": "Reacondicionado",
    "precioLista": 1350000,
-   "revisar": [
-    "Usado: falta grado y % de batería por unidad"
-   ],
+   "revisar": [],
    "notas": [
-    "Nombre ajustado (el original está en 'Nombre en la lista')"
-   ]
+    "Nombre ajustado (el original está en 'Nombre en la lista')",
+    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
+   ],
+   "ganancia": {
+    "grupo": "Celular gama media",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 1450000
   },
   {
    "fila": 262,
@@ -3960,10 +5548,16 @@
    "variante": "128 GB",
    "condicion": "Reacondicionado",
    "precioLista": 2000000,
-   "revisar": [
-    "Usado: falta grado y % de batería por unidad"
+   "revisar": [],
+   "notas": [
+    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
    ],
-   "notas": []
+   "ganancia": {
+    "grupo": "Celular tope de gama",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 2100000
   },
   {
    "fila": 263,
@@ -3976,12 +5570,17 @@
    "variante": "128 GB",
    "condicion": "Reacondicionado",
    "precioLista": 2000000,
-   "revisar": [
-    "Usado: falta grado y % de batería por unidad"
-   ],
+   "revisar": [],
    "notas": [
-    "Nota de la lista: (PROMO)"
-   ]
+    "Nota de la lista: (PROMO)",
+    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
+   ],
+   "ganancia": {
+    "grupo": "Celular tope de gama",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 2100000
   },
   {
    "fila": 264,
@@ -3994,10 +5593,16 @@
    "variante": "128 GB",
    "condicion": "Reacondicionado",
    "precioLista": 2300000,
-   "revisar": [
-    "Usado: falta grado y % de batería por unidad"
+   "revisar": [],
+   "notas": [
+    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
    ],
-   "notas": []
+   "ganancia": {
+    "grupo": "Celular tope de gama",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 2400000
   },
   {
    "fila": 265,
@@ -4010,10 +5615,16 @@
    "variante": "256 GB",
    "condicion": "Reacondicionado",
    "precioLista": 2700000,
-   "revisar": [
-    "Usado: falta grado y % de batería por unidad"
+   "revisar": [],
+   "notas": [
+    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
    ],
-   "notas": []
+   "ganancia": {
+    "grupo": "Celular tope de gama",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 2800000
   },
   {
    "fila": 266,
@@ -4026,10 +5637,16 @@
    "variante": "256 GB",
    "condicion": "Reacondicionado",
    "precioLista": 2450000,
-   "revisar": [
-    "Usado: falta grado y % de batería por unidad"
+   "revisar": [],
+   "notas": [
+    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
    ],
-   "notas": []
+   "ganancia": {
+    "grupo": "Celular tope de gama",
+    "tipo": "fija",
+    "valor": 100000
+   },
+   "precioVenta": 2550000
   },
   {
    "fila": 267,
@@ -4043,12 +5660,18 @@
    "condicion": "Reacondicionado",
    "precioLista": 3500000,
    "revisar": [
-    "Revisar precio (la lista trae otro valor)",
-    "Usado: falta grado y % de batería por unidad"
+    "Revisar precio (la lista trae otro valor)"
    ],
    "notas": [
-    "Nota de la lista: En la lista original aparece también \"-3450\" (revisar precio)"
-   ]
+    "Nota de la lista: En la lista original aparece también \"-3450\" (revisar precio)",
+    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
+   ],
+   "ganancia": {
+    "grupo": "Celular tope de gama",
+    "tipo": "fija",
+    "valor": 150000
+   },
+   "precioVenta": 3650000
   },
   {
    "fila": 268,
@@ -4061,10 +5684,16 @@
    "variante": "512 GB",
    "condicion": "Reacondicionado",
    "precioLista": 3600000,
-   "revisar": [
-    "Usado: falta grado y % de batería por unidad"
+   "revisar": [],
+   "notas": [
+    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
    ],
-   "notas": []
+   "ganancia": {
+    "grupo": "Celular tope de gama",
+    "tipo": "fija",
+    "valor": 150000
+   },
+   "precioVenta": 3750000
   },
   {
    "fila": 269,
@@ -4078,12 +5707,18 @@
    "condicion": "Reacondicionado",
    "precioLista": 3700000,
    "revisar": [
-    "Revisar precio (la lista trae otro valor)",
-    "Usado: falta grado y % de batería por unidad"
+    "Revisar precio (la lista trae otro valor)"
    ],
    "notas": [
-    "Nota de la lista: En la lista original aparece también \"-3750\" (revisar precio)"
-   ]
+    "Nota de la lista: En la lista original aparece también \"-3750\" (revisar precio)",
+    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
+   ],
+   "ganancia": {
+    "grupo": "Celular tope de gama",
+    "tipo": "fija",
+    "valor": 150000
+   },
+   "precioVenta": 3850000
   }
  ]
 }
