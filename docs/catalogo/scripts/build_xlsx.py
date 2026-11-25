@@ -16,7 +16,7 @@ from openpyxl.worksheet.datavalidation import DataValidation
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ganancia import LIMITE_FIJA, TRAMOS_FIJOS, TRAMOS_PORCENTAJE  # noqa: E402
-from reglas import CATEGORIAS_TIENDA, STOCK_INICIAL, motivos_sin_carga  # noqa: E402
+from reglas import CATEGORIAS_TIENDA, FOTO_LISTA, STOCK_INICIAL, foto_por_producto, motivos_sin_carga  # noqa: E402
 
 data = json.load(open(sys.argv[1], encoding="utf-8"))
 OUT = sys.argv[2]
@@ -45,7 +45,9 @@ def pesos(n):
     return "$" + f"{n:,}".replace(",", ".")
 
 
-def texto_foto(p):
+def texto_foto(p, estado_producto):
+    if p["estado"] not in FOTO_LISTA and estado_producto in FOTO_LISTA:
+        return "Sin foto propia: usa la del producto" + (f" ({p['nota']})" if p["nota"] else "")
     if p["estado"] == "ok":
         return "Lista" + (f" · {p['nota']}" if p["nota"] else "")
     if p["estado"] == "revisar":
@@ -94,14 +96,17 @@ ws.cell(row=HR, column=C["Ganancia fija (COP)"]).comment = Comment(
     "Ganancia en pesos que se suma al precio de lista. Propuesta según tus reglas del 2026-11-25 (hoja Decisiones).",
     "Tienda Celu")
 ws.cell(row=HR, column=C["¿Primera carga?"]).comment = Comment(
-    f"Entra si: no es reacondicionado (esos van por el panel), su categoría ya existe en la tienda, tiene foto y no "
-    f"tiene nada en 'Revisar'. Se carga con {STOCK_INICIAL} unidades.", "Tienda Celu")
+    f"Entra si: no es reacondicionado (esos van por el panel), su categoría ya existe en la tienda, el producto tiene "
+    f"foto, no tiene nada en 'Revisar' y no se decidió dejarla fuera (repetida…). Se carga con {STOCK_INICIAL} "
+    f"unidades.", "Tienda Celu")
 
 items = data["items"]
+foto_prod = foto_por_producto(items, foto_de_fila)
 r = HR + 1
 for it in items:
     foto = foto_de_fila[it["fila"]]
-    motivos = motivos_sin_carga(it, foto["estado"])
+    est_prod = foto_prod[(it["categoria"], it["producto"])]
+    motivos = motivos_sin_carga(it, est_prod)
     g = it["ganancia"]
     vals = {
         "Categoría": label[it["categoria"]], "Subcategoría": it["subcategoria"], "Marca": it["marca"],
@@ -113,7 +118,7 @@ for it in items:
         "Ganancia (COP)": f'=IF({K}{r}="","",{K}{r}-{G}{r})',
         "% sobre la lista": f'=IF(OR({G}{r}="",{G}{r}=0),"",{Lg}{r}/{G}{r})',
         "¿Primera carga?": "Sí" if not motivos else "No: " + "; ".join(motivos),
-        "Foto": texto_foto(foto), "Color en la foto": foto["color"],
+        "Foto": texto_foto(foto, est_prod), "Color en la foto": foto["color"],
         "Revisar": "\n".join(it["revisar"]), "Notas": "\n".join(it["notas"]),
         "Nombre en la lista": it["nombreLista"], "Grupo en la lista": it["grupoLista"], "Fila en la lista": it["fila"],
     }
@@ -207,18 +212,18 @@ FECHA = "2026-11-25"
 decisiones = [
     ("Unidades disponibles", f"{STOCK_INICIAL} unidades de cada producto, por ahora. Después se ajustan en el panel.",
      "Decidido", FECHA),
-    ("Ganancia", "Celulares: fija según la gama (baja $50.000 o $75.000; media $75.000 a $100.000; tope de gama "
-     "$100.000 a $200.000). Lo que no es celular: 33 %, 45 % o 65 %; si cuesta más de $500.000, fija como los "
-     "celulares. Sin redondeo. Abajo está la propuesta inicial; se revisa fila por fila en la hoja Catálogo.",
-     "Decidido: falta revisar fila por fila", FECHA),
+    ("Ganancia", "Celulares y tablets: fija según la gama (baja $50.000 o $75.000; media $75.000 a $100.000; tope de "
+     "gama $100.000 a $200.000). Lo demás: 33 %, 45 % o 65 %; desde $500.000, fija como los celulares (así nada "
+     "queda más caro que algo que en la lista cuesta más). Sin redondeo. Abajo está la propuesta inicial; se revisa "
+     "fila por fila en la hoja Catálogo.", "Decidido: falta revisar fila por fila", FECHA),
     ("CPO (certificados)", "Se publican como reacondicionado grado A con 100 % de batería.", "Decidido", FECHA),
     ("Reacondicionados (usados)", "No entran en la carga del catálogo: se cargan desde el panel cuando cada unidad "
      "esté en la tienda, con su grado, su batería y fotos reales.", "Decidido", FECHA),
     ("Categorías nuevas", "Se carga ya lo que cabe en las categorías de hoy. Se pidió al BACK agregar Tablets, "
      "Computadores, Relojes y bandas, Movilidad eléctrica y Más tecnología, y la subcategoría.",
      "Decidido: esperando al BACK", FECHA),
-    ("Filas por revisar", "En la hoja Catálogo, filtra la columna 'Revisar': precios raros, sin precio, repetidos, "
-     "modelos por confirmar.", "Pendiente", None),
+    ("Filas por revisar", f"Revisadas con el usuario el {FECHA} (ver DECISIONES.md). Quedan "
+     f"{sum(1 for it in items if it['revisar'])}: en la hoja Catálogo, filtra la columna 'Revisar'.", "Pendiente", None),
     ("Colores de las fotos", "La lista casi nunca dice el color: la foto usa el que publica la marca (columna 'Color "
      "en la foto'). Avisa dónde no sea el que vendes.", "Pendiente", None),
     ("Fotos por revisar y sin foto", "6 fotos por revisar y 24 productos sin foto (columna 'Foto' y FOTOS.md).",
@@ -238,7 +243,7 @@ for i, row in enumerate(decisiones, start=4):
 rr = 4 + len(decisiones) + 1
 wd.cell(row=rr, column=1, value="Ganancia propuesta (punto de partida)").font = Font(name=F, size=12, bold=True)
 rr += 1
-for j, h in enumerate(("Precio de lista", f"Celulares, y lo demás de más de {pesos(LIMITE_FIJA)}"), start=1):
+for j, h in enumerate(("Precio de lista", f"Celulares, tablets, y lo demás desde {pesos(LIMITE_FIJA)}"), start=1):
     c = wd.cell(row=rr, column=j, value=h)
     c.font, c.fill = head, head_fill
 desde = 0
@@ -250,7 +255,7 @@ for tope, gama, valor in TRAMOS_FIJOS:
     wd.cell(row=rr, column=2, value=f"{pesos(valor)} ({gama})").font = font
     desde = tope
 rr += 2
-for j, h in enumerate(("Precio de lista", f"Lo que no es celular, hasta {pesos(LIMITE_FIJA)}"), start=1):
+for j, h in enumerate(("Precio de lista", f"Lo demás, por debajo de {pesos(LIMITE_FIJA)}"), start=1):
     c = wd.cell(row=rr, column=j, value=h)
     c.font, c.fill = head, head_fill
 desde = 0
@@ -268,4 +273,5 @@ wd.column_dimensions["D"].width = 12
 # Sin valores guardados (openpyxl no calcula): que Excel recalcule todo al abrir.
 wb.calculation.fullCalcOnLoad = True
 wb.save(OUT)
-print("ok", OUT, "filas", last - HR, "primera carga", sum(1 for it in items if not motivos_sin_carga(it, foto_de_fila[it["fila"]]["estado"])))
+print("ok", OUT, "filas", last - HR, "primera carga",
+      sum(1 for it in items if not motivos_sin_carga(it, foto_prod[(it["categoria"], it["producto"])])))

@@ -19,11 +19,13 @@ Lo que dijo el usuario (2026-11-25):
 - **Lo que no es celular y cuesta más de $500.000** (tablets, computadores, consolas, scooters, relojes, parlantes
   grandes): fija, como los celulares.
 - Sin redondeo.
+- Ajuste del 2026-11-25: las **tablets** llevan siempre ganancia fija, como los celulares, y la fija empieza **desde
+  $500.000** (no "más de"). Así ningún producto queda más caro que otro que en la lista cuesta más.
 
 Propuesta inicial por precio de lista (`scripts/ganancia.py`). Es solo el punto de partida: el usuario la revisa
 fila por fila en las columnas "Ganancia %" y "Ganancia fija" del Excel.
 
-| Precio de lista | Celulares, y lo demás de más de $500.000 |
+| Precio de lista | Celulares, tablets, y lo demás desde $500.000 |
 |---|---|
 | Menos de $300.000 | $50.000 (gama baja) |
 | $300.000 a $599.999 | $75.000 (gama baja) |
@@ -33,27 +35,54 @@ fila por fila en las columnas "Ganancia %" y "Ganancia fija" del Excel.
 | $3.000.000 a $4.999.999 | $150.000 (tope de gama) |
 | $5.000.000 o más | $200.000 (tope de gama) |
 
-| Precio de lista | Lo que no es celular, hasta $500.000 |
+| Precio de lista | Lo demás, por debajo de $500.000 |
 |---|---|
 | Hasta $100.000 | 65 % |
 | $100.001 a $300.000 | 45 % |
-| $300.001 a $500.000 | 33 % |
+| $300.001 a $499.999 | 33 % |
+
+## Filas revisadas (2026-11-25)
+
+Lo decidió el usuario; está en `scripts/overrides.py` (`OVR` para nombres y variantes, `DECIDIDO` para lo demás).
+- **iPhone con "A"** (15 y 16 de 128 GB, 17 de 256 GB): la "A" es **activado**. Son nuevos y la variante dice "Activado".
+- **iPhone 18 Pro de 512 GB:** es **eSIM**, por eso cuesta menos que el de 256 GB con SIM física.
+- **iPhone 16 Pro Max CPO:** 256 y 512 GB cuestan lo mismo, así que se publica **solo el de 512 GB**.
+- **iPhone 14 Plus CPO:** 128 GB, eSIM.
+- **iPad Pro 11" (M5):** 256 GB.
+- **AirPods 3 "open box":** salen como nuevos y la variante dice "Caja abierta".
+- **Cargadores Samsung:** "cargador" es cabeza + cable USB-C; "cabeza" o "adaptador" es solo la cabeza. Queda un
+  producto por potencia (25W y 45W) con las dos variantes. La de 45W sin cable usa la foto del producto.
+- **Alcatel 1:** la fila 59 repite la 56 con el mismo precio; se carga solo la 56.
+- **Reacondicionados:** sus avisos de precio (iPhone 14 Pro, 17 Pro y 17 Pro Max) pasan a "Notas": el precio se pone al
+  cargar cada unidad en el panel.
+
+Identificados por el chat CATÁLOGO en las páginas oficiales (si algo no cuadra, se corrige):
+- "DÚOS 512GB" es el **iPhone Duo**, el plegable de Apple. En Colombia arranca en $9.199.000 el de 256 GB.
+- "FIT O23 PLUS" y "FIT 020 PLUS" son **relojes** itel Smart Watch. Pasan a Relojes y bandas.
+- "TAB X PAD 30E 4G" es la **Infinix XPAD 30E**.
+
+Siguen en "Revisar" (6):
+- Sin precio: Samsung Galaxy A07 4 GB + 64 GB, iPhone 18 Pro Max 256 GB.
+- La Fly Go Pad con teclado y mouse aparece dos veces, a $450.000 y a $500.000.
+- Falta el modelo: dron DJI (Fly More Combo), audífonos Honor, reloj Tecno.
 
 ## Qué entra en la primera carga
 
 Una fila entra si cumple todo esto (`scripts/reglas.py`; el Excel lo dice en la columna "¿Primera carga?"):
 - No es reacondicionado (esos van por el panel). Los CPO sí entran.
 - Su categoría ya existe en la tienda: celulares, forros, vidrios, cargadores, audio, gaming o accesorios.
-- El producto tiene foto (`ok` o `revisar` en `fotos.json`). La API pide al menos una foto por producto.
+- El producto tiene foto (`ok` o `revisar` en `fotos.json`, en alguna de sus filas). La API pide al menos una foto
+  por producto.
 - No tiene nada pendiente en la columna "Revisar".
+- No se decidió dejarla fuera (fila repetida, o el iPhone 16 Pro Max CPO de 256 GB).
 
-Las 52 filas de categorías nuevas (tablets, computadores, relojes, movilidad y otros) se cargan **solo cuando el BACK
+Las 54 filas de categorías nuevas (tablets, computadores, relojes, movilidad y otros) se cargan **solo cuando el BACK
 avise** que la API y la web con el contrato nuevo (0.14.0) están desplegadas juntas. La web valida lo que manda la API:
 un producto con una categoría que la web no conoce tumba la tienda. El BACK también confirma las claves exactas de la
 subcategoría; hasta entonces el catálogo usa los nombres visibles ("Smartphones", "Parlantes"…).
 
 ## Pendiente
-- Las filas marcadas en "Revisar": precios raros, sin precio, repetidos y modelos por confirmar.
+- Las 6 filas que siguen en "Revisar" (arriba).
 - Colores de las fotos: la lista casi nunca dice el color, y la foto usa el que publica la marca (columna "Color en
   la foto").
 - Las 6 fotos por revisar y los 24 productos sin foto (`FOTOS.md`).

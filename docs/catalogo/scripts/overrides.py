@@ -1,4 +1,8 @@
-"""Correcciones puntuales: nombre exacto en la lista -> (producto, variante o None, avisos)."""
+"""Correcciones puntuales.
+
+OVR: nombre exacto en la lista -> (producto, variante o None, avisos).
+DECIDIDO: lo que decidió el usuario fila por fila (marca, categoría, filas que no se cargan, avisos resueltos).
+"""
 
 OVR = {
     "ANTENA STARLINK MINI": ("Antena Starlink Mini", None, []),
@@ -9,7 +13,7 @@ OVR = {
     "TAB S10 FE + 13” 12/128": ("Samsung Galaxy Tab S10 FE+", '13" · 12 GB + 128 GB', []),
     "TAB A11 8/128GB": ("Samsung Galaxy Tab A11", None, []),
     "TAB A11 PLUS 6/128GB": ("Samsung Galaxy Tab A11+", None, []),
-    "TAB X PAD 30E 4G": ("Tablet X Pad 30E 4G", None, ["Marca por confirmar"]),
+    "TAB X PAD 30E 4G": ("Infinix XPAD 30E", "4G", []),  # Infinix (página oficial), 2026-11-25
     "XIAOMI PAD 9.7 4/128GB": ("Xiaomi Pad 9.7", None, []),
     "XAIOMI PAD 2 4/128GB": ("Xiaomi Pad 2", None, []),
     "XIAOMI PAD 2 8/256GB": ("Xiaomi Pad 2", None, []),
@@ -31,8 +35,9 @@ OVR = {
     "XBOS SERIE S 512GB": ("Consola Xbox Series S", None, []),
     "XBOX SERIE S 1TB": ("Consola Xbox Series S", None, []),
     "NINTENDO SWITCH 2": ("Consola Nintendo Switch 2", None, []),
-    "FIT O23 PLUS": ("Itel Fit O23 Plus", None, ["¿Qué es? (celular, reloj…)"]),
-    "FIT 020 PLUS": ("Itel Fit 020 Plus", None, ["¿Qué es? (celular, reloj…)"]),
+    # Relojes inteligentes itel Smart Watch Fit (página oficial de itel), 2026-11-25.
+    "FIT O23 PLUS": ("Reloj Itel Fit O23 Plus", None, []),
+    "FIT 020 PLUS": ("Reloj Itel Fit 020 Plus", None, []),
     "A100 C 128": ("Itel A100C", None, []),
     "A100CS 128": ("Itel A100CS", None, []),
     "A100 CS 64GB": ("Itel A100CS", None, []),
@@ -51,10 +56,12 @@ OVR = {
     "CAMÓN 50 PRO 5G 8/256GB": ("Tecno Camon 50 Pro 5G", None, []),
     "GO3 4/64GB": ("Tecno Spark Go 3", None, []),
     "A02S 32GB": ("Samsung Galaxy A02s", None, []),
-    "CABEZA ORIGINAL 25W": ("Cabeza de cargador Samsung 25W", None, ["Confirmar qué incluye (solo cabeza o con cable)"]),
-    "CARGADOR ORIGINAL 25W": ("Cargador Samsung 25W", None, ["Confirmar qué incluye (solo cabeza o con cable)"]),
-    "ADAPTADOR 45W": ("Cabeza de cargador Samsung 45W", None, ["Confirmar qué incluye (solo cabeza o con cable)"]),
-    "CARGADOR ORIGINAL 45W": ("Cargador Samsung 45W", None, ["Confirmar qué incluye (solo cabeza o con cable)"]),
+    # "Cargador" = cabeza + cable; "cabeza" o "adaptador" = solo la cabeza (usuario, 2026-11-25).
+    # Un producto por potencia, con las dos variantes.
+    "CABEZA ORIGINAL 25W": ("Cargador Samsung 25W", "Solo la cabeza, sin cable", []),
+    "CARGADOR ORIGINAL 25W": ("Cargador Samsung 25W", "Cabeza + cable USB-C", []),
+    "ADAPTADOR 45W": ("Cargador Samsung 45W", "Solo la cabeza, sin cable", []),
+    "CARGADOR ORIGINAL 45W": ("Cargador Samsung 45W", "Cabeza + cable USB-C", []),
     "CABLE C A C": ("Cable Samsung USB-C a USB-C", None, []),
     "POWER BANK 10.000mhp 165W": ("Power bank Xiaomi 10.000 mAh 165W", None, []),
     "NOTE 14 PRO PLUS 8/256GB": ("Xiaomi Redmi Note 14 Pro+", None, []),
@@ -64,7 +71,7 @@ OVR = {
     "PARLANTE MI GOOGLE 2": ("Parlante Xiaomi Mi 2 (Google)", None, []),
     "PARLANTE 30W": ("Parlante Xiaomi 30W", None, []),
     "MAGIC KEYBOARD 11”": ('Apple Magic Keyboard 11"', None, []),
-    "IPAD PRO M5 11": ('iPad Pro 11" (M5)', None, ["¿Cuánto almacenamiento?"]),
+    "IPAD PRO M5 11": ('iPad Pro 11" (M5)', "256 GB", []),  # usuario, 2026-11-25
     "IPAD AIR M4 11 128GB": ('iPad Air 11" (M4)', None, []),
     "IPAD 11 A16 128GB": ('iPad 11" (A16)', None, []),
     "IPAD 11 A16 256GB": ('iPad 11" (A16)', None, []),
@@ -80,13 +87,34 @@ OVR = {
     "CABLE TC - TC": ("Cable Apple USB-C a USB-C", None, []),
     "CARGADOR MacBook 140W": ("Cargador Apple 140W para MacBook", None, []),
     "AIRPOS 4 ANC": ("AirPods 4 con cancelación de ruido", None, []),
-    "iPhone 14 PLUS E SIM CPO": ("iPhone 14 Plus", "eSIM", ["¿Cuánto almacenamiento?"]),
-    "iPhone 15 128GB FISICA A": ("iPhone 15", "128 GB · SIM física", ["¿Qué significa la 'A'? (¿grado A?)"]),
-    "iPhone 16 128GB FÍSICA A": ("iPhone 16", "128 GB · SIM física", ["¿Qué significa la 'A'? (¿grado A?)"]),
+    # Decidido con el usuario el 2026-11-25: la "A" de la lista es "activado"; el 18 Pro de 512 GB es eSIM.
+    "iPhone 14 PLUS E SIM CPO": ("iPhone 14 Plus", "128 GB · eSIM", []),
+    "iPhone 15 128GB FISICA A": ("iPhone 15", "128 GB · SIM física · Activado", []),
+    "iPhone 16 128GB FÍSICA A": ("iPhone 16", "128 GB · SIM física · Activado", []),
     "iPhone 17 256FÍSICA (SIN ACTIVAR)": ("iPhone 17", "256 GB · SIM física · Sin activar", []),
-    "iPhone 17 256GB FISICA": ("iPhone 17", "256 GB · SIM física", ["¿Qué significa la 'A'? (¿grado A?)"]),
+    "iPhone 17 256GB FISICA": ("iPhone 17", "256 GB · SIM física · Activado", []),
     "iPhone 18 PRO 256 FÍSICA": ("iPhone 18 Pro", "256 GB · SIM física", []),
+    "iPhone 18 PRO 512GB": ("iPhone 18 Pro", "512 GB · eSIM", []),
     "iPhone 18 PRO MAX 256 BORGOÑA, AZUL Y BLACO": ("iPhone 18 Pro Max", "256 GB · Borgoña, azul o blanco", []),
-    "DÚOS 512GB": ("iPhone Dúos (por confirmar)", "512 GB", ["¿Qué producto es 'DÚOS'?"]),
+    "DÚOS 512GB": ("iPhone Duo", "512 GB", []),  # el plegable de Apple (apple.com/la/iphone-duo), 2026-11-25
+    "AIRPODS 3": ("AirPods 3", "Caja abierta", []),  # open box: sale como nuevo (usuario, 2026-11-25)
     "iPhone 16E 128GB": ("iPhone 16e", None, []),
+}
+
+# Decisiones fila por fila (2026-11-25, ver DECISIONES.md). Clave: nombre exacto en la lista, o el número de fila
+# cuando el nombre se repite. Campos opcionales:
+#   marca, categoria, subcategoria, precioLista -> reemplazan lo calculado
+#   omitir   -> motivo para no cargar la fila (queda en el Excel)
+#   resuelve -> avisos de "Revisar" que ya se decidieron (por el comienzo del texto)
+#   nota     -> se agrega a "Notas"
+DECIDIDO = {
+    "TAB X PAD 30E 4G": {"marca": "Infinix"},
+    "FIT O23 PLUS": {"categoria": "relojes", "subcategoria": "Smartwatch"},
+    "FIT 020 PLUS": {"categoria": "relojes", "subcategoria": "Smartwatch"},
+    "AIRPODS 3": {"resuelve": ["Open box"], "nota": "Open box: sale como nuevo, con \"Caja abierta\" en la variante"},
+    "iPhone 18 PRO 256 FÍSICA": {"resuelve": ["Precio raro"], "nota": "El de 512 GB es eSIM: por eso cuesta menos"},
+    "iPhone 18 PRO 512GB": {"resuelve": ["Precio raro"], "nota": "Es eSIM: por eso cuesta menos que el de 256 GB con SIM física"},
+    "iPhone 16 PRO MAX 256 CPO": {"omitir": "a igual precio se publica solo el de 512 GB", "resuelve": ["Precio raro"]},
+    "iPhone 16 PRO MAX 512GB CPO": {"resuelve": ["Precio raro"]},
+    59: {"omitir": "repetido de la fila 56, con el mismo precio", "resuelve": ["Repetido"]},  # ALCATEL 1
 }

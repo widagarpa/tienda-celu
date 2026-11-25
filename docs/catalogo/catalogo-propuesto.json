@@ -1,6 +1,10 @@
 {
  "reglasGanancia": {
-  "limiteFija": 500000,
+  "fijaDesde": 500000,
+  "categoriasFijas": [
+   "celulares",
+   "tablets"
+  ],
   "fija": [
    {
     "menorQue": 300000,
@@ -48,7 +52,7 @@
     "porcentaje": 45
    },
    {
-    "hasta": 500000,
+    "hasta": 499999,
     "porcentaje": 33
    }
   ]
@@ -244,7 +248,7 @@
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Fija (desde $500.000)",
     "tipo": "fija",
     "valor": 150000
    },
@@ -266,11 +270,11 @@
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
    "ganancia": {
-    "grupo": "Porcentaje",
-    "tipo": "porcentaje",
-    "valor": 33
+    "grupo": "Tablet gama baja",
+    "tipo": "fija",
+    "valor": 75000
    },
-   "precioVenta": 598500
+   "precioVenta": 525000
   },
   {
    "fila": 13,
@@ -284,18 +288,17 @@
    "condicion": "Nuevo",
    "precioLista": 500000,
    "revisar": [
-    "Repetido (fila 12)",
-    "Ganancia: queda en $ 665.000, más caro que Xiaomi Pad 9.7 ($ 625.000), que en la lista cuesta más"
+    "Repetido (fila 12)"
    ],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
    "ganancia": {
-    "grupo": "Porcentaje",
-    "tipo": "porcentaje",
-    "valor": 33
+    "grupo": "Tablet gama baja",
+    "tipo": "fija",
+    "valor": 75000
    },
-   "precioVenta": 665000
+   "precioVenta": 575000
   },
   {
    "fila": 14,
@@ -313,11 +316,11 @@
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
    "ganancia": {
-    "grupo": "Porcentaje",
-    "tipo": "porcentaje",
-    "valor": 33
+    "grupo": "Tablet gama baja",
+    "tipo": "fija",
+    "valor": 75000
    },
-   "precioVenta": 492100
+   "precioVenta": 445000
   },
   {
    "fila": 15,
@@ -335,7 +338,7 @@
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Tablet tope de gama",
     "tipo": "fija",
     "valor": 100000
    },
@@ -357,11 +360,11 @@
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
    "ganancia": {
-    "grupo": "Porcentaje",
-    "tipo": "porcentaje",
-    "valor": 33
+    "grupo": "Tablet gama baja",
+    "tipo": "fija",
+    "valor": 75000
    },
-   "precioVenta": 598500
+   "precioVenta": 525000
   },
   {
    "fila": 17,
@@ -379,7 +382,7 @@
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Tablet gama media",
     "tipo": "fija",
     "valor": 75000
    },
@@ -391,19 +394,17 @@
    "nombreLista": "TAB X PAD 30E 4G",
    "categoria": "tablets",
    "subcategoria": "Tablets Android",
-   "marca": "Por confirmar",
-   "producto": "Tablet X Pad 30E 4G",
-   "variante": "Única",
+   "marca": "Infinix",
+   "producto": "Infinix XPAD 30E",
+   "variante": "4G",
    "condicion": "Nuevo",
    "precioLista": 600000,
-   "revisar": [
-    "Marca por confirmar"
-   ],
+   "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Tablet gama media",
     "tipo": "fija",
     "valor": 75000
    },
@@ -423,7 +424,7 @@
    "revisar": [],
    "notas": [],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Tablet gama baja",
     "tipo": "fija",
     "valor": 75000
    },
@@ -445,7 +446,7 @@
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Tablet gama baja",
     "tipo": "fija",
     "valor": 75000
    },
@@ -465,7 +466,7 @@
    "revisar": [],
    "notas": [],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Tablet gama media",
     "tipo": "fija",
     "valor": 75000
    },
@@ -482,18 +483,16 @@
    "variante": "4 GB + 256 GB",
    "condicion": "Nuevo",
    "precioLista": 500000,
-   "revisar": [
-    "Ganancia: queda en $ 665.000, más caro que Xiaomi Pad 9.7 ($ 625.000), que en la lista cuesta más"
-   ],
+   "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
    "ganancia": {
-    "grupo": "Porcentaje",
-    "tipo": "porcentaje",
-    "valor": 33
+    "grupo": "Tablet gama baja",
+    "tipo": "fija",
+    "valor": 75000
    },
-   "precioVenta": 665000
+   "precioVenta": 575000
   },
   {
    "fila": 23,
@@ -512,7 +511,7 @@
     "Nota de la lista: 11”"
    ],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Tablet gama media",
     "tipo": "fija",
     "valor": 75000
    },
@@ -529,16 +528,14 @@
    "variante": "4 GB + 64 GB",
    "condicion": "Nuevo",
    "precioLista": 500000,
-   "revisar": [
-    "Ganancia: queda en $ 665.000, más caro que Xiaomi Pad 9.7 ($ 625.000), que en la lista cuesta más"
-   ],
+   "revisar": [],
    "notas": [],
    "ganancia": {
-    "grupo": "Porcentaje",
-    "tipo": "porcentaje",
-    "valor": 33
+    "grupo": "Tablet gama baja",
+    "tipo": "fija",
+    "valor": 75000
    },
-   "precioVenta": 665000
+   "precioVenta": 575000
   },
   {
    "fila": 25,
@@ -554,7 +551,7 @@
    "revisar": [],
    "notas": [],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Tablet gama media",
     "tipo": "fija",
     "valor": 75000
    },
@@ -574,7 +571,7 @@
    "revisar": [],
    "notas": [],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Tablet gama media",
     "tipo": "fija",
     "valor": 75000
    },
@@ -596,7 +593,7 @@
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Tablet gama baja",
     "tipo": "fija",
     "valor": 75000
    },
@@ -618,7 +615,7 @@
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Fija (desde $500.000)",
     "tipo": "fija",
     "valor": 100000
    },
@@ -640,7 +637,7 @@
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Fija (desde $500.000)",
     "tipo": "fija",
     "valor": 75000
    },
@@ -760,7 +757,7 @@
    "revisar": [],
    "notas": [],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Fija (desde $500.000)",
     "tipo": "fija",
     "valor": 75000
    },
@@ -780,7 +777,7 @@
    "revisar": [],
    "notas": [],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Fija (desde $500.000)",
     "tipo": "fija",
     "valor": 75000
    },
@@ -800,7 +797,7 @@
    "revisar": [],
    "notas": [],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Fija (desde $500.000)",
     "tipo": "fija",
     "valor": 75000
    },
@@ -820,7 +817,7 @@
    "revisar": [],
    "notas": [],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Fija (desde $500.000)",
     "tipo": "fija",
     "valor": 75000
    },
@@ -840,7 +837,7 @@
    "revisar": [],
    "notas": [],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Fija (desde $500.000)",
     "tipo": "fija",
     "valor": 100000
    },
@@ -860,7 +857,7 @@
    "revisar": [],
    "notas": [],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Fija (desde $500.000)",
     "tipo": "fija",
     "valor": 100000
    },
@@ -882,7 +879,7 @@
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Fija (desde $500.000)",
     "tipo": "fija",
     "valor": 75000
    },
@@ -899,16 +896,14 @@
    "variante": "Única",
    "condicion": "Nuevo",
    "precioLista": 500000,
-   "revisar": [
-    "Ganancia: queda en $ 665.000, más caro que JBL Charge 5 ($ 585.000), que en la lista cuesta más"
-   ],
+   "revisar": [],
    "notas": [],
    "ganancia": {
-    "grupo": "Porcentaje",
-    "tipo": "porcentaje",
-    "valor": 33
+    "grupo": "Fija (desde $500.000)",
+    "tipo": "fija",
+    "valor": 75000
    },
-   "precioVenta": 665000
+   "precioVenta": 575000
   },
   {
    "fila": 43,
@@ -924,7 +919,7 @@
    "revisar": [],
    "notas": [],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Fija (desde $500.000)",
     "tipo": "fija",
     "valor": 75000
    },
@@ -1034,7 +1029,7 @@
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Fija (desde $500.000)",
     "tipo": "fija",
     "valor": 75000
    },
@@ -1056,7 +1051,7 @@
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Fija (desde $500.000)",
     "tipo": "fija",
     "valor": 100000
    },
@@ -1078,7 +1073,7 @@
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Fija (desde $500.000)",
     "tipo": "fija",
     "valor": 100000
    },
@@ -1100,7 +1095,7 @@
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Fija (desde $500.000)",
     "tipo": "fija",
     "valor": 100000
    },
@@ -1122,7 +1117,7 @@
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Fija (desde $500.000)",
     "tipo": "fija",
     "valor": 100000
    },
@@ -1144,7 +1139,7 @@
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Fija (desde $500.000)",
     "tipo": "fija",
     "valor": 100000
    },
@@ -1166,7 +1161,7 @@
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Fija (desde $500.000)",
     "tipo": "fija",
     "valor": 100000
    },
@@ -1188,7 +1183,7 @@
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Fija (desde $500.000)",
     "tipo": "fija",
     "valor": 100000
    },
@@ -1265,10 +1260,9 @@
    "variante": "Única",
    "condicion": "Nuevo",
    "precioLista": 110000,
-   "revisar": [
-    "Repetido (fila 56)"
-   ],
+   "revisar": [],
    "notas": [],
+   "omitir": "repetido de la fila 56, con el mismo precio",
    "ganancia": {
     "grupo": "Celular gama baja",
     "tipo": "fija",
@@ -1280,49 +1274,45 @@
    "fila": 60,
    "grupoLista": "Itel",
    "nombreLista": "FIT O23 PLUS",
-   "categoria": "celulares",
-   "subcategoria": "Smartphones",
+   "categoria": "relojes",
+   "subcategoria": "Smartwatch",
    "marca": "Itel",
-   "producto": "Itel Fit O23 Plus",
+   "producto": "Reloj Itel Fit O23 Plus",
    "variante": "Única",
    "condicion": "Nuevo",
    "precioLista": 95000,
-   "revisar": [
-    "¿Qué es? (celular, reloj…)"
-   ],
+   "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
    "ganancia": {
-    "grupo": "Celular gama baja",
-    "tipo": "fija",
-    "valor": 50000
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 65
    },
-   "precioVenta": 145000
+   "precioVenta": 156750
   },
   {
    "fila": 61,
    "grupoLista": "Itel",
    "nombreLista": "FIT 020 PLUS",
-   "categoria": "celulares",
-   "subcategoria": "Smartphones",
+   "categoria": "relojes",
+   "subcategoria": "Smartwatch",
    "marca": "Itel",
-   "producto": "Itel Fit 020 Plus",
+   "producto": "Reloj Itel Fit 020 Plus",
    "variante": "Única",
    "condicion": "Nuevo",
    "precioLista": 80000,
-   "revisar": [
-    "¿Qué es? (celular, reloj…)"
-   ],
+   "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
    "ganancia": {
-    "grupo": "Celular gama baja",
-    "tipo": "fija",
-    "valor": 50000
+    "grupo": "Porcentaje",
+    "tipo": "porcentaje",
+    "valor": 65
    },
-   "precioVenta": 130000
+   "precioVenta": 132000
   },
   {
    "fila": 62,
@@ -2798,7 +2788,7 @@
    "revisar": [],
    "notas": [],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Fija (desde $500.000)",
     "tipo": "fija",
     "valor": 75000
    },
@@ -2818,7 +2808,7 @@
    "revisar": [],
    "notas": [],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Fija (desde $500.000)",
     "tipo": "fija",
     "valor": 75000
    },
@@ -2838,7 +2828,7 @@
    "revisar": [],
    "notas": [],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Fija (desde $500.000)",
     "tipo": "fija",
     "valor": 100000
    },
@@ -2851,13 +2841,11 @@
    "categoria": "cargadores",
    "subcategoria": "Cargadores",
    "marca": "Samsung",
-   "producto": "Cabeza de cargador Samsung 25W",
-   "variante": "Única",
+   "producto": "Cargador Samsung 25W",
+   "variante": "Solo la cabeza, sin cable",
    "condicion": "Nuevo",
    "precioLista": 45000,
-   "revisar": [
-    "Confirmar qué incluye (solo cabeza o con cable)"
-   ],
+   "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
@@ -2876,12 +2864,10 @@
    "subcategoria": "Cargadores",
    "marca": "Samsung",
    "producto": "Cargador Samsung 45W",
-   "variante": "Única",
+   "variante": "Cabeza + cable USB-C",
    "condicion": "Nuevo",
    "precioLista": 90000,
-   "revisar": [
-    "Confirmar qué incluye (solo cabeza o con cable)"
-   ],
+   "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
@@ -2900,12 +2886,10 @@
    "subcategoria": "Cargadores",
    "marca": "Samsung",
    "producto": "Cargador Samsung 25W",
-   "variante": "Única",
+   "variante": "Cabeza + cable USB-C",
    "condicion": "Nuevo",
    "precioLista": 60000,
-   "revisar": [
-    "Confirmar qué incluye (solo cabeza o con cable)"
-   ],
+   "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
@@ -2923,13 +2907,11 @@
    "categoria": "cargadores",
    "subcategoria": "Cargadores",
    "marca": "Samsung",
-   "producto": "Cabeza de cargador Samsung 45W",
-   "variante": "Única",
+   "producto": "Cargador Samsung 45W",
+   "variante": "Solo la cabeza, sin cable",
    "condicion": "Nuevo",
    "precioLista": 60000,
-   "revisar": [
-    "Confirmar qué incluye (solo cabeza o con cable)"
-   ],
+   "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
@@ -4137,7 +4119,7 @@
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Fija (desde $500.000)",
     "tipo": "fija",
     "valor": 75000
    },
@@ -4159,7 +4141,7 @@
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Fija (desde $500.000)",
     "tipo": "fija",
     "valor": 75000
    },
@@ -4181,7 +4163,7 @@
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Fija (desde $500.000)",
     "tipo": "fija",
     "valor": 100000
    },
@@ -4203,7 +4185,7 @@
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Fija (desde $500.000)",
     "tipo": "fija",
     "valor": 100000
    },
@@ -4225,7 +4207,7 @@
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Fija (desde $500.000)",
     "tipo": "fija",
     "valor": 100000
    },
@@ -4247,7 +4229,7 @@
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Fija (desde $500.000)",
     "tipo": "fija",
     "valor": 100000
    },
@@ -4269,7 +4251,7 @@
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Fija (desde $500.000)",
     "tipo": "fija",
     "valor": 150000
    },
@@ -4291,7 +4273,7 @@
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Fija (desde $500.000)",
     "tipo": "fija",
     "valor": 75000
    },
@@ -4305,17 +4287,15 @@
    "subcategoria": "iPad",
    "marca": "Apple",
    "producto": "iPad Pro 11\" (M5)",
-   "variante": "Única",
+   "variante": "256 GB",
    "condicion": "Nuevo",
    "precioLista": 3850000,
-   "revisar": [
-    "¿Cuánto almacenamiento?"
-   ],
+   "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Tablet tope de gama",
     "tipo": "fija",
     "valor": 150000
    },
@@ -4337,7 +4317,7 @@
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Tablet tope de gama",
     "tipo": "fija",
     "valor": 100000
    },
@@ -4359,7 +4339,7 @@
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Tablet gama media",
     "tipo": "fija",
     "valor": 100000
    },
@@ -4381,7 +4361,7 @@
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Tablet gama media",
     "tipo": "fija",
     "valor": 100000
    },
@@ -4403,7 +4383,7 @@
     "CPO: sale como reacondicionado grado A con 100 % de batería"
    ],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Fija (desde $500.000)",
     "tipo": "fija",
     "valor": 100000
    },
@@ -4423,7 +4403,7 @@
    "revisar": [],
    "notas": [],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Fija (desde $500.000)",
     "tipo": "fija",
     "valor": 100000
    },
@@ -4443,7 +4423,7 @@
    "revisar": [],
    "notas": [],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Fija (desde $500.000)",
     "tipo": "fija",
     "valor": 150000
    },
@@ -4463,7 +4443,7 @@
    "revisar": [],
    "notas": [],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Fija (desde $500.000)",
     "tipo": "fija",
     "valor": 150000
    },
@@ -4483,7 +4463,7 @@
    "revisar": [],
    "notas": [],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Fija (desde $500.000)",
     "tipo": "fija",
     "valor": 100000
    },
@@ -4740,13 +4720,12 @@
    "subcategoria": "Audífonos",
    "marca": "Apple",
    "producto": "AirPods 3",
-   "variante": "Única",
+   "variante": "Caja abierta",
    "condicion": "Nuevo",
    "precioLista": 300000,
-   "revisar": [
-    "Open box (caja abierta): ¿se vende como nuevo?"
-   ],
+   "revisar": [],
    "notas": [
+    "Open box: sale como nuevo, con \"Caja abierta\" en la variante",
     "Nota de la lista: open box"
    ],
    "ganancia": {
@@ -4792,7 +4771,7 @@
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Fija (desde $500.000)",
     "tipo": "fija",
     "valor": 75000
    },
@@ -4814,7 +4793,7 @@
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Fija (desde $500.000)",
     "tipo": "fija",
     "valor": 75000
    },
@@ -4836,7 +4815,7 @@
     "CPO: sale como reacondicionado grado A con 100 % de batería"
    ],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Fija (desde $500.000)",
     "tipo": "fija",
     "valor": 100000
    },
@@ -4858,7 +4837,7 @@
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Fija (desde $500.000)",
     "tipo": "fija",
     "valor": 100000
    },
@@ -4882,7 +4861,7 @@
     "Usado con caja"
    ],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Fija (desde $500.000)",
     "tipo": "fija",
     "valor": 75000
    },
@@ -4904,7 +4883,7 @@
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
    "ganancia": {
-    "grupo": "Fija (más de $500.000)",
+    "grupo": "Fija (desde $500.000)",
     "tipo": "fija",
     "valor": 150000
    },
@@ -4940,12 +4919,10 @@
    "subcategoria": "Smartphones",
    "marca": "Apple",
    "producto": "iPhone 14 Plus",
-   "variante": "eSIM",
+   "variante": "128 GB · eSIM",
    "condicion": "Reacondicionado (CPO)",
    "precioLista": 1450000,
-   "revisar": [
-    "¿Cuánto almacenamiento?"
-   ],
+   "revisar": [],
    "notas": [
     "CPO: sale como reacondicionado grado A con 100 % de batería"
    ],
@@ -4964,12 +4941,10 @@
    "subcategoria": "Smartphones",
    "marca": "Apple",
    "producto": "iPhone 15",
-   "variante": "128 GB · SIM física",
+   "variante": "128 GB · SIM física · Activado",
    "condicion": "Nuevo",
    "precioLista": 2150000,
-   "revisar": [
-    "¿Qué significa la 'A'? (¿grado A?)"
-   ],
+   "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
@@ -5030,12 +5005,10 @@
    "subcategoria": "Smartphones",
    "marca": "Apple",
    "producto": "iPhone 16",
-   "variante": "128 GB · SIM física",
+   "variante": "128 GB · SIM física · Activado",
    "condicion": "Nuevo",
    "precioLista": 2400000,
-   "revisar": [
-    "¿Qué significa la 'A'? (¿grado A?)"
-   ],
+   "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
@@ -5057,12 +5030,11 @@
    "variante": "256 GB",
    "condicion": "Reacondicionado (CPO)",
    "precioLista": 3450000,
-   "revisar": [
-    "Precio raro: 512 GB cuesta igual o menos que 256 GB"
-   ],
+   "revisar": [],
    "notas": [
     "CPO: sale como reacondicionado grado A con 100 % de batería"
    ],
+   "omitir": "a igual precio se publica solo el de 512 GB",
    "ganancia": {
     "grupo": "Celular tope de gama",
     "tipo": "fija",
@@ -5081,9 +5053,7 @@
    "variante": "512 GB",
    "condicion": "Reacondicionado (CPO)",
    "precioLista": 3450000,
-   "revisar": [
-    "Precio raro: 512 GB cuesta igual o menos que 256 GB"
-   ],
+   "revisar": [],
    "notas": [
     "CPO: sale como reacondicionado grado A con 100 % de batería"
    ],
@@ -5124,12 +5094,10 @@
    "subcategoria": "Smartphones",
    "marca": "Apple",
    "producto": "iPhone 17",
-   "variante": "256 GB · SIM física",
+   "variante": "256 GB · SIM física · Activado",
    "condicion": "Nuevo",
    "precioLista": 2800000,
-   "revisar": [
-    "¿Qué significa la 'A'? (¿grado A?)"
-   ],
+   "revisar": [],
    "notas": [
     "Nota de la lista: A"
    ],
@@ -5211,10 +5179,10 @@
    "variante": "256 GB · SIM física",
    "condicion": "Nuevo",
    "precioLista": 5150000,
-   "revisar": [
-    "Precio raro: 512 GB cuesta igual o menos que 256 GB · SIM física"
+   "revisar": [],
+   "notas": [
+    "El de 512 GB es eSIM: por eso cuesta menos"
    ],
-   "notas": [],
    "ganancia": {
     "grupo": "Celular tope de gama",
     "tipo": "fija",
@@ -5230,13 +5198,13 @@
    "subcategoria": "Smartphones",
    "marca": "Apple",
    "producto": "iPhone 18 Pro",
-   "variante": "512 GB",
+   "variante": "512 GB · eSIM",
    "condicion": "Nuevo",
    "precioLista": 4950000,
-   "revisar": [
-    "Precio raro: 512 GB cuesta igual o menos que 256 GB · SIM física"
+   "revisar": [],
+   "notas": [
+    "Es eSIM: por eso cuesta menos que el de 256 GB con SIM física"
    ],
-   "notas": [],
    "ganancia": {
     "grupo": "Celular tope de gama",
     "tipo": "fija",
@@ -5271,13 +5239,11 @@
    "categoria": "celulares",
    "subcategoria": "Smartphones",
    "marca": "Apple",
-   "producto": "iPhone Dúos (por confirmar)",
+   "producto": "iPhone Duo",
    "variante": "512 GB",
    "condicion": "Nuevo",
    "precioLista": 9250000,
-   "revisar": [
-    "¿Qué producto es 'DÚOS'?"
-   ],
+   "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
@@ -5344,11 +5310,10 @@
    "variante": "256 GB",
    "condicion": "Reacondicionado",
    "precioLista": 1750000,
-   "revisar": [
-    "Precio raro: 512 GB cuesta igual o menos que 256 GB"
-   ],
+   "revisar": [],
    "notas": [
-    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
+    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)",
+    "Al cargar la unidad: Precio raro: 512 GB cuesta igual o menos que 256 GB"
    ],
    "ganancia": {
     "grupo": "Celular gama media",
@@ -5368,11 +5333,10 @@
    "variante": "512 GB",
    "condicion": "Reacondicionado",
    "precioLista": 1700000,
-   "revisar": [
-    "Precio raro: 512 GB cuesta igual o menos que 256 GB"
-   ],
+   "revisar": [],
    "notas": [
-    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
+    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)",
+    "Al cargar la unidad: Precio raro: 512 GB cuesta igual o menos que 256 GB"
    ],
    "ganancia": {
     "grupo": "Celular gama media",
@@ -5659,12 +5623,11 @@
    "variante": "256 GB",
    "condicion": "Reacondicionado",
    "precioLista": 3500000,
-   "revisar": [
-    "Revisar precio (la lista trae otro valor)"
-   ],
+   "revisar": [],
    "notas": [
     "Nota de la lista: En la lista original aparece también \"-3450\" (revisar precio)",
-    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
+    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)",
+    "Al cargar la unidad: Revisar precio (la lista trae otro valor)"
    ],
    "ganancia": {
     "grupo": "Celular tope de gama",
@@ -5706,12 +5669,11 @@
    "variante": "256 GB",
    "condicion": "Reacondicionado",
    "precioLista": 3700000,
-   "revisar": [
-    "Revisar precio (la lista trae otro valor)"
-   ],
+   "revisar": [],
    "notas": [
     "Nota de la lista: En la lista original aparece también \"-3750\" (revisar precio)",
-    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
+    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)",
+    "Al cargar la unidad: Revisar precio (la lista trae otro valor)"
    ],
    "ganancia": {
     "grupo": "Celular tope de gama",

@@ -16,8 +16,8 @@ import os
 import openpyxl
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ganancia import LIMITE_FIJA, TRAMOS_FIJOS, TRAMOS_PORCENTAJE, precio_venta, propuesta  # noqa: E402
-from overrides import OVR  # noqa: E402
+from ganancia import FIJA_CATEGORIAS, LIMITE_FIJA, TRAMOS_FIJOS, TRAMOS_PORCENTAJE, precio_venta, propuesta  # noqa: E402
+from overrides import DECIDIDO, OVR  # noqa: E402
 
 SRC = sys.argv[1]
 OUT_JSON = sys.argv[2]
@@ -276,10 +276,16 @@ for r in rows:
         if ov[1] is not None:
             var, extras = [ov[1]], []
         revisar.extend(ov[2])
+    dec = DECIDIDO.get(r["fila"]) or DECIDIDO.get(raw) or {}
+    brand = dec.get("marca", brand)
+    cat, sub = dec.get("categoria", cat), dec.get("subcategoria", sub)
+    lista = dec.get("precioLista", r["lista"])
     notas = []
     if fixed != raw or (ov and ov[0] != title(model)):
         notas.append("Nombre ajustado (el original está en 'Nombre en la lista')")
-    if r["lista"] is None:
+    if dec.get("nota"):
+        notas.append(dec["nota"])
+    if lista is None:
         revisar.append("Sin precio en la lista")
     nota = (r["nota"] or "").strip()
     if nota and nota.lower() != "sin precio en la lista":
@@ -307,8 +313,9 @@ for r in rows:
     items.append({
         "fila": r["fila"], "grupoLista": group, "nombreLista": raw, "categoria": cat, "subcategoria": sub,
         "marca": brand, "producto": name, "variante": " · ".join(var) or "Única", "condicion": cond,
-        "precioLista": r["lista"], "revisar": list(dict.fromkeys(revisar)),
+        "precioLista": lista, "revisar": list(dict.fromkeys(revisar)),
         "notas": list(dict.fromkeys(notas + flags)),
+        **({"omitir": dec["omitir"]} if dec.get("omitir") else {}),
     })
 
 def capacidad(v):
@@ -346,7 +353,7 @@ def pesos(n):
 # (pasa en el límite entre % y ganancia fija).
 por_sub = OrderedDict()
 for it in items:
-    if it["precioVenta"]:
+    if it["precioVenta"] and not it.get("omitir"):
         por_sub.setdefault((it["categoria"], it["subcategoria"]), []).append(it)
 for vs in por_sub.values():
     for a in vs:
@@ -356,8 +363,21 @@ for vs in por_sub.values():
             a["revisar"].append(f"Ganancia: queda en {pesos(a['precioVenta'])}, más caro que {b['producto']} "
                                 f"({pesos(b['precioVenta'])}), que en la lista cuesta más")
 
+# Lo que ya decidió el usuario deja de estar en "Revisar".
+for it in items:
+    dec = DECIDIDO.get(it["fila"]) or DECIDIDO.get(it["nombreLista"]) or {}
+    for pref in dec.get("resuelve", []):
+        it["revisar"] = [t for t in it["revisar"] if not t.startswith(pref)]
+
+# Reacondicionados: van por el panel y el precio se pone al cargar cada unidad, así que sus avisos pasan a "Notas".
+for it in items:
+    if it["condicion"] == "Reacondicionado" and it["revisar"]:
+        it["notas"].extend(f"Al cargar la unidad: {t}" for t in it["revisar"])
+        it["revisar"] = []
+
 reglas_ganancia = {
-    "limiteFija": LIMITE_FIJA,
+    "fijaDesde": LIMITE_FIJA,
+    "categoriasFijas": list(FIJA_CATEGORIAS),
     "fija": [{"menorQue": t, "gama": g, "ganancia": v} for t, g, v in TRAMOS_FIJOS],
     "porcentaje": [{"hasta": h, "porcentaje": p} for h, p in TRAMOS_PORCENTAJE],
 }

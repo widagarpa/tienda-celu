@@ -9,14 +9,12 @@ import sys
 import unicodedata
 
 OMITIR = {  # modelo por confirmar: no se sabe qué foto buscar
-    "iPhone Dúos (por confirmar)": "No se sabe qué producto es 'DÚOS'.",
     "Reloj Tecno": "Falta el modelo del reloj.",
     "Audífonos Honor": "Falta el modelo de los audífonos.",
-    "Itel Fit O23 Plus": "No se sabe qué es (¿celular, reloj?).",
-    "Itel Fit 020 Plus": "No se sabe qué es (¿celular, reloj?).",
-    "Tablet X Pad 30E 4G": "Falta la marca.",
     "Dron DJI (Fly More Combo)": "Falta el modelo del dron.",
 }
+# Identificados el 2026-11-25 (ya no se omiten): DÚOS = iPhone Duo; Itel Fit O23 Plus y Fit 020 Plus = relojes;
+# X Pad 30E = Infinix XPAD 30E.
 
 
 def slug(s):

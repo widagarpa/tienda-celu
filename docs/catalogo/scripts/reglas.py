@@ -13,11 +13,32 @@ CONDICION_CPO = {"type": "reacondicionado", "grade": "A", "batteryHealth": 100}
 
 # Estados de fotos.json que tienen archivo listo para subir.
 FOTO_LISTA = {"ok", "revisar"}
+_RANGO_FOTO = {"ok": 0, "revisar": 1, "pendiente": 2, "sin-foto": 3, "omitido": 4}
+
+
+def foto_por_producto(items, foto_de_fila):
+    """Mejor estado de foto de cada producto (categoría, producto) entre sus filas.
+
+    La API pide fotos por producto: una variante sin foto propia (ej. "Solo la cabeza" del cargador Samsung 45W)
+    se carga con la foto del producto.
+    """
+    mejor = {}
+    for it in items:
+        k = (it["categoria"], it["producto"])
+        est = foto_de_fila[it["fila"]]["estado"]
+        if k not in mejor or _RANGO_FOTO.get(est, 9) < _RANGO_FOTO.get(mejor[k], 9):
+            mejor[k] = est
+    return mejor
 
 
 def motivos_sin_carga(item, foto_estado):
-    """Por qué una fila no entra en la primera carga (lista vacía = sí entra)."""
+    """Por qué una fila no entra en la primera carga (lista vacía = sí entra).
+
+    foto_estado: el del producto (ver foto_por_producto), no solo el de la fila.
+    """
     motivos = []
+    if item.get("omitir"):
+        motivos.append(item["omitir"])
     if item["condicion"] == "Reacondicionado":
         motivos.append("reacondicionado: se carga desde el panel")
     if item["categoria"] not in CATEGORIAS_TIENDA:

@@ -1,10 +1,11 @@
 """Ganancia propuesta para cada fila del catálogo (decisión del usuario del 2026-11-25, ver DECISIONES.md).
 
-- Celulares: ganancia fija según la gama (baja $50.000 o $75.000, media de $75.000 a $100.000, tope de gama de
-  $100.000 a $200.000). La gama se propone por el precio de lista.
-- Lo que no es celular y cuesta más de $500.000 en la lista: fija, igual que los celulares.
+- Celulares y tablets: ganancia fija según la gama (baja $50.000 o $75.000, media de $75.000 a $100.000, tope de
+  gama de $100.000 a $200.000). La gama se propone por el precio de lista.
+- Lo demás que cuesta $500.000 o más en la lista: fija, igual que los celulares.
 - Lo demás: 65 %, 45 % o 33 % sobre el precio de lista.
 - Sin redondeo.
+Las tablets y el "desde $500.000" se decidieron para que nada quede más caro que algo que en la lista cuesta más.
 
 Es solo el punto de partida: el usuario la revisa fila por fila en el Excel. Lo que cambie se anota en
 GANANCIA_FILAS para que no se pierda al rehacer el Excel.
@@ -12,7 +13,10 @@ GANANCIA_FILAS para que no se pierda al rehacer el Excel.
 import re
 from decimal import ROUND_HALF_UP, Decimal
 
-LIMITE_FIJA = 500_000
+LIMITE_FIJA = 500_000  # desde este precio de lista, todo lleva ganancia fija
+
+# Categorías que siempre llevan ganancia fija por gama -> cómo se nombra el grupo en el Excel.
+FIJA_CATEGORIAS = {"celulares": "Celular", "tablets": "Tablet"}
 
 # (precio de lista menor que, gama, ganancia en COP). None = sin tope.
 TRAMOS_FIJOS = [
@@ -25,8 +29,8 @@ TRAMOS_FIJOS = [
     (None, "tope de gama", 200_000),
 ]
 
-# (precio de lista hasta, porcentaje). Solo para lo que no es celular y cuesta hasta LIMITE_FIJA.
-TRAMOS_PORCENTAJE = [(100_000, 65), (300_000, 45), (LIMITE_FIJA, 33)]
+# (precio de lista hasta, porcentaje). Para lo demás que cuesta menos de LIMITE_FIJA.
+TRAMOS_PORCENTAJE = [(100_000, 65), (300_000, 45), (LIMITE_FIJA - 1, 33)]
 
 # Correcciones del usuario, fila por fila: nombre exacto en la lista -> pesos (75000) o porcentaje ("45 %").
 GANANCIA_FILAS: dict = {}
@@ -44,11 +48,12 @@ def propuesta(item):
     lista = item["precioLista"]
     if not lista:
         return None
-    if item["categoria"] == "celulares":
+    if item["categoria"] in FIJA_CATEGORIAS:
         gama, valor = _fija(lista)
-        res = {"grupo": f"Celular {gama}", "tipo": "fija", "valor": valor}
-    elif lista > LIMITE_FIJA:
-        res = {"grupo": "Fija (más de $500.000)", "tipo": "fija", "valor": _fija(lista)[1]}
+        res = {"grupo": f"{FIJA_CATEGORIAS[item['categoria']]} {gama}", "tipo": "fija", "valor": valor}
+    elif lista >= LIMITE_FIJA:
+        limite = "$" + f"{LIMITE_FIJA:,}".replace(",", ".")
+        res = {"grupo": f"Fija (desde {limite})", "tipo": "fija", "valor": _fija(lista)[1]}
     else:
         pct = next(p for hasta, p in TRAMOS_PORCENTAJE if lista <= hasta)
         res = {"grupo": "Porcentaje", "tipo": "porcentaje", "valor": pct}
