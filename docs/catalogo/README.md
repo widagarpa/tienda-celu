@@ -52,7 +52,8 @@ Orden en producción, cada paso primero sin la última opción, para simular:
 
 Después de cambiar precios o datos en el catálogo (por ejemplo, tras la revisión de la ganancia), `--actualizar`
 pone al día lo que ya está cargado: precio y condición de las variantes, garantía, calidad, conector y nombre.
-Nunca toca el stock ni las fotos, ni borra nada.
+Nunca toca el stock ni borra nada. Con `--actualizar --fotos` también cambia la foto principal cuando la del
+catálogo cambió, pero solo si la que está la puso el script; una foto subida a mano en el panel no se toca.
 
 Si en local alguien corre `npm run db:seed`, se borra la carga, porque el seed vacía las tablas. Para recuperarla
 basta con volver a correr el script: las fotos no se suben otra vez, porque sus links quedan en `cargas/`.

@@ -98,4 +98,4 @@ subcategoría; hasta entonces el catálogo usa los nombres visibles ("Smartphone
   antes en el panel.
 - Colores de las fotos: la lista casi nunca dice el color, y la foto usa el que publica la marca (columna "Color en
   la foto").
-- Las 6 fotos por revisar y los 24 productos sin foto (`FOTOS.md`).
+- Las 2 fotos por revisar (Watch 8 Classic y Starlink Mini, que todavía no se cargan) y los 24 productos sin foto (`FOTOS.md`).

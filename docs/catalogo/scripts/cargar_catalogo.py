@@ -10,8 +10,8 @@ Uso, desde la raíz del repo:
 - Qué carga: las filas con "Sí" en "¿Primera carga?" del Excel (reglas.py), agrupadas por producto, con el precio
   de venta del JSON, 5 unidades, la garantía por condición y el CPO como reacondicionado A con 100 % de batería.
 - Con --actualizar, en los productos que ya existen cambia nombre, categoría, marca, calidad, conector, garantía,
-  precio y condición de las variantes, y crea las variantes que falten. Nunca toca el stock ni las fotos, ni borra
-  nada: las variantes que sobran solo las avisa.
+  precio y condición de las variantes, y crea las variantes que falten. Nunca toca el stock ni borra nada: las
+  variantes que sobran solo las avisa. Las fotos solo con --fotos, y solo si la que está la puso este script.
 - Credenciales: variables de entorno TIENDA_ADMIN_EMAIL y TIENDA_ADMIN_PASSWORD; en producción, si faltan, el script
   las pide (la clave sin mostrarla). En local, si faltan, usa el usuario de desarrollo que documenta
   apps/api/README.md (solo sirve en localhost). Nunca van en el código ni en el chat.
@@ -229,6 +229,9 @@ def main():
     ap.add_argument("--produccion", action="store_true", help="confirma que la API no es la local")
     ap.add_argument("--actualizar", action="store_true",
                     help="también pone al día los productos que ya existen (no toca stock ni fotos, no borra nada)")
+    ap.add_argument("--fotos", action="store_true",
+                    help="con --actualizar, también cambia la foto principal si la del catálogo cambió; solo si la "
+                         "que está la puso este script (nunca una subida a mano en el panel)")
     ap.add_argument("--solo", type=int, help="carga solo los primeros N productos nuevos (para probar)")
     ap.add_argument("--producto", action="append", default=[], help="slug de un producto (se puede repetir)")
     args = ap.parse_args()
@@ -273,6 +276,11 @@ def main():
     if args.solo is not None:
         nuevos = nuevos[: args.solo]
 
+    cache_todo = json.load(open(CACHE_FOTOS, encoding="utf-8")) if os.path.exists(CACHE_FOTOS) else {}
+    cache = cache_todo.setdefault(base, {})
+    # Links que subió este script a esta API (los de ahora y los anteriores): solo esas fotos se pueden cambiar.
+    del_script = {e["url"] for e in cache.values()} | {u for e in cache.values() for u in e.get("anteriores", [])}
+
     # Con --actualizar: qué hay que cambiar en los que ya existen.
     al_dia, cambios = 0, []
     if args.actualizar:
@@ -282,16 +290,26 @@ def main():
             if st != 200:
                 sys.exit(f"No pude leer {c['slug']} ({st}): {mensaje(actual)}")
             campos, cambiar, crear, sobran = diferencias(actual, c)
-            if campos or cambiar or crear or sobran:
+            foto, foto_propia = None, False
+            if args.fotos:
+                f = c["images"][0]["_foto"]
+                hoy = actual["images"][0]["url"] if actual.get("images") else None
+                igual = f in cache and cache[f]["sha256"] == sha256(os.path.join(RAIZ, f)) and cache[f]["url"] == hoy
+                if not igual:
+                    if hoy is None or hoy in del_script:
+                        foto = f
+                    else:
+                        foto_propia = True
+            if campos or cambiar or crear or sobran or foto or foto_propia:
                 cambios.append({"p": p, "id": actual["id"], "campos": campos, "cambiar": cambiar, "crear": crear,
-                                "sobran": sobran})
+                                "sobran": sobran, "foto": foto, "foto_propia": foto_propia,
+                                "imagenes": actual.get("images", [])})
             else:
                 al_dia += 1
 
-    cache_todo = json.load(open(CACHE_FOTOS, encoding="utf-8")) if os.path.exists(CACHE_FOTOS) else {}
-    cache = cache_todo.setdefault(base, {})
     necesarias = [f for p in nuevos for f in fotos_del(p)]
     necesarias += [v["_foto"] for ch in cambios for v in ch["crear"] if v.get("_foto")]
+    necesarias += [ch["foto"] for ch in cambios if ch["foto"]]
     por_subir = sorted({f for f in necesarias if f not in cache or cache[f]["sha256"] != sha256(os.path.join(RAIZ, f))})
 
     variantes = sum(len(p["cuerpo"]["variants"]) for p in nuevos)
@@ -312,6 +330,10 @@ def main():
                 print(f"  + {s} · variante nueva '{v['label']}' · {pesos(v['priceCop'])}")
             if ch["sobran"]:
                 print(f"  ! {s}: tiene variantes que ya no están en el catálogo (no se tocan): {ch['sobran']}")
+            if ch["foto"]:
+                print(f"  ▣ {s}: foto nueva ({os.path.basename(ch['foto'])})")
+            if ch["foto_propia"]:
+                print(f"  ! {s}: su foto no la puso este script (alguien la cambió en el panel): no se toca")
     else:
         muestra = ", ".join(p["cuerpo"]["slug"] for p in ya[:8]) + (", …" if len(ya) > 8 else "")
         print(f"Ya existen (se saltan; --actualizar los pone al día): {len(ya)}" + (f": {muestra}" if ya else ""))
@@ -361,7 +383,9 @@ def main():
         st, r = api.subir_foto(ruta)
         if st not in (200, 201):
             raise RuntimeError(f"subir {f} ({st}): {mensaje(r)}")
-        cache[f] = {"sha256": h, "url": r["url"], "subida": marca}
+        # Si el archivo cambió, el link viejo se guarda: sigue siendo "del script" para --fotos.
+        anteriores = (cache[f].get("anteriores", []) + [cache[f]["url"]]) if f in cache else []
+        cache[f] = {"sha256": h, "url": r["url"], "subida": marca, **({"anteriores": anteriores} if anteriores else {})}
         return r["url"]
 
     def variante_api(c, v):
@@ -406,6 +430,19 @@ def main():
                 hecho.append({"producto": ch["campos"]})
             else:
                 error(c["slug"], "datos del producto", st, r)
+        if ch["foto"]:
+            try:
+                nueva = {"url": url_de(ch["foto"]), "alt": c["name"]}
+            except RuntimeError as e:
+                error(c["slug"], "foto", None, {"error": {"message": str(e)}})
+            else:
+                # Cambia solo la primera foto (la del catálogo); las demás quedan como estaban.
+                resto = [{"url": im["url"], "alt": im.get("alt", "")} for im in ch["imagenes"][1:]]
+                st, r = api.pedir("PATCH", f"/v1/admin/products/{ch['id']}", {"images": [nueva] + resto})
+                if st == 200:
+                    hecho.append({"foto": os.path.basename(ch["foto"])})
+                else:
+                    error(c["slug"], "foto", st, r)
         for v in ch["cambiar"]:
             st, r = api.pedir("PATCH", f"/v1/admin/variants/{v['id']}", v["cambio"])
             if st == 200:

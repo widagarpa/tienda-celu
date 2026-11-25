@@ -10,13 +10,16 @@ Antes de publicar:
 - **Usados y reacondicionados**: la foto oficial sirve para el modelo; cada unidad debe llevar sus fotos reales.
 - **Derechos**: las fotos son de las marcas; úsalas solo para mostrar el producto que vendes.
 
-## Revisar (6)
-- **Motorola Moto G17**: La foto oficial trae un moto tag (el accesorio verde redondo); confirmar si viene incluido o usar foto propia.
-- **Motorola Moto G17 Power**: La foto oficial trae un moto tag (el accesorio verde redondo); confirmar si viene incluido o usar foto propia.
-- **Realme C75**: La foto oficial trae un efecto de agua (es de publicidad); se ve bien pero no es una foto limpia.
+## Revisar (2)
 - **Samsung Galaxy Watch 8 Classic**: Baja resolución: el producto mide 405x479 px en la original; se ve borroso.
 - **Antena Starlink Mini**: Baja resolución: el producto mide 222x88 px en la original; se ve borroso.
-- **ZTE V80 Pro**: Baja resolución: el producto mide 390x464 px en la original; se ve borroso.
+
+## Cambiadas el 2026-11-25 (estaban por revisar)
+Comparación en `revision-fotos/antes-y-despues-2026-11-25.jpg`.
+- **Motorola Moto G17**: sin el moto tag; gris oscuro, de frente y de espaldas (página de Motorola Irlanda).
+- **Motorola Moto G17 Power**: foto del propio G17 Power, sin el moto tag; azul oscuro (página de Motorola Bélgica).
+- **Realme C75**: sin el efecto de agua; dorado (página de especificaciones de realme). También existe en negro.
+- **ZTE V80 Pro**: más grande y nítida; negro, de espaldas (página de ZTE España). También existe en dorado.
 
 ## Con foto, pero con algo que confirmar
 - Cargador Apple original (cabeza): Foto del adaptador de 20 W: confirmar la potencia de la cabeza
