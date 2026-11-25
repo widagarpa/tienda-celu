@@ -1,6 +1,9 @@
 """Qué entra en la primera carga del catálogo y con qué datos (decisiones del 2026-11-25, ver DECISIONES.md)."""
 
 # Categorías que ya existen en la tienda (contrato 0.13.0, `Category` en packages/contracts/src/catalog.ts).
+# Las nuevas (tablets, computadores, relojes, movilidad, otros) se agregan aquí solo cuando el BACK avise que la API y
+# la web con el contrato 0.14.0 están desplegadas juntas: un producto con una categoría que la web no conoce tumba la
+# tienda.
 CATEGORIAS_TIENDA = {"celulares", "forros", "vidrios", "cargadores", "audio", "gaming", "accesorios"}
 
 STOCK_INICIAL = 5

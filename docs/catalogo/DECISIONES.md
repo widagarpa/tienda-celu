@@ -47,6 +47,11 @@ Una fila entra si cumple todo esto (`scripts/reglas.py`; el Excel lo dice en la 
 - El producto tiene foto (`ok` o `revisar` en `fotos.json`). La API pide al menos una foto por producto.
 - No tiene nada pendiente en la columna "Revisar".
 
+Las 52 filas de categorías nuevas (tablets, computadores, relojes, movilidad y otros) se cargan **solo cuando el BACK
+avise** que la API y la web con el contrato nuevo (0.14.0) están desplegadas juntas. La web valida lo que manda la API:
+un producto con una categoría que la web no conoce tumba la tienda. El BACK también confirma las claves exactas de la
+subcategoría; hasta entonces el catálogo usa los nombres visibles ("Smartphones", "Parlantes"…).
+
 ## Pendiente
 - Las filas marcadas en "Revisar": precios raros, sin precio, repetidos y modelos por confirmar.
 - Colores de las fotos: la lista casi nunca dice el color, y la foto usa el que publica la marca (columna "Color en
