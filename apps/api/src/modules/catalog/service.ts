@@ -60,12 +60,16 @@ export function compatibleWhere(model: ModelRef): Prisma.ProductWhereInput {
 /**
  * Filtro "Android / iPhone": celulares de ese sistema, accesorios compatibles con al menos un
  * modelo de ese sistema y universales que le sirven a alguno de esos modelos (por conector).
+ * Un celular sin modelo asociado (así llega el catálogo cargado por el panel) toma el sistema de
+ * su marca, con la misma regla que `osFromBrand`: Apple → ios, el resto → android.
  */
 async function osWhere(db: Db, os: "ios" | "android"): Promise<Prisma.ProductWhereInput> {
   const models = await db.phoneModel.findMany({ where: { os, connector: { not: null } }, select: { connector: true }, distinct: ["connector"] });
+  const apple = { brand: { equals: "Apple", mode: "insensitive" } } satisfies Prisma.ProductWhereInput;
   return {
     OR: [
       { phoneModel: { os } },
+      { category: "celulares", phoneModelId: null, ...(os === "ios" ? apple : { NOT: apple }) },
       { compatibleModels: { some: { phoneModel: { os } } } },
       universalWhere(models.flatMap((m) => (m.connector ? [m.connector] : []))),
     ],
