@@ -37,12 +37,19 @@ python -I docs/catalogo/scripts/cargar_catalogo.py --cargar   # carga
 ```
 
 En producción, solo con el OK del usuario. Lo corre él en su terminal: el script le pide el correo y la clave del
-panel, sin mostrar la clave, y antes de crear nada le pide escribir CARGAR.
+panel, sin mostrar la clave, y antes de crear nada le pide escribir CARGAR. La API de producción (dato del BACK,
+2026-11-25) corre el contrato 0.13.0 y ya tiene Cloudinary.
 
 ```
-python -I docs/catalogo/scripts/cargar_catalogo.py --api https://LA-API --produccion            # simula
-python -I docs/catalogo/scripts/cargar_catalogo.py --api https://LA-API --produccion --cargar   # carga
+python -I docs/catalogo/scripts/cargar_catalogo.py --api https://api-production-3a29638e.up.railway.app --produccion
+python -I docs/catalogo/scripts/cargar_catalogo.py --api https://api-production-3a29638e.up.railway.app --produccion --cargar
 ```
+
+Antes de cargar en producción hay que decidir qué hacer con los 45 productos de demostración que tiene (ver
+`DECISIONES.md`).
+
+Si en local alguien corre `npm run db:seed`, se borra la carga, porque el seed vacía las tablas. Para recuperarla
+basta con volver a correr el script: las fotos no se suben otra vez, porque sus links quedan en `cargas/`.
 
 Cómo queda cada producto (`scripts/reglas.py`):
 - **Calidad:** "original" en todo lo que no es celular, como pone el panel por defecto.

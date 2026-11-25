@@ -82,6 +82,9 @@ un producto con una categoría que la web no conoce tumba la tienda. El BACK tam
 subcategoría; hasta entonces el catálogo usa los nombres visibles ("Smartphones", "Parlantes"…).
 
 ## Pendiente
+- **Productos de demostración en producción:** según el BACK (2026-11-25), la tienda de verdad tiene 45 productos
+  públicos y todos son del seed: 15 celulares, 8 forros, 7 vidrios, 5 cargadores, 4 gaming, 3 audio y 3 accesorios.
+  Hay que decidir qué hacer con ellos antes de la carga real. Ojo: el catálogo real no trae forros ni vidrios.
 - **Garantía** de cada producto: hoy no se manda y la tienda no la muestra. El panel propone 3 meses para los
   celulares y 0 para lo demás.
 - Las 6 filas que siguen en "Revisar" (arriba).
