@@ -82,6 +82,8 @@ un producto con una categoría que la web no conoce tumba la tienda. El BACK tam
 subcategoría; hasta entonces el catálogo usa los nombres visibles ("Smartphones", "Parlantes"…).
 
 ## Pendiente
+- **Garantía** de cada producto: hoy no se manda y la tienda no la muestra. El panel propone 3 meses para los
+  celulares y 0 para lo demás.
 - Las 6 filas que siguen en "Revisar" (arriba).
 - Colores de las fotos: la lista casi nunca dice el color, y la foto usa el que publica la marca (columna "Color en
   la foto").

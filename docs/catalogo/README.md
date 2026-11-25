@@ -22,3 +22,30 @@ python -I docs/catalogo/scripts/build_xlsx.py docs/catalogo/catalogo-propuesto.j
 ```
 
 Las fotos se hacen con la skill `fotos-producto` (`.claude/skills/fotos-producto`, scripts de tandas en `lotes/`).
+
+## Cargar a la tienda
+
+`scripts/cargar_catalogo.py` crea en la tienda, por la API del panel, los productos con "Sí" en "¿Primera carga?"
+(al 2026-11-25: 175 filas, 141 productos). Sube sus fotos a Cloudinary por la API y deja un registro en `cargas/`,
+que no va a git. Sin `--cargar` solo simula. No repite: salta los productos que ya existen (mismo slug).
+
+En local (API de :4000, con el usuario de desarrollo del README de la API):
+
+```
+python -I docs/catalogo/scripts/cargar_catalogo.py            # simula
+python -I docs/catalogo/scripts/cargar_catalogo.py --cargar   # carga
+```
+
+En producción, solo con el OK del usuario. Lo corre él en su terminal: el script le pide el correo y la clave del
+panel, sin mostrar la clave, y antes de crear nada le pide escribir CARGAR.
+
+```
+python -I docs/catalogo/scripts/cargar_catalogo.py --api https://LA-API --produccion            # simula
+python -I docs/catalogo/scripts/cargar_catalogo.py --api https://LA-API --produccion --cargar   # carga
+```
+
+Cómo queda cada producto (`scripts/reglas.py`):
+- **Calidad:** "original" en todo lo que no es celular, como pone el panel por defecto.
+- **Conector:** cables, EarPods y adaptador HDMI, para el filtro "¿Cuál es tu celular?".
+- **CPO:** la variante dice "Certificado (CPO)".
+- **Garantía:** no se manda, así que queda en 0 y la tienda no la muestra. Falta que el negocio la decida.

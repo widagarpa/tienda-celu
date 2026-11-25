@@ -11,6 +11,39 @@ STOCK_INICIAL = 5
 # CPO: reacondicionado grado A con 100 % de batería.
 CONDICION_CPO = {"type": "reacondicionado", "grade": "A", "batteryHealth": 100}
 
+# Conector que entra al celular (cables y audífonos de cable), para el filtro "¿Cuál es tu celular?". Lo que no está
+# aquí no depende de un conector: cabezas de cargador, power bank, parlantes…
+CONECTOR = {
+    "Cable Apple USB-C a Lightning": "lightning",
+    "Cable Apple USB-C a USB-C": "usb_c",
+    "Cable Samsung USB-C a USB-C": "usb_c",
+    "Apple EarPods USB-C": "usb_c",
+    "Adaptador Apple USB-C a HDMI": "usb_c",
+}
+
+
+def calidad(categoria):
+    """Como el panel: lo que no es celular va como "original" (la lista dice "original" y son de marca)."""
+    return None if categoria == "celulares" else "original"
+
+
+def etiqueta(item):
+    """Texto de la variante en la tienda. El CPO lo dice, además de la condición."""
+    v = item["variante"]
+    if item["condicion"] == "Reacondicionado (CPO)":
+        return "Certificado (CPO)" if v == "Única" else f"{v} · Certificado (CPO)"
+    return v
+
+
+def condicion(item):
+    """Condición de la variante para la API (contrato `Condition`)."""
+    if item["condicion"] == "Nuevo":
+        return {"type": "nuevo"}
+    if item["condicion"] == "Reacondicionado (CPO)":
+        return dict(CONDICION_CPO)
+    raise ValueError(f"Fila {item['fila']}: los reacondicionados se cargan desde el panel, no con el script")
+
+
 # Estados de fotos.json que tienen archivo listo para subir.
 FOTO_LISTA = {"ok", "revisar"}
 _RANGO_FOTO = {"ok": 0, "revisar": 1, "pendiente": 2, "sin-foto": 3, "omitido": 4}
