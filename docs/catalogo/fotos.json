@@ -1112,13 +1112,13 @@
    "filas": [
     250
    ],
-   "estado": "omitido",
+   "estado": "pendiente",
    "imagen": null,
    "pagina": null,
    "color": null,
    "archivo": null,
    "avisos": [],
-   "nota": "No se sabe qué producto es 'DÚOS'."
+   "nota": "Identificado el 2026-11-25: es el iPhone Duo, el plegable de Apple (apple.com/la/iphone-duo). Falta buscar la foto."
   },
   {
    "slug": "macbook-air-m5",
@@ -2033,13 +2033,13 @@
    "filas": [
     61
    ],
-   "estado": "omitido",
+   "estado": "pendiente",
    "imagen": null,
    "pagina": null,
    "color": null,
    "archivo": null,
    "avisos": [],
-   "nota": "No se sabe qué es (¿celular, reloj?)."
+   "nota": "Identificado el 2026-11-25: reloj itel Smart Watch Fit 020 Plus. Falta buscar la foto."
   },
   {
    "slug": "itel-fit-o23-plus",
@@ -2056,13 +2056,13 @@
    "filas": [
     60
    ],
-   "estado": "omitido",
+   "estado": "pendiente",
    "imagen": null,
    "pagina": null,
    "color": null,
    "archivo": null,
    "avisos": [],
-   "nota": "No se sabe qué es (¿celular, reloj?)."
+   "nota": "Identificado el 2026-11-25: reloj itel Smart Watch Fit O23 Plus (itel-life.com). Falta buscar la foto."
   },
   {
    "slug": "jbl-boombox-3",
@@ -2547,15 +2547,13 @@
    "filas": [
     97
    ],
-   "estado": "revisar",
-   "imagen": "https://p2-ofp.static.pub//fes/cms/2026/10/01/le2pt2ftty3rohcr4iz6hfeo7s28b8517149.png",
-   "pagina": "https://www.motorola.com/ie/en/p/phones/moto-g/17/pmipmjn44mj |",
-   "color": null,
+   "estado": "ok",
+   "imagen": "https://p2-ofp.static.pub//fes/cms/2026/01/28/g23i7skigdek9lqzpgw2f9uhkmjm3z877038.png",
+   "pagina": "https://www.motorola.com/ie/en/p/phones/moto-g/17/pmipmjn44mj",
+   "color": "Gris oscuro",
    "archivo": "docs/catalogo/fotos/motorola-moto-g17.webp",
-   "avisos": [
-    "La foto oficial trae un moto tag (el accesorio verde redondo); confirmar si viene incluido o usar foto propia."
-   ],
-   "nota": ""
+   "avisos": [],
+   "nota": "Cambiada el 2026-11-25: la anterior traía un moto tag."
   },
   {
    "slug": "motorola-moto-g17-power",
@@ -2572,15 +2570,13 @@
    "filas": [
     98
    ],
-   "estado": "revisar",
-   "imagen": "https://p1-ofp.static.pub//fes/cms/2026/10/01/l42b2tbjq9dmxfh2o0m577wgmc4w1u255621.png",
-   "pagina": "https://www.motorola.com/ie/en/p/phones/moto-g/17/pmipmjn44mj",
-   "color": null,
+   "estado": "ok",
+   "imagen": "https://p3-ofp.static.pub//fes/cms/2026/01/28/d7v30lockthdst897u3fkzr6fz5xr0985134.png",
+   "pagina": "https://www.motorola.com/be/fr/p/phones/moto-g/17-power/pmipmjn44ml",
+   "color": "Azul oscuro",
    "archivo": "docs/catalogo/fotos/motorola-moto-g17-power.webp",
-   "avisos": [
-    "La foto oficial trae un moto tag (el accesorio verde redondo); confirmar si viene incluido o usar foto propia."
-   ],
-   "nota": "Foto del moto g17: confirmar que el g17 power se ve igual"
+   "avisos": [],
+   "nota": "Cambiada el 2026-11-25: foto del propio g17 power (la anterior era del g17 y traía un moto tag)."
   },
   {
    "slug": "motorola-moto-g5-plus",
@@ -2904,13 +2900,13 @@
    "filas": [
     18
    ],
-   "estado": "omitido",
+   "estado": "pendiente",
    "imagen": null,
    "pagina": null,
    "color": null,
    "archivo": null,
    "avisos": [],
-   "nota": "Falta la marca."
+   "nota": "Identificado el 2026-11-25: tablet Infinix XPAD 30E (4G). Falta buscar la foto."
   },
   {
    "slug": "realme-c75",
@@ -2927,15 +2923,13 @@
    "filas": [
     130
    ],
-   "estado": "revisar",
-   "imagen": "https://static2.realme.net/images/realme-c75/1731917999279485a266c13b843d9b00e13c77244604b.webp",
-   "pagina": "https://www.realme.com/global/realme-c75 |",
-   "color": null,
+   "estado": "ok",
+   "imagen": "https://image01.realme.net/general/20241126/17325865505662df84c89ef80454c833d71509aac3fd0.jpg",
+   "pagina": "https://www.realme.com/global/realme-c75/specs",
+   "color": "Dorado",
    "archivo": "docs/catalogo/fotos/realme-c75.webp",
-   "avisos": [
-    "La foto oficial trae un efecto de agua (es de publicidad); se ve bien pero no es una foto limpia."
-   ],
-   "nota": ""
+   "avisos": [],
+   "nota": "Cambiada el 2026-11-25: la anterior traía un efecto de agua. También existe en negro."
   },
   {
    "slug": "realme-note-80",
@@ -4970,15 +4964,13 @@
    "filas": [
     85
    ],
-   "estado": "revisar",
-   "imagen": "https://www.ztedevices.com/content/dam/nubia/global/products/smartphones/zte/zte-v80-pro/id-zte-v80-pro.png",
-   "pagina": "https://www.ztedevices.com/es/products/smartphones/zte/zte-v80-pro.html |",
-   "color": null,
+   "estado": "ok",
+   "imagen": "https://www.ztedevices.com/content/dam/zte-devices/spain/products/smartphone/zte/zte-v80-pro/es-V80%20Pro%20-%20black+gold_web.png",
+   "pagina": "https://www.ztedevices.com/es/products/smartphones/zte/zte-v80-pro.html",
+   "color": "Negro",
    "archivo": "docs/catalogo/fotos/zte-v80-pro.webp",
-   "avisos": [
-    "Baja resolución: el producto mide 390x464 px en la original; se ve borroso."
-   ],
-   "nota": ""
+   "avisos": [],
+   "nota": "Cambiada el 2026-11-25 por una más grande: es el teléfono negro de la foto oficial 'black+gold' (también existe en dorado)."
   }
  ]
 }
