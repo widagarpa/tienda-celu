@@ -86,6 +86,16 @@ subcategoría; hasta entonces el catálogo usa los nombres visibles ("Smartphone
 
 ## Pendiente
 - Las 6 filas que siguen en "Revisar" (arriba).
+- **Filtro iPhone / Android** (según el BACK, 2026-11-25): la tienda lo saca del modelo del celular (`phoneModelId`),
+  y los del catálogo no lo tienen. Al desactivar los de demostración, ese filtro queda sin celulares. El BACK
+  propone deducirlo de la marca en la API (Apple → iPhone, el resto → Android) y se lo consulta al usuario.
+  Conviene que ese arreglo esté antes de desactivar los de demostración en producción.
+- **Destacados del inicio** (opcional): la portada muestra los 24 primeros: primero los disponibles, luego los
+  destacados y luego los más recientes. Sin destacados salen los más recientes, así que no queda vacía. Si el
+  usuario escoge destacados, salen primero.
+- **Para cuando se suban forros y vidrios:** cada uno necesita sus modelos compatibles ("¿Cuál es tu celular?").
+  Hoy hay 16 modelos (iPhone 11 a 16, algunos Galaxy, Redmi y Moto), sin iPhone 17 ni 18; los que falten se crean
+  antes en el panel.
 - Colores de las fotos: la lista casi nunca dice el color, y la foto usa el que publica la marca (columna "Color en
   la foto").
 - Las 6 fotos por revisar y los 24 productos sin foto (`FOTOS.md`).
