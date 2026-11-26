@@ -26,7 +26,7 @@ Las fotos se hacen con la skill `fotos-producto` (`.claude/skills/fotos-producto
 ## Cargar a la tienda
 
 `scripts/cargar_catalogo.py` crea en la tienda, por la API del panel, los productos con "Sí" en "¿Primera carga?"
-(al 2026-11-25: 175 filas, 142 productos). Sube sus fotos a Cloudinary por la API y deja un registro en `cargas/`,
+(al 2026-11-25: 181 filas, 148 productos). Sube sus fotos a Cloudinary por la API y deja un registro en `cargas/`,
 que no va a git. Sin `--cargar` solo simula. No repite: salta los productos que ya existen (mismo slug).
 
 En local (API de :4000, con el usuario de desarrollo del README de la API):
@@ -46,9 +46,11 @@ python -I docs/catalogo/scripts/cargar_catalogo.py --api https://api-production-
 ```
 
 Orden en producción, cada paso primero sin la última opción, para simular:
-1. `desactivar_demo.py --api … --produccion --desactivar`: desactiva los 45 productos de demostración del seed
+1. El BACK une a `main` y despliega la API con el arreglo del filtro iPhone / Android (`feat/back` 9eb4003), con el
+   OK del usuario. Si se desactivan los de demostración antes, esos filtros quedan vacíos hasta ese despliegue.
+2. `desactivar_demo.py --api … --produccion --desactivar`: desactiva los 45 productos de demostración del seed
    (decisión del 2026-11-25). Pide escribir DESACTIVAR.
-2. `cargar_catalogo.py --api … --produccion --cargar`: crea el catálogo.
+3. `cargar_catalogo.py --api … --produccion --cargar`: crea el catálogo.
 
 Después de cambiar precios o datos en el catálogo (por ejemplo, tras la revisión de la ganancia), `--actualizar`
 pone al día lo que ya está cargado: precio y condición de las variantes, garantía, calidad, conector y nombre.
@@ -63,3 +65,7 @@ Cómo queda cada producto (`scripts/reglas.py`):
 - **Conector:** cables, EarPods y adaptador HDMI, para el filtro "¿Cuál es tu celular?".
 - **CPO:** cada CPO es un producto aparte, "iPhone 13 CPO".
 - **Garantía:** 12 meses lo nuevo y 6 meses el CPO, según la condición.
+- **Categorías nuevas y subcategoría (contrato 0.14.0):** el script pregunta a la API si ya acepta
+  `category=tablets`. Si la acepta, suma las categorías nuevas y manda la clave de subcategoría
+  (`reglas.SUBCATEGORIA`). Con `--actualizar` también se la pone a los productos que ya estaban. Si no la acepta,
+  hace lo mismo de siempre.

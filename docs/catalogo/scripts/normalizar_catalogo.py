@@ -17,7 +17,7 @@ import openpyxl
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ganancia import FIJA_CATEGORIAS, LIMITE_FIJA, TRAMOS_FIJOS, TRAMOS_PORCENTAJE, precio_venta, propuesta  # noqa: E402
-from overrides import DECIDIDO, OVR  # noqa: E402
+from overrides import AMBOS, DECIDIDO, OVR  # noqa: E402
 
 SRC = sys.argv[1]
 OUT_JSON = sys.argv[2]
@@ -276,6 +276,8 @@ for r in rows:
         if ov[1] is not None:
             var, extras = [ov[1]], []
         revisar.extend(ov[2])
+    if raw in AMBOS:
+        name = AMBOS[raw][0]
     # Cada CPO es un producto aparte ("iPhone 13 CPO"): la garantía va por producto y la del CPO es de 6 meses.
     if cond == "Reacondicionado (CPO)" and not name.endswith(" CPO"):
         name = f"{name} CPO"
@@ -284,7 +286,7 @@ for r in rows:
     cat, sub = dec.get("categoria", cat), dec.get("subcategoria", sub)
     lista = dec.get("precioLista", r["lista"])
     notas = []
-    if fixed != raw or (ov and ov[0] != title(model)):
+    if fixed != raw or (ov and ov[0] != title(model)) or raw in AMBOS:
         notas.append("Nombre ajustado (el original está en 'Nombre en la lista')")
     if dec.get("nota"):
         notas.append(dec["nota"])
@@ -320,6 +322,14 @@ for r in rows:
         "notas": list(dict.fromkeys(notas + flags)),
         **({"omitir": dec["omitir"]} if dec.get("omitir") else {}),
     })
+    if raw in AMBOS:  # la misma fila, publicada también como el otro modelo
+        base = items[-1]
+        base["notas"].append(f"Misma fila de la lista para {' y '.join(AMBOS[raw])}: no se sabe cuál es y se publican "
+                             f"los dos con el mismo precio (usuario, 2026-11-25)")
+        for k, otro in enumerate(AMBOS[raw][1:]):
+            copia = json.loads(json.dumps(base))
+            copia.update(fila=f"{r['fila']}{'bcdefg'[k]}", producto=otro)
+            items.append(copia)
 
 def capacidad(v):
     """Almacenamiento en GB de una variante ("8 GB + 256 GB" -> 256, "1 TB" -> 1024)."""

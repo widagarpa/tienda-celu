@@ -1098,8 +1098,8 @@
    "nota": ""
   },
   {
-   "slug": "iphone-duos-por-confirmar",
-   "producto": "iPhone Dúos (por confirmar)",
+   "slug": "iphone-duo",
+   "producto": "iPhone Duo",
    "marca": "Apple",
    "categoria": "celulares",
    "subcategoria": "Smartphones",
@@ -1112,13 +1112,13 @@
    "filas": [
     250
    ],
-   "estado": "pendiente",
-   "imagen": null,
-   "pagina": null,
-   "color": null,
-   "archivo": null,
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-duo-finish-select-202609-nightsky?wid=2000&hei=2000&fmt=png-alpha",
+   "pagina": "https://www.apple.com/shop/buy-iphone/iphone-duo",
+   "color": "Negro (Night Sky)",
+   "archivo": "docs/catalogo/fotos/iphone-duo.webp",
    "avisos": [],
-   "nota": "Identificado el 2026-11-25: es el iPhone Duo, el plegable de Apple (apple.com/la/iphone-duo). Falta buscar la foto."
+   "nota": "En la lista, \"DÚOS 512GB\". También existe en blanco (Star White)."
   },
   {
    "slug": "macbook-air-m5",
@@ -2599,7 +2599,7 @@
    "color": null,
    "archivo": null,
    "avisos": [],
-   "nota": "La lista dice \"MOTO G5 PLUS\" (modelo de 2017). Confirmar si es ese o el moto g05."
+   "nota": "Es el Moto G5 Plus de 2017 (usuario, 2026-11-25). Motorola ya no tiene foto oficial grande (solo dibujos de soporte de 127 px). Usar foto propia."
   },
   {
    "slug": "motorola-moto-g56-5g",
@@ -2708,13 +2708,13 @@
    "filas": [
     9
    ],
-   "estado": "sin-foto",
-   "imagen": null,
-   "pagina": null,
-   "color": null,
+   "estado": "ok",
+   "imagen": "https://cdn.sanity.io/images/nsyec4mj/production/4bee3a7a8d1882ef8a28db2b6c93ab3690c62bc6-3031x4000.png",
+   "pagina": "https://www.hmd.com/en_int/nokia-110-2022",
+   "color": "Negro",
    "archivo": "docs/catalogo/fotos/nokia-110.webp",
    "avisos": [],
-   "nota": "Las fotos oficiales del Nokia 110 traen fondo de color o de ambiente. Usar foto propia."
+   "nota": "Foto del Nokia 110 de 2022 (dice NOKIA atrás). El de 2023 dice HMD atrás y su foto oficial no se pudo limpiar."
   },
   {
    "slug": "nokia-6300-4g",
@@ -3470,15 +3470,13 @@
    "filas": [
     135
    ],
-   "estado": "revisar",
-   "imagen": "https://image-us.samsung.com/us/galaxy-watch8-classic/designstudio/SM-L500NZK_ET-SLL50LB.jpg",
-   "pagina": "https://www.samsung.com/us/watches/galaxy-watch8-classic/buy/",
+   "estado": "ok",
+   "imagen": "https://images.samsung.com/is/image/samsung/p6pim/nz/f2507/gallery/nz-galaxy-watch8-classic-l500-sm-l500nzkaxnz-547651326?wid=2400&hei=2400&fmt=png-alpha",
+   "pagina": "https://www.samsung.com/nz/business/watches/galaxy-watch/galaxy-watch8-classic-46mm-black-bluetooth-sm-l500nzkaxnz/buy/",
    "color": "Negro",
    "archivo": "docs/catalogo/fotos/samsung-galaxy-watch-8-classic.webp",
-   "avisos": [
-    "Baja resolución: el producto mide 405x479 px en la original; se ve borroso."
-   ],
-   "nota": ""
+   "avisos": [],
+   "nota": "Cambiada el 2026-11-25: la anterior era de baja resolución. Galaxy Watch8 Classic 46 mm (SM-L500NZK)."
   },
   {
    "slug": "samsung-galaxy-tab-a11",
@@ -3564,15 +3562,13 @@
    "filas": [
     10
    ],
-   "estado": "revisar",
-   "imagen": "https://starlink.com/public-files/Starlink_Mini_500x500.png",
-   "pagina": "https://starlink.com/ |",
+   "estado": "ok",
+   "imagen": "https://starlink.com/assets-new/images/specifications/Starlink_Mini_1000px.webp",
+   "pagina": "https://starlink.com/specifications",
    "color": null,
    "archivo": "docs/catalogo/fotos/antena-starlink-mini.webp",
-   "avisos": [
-    "Baja resolución: el producto mide 222x88 px en la original; se ve borroso."
-   ],
-   "nota": ""
+   "avisos": [],
+   "nota": "Cambiada el 2026-11-25: el doble de grande que la anterior (441x172 px); con 20 % de margen para no agrandarla de más."
   },
   {
    "slug": "tecno-camon-50-pro-5g",
@@ -3621,8 +3617,8 @@
    "nota": "Tecno lo llama POVA Curve 2 5G"
   },
   {
-   "slug": "tecno-pova-6-5g",
-   "producto": "Tecno Pova 6 5G",
+   "slug": "tecno-pova-6-neo",
+   "producto": "Tecno Pova 6 Neo",
    "marca": "Tecno",
    "categoria": "celulares",
    "subcategoria": "Smartphones",
@@ -3635,13 +3631,36 @@
    "filas": [
     118
    ],
-   "estado": "sin-foto",
-   "imagen": null,
-   "pagina": null,
-   "color": null,
-   "archivo": null,
+   "estado": "ok",
+   "imagen": "https://d13pvy8xd75yde.cloudfront.net/global/phones/pova6/800%2A800/6neo/%E9%BB%91.png",
+   "pagina": "https://www.tecno-mobile.com/phones/tech-specs/techspecs/pova-6-neo/",
+   "color": "Negro",
+   "archivo": "docs/catalogo/fotos/tecno-pova-6-neo.webp",
    "avisos": [],
-   "nota": "Tecno tiene POVA 6 Pro 5G y POVA 6 Neo 5G: confirmar cuál es."
+   "nota": "La lista dice \"POVA 6 5G 8/256GB\"; se publica como Pova 6 Neo y como Pova 6 Pro 5G (usuario, 2026-11-25). En la página de Tecno el Pova 6 Neo no dice 5G."
+  },
+  {
+   "slug": "tecno-pova-6-pro-5g",
+   "producto": "Tecno Pova 6 Pro 5G",
+   "marca": "Tecno",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "8 GB + 256 GB"
+   ],
+   "filas": [
+    "118b"
+   ],
+   "estado": "ok",
+   "imagen": "https://d13pvy8xd75yde.cloudfront.net/global/pova6/800%2A800/KJ6_%E6%99%93%E9%9B%BE%E8%B1%A1%E7%89%99%E7%99%BD_V3.1_20231018.png",
+   "pagina": "https://www.tecno-mobile.com/phones/tech-specs/techspecs/pova-6-pro-5g/",
+   "color": "Gris",
+   "archivo": "docs/catalogo/fotos/tecno-pova-6-pro-5g.webp",
+   "avisos": [],
+   "nota": "Copia de la fila 118 (\"POVA 6 5G\"): se publican el Pova 6 Neo y el Pova 6 Pro 5G (usuario, 2026-11-25)."
   },
   {
    "slug": "tecno-pova-slim-5g",
@@ -4858,8 +4877,8 @@
    "nota": ""
   },
   {
-   "slug": "zte-nubia-neo-05",
-   "producto": "ZTE Nubia Neo 05",
+   "slug": "zte-nubia-neo-5-5g",
+   "producto": "ZTE Nubia Neo 5 5G",
    "marca": "ZTE",
    "categoria": "celulares",
    "subcategoria": "Smartphones",
@@ -4872,13 +4891,36 @@
    "filas": [
     91
    ],
-   "estado": "sin-foto",
-   "imagen": null,
-   "pagina": null,
-   "color": null,
-   "archivo": null,
+   "estado": "ok",
+   "imagen": "https://www.nubia.com/content/dam/zte-devices/global/products/smartphones/nubia/nubia-neo-5-5g/5g.png",
+   "pagina": "https://www.nubia.com/en/products/smartphones/nubia/nubia-neo-5-5g.html",
+   "color": "Negro",
+   "archivo": "docs/catalogo/fotos/zte-nubia-neo-5-5g.webp",
    "avisos": [],
-   "nota": "No encontré el \"nubia Neo 05\". Confirmar si es el nubia Neo 5."
+   "nota": "La lista dice \"NUBIA NEO 05 256GB + ACCESORIOS\"; se publica como Neo 5 5G y como Neo 5 Pro (usuario, 2026-11-25)."
+  },
+  {
+   "slug": "zte-nubia-neo-5-pro",
+   "producto": "ZTE Nubia Neo 5 Pro",
+   "marca": "ZTE",
+   "categoria": "celulares",
+   "subcategoria": "Smartphones",
+   "condiciones": [
+    "Nuevo"
+   ],
+   "variantes": [
+    "256 GB · Incluye accesorios"
+   ],
+   "filas": [
+    "91b"
+   ],
+   "estado": "ok",
+   "imagen": "https://www.nubia.com/content/dam/zte-devices/global/products/smartphones/nubia/nubia-neo-5-pro/nubia%20Neo%205%20Pro-front.png",
+   "pagina": "https://www.nubia.com/en/products/smartphones/nubia/nubia-neo-5-pro.html",
+   "color": "Negro",
+   "archivo": "docs/catalogo/fotos/zte-nubia-neo-5-pro.webp",
+   "avisos": [],
+   "nota": "Copia de la fila 91 (\"NUBIA NEO 05\"): se publican el Neo 5 5G y el Neo 5 Pro (usuario, 2026-11-25)."
   },
   {
    "slug": "zte-nubia-neo-05-gt",

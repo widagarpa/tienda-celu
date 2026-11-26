@@ -39,7 +39,8 @@ from collections import Counter, OrderedDict
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)
 from reglas import (  # noqa: E402
-    CONECTOR, FOTO_LISTA, STOCK_INICIAL, calidad, condicion, etiqueta, foto_por_producto, garantia, motivos_sin_carga,
+    CATEGORIAS_014, CATEGORIAS_TIENDA, CONECTOR, FOTO_LISTA, STOCK_INICIAL, SUBCATEGORIA, calidad, condicion, etiqueta,
+    foto_por_producto, garantia, motivos_sin_carga,
 )
 
 CATALOGO = os.path.normpath(os.path.join(AQUI, ".."))  # docs/catalogo
@@ -138,8 +139,12 @@ def credenciales(base):
     return m.group(1), m.group(2)
 
 
-def armar_productos(catalogo, fotos):
-    """Productos a crear (cuerpo para la API, sin links de fotos todavía) a partir de las filas cargables."""
+def armar_productos(catalogo, fotos, con_014=False):
+    """Productos a crear (cuerpo para la API, sin links de fotos todavía) a partir de las filas cargables.
+
+    con_014: la API ya tiene el contrato 0.14.0 (categorías nuevas y subcategoría).
+    """
+    categorias = CATEGORIAS_TIENDA | CATEGORIAS_014 if con_014 else CATEGORIAS_TIENDA
     items = catalogo["items"]
     foto_de_fila = {f: p for p in fotos["productos"] for f in p["filas"]}
     foto_prod = foto_por_producto(items, foto_de_fila)
@@ -154,7 +159,7 @@ def armar_productos(catalogo, fotos):
 
     productos = []
     for (categoria, nombre), filas in por_producto.items():
-        cargables = [it for it in filas if not motivos_sin_carga(it, foto_prod[(categoria, nombre)])]
+        cargables = [it for it in filas if not motivos_sin_carga(it, foto_prod[(categoria, nombre)], categorias)]
         if not cargables:
             continue
         s = slug(nombre)
@@ -184,6 +189,11 @@ def armar_productos(catalogo, fotos):
         }
         if CONECTOR.get(nombre):
             cuerpo["connector"] = CONECTOR[nombre]
+        if con_014:
+            clave = SUBCATEGORIA.get((categoria, cargables[0]["subcategoria"]))
+            if not clave:
+                sys.exit(f"{nombre}: la subcategoría {cargables[0]['subcategoria']!r} no tiene clave en reglas.SUBCATEGORIA")
+            cuerpo["subcategory"] = clave
         productos.append({"cuerpo": cuerpo, "filas": [it["fila"] for it in cargables]})
     slugs = Counter(p["cuerpo"]["slug"] for p in productos)
     if any(n > 1 for n in slugs.values()):
@@ -204,9 +214,9 @@ def sha256(ruta):
 CAMPOS_PRODUCTO = ("name", "category", "brand", "quality", "connector", "warrantyMonths")
 
 
-def diferencias(actual, c):
+def diferencias(actual, c, campos_producto=CAMPOS_PRODUCTO):
     """Qué cambiar en un producto que ya existe para que quede como el catálogo (sin tocar stock ni fotos)."""
-    campos = {k: c.get(k) for k in CAMPOS_PRODUCTO if (actual.get(k) or None) != (c.get(k) or None)}
+    campos = {k: c.get(k) for k in campos_producto if (actual.get(k) or None) != (c.get(k) or None)}
     activas = {v["label"]: v for v in actual["variants"] if v.get("isActive", True)}
     cambiar, crear = [], []
     for v in c["variants"]:
@@ -244,9 +254,6 @@ def main():
 
     catalogo = json.load(open(os.path.join(CATALOGO, "catalogo-propuesto.json"), encoding="utf-8"))
     fotos = json.load(open(os.path.join(CATALOGO, "fotos.json"), encoding="utf-8"))
-    productos = armar_productos(catalogo, fotos)
-    if args.producto:
-        productos = [p for p in productos if p["cuerpo"]["slug"] in set(args.producto)]
 
     api = Api(base, pausa=0 if local else 0.25)
     st, r = api.pedir("GET", "/health")
@@ -259,6 +266,14 @@ def main():
     api.token = r["token"]
     if r["user"]["role"] != "admin":
         sys.exit("El usuario no es admin: solo un admin crea productos.")
+
+    # ¿La API ya tiene el contrato 0.14.0? Con 0.13.0, pedir una categoría nueva responde 400.
+    st, _ = api.pedir("GET", "/v1/products", consulta={"category": "tablets", "pageSize": 1})
+    con_014 = st == 200
+    campos_producto = CAMPOS_PRODUCTO + (("subcategory",) if con_014 else ())
+    productos = armar_productos(catalogo, fotos, con_014)
+    if args.producto:
+        productos = [p for p in productos if p["cuerpo"]["slug"] in set(args.producto)]
 
     existentes = {}
     pagina = 1
@@ -289,7 +304,7 @@ def main():
             st, actual = api.pedir("GET", f"/v1/admin/products/{existentes[c['slug']]}")
             if st != 200:
                 sys.exit(f"No pude leer {c['slug']} ({st}): {mensaje(actual)}")
-            campos, cambiar, crear, sobran = diferencias(actual, c)
+            campos, cambiar, crear, sobran = diferencias(actual, c, campos_producto)
             foto, foto_propia = None, False
             if args.fotos:
                 f = c["images"][0]["_foto"]
@@ -313,7 +328,8 @@ def main():
     por_subir = sorted({f for f in necesarias if f not in cache or cache[f]["sha256"] != sha256(os.path.join(RAIZ, f))})
 
     variantes = sum(len(p["cuerpo"]["variants"]) for p in nuevos)
-    print(f"API: {base} ({'local' if local else 'PRODUCCIÓN'})  ·  {'CARGA' if args.cargar else 'SIMULACIÓN'}")
+    print(f"API: {base} ({'local' if local else 'PRODUCCIÓN'})  ·  {'CARGA' if args.cargar else 'SIMULACIÓN'}  ·  "
+          f"{'contrato 0.14.0: con categorías nuevas y subcategoría' if con_014 else 'contrato 0.13.0'}")
     print(f"Productos del catálogo que entran: {len(productos)} ({sum(len(p['filas']) for p in productos)} filas)")
     if args.actualizar:
         print(f"Ya existen: {len(ya)} ({al_dia} al día, {len(cambios)} por poner al día)")
@@ -348,7 +364,9 @@ def main():
         print(f"  + {c['slug']} · {c['name']} · {len(c['variants'])} var. · {rango} · garantía {c['warrantyMonths']} meses")
 
     if not args.cargar:
-        print("\nSimulación: no se subió, ni se creó, ni se cambió nada. Para hacerlo, agrega --cargar.")
+        print("\nSimulación: no se subió, ni se creó, ni se cambió nada. Para hacerlo de verdad, corre este comando "
+              "completo (es el mismo, con --cargar al final):\n")
+        print("python -I docs/catalogo/scripts/cargar_catalogo.py " + " ".join(sys.argv[1:] + ["--cargar"]))
         return
     if not nuevos and not cambios:
         print("\nNo hay nada que hacer.")
@@ -359,8 +377,8 @@ def main():
         if st != 200 or not r.get("productImages") or r.get("verified") is False:
             sys.exit(f"La API no puede subir fotos a Cloudinary: {mensaje(r)}")
     if not local:
-        resp = input(f"\nVas a crear {len(nuevos)} productos y poner al día {len(cambios)} en {base}. "
-                     f"Escribe CARGAR para seguir: ")
+        resp = input(f"\nVas a crear {len(nuevos)} productos y poner al día {len(cambios)} en {base}.\n"
+                     f"Escribe CARGAR aquí mismo y presiona Enter para seguir (cualquier otra cosa cancela): ")
         if resp.strip() != "CARGAR":
             sys.exit("Cancelado: no se subió, ni se creó, ni se cambió nada.")
 
