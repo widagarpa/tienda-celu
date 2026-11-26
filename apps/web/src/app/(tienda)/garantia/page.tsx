@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { A, Bullets, Callout, PolicyPage, Section } from "@/components/legal/policy";
 import { StoreContact } from "@/components/legal/store-contact";
 import { getStoreInfo } from "@/lib/api";
-import { REFURBISHED_WARRANTY_MONTHS as warranty } from "@/lib/site";
+import { WARRANTY_MONTHS } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Garantía",
@@ -21,16 +21,12 @@ export default async function WarrantyPage() {
         <Bullets
           items={[
             <>
-              <strong>Celulares nuevos:</strong> el tiempo que indica la ficha del producto. Si no indica ninguno, aplica la garantía legal de un
-              (1) año.
+              <strong>Lo nuevo:</strong> {WARRANTY_MONTHS.nuevo} meses, contados desde que lo recibes. Vale para celulares, forros, vidrios,
+              cargadores, audio, consolas y demás accesorios.
             </>,
             <>
-              <strong>Celulares reacondicionados:</strong> el tiempo que indica la ficha (por lo general entre {warranty.min} y {warranty.max} meses), contado desde que
-              lo recibes.
-            </>,
-            <>
-              <strong>Forros, vidrios, cargadores y accesorios:</strong> el tiempo que indica la ficha. Los accesorios “originales” tienen la
-              garantía de su marca.
+              <strong>Celulares reacondicionados (también los CPO):</strong> {WARRANTY_MONTHS.reacondicionado} meses, contados desde que lo
+              recibes.
             </>,
           ]}
         />
