@@ -10,6 +10,7 @@ import { PageHeader, PageSkeleton } from "@/components/admin/ui";
 import { VariantList } from "@/components/admin/variant-list";
 import { adminGetOrNull, getUploadStatus, requireStaff } from "@/lib/admin/api";
 import { formatDateTime } from "@/lib/admin/labels";
+import { contractCategories } from "@/lib/contract-categories";
 import { listPhoneModels } from "@/lib/api";
 
 export const metadata: Metadata = { title: "Producto" };
@@ -56,7 +57,13 @@ async function AdminProductPageView({ params, searchParams }: PageProps<"/admin/
         <VariantList productId={product.id} variants={product.variants} canEdit={canEdit} />
         <section>
           <h2 className="mb-2 text-[15px] font-bold">Datos del producto</h2>
-          <ProductForm product={product} phoneModels={models.items} canEdit={canEdit} uploads={{ enabled: uploads.productImages, reason: uploads.reason }} />
+          <ProductForm
+            product={product}
+            phoneModels={models.items}
+            categories={contractCategories}
+            canEdit={canEdit}
+            uploads={{ enabled: uploads.productImages, reason: uploads.reason }}
+          />
         </section>
       </div>
     </>

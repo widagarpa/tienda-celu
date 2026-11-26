@@ -6,7 +6,7 @@ import { ArrowRight, Check, Search, Smartphone } from "lucide-react";
 import type { Category } from "@tienda-celu/contracts";
 import { ProductGrid, ProductGridSkeleton, ProductsLoadFailed } from "@/components/catalog/product-grid";
 import { Button } from "@/components/ui/button";
-import { categoryMeta, categoryOrder } from "@/lib/categories";
+import { categoryMeta } from "@/lib/categories";
 import { useMyPhoneModel } from "@/lib/my-phone";
 import { productGroupsUrl, useProductGroups, type ProductGroup } from "@/lib/product-groups";
 import { searchHref } from "@/lib/search-params";
@@ -16,8 +16,8 @@ import { whatsappLink } from "@/lib/whatsapp";
 
 type Model = { id: string; slug: string; name: string; brand: string; aliases: string[] };
 
-/** Categorías que tiene sentido mostrar "para tu celular" (no otros celulares ni gaming). */
-const FOR_MY_PHONE: Category[] = categoryOrder.filter((c) => c !== "celulares" && c !== "gaming");
+/** Categorías que tiene sentido mostrar "para tu celular": accesorios (no otros celulares, gaming, tablets…). */
+const FOR_MY_PHONE: Category[] = ["forros", "vidrios", "cargadores", "audio", "accesorios"];
 /** Tarjetas por categoría; el resto está en "Ver los N". */
 const PER_SECTION = 4;
 

@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { policyPages } from "@/components/legal/policy";
 import { listAllProducts } from "@/lib/api";
-import { categoryOrder } from "@/lib/categories";
+import { categoriesIn } from "@/lib/categories";
 import { absoluteUrl } from "@/lib/site";
 
 /** /sitemap.xml para Google Search Console: páginas públicas, categorías y todos los productos. */
@@ -12,7 +12,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl("/"), changeFrequency: "daily", priority: 1 },
     { url: absoluteUrl("/buscar"), changeFrequency: "daily", priority: 0.8 },
     { url: absoluteUrl("/buscar?condicion=reacondicionado"), changeFrequency: "daily", priority: 0.8 },
-    ...categoryOrder.map((c) => ({ url: absoluteUrl(`/buscar?categoria=${c}`), changeFrequency: "daily" as const, priority: 0.7 })),
+    // Solo las categorías con productos: una página de categoría vacía no le sirve a Google.
+    ...categoriesIn(products).map((c) => ({ url: absoluteUrl(`/buscar?categoria=${c}`), changeFrequency: "daily" as const, priority: 0.7 })),
     { url: absoluteUrl("/retoma"), changeFrequency: "weekly", priority: 0.7 },
     { url: absoluteUrl("/mi-celu"), changeFrequency: "weekly", priority: 0.6 },
     { url: absoluteUrl("/pedido"), changeFrequency: "monthly", priority: 0.3 },

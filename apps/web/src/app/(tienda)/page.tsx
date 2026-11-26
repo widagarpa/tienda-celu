@@ -6,7 +6,7 @@ import { TrustStrip } from "@/components/home/trust-strip";
 import type { Metadata } from "next";
 import type { StoreInfo } from "@tienda-celu/contracts";
 import { getStoreInfo, listAllProducts, listCatalogForHome, listPhoneModels } from "@/lib/api";
-import { categoryOrder } from "@/lib/categories";
+import { categoriesIn } from "@/lib/categories";
 import { toCard } from "@/lib/product-helpers";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, absoluteUrl, jsonLd, socialProfiles } from "@/lib/site";
 
@@ -40,7 +40,7 @@ function storeJsonLd(store: StoreInfo) {
 export default async function Home() {
   const [catalog, all, models, store] = await Promise.all([listCatalogForHome(), listAllProducts(), listPhoneModels(), getStoreInfo()]);
   // Las categorías salen de todo el catálogo, no de los primeros productos (que pueden ser solo celulares).
-  const categories = categoryOrder.filter((c) => all.some((p) => p.category === c));
+  const categories = categoriesIn(all);
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 px-4 pt-4 sm:pt-6">

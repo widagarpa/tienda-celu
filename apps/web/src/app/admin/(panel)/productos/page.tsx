@@ -6,7 +6,8 @@ import { AdminProductListResponse, Category, adminEndpoints } from "@tienda-celu
 import { ProductThumb } from "@/components/catalog/product-thumb";
 import { EmptyState, FilterChips, PageHeader, Pager, SearchBox, StatusPill, withQuery, PageSkeleton } from "@/components/admin/ui";
 import { adminGet, requireStaff } from "@/lib/admin/api";
-import { categoryMeta, categoryOrder } from "@/lib/categories";
+import { categoryMeta } from "@/lib/categories";
+import { contractCategories } from "@/lib/contract-categories";
 import { formatCop } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Productos" };
@@ -48,7 +49,7 @@ async function AdminProductsPageView({ searchParams }: PageProps<"/admin/product
         active={category ?? "todas"}
         items={[
           { key: "todas", label: "Todas", href: withQuery("/admin/productos", { q }) },
-          ...categoryOrder.map((c) => ({ key: c, label: categoryMeta[c].label, href: withQuery("/admin/productos", { categoria: c, q }) })),
+          ...contractCategories.map((c) => ({ key: c, label: categoryMeta[c].label, href: withQuery("/admin/productos", { categoria: c, q }) })),
         ]}
       />
 

@@ -8,7 +8,7 @@ import { SearchBox } from "@/components/search/search-box";
 import { FiltersSheet, MyPhoneSuggestion, SortSelect } from "@/components/search/search-controls";
 import { buttonVariants } from "@/components/ui/button";
 import { listAllProducts, listPhoneModels, listProducts, toCatalogItems } from "@/lib/api";
-import { categoryMeta, qualityLabel } from "@/lib/categories";
+import { categoriesIn, categoryMeta, qualityLabel } from "@/lib/categories";
 import { formatCop } from "@/lib/format";
 import { toCard } from "@/lib/product-helpers";
 import { parseSearchParams } from "@/lib/parse-search-params";
@@ -61,6 +61,7 @@ async function SearchResults({ state }: { state: SearchState }) {
   const alternatives = cards.length === 0 && result.suggestions?.length ? (await toCatalogItems(result.suggestions)).map(toCard) : [];
 
   const brands = [...new Set(catalog.map((p) => p.brand))].filter((b) => b !== "Genérico").sort();
+  const categories = categoriesIn(catalog);
   const modelOptions = models.items.map(({ id, slug, name }) => ({ id, slug, name }));
   const suggestions = [...new Set([...models.items.map((m) => m.name), ...catalog.map((p) => p.name)])];
   const active = activeFilters(state, model?.name);
@@ -73,12 +74,19 @@ async function SearchResults({ state }: { state: SearchState }) {
 
       <div className="mt-4 md:grid md:grid-cols-[230px_1fr] md:gap-8">
         <aside className="hidden md:block" aria-label="Filtros">
-          <FiltersPanel state={state} brands={brands} models={modelOptions} />
+          <FiltersPanel state={state} brands={brands} models={modelOptions} categories={categories} />
         </aside>
 
         <section aria-labelledby="resultados" className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <FiltersSheet state={state} brands={brands} models={modelOptions} activeCount={active.length} total={result.total} />
+            <FiltersSheet
+              state={state}
+              brands={brands}
+              models={modelOptions}
+              categories={categories}
+              activeCount={active.length}
+              total={result.total}
+            />
             <SortSelect state={state} />
             <MyPhoneSuggestion state={state} models={modelOptions} />
           </div>
