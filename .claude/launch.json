@@ -8,10 +8,16 @@
       "port": 3000
     },
     {
-      "name": "web-prod",
+      "name": "web-front",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "start", "-w", "apps/web", "--", "-p", "3001"],
-      "port": 3001
+      "runtimeArgs": ["run", "dev", "-w", "apps/web", "--", "-p", "3010"],
+      "port": 3010
+    },
+    {
+      "name": "web-front-prod",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "start", "-w", "apps/web", "--", "-p", "3011"],
+      "port": 3011
     }
   ]
 }
