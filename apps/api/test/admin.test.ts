@@ -491,3 +491,32 @@ describe("(0.14.0) categorías nuevas y subcategoría", () => {
     assert.ok((await listed("category=celulares&subcategory=telefonos-basicos")).some((p) => p.id === basic.id));
   });
 });
+
+describe("(0.14.0) accesorios para iPad: no son universales para celulares", () => {
+  test("Apple Pencil (para-ipad) no sale en '¿Cuál es tu celular?' ni en el filtro iPhone; un universal sí", async () => {
+    const create = async (name: string, subcategory?: string) => {
+      const res = await as(adminToken, "POST", "/v1/admin/products", {
+        name,
+        category: "accesorios",
+        ...(subcategory ? { subcategory } : {}),
+        brand: "Apple",
+        images: [{ url: "https://res.cloudinary.com/demo/accesorio.png" }],
+        variants: [{ label: "Único", priceCop: 500_000, stock: 2, condition: { type: "nuevo" } }],
+      });
+      assert.equal(res.status, 201, JSON.stringify(res.body));
+      return AdminProduct.parse(res.body).id;
+    };
+    const pencil = await create("Apple Pencil Pro", "para-ipad");
+    const popsocket = await create("Soporte magnético universal");
+    const ids = async (query: string) =>
+      ((await call(app, `/v1/products?pageSize=60&${query}`)).body.items as { id: string }[]).map((p) => p.id);
+
+    for (const query of ["phoneModelId=pm_iphone13", "os=ios", "os=android"]) {
+      const found = await ids(query);
+      assert.equal(found.includes(pencil), false, query);
+      assert.equal(found.includes(popsocket), true, query);
+    }
+    // Sigue en su categoría y en su subcategoría
+    assert.ok((await ids("category=accesorios&subcategory=para-ipad")).includes(pencil));
+  });
+});

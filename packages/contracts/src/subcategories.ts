@@ -56,6 +56,12 @@ export type SubcategoryKey = (typeof SUBCATEGORIES)[Category][number]["key"];
 /** Los celulares que no son smartphones: ni iPhone ni Android (fuera del filtro por sistema). */
 export const BASIC_PHONES_SUBCATEGORY = "telefonos-basicos" satisfies SubcategoryKey;
 
+/**
+ * Accesorios que no son para celulares: aunque su categoría sea universal y no listen modelos, no le
+ * sirven a ningún celular (Apple Pencil, Magic Keyboard). Ver `fitsPhoneModel`.
+ */
+export const NOT_FOR_PHONES_SUBCATEGORIES = ["para-ipad"] as const satisfies readonly SubcategoryKey[];
+
 /** ¿La subcategoría es de esa categoría? ("power-banks" sí es de cargadores; no de audio). */
 export function isSubcategoryOf(category: Category, key: string): boolean {
   return SUBCATEGORIES[category].some((s) => s.key === key);

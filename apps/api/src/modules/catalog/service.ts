@@ -1,6 +1,7 @@
 import type { Connector, Prisma, PrismaClient } from "@prisma/client";
 import {
   BASIC_PHONES_SUBCATEGORY,
+  NOT_FOR_PHONES_SUBCATEGORIES,
   UNIVERSAL_CATEGORIES,
   type PhoneModel,
   type Product,
@@ -33,11 +34,15 @@ async function resolvePhoneModel(db: Db, idOrSlug: string): Promise<ModelRef> {
   return m ?? { id: idOrSlug, connector: null };
 }
 
-/** Universal = categoría universal sin modelos listados y sin conector, o con uno de estos conectores. */
+/**
+ * Universal = categoría universal sin modelos listados y sin conector, o con uno de estos conectores.
+ * (0.14.0) Nunca los de una subcategoría que no es para celulares ("para-ipad").
+ */
 function universalWhere(connectors: readonly Connector[]): Prisma.ProductWhereInput {
   return {
     category: { in: [...UNIVERSAL_CATEGORIES] },
     compatibleModels: { none: {} },
+    AND: [{ OR: [{ subcategory: null }, { subcategory: { notIn: [...NOT_FOR_PHONES_SUBCATEGORIES] } }] }],
     OR: [{ connector: null }, ...(connectors.length ? [{ connector: { in: [...connectors] } }] : [])],
   };
 }

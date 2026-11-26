@@ -383,3 +383,13 @@ test("(0.14.0) categorías nuevas y subcategoría opcional, validada contra la l
   assert.equal(c.AdminProductUpdate.safeParse({ subcategory: "Power Banks" }).success, false);
   assert.equal(c.ProductListQuery.parse({ category: "cargadores", subcategory: "power-banks" }).subcategory, "power-banks");
 });
+
+test("(0.14.0) un accesorio 'para-ipad' no es universal para celulares", async () => {
+  const { fitsPhoneModel } = await import("../src/compatibility.ts");
+  const iphone14 = { id: "pm_iphone14", connector: "lightning" as const };
+  assert.equal(fitsPhoneModel({ category: "accesorios", subcategory: "para-ipad" }, iphone14), false);
+  assert.equal(fitsPhoneModel({ category: "accesorios" }, iphone14), true);
+  assert.equal(fitsPhoneModel({ category: "accesorios", subcategory: null }, iphone14), true);
+  // Si lista el modelo, manda la lista
+  assert.equal(fitsPhoneModel({ category: "accesorios", subcategory: "para-ipad", compatibleModelIds: ["pm_iphone14"] }, iphone14), true);
+});

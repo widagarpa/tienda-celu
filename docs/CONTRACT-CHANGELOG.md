@@ -75,6 +75,10 @@ Pedido del CATÁLOGO para cargar el catálogo real: 52 filas que no cabían en l
   categoría, la API responde 400. Si un PATCH cambia la categoría sin mandar subcategoría y la anterior ya no
   aplica, la API la quita.
 - `ProductListQuery.subcategory` (slug) filtra `GET /v1/products` y se combina con `category`.
+- **Compatibilidad** (`fitsPhoneModel` y la API): `NOT_FOR_PHONES_SUBCATEGORIES = ["para-ipad"]`. Un accesorio de
+  esas subcategorías ya no es universal, aunque no liste modelos: Apple Pencil o Magic Keyboard no salen en
+  "¿Cuál es tu celular?" ni en el filtro iPhone/Android. Si lista modelos, manda la lista. `CompatibleProduct`
+  acepta `subcategory`, que es opcional.
 - En la API, sin cambio de contrato:
   - La búsqueda incluye el nombre de la subcategoría: "power bank" encuentra la subcategoría Power banks.
   - Sinónimos nuevos: tableta → tablet, laptop → portátil, manilla → banda, patineta → scooter.
@@ -89,6 +93,8 @@ Para el Chat FRONT:
 - Panel: selector de subcategoría en el formulario de producto. Las opciones cambian con la categoría, y `null`
   la quita.
 - El mock (`apps/web/src/lib/api/mock.ts`) puede copiar los sinónimos nuevos.
+- Donde la web llame a `fitsPhoneModel` en el navegador, pásale `subcategory`. Si no llega, un accesorio
+  "para-ipad" vuelve a contar como universal.
 
 Para el Chat CATÁLOGO:
 - Manda `subcategory` con la clave, no con el nombre visible: "power-banks", no "Power banks".
