@@ -109,9 +109,10 @@ export async function getPhoneModel(slug: string): Promise<PhoneModel | null> {
 }
 
 /**
- * Catálogo para la home, "Mi celu", la retoma y los relacionados de la ficha: los primeros `limit`
- * productos con variantes y compatibilidades. Con la API 0.9.0+ es una sola llamada (antes era una
- * por producto: 25 con la home, 61 con /buscar).
+ * "Lo más pedido" de la home: los primeros `limit` productos (disponibles, destacados y recientes)
+ * con variantes y compatibilidades. Con la API 0.9.0+ es una sola llamada. Es solo una muestra: lo
+ * que no puede quedarse corto (retoma, buscador, Mi celu, relacionados) usa `listAllProducts` o pide
+ * a la API con filtros.
  */
 export async function listCatalogForHome(limit = 24): Promise<CatalogItem[]> {
   "use cache";
@@ -120,6 +121,31 @@ export async function listCatalogForHome(limit = 24): Promise<CatalogItem[]> {
   if (USE_MOCKS) return (await mock.listFullProducts()).slice(0, limit).map(toCatalogItem);
   const list = await listProducts({ pageSize: limit });
   return toCatalogItems(list.items);
+}
+
+/** Máximo de productos por página que acepta la API (`Pagination` del contrato). */
+const MAX_PAGE_SIZE = 60;
+/** Tope por si algo raro pasa: 20 páginas son 1.200 productos. */
+const MAX_PAGES = 20;
+
+/**
+ * Todos los productos de un listado, recorriendo las páginas de la API (máximo 60 por página).
+ * Para lo que no puede quedarse corto con el catálogo real: los celulares de la retoma, las marcas y
+ * sugerencias del buscador, las categorías de la home y el sitemap.
+ */
+export async function listAllProducts(query: Omit<ProductListQuery, "page" | "pageSize"> = {}): Promise<CatalogItem[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("catalogo");
+  const first = await listProducts({ ...query, page: 1, pageSize: MAX_PAGE_SIZE });
+  const pages = Math.min(MAX_PAGES, Math.ceil(first.total / MAX_PAGE_SIZE));
+  const rest = await Promise.all(
+    Array.from({ length: Math.max(0, pages - 1) }, (_, i) => listProducts({ ...query, page: i + 2, pageSize: MAX_PAGE_SIZE })),
+  );
+  // Si el catálogo cambia entre una página y otra, un producto podría llegar dos veces: queda una.
+  const byId = new Map<string, ProductSummary>();
+  for (const page of [first, ...rest]) for (const p of page.items) if (!byId.has(p.id)) byId.set(p.id, p);
+  return toCatalogItems([...byId.values()]);
 }
 
 const hasVariants = (s: ProductSummary): s is ProductSummary & { variants: NonNullable<ProductSummary["variants"]> } =>

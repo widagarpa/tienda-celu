@@ -7,7 +7,7 @@ import { FiltersPanel } from "@/components/search/filters-panel";
 import { SearchBox } from "@/components/search/search-box";
 import { FiltersSheet, MyPhoneSuggestion, SortSelect } from "@/components/search/search-controls";
 import { buttonVariants } from "@/components/ui/button";
-import { listCatalogForHome, listPhoneModels, listProducts, toCatalogItems } from "@/lib/api";
+import { listAllProducts, listPhoneModels, listProducts, toCatalogItems } from "@/lib/api";
 import { categoryMeta, qualityLabel } from "@/lib/categories";
 import { formatCop } from "@/lib/format";
 import { toCard } from "@/lib/product-helpers";
@@ -36,7 +36,8 @@ export default function BuscarPage({ searchParams }: PageProps<"/buscar">) {
 }
 
 async function SearchResults({ state }: { state: SearchState }) {
-  const [models, catalog] = await Promise.all([listPhoneModels(), listCatalogForHome(60)]);
+  // Marcas y sugerencias salen de todo el catálogo (cacheado unos minutos), no de los primeros productos.
+  const [models, catalog] = await Promise.all([listPhoneModels(), listAllProducts()]);
   const model = models.items.find((m) => m.slug === state.modelo);
 
   const result = await listProducts({
@@ -61,7 +62,7 @@ async function SearchResults({ state }: { state: SearchState }) {
 
   const brands = [...new Set(catalog.map((p) => p.brand))].filter((b) => b !== "Genérico").sort();
   const modelOptions = models.items.map(({ id, slug, name }) => ({ id, slug, name }));
-  const suggestions = [...models.items.map((m) => m.name), ...catalog.map((p) => p.name)];
+  const suggestions = [...new Set([...models.items.map((m) => m.name), ...catalog.map((p) => p.name)])];
   const active = activeFilters(state, model?.name);
   const page = state.pagina ?? 1;
   const pages = Math.max(1, Math.ceil(result.total / PAGE_SIZE));

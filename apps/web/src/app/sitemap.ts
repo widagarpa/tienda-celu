@@ -1,18 +1,12 @@
 import type { MetadataRoute } from "next";
-import type { ProductSummary } from "@tienda-celu/contracts";
 import { policyPages } from "@/components/legal/policy";
-import { listProducts } from "@/lib/api";
+import { listAllProducts } from "@/lib/api";
 import { categoryOrder } from "@/lib/categories";
 import { absoluteUrl } from "@/lib/site";
 
 /** /sitemap.xml para Google Search Console: páginas públicas, categorías y todos los productos. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const products: ProductSummary[] = [];
-  for (let page = 1; page <= 20; page++) {
-    const r = await listProducts({ page, pageSize: 60 });
-    products.push(...r.items);
-    if (page * r.pageSize >= r.total) break;
-  }
+  const products = await listAllProducts();
 
   return [
     { url: absoluteUrl("/"), changeFrequency: "daily", priority: 1 },
