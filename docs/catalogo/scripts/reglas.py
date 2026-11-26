@@ -41,6 +41,8 @@ CONECTOR = {
     "Cable Samsung USB-C a USB-C": "usb_c",
     "Apple EarPods USB-C": "usb_c",
     "Adaptador Apple USB-C a HDMI": "usb_c",
+    # Es un cargador de MacBook (USB-C): sin conector salía para todos los celulares en "Mi celu" (FRONT, 2026-11-25).
+    "Cargador Apple 140W para MacBook": "usb_c",
 }
 
 
