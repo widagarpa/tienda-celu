@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Repeat } from "lucide-react";
 import { TradeInFlow, type TargetPhone } from "@/components/tradein/trade-in-flow";
-import { getStoreInfo, listCatalogForHome, listTradeInModels } from "@/lib/api";
+import { getStoreInfo, listAllProducts, listTradeInModels } from "@/lib/api";
 
 export const metadata: Metadata = {
   title: "Retoma: usa tu celular como parte de pago",
@@ -9,18 +9,25 @@ export const metadata: Metadata = {
     "Calcula cuánto vale tu celular usado y úsalo como parte de pago de uno nuevo o reacondicionado. Valoración en línea o en la tienda.",
 };
 
+const byText = new Intl.Collator("es", { numeric: true, sensitivity: "base" });
+
 /** WEB-20: calculadora + formulario de retoma. */
 export default async function RetomaPage() {
-  const [store, models, catalog] = await Promise.all([getStoreInfo(), listTradeInModels(), listCatalogForHome(60)]);
+  const [store, models, phones] = await Promise.all([
+    getStoreInfo(),
+    listTradeInModels(),
+    listAllProducts({ category: "celulares", inStockOnly: true }),
+  ]);
 
-  // Celulares de la tienda que se puede llevar (para calcular la diferencia a pagar).
-  const targets: TargetPhone[] = catalog
-    .filter((p) => p.category === "celulares")
+  // Todos los celulares de la tienda con stock que se puede llevar (para calcular la diferencia a
+  // pagar), por marca y nombre.
+  const targets: TargetPhone[] = phones
     .flatMap((p) =>
       p.variants
         .filter((v) => v.stock > 0)
-        .map((v) => ({ variantId: v.id, label: `${p.name} · ${v.label}`, priceCop: v.priceCop })),
-    );
+        .map((v) => ({ variantId: v.id, brand: p.brand, label: `${p.name} · ${v.label}`, priceCop: v.priceCop })),
+    )
+    .sort((a, b) => byText.compare(a.brand, b.brand) || byText.compare(a.label, b.label) || a.priceCop - b.priceCop);
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 pt-4 sm:pt-6">

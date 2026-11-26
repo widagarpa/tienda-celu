@@ -26,8 +26,16 @@ export type TradeInModelOption = {
   brand: string;
   storages: { storageGb: number; maxValueCop: number }[];
 };
-export type TargetPhone = { variantId: string; label: string; priceCop: number };
+/** Celular de la tienda que se puede llevar. La lista llega ordenada por marca y se agrupa por marca. */
+export type TargetPhone = { variantId: string; brand: string; label: string; priceCop: number };
 type StoreBits = { address: string; city: string; hours: string };
+
+/** Celulares por marca, en el orden en que llegan (con cientos de opciones, la lista se recorre por marca). */
+function groupByBrand(targets: TargetPhone[]): [string, TargetPhone[]][] {
+  const byBrand = new Map<string, TargetPhone[]>();
+  for (const t of targets) byBrand.set(t.brand, [...(byBrand.get(t.brand) ?? []), t]);
+  return [...byBrand];
+}
 
 const yesNo = [
   { value: "si", label: "Sí" },
@@ -425,10 +433,14 @@ export function TradeInFlow({ models, targets, store }: { models: TradeInModelOp
                 </Label>
                 <select id="target" value={targetVariantId} onChange={(e) => setTargetVariantId(e.target.value)} className={selectClass}>
                   <option value="">Solo quiero saber cuánto vale</option>
-                  {targets.map((t) => (
-                    <option key={t.variantId} value={t.variantId}>
-                      {t.label} — {formatCop(t.priceCop)}
-                    </option>
+                  {groupByBrand(targets).map(([brand, phones]) => (
+                    <optgroup key={brand} label={brand}>
+                      {phones.map((t) => (
+                        <option key={t.variantId} value={t.variantId}>
+                          {t.label} — {formatCop(t.priceCop)}
+                        </option>
+                      ))}
+                    </optgroup>
                   ))}
                 </select>
                 {quote.target && (
