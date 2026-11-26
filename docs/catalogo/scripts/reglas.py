@@ -6,6 +6,24 @@
 # tienda.
 CATEGORIAS_TIENDA = {"celulares", "forros", "vidrios", "cargadores", "audio", "gaming", "accesorios"}
 
+# Contrato 0.14.0 (BACK, feat/back d62ac86): categorías nuevas y subcategoría. cargar_catalogo.py las usa solo si la
+# API ya las acepta (lo prueba pidiendo category=tablets), así que con una API 0.13.0 todo sigue igual.
+CATEGORIAS_014 = {"tablets", "computadores", "relojes", "movilidad", "otros"}
+
+# Subcategoría: nombre en el catálogo -> clave de la API (se manda la clave, nunca el nombre). Forros y vidrios no
+# llevan subcategoría.
+SUBCATEGORIA = {
+    ("celulares", "Smartphones"): "smartphones", ("celulares", "Teléfonos básicos"): "telefonos-basicos",
+    ("cargadores", "Cargadores"): "cargadores", ("cargadores", "Cables"): "cables",
+    ("cargadores", "Adaptadores"): "adaptadores", ("cargadores", "Power banks"): "power-banks",
+    ("audio", "Audífonos"): "audifonos", ("audio", "Parlantes"): "parlantes",
+    ("audio", "Asistentes de voz"): "asistentes-de-voz", ("gaming", "Consolas"): "consolas",
+    ("accesorios", "Para iPad"): "para-ipad", ("tablets", "iPad"): "ipad", ("tablets", "Tablets Android"): "tablets-android",
+    ("computadores", "MacBook"): "macbook", ("computadores", "Portátiles"): "portatiles",
+    ("relojes", "Smartwatch"): "smartwatch", ("relojes", "Bandas"): "bandas", ("movilidad", "Scooters"): "scooters",
+    ("otros", "Drones"): "drones", ("otros", "Internet satelital"): "internet-satelital",
+}
+
 STOCK_INICIAL = 5
 
 # CPO: reacondicionado grado A con 100 % de batería. Cada CPO es un producto aparte ("iPhone 13 CPO"), porque la
@@ -73,17 +91,18 @@ def foto_por_producto(items, foto_de_fila):
     return mejor
 
 
-def motivos_sin_carga(item, foto_estado):
+def motivos_sin_carga(item, foto_estado, categorias=CATEGORIAS_TIENDA):
     """Por qué una fila no entra en la primera carga (lista vacía = sí entra).
 
     foto_estado: el del producto (ver foto_por_producto), no solo el de la fila.
+    categorias: las que acepta la API (con 0.14.0 se suman CATEGORIAS_014).
     """
     motivos = []
     if item.get("omitir"):
         motivos.append(item["omitir"])
     if item["condicion"] == "Reacondicionado":
         motivos.append("reacondicionado: se carga desde el panel")
-    if item["categoria"] not in CATEGORIAS_TIENDA:
+    if item["categoria"] not in categorias:
         motivos.append("falta la categoría en la tienda")
     if foto_estado not in FOTO_LISTA:
         motivos.append("falta foto")

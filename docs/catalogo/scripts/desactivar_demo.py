@@ -55,7 +55,7 @@ def main():
         print(f"Ojo: en el seed hay {len(demo)} productos de demostración y se esperaban {ESPERADOS}.")
     catalogo = json.load(open(os.path.join(CATALOGO, "catalogo-propuesto.json"), encoding="utf-8"))
     fotos = json.load(open(os.path.join(CATALOGO, "fotos.json"), encoding="utf-8"))
-    del_catalogo = {p["cuerpo"]["slug"] for p in armar_productos(catalogo, fotos)}
+    del_catalogo = {p["cuerpo"]["slug"] for p in armar_productos(catalogo, fotos, con_014=True)}
     choque = sorted(set(demo) & del_catalogo)
     if choque:
         sys.exit(f"Estos slugs son a la vez de demostración y del catálogo; no toco nada: {choque}")

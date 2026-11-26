@@ -97,8 +97,10 @@ Una fila entra si cumple todo esto (`scripts/reglas.py`; el Excel lo dice en la 
 
 Las 54 filas de categorías nuevas (tablets, computadores, relojes, movilidad y otros) se cargan **solo cuando el BACK
 avise** que la API y la web con el contrato nuevo (0.14.0) están desplegadas juntas. La web valida lo que manda la API:
-un producto con una categoría que la web no conoce tumba la tienda. El BACK también confirma las claves exactas de la
-subcategoría; hasta entonces el catálogo usa los nombres visibles ("Smartphones", "Parlantes"…).
+un producto con una categoría que la web no conoce tumba la tienda. El contrato 0.14.0 ya está en `feat/back`
+(d62ac86), con las claves de subcategoría (`reglas.SUBCATEGORIA`; por ejemplo "power-banks" o "telefonos-basicos").
+Cuando la API lo tenga, el mismo comando de carga lo detecta solo: suma 34 productos de las categorías nuevas (los
+que tienen foto) y, con `--actualizar`, pone la subcategoría a los ya cargados.
 
 ## Pendiente
 - Las 6 filas que siguen en "Revisar" (arriba).

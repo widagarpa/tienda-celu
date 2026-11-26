@@ -65,3 +65,7 @@ Cómo queda cada producto (`scripts/reglas.py`):
 - **Conector:** cables, EarPods y adaptador HDMI, para el filtro "¿Cuál es tu celular?".
 - **CPO:** cada CPO es un producto aparte, "iPhone 13 CPO".
 - **Garantía:** 12 meses lo nuevo y 6 meses el CPO, según la condición.
+- **Categorías nuevas y subcategoría (contrato 0.14.0):** el script pregunta a la API si ya acepta
+  `category=tablets`. Si la acepta, suma las categorías nuevas y manda la clave de subcategoría
+  (`reglas.SUBCATEGORIA`). Con `--actualizar` también se la pone a los productos que ya estaban. Si no la acepta,
+  hace lo mismo de siempre.
