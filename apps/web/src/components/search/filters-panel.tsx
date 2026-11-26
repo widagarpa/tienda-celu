@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Check } from "lucide-react";
 import type { Category } from "@tienda-celu/contracts";
-import { categoryMeta, categoryOrder, qualityLabel } from "@/lib/categories";
+import { categoryMeta, qualityLabel } from "@/lib/categories";
 import { priceRanges, searchHref, type SearchState } from "@/lib/search-params";
 import { cn } from "@/lib/utils";
 
@@ -15,12 +15,13 @@ export function FiltersPanel({
   state,
   brands,
   models,
-  categories = categoryOrder,
+  categories,
 }: {
   state: SearchState;
   brands: string[];
   models: ModelOption[];
-  categories?: Category[];
+  /** Las que tienen productos (categoriesIn), en orden: nunca una categoría vacía o que la API no conozca. */
+  categories: Category[];
 }) {
   return (
     <div className="space-y-6">

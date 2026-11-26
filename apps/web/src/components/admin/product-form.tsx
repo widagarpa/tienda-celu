@@ -8,7 +8,7 @@ import { UNIVERSAL_CATEGORIES } from "@tienda-celu/contracts/compatibility";
 import { createProductAction, updateProductAction } from "@/actions/admin";
 import { Label, inputClass, selectClass } from "@/components/form/fields";
 import { connectorLabel } from "@/lib/admin/labels";
-import { categoryMeta, categoryOrder, qualityLabel } from "@/lib/categories";
+import { categoryMeta, qualityLabel } from "@/lib/categories";
 import { Check, FormMessage, SubmitButton, intField, textField } from "./form-bits";
 import { ModelPicker } from "./model-picker";
 import { PhotoField } from "./photo-field";
@@ -22,11 +22,14 @@ import { VariantFields, readVariant } from "./variant-fields";
 export function ProductForm({
   product,
   phoneModels,
+  categories,
   canEdit,
   uploads = { enabled: false },
 }: {
   product?: AdminProduct;
   phoneModels: PhoneModel[];
+  /** Las que acepta el contrato (lib/contract-categories.ts), en orden. */
+  categories: Category[];
   canEdit: boolean;
   /** (API-08) Si la API puede subir fotos a Cloudinary; si no, `reason` dice qué falta. */
   uploads?: { enabled: boolean; reason?: string };
@@ -98,7 +101,7 @@ export function ProductForm({
           <div>
             <Label htmlFor="category">Categoría</Label>
             <select id="category" name="category" value={category} onChange={(e) => setCategory(e.target.value as Category)} className={selectClass}>
-              {categoryOrder.map((c) => (
+              {categories.map((c) => (
                 <option key={c} value={c}>
                   {categoryMeta[c].label}
                 </option>

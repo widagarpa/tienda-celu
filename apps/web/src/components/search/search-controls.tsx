@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { SlidersHorizontal, Smartphone } from "lucide-react";
-import type { ProductSort } from "@tienda-celu/contracts";
+import type { Category, ProductSort } from "@tienda-celu/contracts";
 import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { useMyPhoneModel } from "@/lib/my-phone";
@@ -16,12 +16,14 @@ export function FiltersSheet({
   state,
   brands,
   models,
+  categories,
   activeCount,
   total,
 }: {
   state: SearchState;
   brands: string[];
   models: ModelOption[];
+  categories: Category[];
   activeCount: number;
   total: number;
 }) {
@@ -46,7 +48,7 @@ export function FiltersSheet({
           <SheetTitle className="text-lg font-bold">Filtros</SheetTitle>
         </SheetHeader>
         <div className="overflow-y-auto px-4">
-          <FiltersPanel state={state} brands={brands} models={models} />
+          <FiltersPanel state={state} brands={brands} models={models} categories={categories} />
         </div>
         <SheetFooter className="pb-safe flex-row gap-2 border-t">
           {activeCount > 0 && (

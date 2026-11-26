@@ -5,7 +5,8 @@ import { AlertTriangle } from "lucide-react";
 import { Category, InventoryResponse, adminEndpoints } from "@tienda-celu/contracts";
 import { EmptyState, FilterChips, PageHeader, Pager, SearchBox, withQuery, PageSkeleton } from "@/components/admin/ui";
 import { adminGet } from "@/lib/admin/api";
-import { categoryMeta, categoryOrder } from "@/lib/categories";
+import { categoryMeta } from "@/lib/categories";
+import { contractCategories } from "@/lib/contract-categories";
 import { formatCop } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -61,7 +62,7 @@ async function InventoryPageView({ searchParams }: PageProps<"/admin/inventario"
         items={[
           { key: "todas", label: "Todo", href: withQuery("/admin/inventario", { q }) },
           { key: "pocas", label: `Pocas unidades (${data.lowStockCount})`, href: withQuery("/admin/inventario", { q, pocas: "1" }) },
-          ...categoryOrder.map((c) => ({ key: c, label: categoryMeta[c].label, href: withQuery("/admin/inventario", { categoria: c, q }) })),
+          ...contractCategories.map((c) => ({ key: c, label: categoryMeta[c].label, href: withQuery("/admin/inventario", { categoria: c, q }) })),
         ]}
       />
 

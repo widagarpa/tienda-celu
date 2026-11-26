@@ -16,10 +16,12 @@ export const SITE_DESCRIPTION =
 export const GOOGLE_SITE_VERIFICATION = process.env.GOOGLE_SITE_VERIFICATION || undefined;
 
 /**
- * Garantía habitual de los reacondicionados, en meses. La usan la portada y /garantia para no
- * contradecirse; el tiempo exacto de cada celular sale en su ficha. Si cambia, se cambia aquí.
+ * Garantía de la tienda, en meses (decisión del negocio del 2026-11-25, docs/catalogo/DECISIONES.md):
+ * lo nuevo, 12 meses (celulares, accesorios, audio, consolas); lo usado (reacondicionado) y el CPO, 6.
+ * La usan la portada y /garantia para no contradecirse; el tiempo de cada producto sale en su ficha
+ * (`warrantyMonths`). Si cambia, se cambia aquí.
  */
-export const REFURBISHED_WARRANTY_MONTHS = { min: 3, max: 6 } as const;
+export const WARRANTY_MONTHS = { nuevo: 12, reacondicionado: 6 } as const;
 
 /**
  * Responsable del tratamiento de datos y de las ventas (políticas, BIZ-03):

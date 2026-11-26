@@ -1,4 +1,4 @@
-import type { Condition, Connector, Product, ProductSummary, Variant, VariantSummary } from "@tienda-celu/contracts";
+import type { Condition, Product, ProductSummary, Variant, VariantSummary } from "@tienda-celu/contracts";
 
 /**
  * Producto del catálogo para tarjetas y filtros: el resumen de `GET /v1/products` con sus variantes
@@ -6,16 +6,14 @@ import type { Condition, Connector, Product, ProductSummary, Variant, VariantSum
  */
 export type CatalogItem = ProductSummary & { variants: VariantSummary[]; compatibleModelIds: string[] };
 
-/** Datos que necesita una tarjeta de producto (resumen + compatibilidad + variante por defecto). */
-// La tarjeta exige phoneModelId / compatibleModelIds / connector siempre (null o [] cuando no aplican)
-// y no lleva las variantes: viaja al navegador en cada tarjeta.
+/**
+ * Datos que necesita una tarjeta de producto (resumen + texto de condición + variante por defecto).
+ * Viaja al navegador en cada tarjeta, así que no lleva variantes ni compatibilidad: lo que le sirve a
+ * cada celular lo filtra la API (GET /api/productos y los filtros de /buscar).
+ */
 export type CardProduct = Omit<ProductSummary, "phoneModelId" | "compatibleModelIds" | "connector" | "variants"> & {
   /** "Reacondicionado · Grado A · 89 % batería", o null. */
   conditionText: string | null;
-  phoneModelId: string | null;
-  compatibleModelIds: string[];
-  /** (0.10.0) Conector del accesorio, para la regla de compatibilidad (fitsPhoneModel). */
-  connector: Connector | null;
   /** Variante que agrega el botón "+" de la tarjeta (la más barata con stock). */
   defaultVariantId: string | null;
 };
@@ -75,9 +73,6 @@ export function toCard(item: CatalogItem): CardProduct {
     conditions: item.conditions,
     isFeatured: item.isFeatured,
     conditionText: conditionLabel(item),
-    phoneModelId: item.phoneModelId ?? null,
-    compatibleModelIds: item.compatibleModelIds,
-    connector: item.connector ?? null,
     defaultVariantId: defaultVariant(item)?.id ?? null,
   };
 }

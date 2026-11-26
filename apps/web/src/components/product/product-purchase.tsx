@@ -94,7 +94,8 @@ export function ProductPurchase({ product }: { product: Product }) {
         </div>
       ) : product.category === "celulares" ? (
         <p className="flex items-center gap-2 text-sm font-semibold text-success">
-          <Check className="size-4" aria-hidden /> Nuevo, sellado, con garantía de marca
+          {/* Sin "sellado": algunos nuevos son "Activado" o "Caja abierta" (lo dice la variante). */}
+          <Check className="size-4" aria-hidden /> Nuevo, con garantía de marca
         </p>
       ) : null}
 

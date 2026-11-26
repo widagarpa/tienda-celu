@@ -1,29 +1,33 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, Search, Smartphone } from "lucide-react";
-import type { Category, Connector } from "@tienda-celu/contracts";
-// Solo la regla, sin zod: el contrato completo pesaría ~38 KB en el navegador.
-import { fitsPhoneModel } from "@tienda-celu/contracts/compatibility";
-import { ProductCard } from "@/components/catalog/product-card";
+import type { Category } from "@tienda-celu/contracts";
+import { ProductGrid, ProductGridSkeleton, ProductsLoadFailed } from "@/components/catalog/product-grid";
 import { Button } from "@/components/ui/button";
-import { categoryMeta, categoryOrder } from "@/lib/categories";
+import { categoryMeta } from "@/lib/categories";
 import { useMyPhoneModel } from "@/lib/my-phone";
-import type { CardProduct } from "@/lib/product-helpers";
+import { productGroupsUrl, useProductGroups, type ProductGroup } from "@/lib/product-groups";
 import { searchHref } from "@/lib/search-params";
 import { useHydrated } from "@/lib/use-hydrated";
 import { cn } from "@/lib/utils";
 import { whatsappLink } from "@/lib/whatsapp";
 
-type Model = { id: string; slug: string; name: string; brand: string; aliases: string[]; connector: Connector | null };
+type Model = { id: string; slug: string; name: string; brand: string; aliases: string[] };
 
-/** Categorías que tiene sentido mostrar "para tu celular" (no otros celulares ni gaming). */
-const FOR_MY_PHONE: Category[] = categoryOrder.filter((c) => c !== "celulares" && c !== "gaming");
+/** Categorías que tiene sentido mostrar "para tu celular": accesorios (no otros celulares, gaming, tablets…). */
+const FOR_MY_PHONE: Category[] = ["forros", "vidrios", "cargadores", "audio", "accesorios"];
+/** Tarjetas por categoría; el resto está en "Ver los N". */
+const PER_SECTION = 4;
 
 const normalize = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
 
-export function MyPhoneView({ models, products }: { models: Model[]; products: CardProduct[] }) {
+/**
+ * WEB-05: el modelo se elige y se recuerda en el navegador; lo que le sirve lo filtra la API con todo
+ * el catálogo (GET /api/productos), por categoría.
+ */
+export function MyPhoneView({ models }: { models: Model[] }) {
   const hydrated = useHydrated();
   const ids = useMemo(() => models.map((m) => m.id), [models]);
   const [modelId, setModelId] = useMyPhoneModel(ids);
@@ -49,11 +53,6 @@ export function MyPhoneView({ models, products }: { models: Model[]; products: C
     );
   }
 
-  const sections = FOR_MY_PHONE.map((c) => ({
-    category: c,
-    items: products.filter((p) => p.category === c && fitsPhoneModel(p, model)),
-  })).filter((s) => s.items.length > 0);
-
   return (
     <div className="space-y-6">
       {/* Mi celular */}
@@ -75,30 +74,7 @@ export function MyPhoneView({ models, products }: { models: Model[]; products: C
         </button>
       </section>
 
-      {sections.length === 0 ? (
-        <NothingYet modelName={model.name} />
-      ) : (
-        sections.map(({ category, items }) => (
-          <section key={category} aria-labelledby={`sec-${category}`}>
-            <div className="mb-3 flex items-baseline justify-between gap-2">
-              <h2 id={`sec-${category}`} className="text-base font-bold sm:text-lg">
-                {categoryMeta[category].label} para tu {model.name}
-              </h2>
-              <Link
-                href={searchHref({}, { modelo: model.slug, categoria: category })}
-                className="flex shrink-0 items-center gap-1 text-[13px] font-semibold text-primary"
-              >
-                Ver todos <ArrowRight className="size-3.5" aria-hidden />
-              </Link>
-            </div>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-              {items.slice(0, 4).map((p) => (
-                <ProductCard key={p.id} p={p} />
-              ))}
-            </div>
-          </section>
-        ))
-      )}
+      <MyPhoneSections model={model} />
 
       <p className="text-center text-sm text-muted-foreground">
         ¿Buscas algo que no ves?{" "}
@@ -203,6 +179,50 @@ function ModelPicker({
           Cancelar
         </Button>
       )}
+    </div>
+  );
+}
+
+/** Una sección por categoría con lo que le sirve al modelo. "Reintentar" vuelve a montar y a pedir. */
+function MyPhoneSections({ model }: { model: Model }) {
+  const [attempt, setAttempt] = useState(0);
+  return (
+    <Suspense fallback={<SectionsSkeleton />}>
+      <MyPhoneSectionsAttempt key={`${model.id}:${attempt}`} model={model} onRetry={() => setAttempt((n) => n + 1)} />
+    </Suspense>
+  );
+}
+
+function MyPhoneSectionsAttempt({ model, onRetry }: { model: Model; onRetry: () => void }) {
+  const result = useProductGroups(productGroupsUrl({ modelId: model.id, categories: FOR_MY_PHONE, limit: PER_SECTION }));
+  if (!result.ok) return <ProductsLoadFailed onRetry={onRetry} />;
+
+  const sections = result.groups.filter((g): g is ProductGroup & { category: Category } => g.category !== null && g.total > 0);
+  if (sections.length === 0) return <NothingYet modelName={model.name} />;
+
+  return sections.map(({ category, total, items }) => (
+    <section key={category} aria-labelledby={`sec-${category}`}>
+      <div className="mb-3 flex items-baseline justify-between gap-2">
+        <h2 id={`sec-${category}`} className="text-base font-bold sm:text-lg">
+          {categoryMeta[category].label} para tu {model.name}
+        </h2>
+        <Link
+          href={searchHref({}, { modelo: model.slug, categoria: category })}
+          className="flex shrink-0 items-center gap-1 text-[13px] font-semibold text-primary"
+        >
+          {total > items.length ? `Ver los ${total}` : "Ver todos"} <ArrowRight className="size-3.5" aria-hidden />
+        </Link>
+      </div>
+      <ProductGrid products={items} />
+    </section>
+  ));
+}
+
+function SectionsSkeleton() {
+  return (
+    <div className="space-y-3" aria-busy="true" aria-label="Cargando productos">
+      <div className="h-6 w-48 animate-pulse rounded bg-muted" />
+      <ProductGridSkeleton count={4} />
     </div>
   );
 }
