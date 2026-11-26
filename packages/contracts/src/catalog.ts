@@ -6,7 +6,11 @@ import { Cop, Id, IsoDate, Pagination, Slug, paginated } from "./primitives.ts";
 // Las etiquetas visibles (ej. "Forros") las pone el front; aquí van claves estables.
 // ---------------------------------------------------------------------------
 
-/** Categorías nombradas como busca la gente en Colombia (ver docs/PALABRAS-CLAVE.md). */
+/**
+ * Categorías nombradas como busca la gente en Colombia (ver docs/PALABRAS-CLAVE.md).
+ * (0.14.0) tablets, computadores, relojes, movilidad y otros, para el catálogo real. Sus subcategorías
+ * están en `SUBCATEGORIES` (src/subcategories.ts).
+ */
 export const Category = z.enum([
   "celulares",
   "forros",
@@ -15,6 +19,11 @@ export const Category = z.enum([
   "audio",
   "gaming",
   "accesorios",
+  "tablets",
+  "computadores",
+  "relojes",
+  "movilidad",
+  "otros",
 ]);
 
 /** Calidad del accesorio. No aplica a celulares. */
@@ -115,6 +124,11 @@ export const Product = z.object({
   name: z.string().min(1),
   description: z.string().default(""),
   category: Category,
+  /**
+   * (0.14.0, opcional) Subcategoría: una clave de `SUBCATEGORIES[category]` ("power-banks"). Es texto y
+   * no enum, para que una subcategoría nueva no rompa a quien valida; el nombre sale de `subcategoryLabel`.
+   */
+  subcategory: z.string().min(1).optional(),
   brand: z.string().min(1),
   /** Solo accesorios. */
   quality: Quality.optional(),
@@ -141,6 +155,8 @@ export const ProductSummary = z.object({
   slug: Slug,
   name: z.string(),
   category: Category,
+  /** (0.14.0, opcional) Subcategoría (ver `Product.subcategory`). */
+  subcategory: z.string().min(1).optional(),
   brand: z.string(),
   quality: Quality.optional(),
   imageUrl: z.url(),
@@ -173,6 +189,8 @@ export const ProductSort = z.enum(["relevancia", "precio_asc", "precio_desc", "r
 export const ProductListQuery = Pagination.extend({
   q: z.string().trim().max(100).optional(),
   category: Category.optional(),
+  /** (0.14.0) Clave de subcategoría ("power-banks"); se combina con `category`. */
+  subcategory: Slug.optional(),
   brand: z.string().optional(),
   condition: ConditionType.optional(),
   quality: Quality.optional(),

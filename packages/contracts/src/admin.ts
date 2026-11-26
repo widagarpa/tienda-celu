@@ -116,6 +116,8 @@ export const AdminProductSummary = z.object({
   slug: Slug,
   name: z.string(),
   category: Category,
+  /** (0.14.0, opcional) Subcategoría (ver `Product.subcategory`). */
+  subcategory: z.string().min(1).optional(),
   brand: z.string(),
   imageUrl: z.url(),
   minPriceCop: Cop,
@@ -164,6 +166,12 @@ export const AdminProductFields = z.object({
   name: z.string().trim().min(2).max(120),
   description: z.string().max(4000).optional(),
   category: Category,
+  /**
+   * (0.14.0) Clave de `SUBCATEGORIES[category]` ("power-banks"). null = sin subcategoría. Una clave de otra
+   * categoría → 400. Si un PATCH cambia la categoría sin mandar subcategoría y la anterior no es de la
+   * nueva categoría, la API la quita.
+   */
+  subcategory: Slug.max(40).nullable().optional(),
   brand: z.string().trim().min(1).max(60),
   /** null = sin calidad (celulares). */
   quality: Quality.nullable().optional(),

@@ -1,3 +1,4 @@
+import { subcategoryLabel, type Category } from "@tienda-celu/contracts";
 import { normalize } from "../../lib/text.ts";
 
 /**
@@ -31,6 +32,15 @@ export const SYNONYMS: Readonly<Record<string, string>> = {
   usados: "reacondicionado",
   segunda: "reacondicionado",
   audifonos: "audio",
+  // (0.14.0) categorías nuevas: "tablet" ya encuentra "tablets", "reloj" a "relojes", "dron" a "drones"
+  tableta: "tablet",
+  tabletas: "tablet",
+  laptop: "portatil",
+  laptops: "portatil",
+  manilla: "banda",
+  manillas: "banda",
+  patineta: "scooter",
+  patinetas: "scooter",
 };
 
 const STOPWORDS = new Set(["de", "para", "el", "la", "los", "las", "un", "una", "con", "y"]);
@@ -47,7 +57,9 @@ export function searchWords(q: string | undefined): string[] {
 export type SearchableProduct = {
   name: string;
   brand: string;
-  category: string;
+  category: Category;
+  /** (0.14.0) Clave de la subcategoría: entra su nombre visible ("power-banks" → "Power banks"). */
+  subcategory?: string | null;
   description: string;
   tags: string[];
   variants: { label: string; conditionType: "nuevo" | "reacondicionado" }[];
@@ -61,8 +73,8 @@ export type SearchableProduct = {
 const CONNECTOR_WORDS = { lightning: "lightning", usb_c: "usb-c tipo c", micro_usb: "micro usb v8" } as const;
 
 /**
- * Texto donde se busca: nombre, marca, categoría, descripción, tags, variantes, condición
- * y modelos compatibles. Se guarda normalizado en Product.searchText.
+ * Texto donde se busca: nombre, marca, categoría, subcategoría, descripción, tags, variantes,
+ * condición y modelos compatibles. Se guarda normalizado en Product.searchText.
  */
 export function buildSearchText(p: SearchableProduct): string {
   const conditions = [...new Set(p.variants.map((v) => v.conditionType))].map((c) =>
@@ -73,6 +85,7 @@ export function buildSearchText(p: SearchableProduct): string {
       p.name,
       p.brand,
       p.category,
+      ...(p.subcategory ? [subcategoryLabel(p.category, p.subcategory)] : []),
       p.description,
       ...p.tags,
       ...p.variants.map((v) => v.label),

@@ -416,3 +416,107 @@ describe("pedidos en el panel", () => {
     assert.deepEqual(one.body.items.map((o: { code: string }) => o.code), [cod]);
   });
 });
+
+describe("(0.14.0) categorías nuevas y subcategoría", () => {
+  const create = async (body: Record<string, unknown>) =>
+    as(adminToken, "POST", "/v1/admin/products", {
+      brand: "Genérico",
+      images: [{ url: "https://res.cloudinary.com/demo/producto.png" }],
+      variants: [{ label: "Único", priceCop: 1_000_000, stock: 3, condition: { type: "nuevo" } }],
+      ...body,
+    });
+  const listed = async (query: string) =>
+    (await call(app, `/v1/products?pageSize=60&${query}`)).body.items as { id: string; subcategory?: string }[];
+
+  test("crear en una categoría nueva con subcategoría; filtro y detalle públicos la traen", async () => {
+    const res = await create({ name: "iPad 11 Wi-Fi", category: "tablets", subcategory: "ipad", brand: "Apple" });
+    assert.equal(res.status, 201, JSON.stringify(res.body));
+    const ipad = AdminProduct.parse(res.body);
+    assert.equal(ipad.category, "tablets");
+    assert.equal(ipad.subcategory, "ipad");
+
+    const found = await listed("category=tablets&subcategory=ipad");
+    assert.deepEqual(found.map((p) => p.id), [ipad.id]);
+    assert.equal(found[0]!.subcategory, "ipad");
+    assert.deepEqual(await listed("category=tablets&subcategory=tablets-android"), []);
+    assert.equal((await call(app, `/v1/products/${ipad.slug}`)).body.subcategory, "ipad");
+    // El panel también la ve en su lista
+    const admin = await as(adminToken, "GET", "/v1/admin/products?q=ipad 11");
+    assert.equal(admin.body.items.find((i: { id: string }) => i.id === ipad.id).subcategory, "ipad");
+  });
+
+  test("una subcategoría que no es de la categoría → 400; forros no tiene subcategorías", async () => {
+    const wrong = await create({ name: "Tablet rara", category: "tablets", subcategory: "power-banks" });
+    assert.equal(wrong.status, 400);
+    assert.match(wrong.body.error.message, /no es de tablets.*ipad, tablets-android/);
+    const none = await create({ name: "Forro con subcategoría", category: "forros", subcategory: "cables" });
+    assert.equal(none.status, 400);
+    assert.match(none.body.error.message, /forros no tiene subcategorías/);
+  });
+
+  test("editar: cambiar la categoría quita la subcategoría que ya no aplica; null la quita", async () => {
+    const res = await create({ name: "Lenovo IdeaPad Slim 3", category: "tablets", subcategory: "tablets-android", brand: "Lenovo" });
+    const id = AdminProduct.parse(res.body).id;
+    const moved = await as(adminToken, "PATCH", `/v1/admin/products/${id}`, { category: "computadores" });
+    assert.equal(moved.status, 200);
+    assert.equal(moved.body.subcategory, undefined);
+    const bad = await as(adminToken, "PATCH", `/v1/admin/products/${id}`, { subcategory: "ipad" });
+    assert.equal(bad.status, 400);
+    const set = await as(adminToken, "PATCH", `/v1/admin/products/${id}`, { subcategory: "portatiles" });
+    assert.equal(set.body.subcategory, "portatiles");
+    // Cambiar otra cosa no la toca
+    const renamed = await as(adminToken, "PATCH", `/v1/admin/products/${id}`, { name: "Lenovo IdeaPad Slim 3 15\"" });
+    assert.equal(renamed.body.subcategory, "portatiles");
+    // La búsqueda encuentra por el nombre de la subcategoría y por "laptop" (sinónimo)
+    for (const q of ["portatil lenovo", "laptop"]) assert.ok((await listed(`q=${q}`)).some((p) => p.id === id), q);
+    const cleared = await as(adminToken, "PATCH", `/v1/admin/products/${id}`, { subcategory: null });
+    assert.equal(cleared.body.subcategory, undefined);
+  });
+
+  test("la búsqueda encuentra por el nombre de la subcategoría", async () => {
+    const res = await create({ name: "Batería portátil 10.000 mAh", category: "cargadores", subcategory: "power-banks" });
+    const id = AdminProduct.parse(res.body).id;
+    assert.ok((await listed("q=power bank")).some((p) => p.id === id));
+  });
+
+  test("los teléfonos básicos quedan fuera del filtro iPhone / Android", async () => {
+    const basic = AdminProduct.parse((await create({ name: "Nokia 6300 4G", category: "celulares", subcategory: "telefonos-basicos", brand: "Nokia" })).body);
+    const smart = AdminProduct.parse((await create({ name: "Nokia G42", category: "celulares", subcategory: "smartphones", brand: "Nokia" })).body);
+    const android = (await listed("os=android&category=celulares")).map((p) => p.id);
+    const ios = (await listed("os=ios&category=celulares")).map((p) => p.id);
+    assert.equal(android.includes(basic.id), false);
+    assert.equal(ios.includes(basic.id), false);
+    assert.equal(android.includes(smart.id), true);
+    // Pero sí sale en celulares y en su subcategoría
+    assert.ok((await listed("category=celulares&subcategory=telefonos-basicos")).some((p) => p.id === basic.id));
+  });
+});
+
+describe("(0.14.0) accesorios para iPad: no son universales para celulares", () => {
+  test("Apple Pencil (para-ipad) no sale en '¿Cuál es tu celular?' ni en el filtro iPhone; un universal sí", async () => {
+    const create = async (name: string, subcategory?: string) => {
+      const res = await as(adminToken, "POST", "/v1/admin/products", {
+        name,
+        category: "accesorios",
+        ...(subcategory ? { subcategory } : {}),
+        brand: "Apple",
+        images: [{ url: "https://res.cloudinary.com/demo/accesorio.png" }],
+        variants: [{ label: "Único", priceCop: 500_000, stock: 2, condition: { type: "nuevo" } }],
+      });
+      assert.equal(res.status, 201, JSON.stringify(res.body));
+      return AdminProduct.parse(res.body).id;
+    };
+    const pencil = await create("Apple Pencil Pro", "para-ipad");
+    const popsocket = await create("Soporte magnético universal");
+    const ids = async (query: string) =>
+      ((await call(app, `/v1/products?pageSize=60&${query}`)).body.items as { id: string }[]).map((p) => p.id);
+
+    for (const query of ["phoneModelId=pm_iphone13", "os=ios", "os=android"]) {
+      const found = await ids(query);
+      assert.equal(found.includes(pencil), false, query);
+      assert.equal(found.includes(popsocket), true, query);
+    }
+    // Sigue en su categoría y en su subcategoría
+    assert.ok((await ids("category=accesorios&subcategory=para-ipad")).includes(pencil));
+  });
+});

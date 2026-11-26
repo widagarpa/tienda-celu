@@ -46,6 +46,62 @@ Notas para el Chat FRONT (comportamiento de la API real, sin cambios de contrato
   La API usa `\d+`. **Arreglado también en el mock** al unir las ramas.
 - `phoneModelId` acepta también el slug del modelo (`?phoneModelId=iphone-13`).
 
+## 0.14.0 — 2026-11-25 (Chat BACK) — ⚠️ agrega valores a `Category`
+
+Pedido del CATÁLOGO para cargar el catálogo real: 52 filas que no cabían en las categorías de antes.
+✅ Implementado en la API (`feat/back`).
+
+- **`Category`** suma `tablets`, `computadores`, `relojes`, `movilidad` y `otros`. **Rompe a quien valida
+  estricto:** la web valida las respuestas con zod, y `categoryMeta: Record<Category, …>`
+  (`apps/web/src/lib/categories.ts`) no compila sin las 5 nuevas. Por eso se une a `main` junto con el cambio del
+  FRONT y se despliegan API y web a la vez. El CATÁLOGO carga esas filas solo después.
+- **Subcategoría opcional.** Nuevo `src/subcategories.ts`, sin zod; sale en el índice y en
+  `@tienda-celu/contracts/subcategories`. `SUBCATEGORIES[category]` es una lista de `{ key, label }`, con
+  `isSubcategoryOf`, `subcategoryLabel` y `BASIC_PHONES_SUBCATEGORY`. Lista inicial (la del CATÁLOGO):
+  - celulares: smartphones, telefonos-basicos
+  - cargadores: cargadores, cables, adaptadores, power-banks
+  - audio: audifonos, parlantes, asistentes-de-voz
+  - gaming: consolas
+  - accesorios: para-ipad
+  - tablets: ipad, tablets-android
+  - computadores: macbook, portatiles
+  - relojes: smartwatch, bandas
+  - movilidad: scooters
+  - otros: drones, internet-satelital
+  - forros y vidrios: sin subcategorías
+- `Product.subcategory`, `ProductSummary.subcategory` y `AdminProductSummary.subcategory` son **opcionales** y
+  de texto (no enum): una subcategoría nueva no rompe.
+- `AdminProductCreate/Update.subcategory`: la clave (slug), o `null` para quitarla. Si no es de la lista de la
+  categoría, la API responde 400. Si un PATCH cambia la categoría sin mandar subcategoría y la anterior ya no
+  aplica, la API la quita.
+- `ProductListQuery.subcategory` (slug) filtra `GET /v1/products` y se combina con `category`.
+- **Compatibilidad** (`fitsPhoneModel` y la API): `NOT_FOR_PHONES_SUBCATEGORIES = ["para-ipad"]`. Un accesorio de
+  esas subcategorías ya no es universal, aunque no liste modelos: Apple Pencil o Magic Keyboard no salen en
+  "¿Cuál es tu celular?" ni en el filtro iPhone/Android. Si lista modelos, manda la lista. `CompatibleProduct`
+  acepta `subcategory`, que es opcional.
+- En la API, sin cambio de contrato:
+  - La búsqueda incluye el nombre de la subcategoría: "power bank" encuentra la subcategoría Power banks.
+  - Sinónimos nuevos: tableta → tablet, laptop → portátil, manilla → banda, patineta → scooter.
+  - El filtro iPhone/Android deja por fuera los `telefonos-basicos`.
+- Migración `20261125120000_categorias_y_subcategoria`: valores nuevos del enum y columna `Product.subcategory`.
+  Solo agrega.
+
+Para el Chat FRONT:
+- `categoryMeta` (nombre e ícono) para las 5 nuevas, y su lugar en `categoryOrder` y en el menú. Nombres que
+  propuso el CATÁLOGO: Tablets, Computadores, Relojes y bandas, Movilidad eléctrica y Más tecnología.
+- Opcional: chips o menú de subcategorías con `SUBCATEGORIES` (`subcategoryLabel` da el nombre) y `?subcategory=`.
+- Panel: selector de subcategoría en el formulario de producto. Las opciones cambian con la categoría, y `null`
+  la quita.
+- El mock (`apps/web/src/lib/api/mock.ts`) puede copiar los sinónimos nuevos.
+- Donde la web llame a `fitsPhoneModel` en el navegador, pásale `subcategory`. Si no llega, un accesorio
+  "para-ipad" vuelve a contar como universal.
+
+Para el Chat CATÁLOGO:
+- Manda `subcategory` con la clave, no con el nombre visible: "power-banks", no "Power banks".
+- Cuando 0.14.0 esté en producción, los productos ya cargados se completan con
+  `PATCH /v1/admin/products/:id { subcategory }`. Los teléfonos básicos con `telefonos-basicos` salen del
+  filtro Android.
+
 ## 0.13.0 — 2026-11-24 (Chat BACK) — retrocompatible
 
 Arreglos de la **revisión del panel antes del deploy** (API-08, pedidos, API-15). ✅ Implementado en la API.

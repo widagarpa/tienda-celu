@@ -1,5 +1,7 @@
 import type { Connector, Prisma, PrismaClient } from "@prisma/client";
 import {
+  BASIC_PHONES_SUBCATEGORY,
+  NOT_FOR_PHONES_SUBCATEGORIES,
   UNIVERSAL_CATEGORIES,
   type PhoneModel,
   type Product,
@@ -32,11 +34,15 @@ async function resolvePhoneModel(db: Db, idOrSlug: string): Promise<ModelRef> {
   return m ?? { id: idOrSlug, connector: null };
 }
 
-/** Universal = categoría universal sin modelos listados y sin conector, o con uno de estos conectores. */
+/**
+ * Universal = categoría universal sin modelos listados y sin conector, o con uno de estos conectores.
+ * (0.14.0) Nunca los de una subcategoría que no es para celulares ("para-ipad").
+ */
 function universalWhere(connectors: readonly Connector[]): Prisma.ProductWhereInput {
   return {
     category: { in: [...UNIVERSAL_CATEGORIES] },
     compatibleModels: { none: {} },
+    AND: [{ OR: [{ subcategory: null }, { subcategory: { notIn: [...NOT_FOR_PHONES_SUBCATEGORIES] } }] }],
     OR: [{ connector: null }, ...(connectors.length ? [{ connector: { in: [...connectors] } }] : [])],
   };
 }
@@ -61,15 +67,18 @@ export function compatibleWhere(model: ModelRef): Prisma.ProductWhereInput {
  * Filtro "Android / iPhone": celulares de ese sistema, accesorios compatibles con al menos un
  * modelo de ese sistema y universales que le sirven a alguno de esos modelos (por conector).
  * Un celular sin modelo asociado (así llega el catálogo cargado por el panel) toma el sistema de
- * su marca, con la misma regla que `osFromBrand`: Apple → ios, el resto → android.
+ * su marca, con la misma regla que `osFromBrand`: Apple → ios, el resto → android. Los teléfonos
+ * básicos (subcategoría "telefonos-basicos", 0.14.0) no son ni lo uno ni lo otro: quedan fuera.
  */
 async function osWhere(db: Db, os: "ios" | "android"): Promise<Prisma.ProductWhereInput> {
   const models = await db.phoneModel.findMany({ where: { os, connector: { not: null } }, select: { connector: true }, distinct: ["connector"] });
   const apple = { brand: { equals: "Apple", mode: "insensitive" } } satisfies Prisma.ProductWhereInput;
+  // `not` deja por fuera los NULL en SQL: sin subcategoría también cuenta como smartphone.
+  const notBasic = { OR: [{ subcategory: null }, { subcategory: { not: BASIC_PHONES_SUBCATEGORY } }] } satisfies Prisma.ProductWhereInput;
   return {
     OR: [
       { phoneModel: { os } },
-      { category: "celulares", phoneModelId: null, ...(os === "ios" ? apple : { NOT: apple }) },
+      { category: "celulares", phoneModelId: null, AND: [notBasic, os === "ios" ? apple : { NOT: apple }] },
       { compatibleModels: { some: { phoneModel: { os } } } },
       universalWhere(models.flatMap((m) => (m.connector ? [m.connector] : []))),
     ],
@@ -130,6 +139,7 @@ export async function listProducts(db: Db, q: ListQuery): Promise<ProductListRes
   const filters: Prisma.ProductWhereInput[] = [visibleProductWhere];
 
   if (q.category) filters.push({ category: q.category });
+  if (q.subcategory) filters.push({ subcategory: q.subcategory });
   if (q.brand) filters.push({ brand: { equals: q.brand, mode: "insensitive" } });
   if (q.quality) filters.push({ quality: q.quality });
   if (q.condition) filters.push({ variants: { some: { isActive: true, conditionType: q.condition } } });
