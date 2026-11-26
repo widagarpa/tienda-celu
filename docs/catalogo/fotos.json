@@ -3470,15 +3470,13 @@
    "filas": [
     135
    ],
-   "estado": "revisar",
-   "imagen": "https://image-us.samsung.com/us/galaxy-watch8-classic/designstudio/SM-L500NZK_ET-SLL50LB.jpg",
-   "pagina": "https://www.samsung.com/us/watches/galaxy-watch8-classic/buy/",
+   "estado": "ok",
+   "imagen": "https://images.samsung.com/is/image/samsung/p6pim/nz/f2507/gallery/nz-galaxy-watch8-classic-l500-sm-l500nzkaxnz-547651326?wid=2400&hei=2400&fmt=png-alpha",
+   "pagina": "https://www.samsung.com/nz/business/watches/galaxy-watch/galaxy-watch8-classic-46mm-black-bluetooth-sm-l500nzkaxnz/buy/",
    "color": "Negro",
    "archivo": "docs/catalogo/fotos/samsung-galaxy-watch-8-classic.webp",
-   "avisos": [
-    "Baja resolución: el producto mide 405x479 px en la original; se ve borroso."
-   ],
-   "nota": ""
+   "avisos": [],
+   "nota": "Cambiada el 2026-11-25: la anterior era de baja resolución. Galaxy Watch8 Classic 46 mm (SM-L500NZK)."
   },
   {
    "slug": "samsung-galaxy-tab-a11",
@@ -3564,15 +3562,13 @@
    "filas": [
     10
    ],
-   "estado": "revisar",
-   "imagen": "https://starlink.com/public-files/Starlink_Mini_500x500.png",
-   "pagina": "https://starlink.com/ |",
+   "estado": "ok",
+   "imagen": "https://starlink.com/assets-new/images/specifications/Starlink_Mini_1000px.webp",
+   "pagina": "https://starlink.com/specifications",
    "color": null,
    "archivo": "docs/catalogo/fotos/antena-starlink-mini.webp",
-   "avisos": [
-    "Baja resolución: el producto mide 222x88 px en la original; se ve borroso."
-   ],
-   "nota": ""
+   "avisos": [],
+   "nota": "Cambiada el 2026-11-25: el doble de grande que la anterior (441x172 px); con 20 % de margen para no agrandarla de más."
   },
   {
    "slug": "tecno-camon-50-pro-5g",

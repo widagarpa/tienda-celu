@@ -10,12 +10,13 @@ Antes de publicar:
 - **Usados y reacondicionados**: la foto oficial sirve para el modelo; cada unidad debe llevar sus fotos reales.
 - **Derechos**: las fotos son de las marcas; úsalas solo para mostrar el producto que vendes.
 
-## Revisar (2)
-- **Samsung Galaxy Watch 8 Classic**: Baja resolución: el producto mide 405x479 px en la original; se ve borroso.
-- **Antena Starlink Mini**: Baja resolución: el producto mide 222x88 px en la original; se ve borroso.
+## Revisar (0)
+Ninguna.
 
 ## Cambiadas el 2026-11-25 (estaban por revisar)
-Comparación en `revision-fotos/antes-y-despues-2026-11-25.jpg`.
+Comparación en `revision-fotos/antes-y-despues-2026-11-25.jpg` y `-b.jpg`.
+- **Samsung Galaxy Watch 8 Classic**: nítida, de frente (página de Samsung Nueva Zelanda, 2400 px).
+- **Antena Starlink Mini**: el doble de grande, de la página de especificaciones de Starlink; con más margen para que no se vea borrosa.
 - **Motorola Moto G17**: sin el moto tag; gris oscuro, de frente y de espaldas (página de Motorola Irlanda).
 - **Motorola Moto G17 Power**: foto del propio G17 Power, sin el moto tag; azul oscuro (página de Motorola Bélgica).
 - **Realme C75**: sin el efecto de agua; dorado (página de especificaciones de realme). También existe en negro.

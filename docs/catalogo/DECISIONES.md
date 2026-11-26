@@ -117,4 +117,4 @@ que tienen foto) y, con `--actualizar`, pone la subcategoría a los ya cargados.
   antes en el panel.
 - Colores de las fotos: la lista casi nunca dice el color, y la foto usa el que publica la marca (columna "Color en
   la foto").
-- Las 2 fotos por revisar (Watch 8 Classic y Starlink Mini, que todavía no se cargan) y los 24 productos sin foto (`FOTOS.md`).
+- Los 20 productos que siguen sin foto (`FOTOS.md`). Ya no quedan fotos por revisar.
