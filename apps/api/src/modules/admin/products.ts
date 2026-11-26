@@ -16,6 +16,7 @@ import type {
   InventoryQuery as InventoryQuerySchema,
   StockAdjustment as StockAdjustmentSchema,
 } from "@tienda-celu/contracts";
+import { SUBCATEGORIES, isSubcategoryOf, type Category } from "@tienda-celu/contracts";
 import type { z } from "zod";
 import { AppError, badRequest, conflict, notFound } from "../../errors.ts";
 import { normalize, slugify } from "../../lib/text.ts";
@@ -69,6 +70,7 @@ export async function listAdminProducts(db: PrismaClient, q: ProductListQuery): 
         slug: p.slug,
         name: p.name,
         category: p.category,
+        subcategory: p.subcategory ?? undefined,
         brand: p.brand,
         imageUrl: toAdminProduct(p).images[0]!.url,
         minPriceCop: priced.length ? Math.min(...priced.map((v) => v.priceCop)) : 0,
@@ -198,10 +200,23 @@ async function createVariantRow(
 // Productos
 // ---------------------------------------------------------------------------
 
+/** (0.14.0) La subcategoría tiene que ser de la lista de su categoría (`SUBCATEGORIES` del contrato). */
+function checkSubcategory(category: Category, subcategory: string | null | undefined): void {
+  if (!subcategory || isSubcategoryOf(category, subcategory)) return;
+  const valid = SUBCATEGORIES[category].map((s) => s.key);
+  throw badRequest(
+    valid.length
+      ? `La subcategoría "${subcategory}" no es de ${category}. Usa una de: ${valid.join(", ")}.`
+      : `La categoría ${category} no tiene subcategorías.`,
+    { field: "subcategory" },
+  );
+}
+
 export async function createProduct(db: PrismaClient, input: ProductCreate, userId: string): Promise<AdminProduct> {
   // Los SKU vacíos los genera la API (únicos); solo se comparan los que escribió el usuario.
   const skus = input.variants.flatMap((v) => (v.sku ? [v.sku] : []));
   if (new Set(skus).size !== skus.length) throw badRequest("Hay SKUs repetidos entre las variantes.", { field: "variants" });
+  checkSubcategory(input.category, input.subcategory);
 
   return db.$transaction(async (tx) => {
     await checkModels(tx, [...(input.compatibleModelIds ?? []), ...(input.phoneModelId ? [input.phoneModelId] : [])]);
@@ -214,6 +229,7 @@ export async function createProduct(db: PrismaClient, input: ProductCreate, user
         name: input.name,
         description: input.description ?? "",
         category: input.category,
+        subcategory: input.subcategory ?? null,
         brand: input.brand,
         quality: input.quality ?? null,
         phoneModelId: input.phoneModelId ?? null,
@@ -234,8 +250,17 @@ export async function createProduct(db: PrismaClient, input: ProductCreate, user
 
 export async function updateProduct(db: PrismaClient, id: string, input: ProductUpdate): Promise<AdminProduct> {
   return db.$transaction(async (tx) => {
-    const current = await tx.product.findUnique({ where: { id }, select: { id: true } });
+    const current = await tx.product.findUnique({ where: { id }, select: { id: true, category: true, subcategory: true } });
     if (!current) throw notFound("No existe ese producto.");
+    const category = input.category ?? current.category;
+    checkSubcategory(category, input.subcategory);
+    // Si cambia la categoría sin mandar subcategoría, la anterior se quita cuando no es de la nueva.
+    const subcategory =
+      input.subcategory !== undefined
+        ? input.subcategory
+        : input.category !== undefined && current.subcategory && !isSubcategoryOf(category, current.subcategory)
+          ? null
+          : undefined;
     await checkModels(tx, [...(input.compatibleModelIds ?? []), ...(input.phoneModelId ? [input.phoneModelId] : [])]);
     if (input.slug) {
       const taken = await tx.product.findUnique({ where: { slug: input.slug }, select: { id: true } });
@@ -248,6 +273,7 @@ export async function updateProduct(db: PrismaClient, id: string, input: Product
         ...(input.name !== undefined ? { name: input.name } : {}),
         ...(input.description !== undefined ? { description: input.description } : {}),
         ...(input.category !== undefined ? { category: input.category } : {}),
+        ...(subcategory !== undefined ? { subcategory } : {}),
         ...(input.brand !== undefined ? { brand: input.brand } : {}),
         ...(input.quality !== undefined ? { quality: input.quality } : {}),
         ...(input.phoneModelId !== undefined ? { phoneModelId: input.phoneModelId } : {}),

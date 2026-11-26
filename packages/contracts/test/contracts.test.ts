@@ -350,3 +350,36 @@ test("(0.12.0) fotos rápidas: link de Cloudinary del tamaño justo; los demás 
   assert.equal(isCloudinaryUrl(url), true);
   assert.equal(PRODUCT_IMAGE_MAX_PX, 1600);
 });
+
+test("(0.14.0) categorías nuevas y subcategoría opcional, validada contra la lista de su categoría", async () => {
+  const c = await import("../src/index.ts");
+  const sub = await import("../src/subcategories.ts"); // entrada sin zod para el navegador
+  for (const k of ["tablets", "computadores", "relojes", "movilidad", "otros"]) assert.equal(c.Category.parse(k), k);
+
+  // Todas las categorías tienen su lista (vacía en forros y vidrios); claves de slug, sin repetir en la categoría
+  assert.deepEqual(Object.keys(sub.SUBCATEGORIES).sort(), [...c.Category.options].sort());
+  for (const [category, list] of Object.entries(sub.SUBCATEGORIES)) {
+    const keys = list.map((s) => s.key);
+    assert.equal(new Set(keys).size, keys.length, category);
+    for (const s of list) {
+      assert.ok(c.Slug.safeParse(s.key).success, s.key);
+      assert.ok(s.label.length > 0);
+    }
+  }
+  assert.equal(sub.isSubcategoryOf("cargadores", "power-banks"), true);
+  assert.equal(sub.isSubcategoryOf("audio", "power-banks"), false);
+  assert.equal(sub.isSubcategoryOf("celulares", sub.BASIC_PHONES_SUBCATEGORY), true);
+  assert.equal(sub.subcategoryLabel("tablets", "ipad"), "iPad");
+  assert.equal(sub.subcategoryLabel("tablets", "una-nueva"), "una-nueva"); // una clave nueva no rompe
+
+  // Opcional en lo que responde la API; null la quita al editar; la query la acepta como slug
+  const summary = { ...c.ProductSummary.parse({
+    id: "p1", slug: "ipad-11", name: "iPad 11", category: "tablets", brand: "Apple", imageUrl: "https://x.co/i.png",
+    minPriceCop: 1_900_000, inStock: true, conditions: ["nuevo"], isFeatured: false,
+  }) };
+  assert.equal(summary.subcategory, undefined);
+  assert.equal(c.ProductSummary.parse({ ...summary, subcategory: "ipad" }).subcategory, "ipad");
+  assert.equal(c.AdminProductUpdate.parse({ subcategory: null }).subcategory, null);
+  assert.equal(c.AdminProductUpdate.safeParse({ subcategory: "Power Banks" }).success, false);
+  assert.equal(c.ProductListQuery.parse({ category: "cargadores", subcategory: "power-banks" }).subcategory, "power-banks");
+});

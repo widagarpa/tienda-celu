@@ -22,6 +22,12 @@ enum Category {
   audio
   gaming
   accesorios
+  // (0.14.0) Catálogo real
+  tablets
+  computadores
+  relojes
+  movilidad
+  otros
 }
 
 enum Quality {
@@ -85,6 +91,9 @@ model Product {
   name           String
   description    String      @default("")
   category       Category
+  /// (0.14.0) Clave de SUBCATEGORIES[category] del contrato ("power-banks"). Texto y no enum: una
+  /// subcategoría nueva no pide migración. La API valida que sea de la categoría.
+  subcategory    String?
   brand          String
   /// Solo accesorios.
   quality        Quality?
