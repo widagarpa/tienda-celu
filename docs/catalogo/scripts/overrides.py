@@ -101,6 +101,14 @@ OVR = {
     "iPhone 16E 128GB": ("iPhone 16e", None, []),
 }
 
+# Una fila de la lista que se publica como dos productos: no se sabe cuál de los dos es y el usuario pidió
+# "publica ambos" (2026-11-25). Nombre exacto en la lista -> [producto de la fila, producto de la copia]. La copia
+# lleva la fila con una letra ("91b") y el mismo precio de la lista.
+AMBOS = {
+    "NUBIA NEO 05 256GB + ACCESORIOS": ["ZTE Nubia Neo 5 5G", "ZTE Nubia Neo 5 Pro"],
+    "POVA 6 5G 8/256GB": ["Tecno Pova 6 Neo", "Tecno Pova 6 Pro 5G"],
+}
+
 # Decisiones fila por fila (2026-11-25, ver DECISIONES.md). Clave: nombre exacto en la lista, o el número de fila
 # cuando el nombre se repite. Campos opcionales:
 #   marca, categoria, subcategoria, precioLista -> reemplazan lo calculado

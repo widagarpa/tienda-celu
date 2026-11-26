@@ -26,7 +26,7 @@ Las fotos se hacen con la skill `fotos-producto` (`.claude/skills/fotos-producto
 ## Cargar a la tienda
 
 `scripts/cargar_catalogo.py` crea en la tienda, por la API del panel, los productos con "Sí" en "¿Primera carga?"
-(al 2026-11-25: 175 filas, 142 productos). Sube sus fotos a Cloudinary por la API y deja un registro en `cargas/`,
+(al 2026-11-25: 181 filas, 148 productos). Sube sus fotos a Cloudinary por la API y deja un registro en `cargas/`,
 que no va a git. Sin `--cargar` solo simula. No repite: salta los productos que ya existen (mismo slug).
 
 En local (API de :4000, con el usuario de desarrollo del README de la API):

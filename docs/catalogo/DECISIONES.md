@@ -69,6 +69,22 @@ Siguen en "Revisar" (6):
 - La Fly Go Pad con teclado y mouse aparece dos veces, a $450.000 y a $500.000.
 - Falta el modelo: dron DJI (Fly More Combo), audífonos Honor, reloj Tecno.
 
+## Modelos dudosos y fotos (2026-11-25)
+
+Lo decidió el usuario después de revisar las fotos:
+- **"NUBIA NEO 05 256GB + ACCESORIOS"** se publica dos veces, como **ZTE Nubia Neo 5 5G** y como **ZTE Nubia Neo 5
+  Pro**. Los dos existen en la página de nubia. Llevan el mismo precio de la lista (`AMBOS` en `overrides.py`; la
+  copia es la fila "91b").
+- **"POVA 6 5G 8/256GB"** se publica dos veces, como **Tecno Pova 6 Neo** y como **Tecno Pova 6 Pro 5G**, con el
+  mismo precio (copia "118b"). Ojo: en la página de Tecno el Pova 6 Neo no dice 5G. Cuando el mayorista confirme
+  cuál es, se deja solo ese.
+- **"MOTO G5 PLUS"** es el Moto G5 Plus de 2017. No hay foto oficial que sirva, así que queda fuera hasta tener una
+  propia.
+- **Fuera por ahora**, hasta tener foto o saber el modelo: Fly Fy 100, Echo Show 8, Echo Kids, ZTE A57 Pro y el
+  parlante Xiaomi "Mi Google 2".
+- Fotos nuevas que entran a la carga: iPhone Duo (negro), Nokia 110 (negro), los dos nubia y los dos Pova. Las 4
+  marcadas "por revisar" (Moto G17, G17 Power, Realme C75, ZTE V80 Pro) se cambiaron por fotos oficiales limpias.
+
 ## Qué entra en la primera carga
 
 Una fila entra si cumple todo esto (`scripts/reglas.py`; el Excel lo dice en la columna "¿Primera carga?"):

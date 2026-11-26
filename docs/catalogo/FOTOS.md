@@ -1,6 +1,6 @@
 # Fotos del catálogo propuesto
 
-- **187 de 211 productos tienen foto**, en `docs/catalogo/fotos/<slug>.webp`: cuadrado blanco de 1200 px, producto centrado y sombra suave.
+- **193 de 213 productos tienen foto** (al 2026-11-25), en `docs/catalogo/fotos/<slug>.webp`: cuadrado blanco de 1200 px, producto centrado y sombra suave.
 - Cada foto tiene su fuente (página oficial de la marca), su color y sus notas en `fotos.json`.
 - Páginas para revisarlas todas juntas: `revision-fotos/`.
 - Cómo se hicieron y cómo repetirlo con productos nuevos: skill `fotos-producto` (`.claude/skills/fotos-producto`).
@@ -21,6 +21,12 @@ Comparación en `revision-fotos/antes-y-despues-2026-11-25.jpg`.
 - **Realme C75**: sin el efecto de agua; dorado (página de especificaciones de realme). También existe en negro.
 - **ZTE V80 Pro**: más grande y nítida; negro, de espaldas (página de ZTE España). También existe en dorado.
 
+## Nuevas el 2026-11-25
+- **iPhone Duo** (en la lista, "DÚOS 512GB"): negro (Night Sky), de la tienda de Apple. También existe en blanco.
+- **Nokia 110**: negro; foto oficial de HMD del modelo 2022 (dice NOKIA atrás). La del modelo 2023 (dice HMD) no se pudo limpiar.
+- **ZTE Nubia Neo 5 5G** y **ZTE Nubia Neo 5 Pro**: la lista dice "NUBIA NEO 05"; se publican los dos (usuario). Fotos de nubia.com.
+- **Tecno Pova 6 Neo** (negro) y **Tecno Pova 6 Pro 5G** (gris): la lista dice "POVA 6 5G"; se publican los dos (usuario). Fotos de tecno-mobile.com. En esa página el Pova 6 Neo no dice 5G.
+
 ## Con foto, pero con algo que confirmar
 - Cargador Apple original (cabeza): Foto del adaptador de 20 W: confirmar la potencia de la cabeza
 - Bose SoundLink Flex: Foto del set de 2 (2.ª generación): confirmar
@@ -35,7 +41,7 @@ Comparación en `revision-fotos/antes-y-despues-2026-11-25.jpg`.
 - Xiaomi Pad 9.7: Foto del Redmi Pad 2 9.7
 - ZTE Nubia Neo 05 GT: Foto del nubia Neo 5 GT (la lista dice "Neo 05 GT")
 
-## Sin foto (17)
+## Sin foto (14)
 - **Amazon Echo Kids (Alexa)**: Las fotos oficiales del Echo Dot Kids traen fondo de ambiente. Usar foto propia.
 - **Amazon Echo Show 8 (Alexa)**: Las fotos oficiales del Echo Show 8 traen fondo de ambiente. Usar foto propia.
 - **Portátil Compumax Core i3**: La lista no dice el modelo exacto del portátil Compumax. Confirmar el modelo para buscar la foto.
@@ -45,18 +51,14 @@ Comparación en `revision-fotos/antes-y-despues-2026-11-25.jpg`.
 - **Portátil HP Core i3**: La lista no dice el modelo exacto (solo "HP Core i3 15 pulgadas"). Confirmar el modelo para buscar la foto.
 - **Honor Pad X8D**: Honor solo muestra el Pad X8a/X8b; no encontré foto del Pad X8d. Usar foto propia o confirmar el modelo.
 - **Portátil Lenovo Core i3**: La lista no dice el modelo exacto (solo "Lenovo Core i3 14 pulgadas"). Confirmar el modelo para buscar la foto.
-- **Motorola Moto G5 Plus**: La lista dice "MOTO G5 PLUS" (modelo de 2017). Confirmar si es ese o el moto g05.
-- **Nokia 110**: Las fotos oficiales del Nokia 110 traen fondo de color o de ambiente. Usar foto propia.
+- **Motorola Moto G5 Plus**: Es el de 2017 (usuario, 2026-11-25). Motorola ya no tiene foto oficial grande. Usar foto propia.
 - **Cabeza de cargador Samsung 45W**: No hay foto oficial de la cabeza sola con enchufe de patas planas (las de Samsung son de enchufe europeo o inglés). Desde el 2026-11-25 es la variante "Solo la cabeza" del Cargador Samsung 45W y usa la foto del producto (cabeza + cable); si se quiere, foto propia de la cabeza sola.
-- **Tecno Pova 6 5G**: Tecno tiene POVA 6 Pro 5G y POVA 6 Neo 5G: confirmar cuál es.
 - **Tecno MegaPad**: Tecno tiene MegaPad 10 y MegaPad 11: confirmar cuál es (la lista dice 4 GB + 256 GB).
 - **Parlante Xiaomi Mi 2 (Google)**: No sé qué modelo es "Mi Google 2": confirmar el nombre exacto.
 - **ZTE A57 Pro**: No encontré el "ZTE A57 Pro" (solo existe el nubia A57). Confirmar el modelo.
-- **ZTE Nubia Neo 05**: No encontré el "nubia Neo 05". Confirmar si es el nubia Neo 5.
 
-## Identificados el 2026-11-25: falta buscar la foto (4)
+## Identificados el 2026-11-25: falta buscar la foto (3)
 En `fotos.json` quedan como `pendiente`, con el nombre viejo hasta volver a correr `armar_manifiesto.py`.
-- **iPhone Duo** (en la lista, "DÚOS 512GB"): el plegable de Apple (apple.com/la/iphone-duo).
 - **Reloj Itel Fit O23 Plus**: reloj itel Smart Watch Fit O23 Plus (itel-life.com).
 - **Reloj Itel Fit 020 Plus**: reloj itel Smart Watch Fit 020 Plus.
 - **Infinix XPAD 30E (4G)** (en la lista, "TAB X PAD 30E 4G").
