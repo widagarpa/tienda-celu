@@ -1098,8 +1098,8 @@
    "nota": ""
   },
   {
-   "slug": "iphone-duos-por-confirmar",
-   "producto": "iPhone Dúos (por confirmar)",
+   "slug": "iphone-duo",
+   "producto": "iPhone Duo",
    "marca": "Apple",
    "categoria": "celulares",
    "subcategoria": "Smartphones",
@@ -1112,13 +1112,13 @@
    "filas": [
     250
    ],
-   "estado": "pendiente",
-   "imagen": null,
-   "pagina": null,
-   "color": null,
-   "archivo": null,
+   "estado": "ok",
+   "imagen": "https://store.storeimages.cdn-apple.com/1/as-images.apple.com/is/iphone-duo-finish-select-202609-nightsky?wid=2000&hei=2000&fmt=png-alpha",
+   "pagina": "https://www.apple.com/shop/buy-iphone/iphone-duo",
+   "color": "Negro (Night Sky)",
+   "archivo": "docs/catalogo/fotos/iphone-duo.webp",
    "avisos": [],
-   "nota": "Identificado el 2026-11-25: es el iPhone Duo, el plegable de Apple (apple.com/la/iphone-duo). Falta buscar la foto."
+   "nota": "En la lista, \"DÚOS 512GB\". También existe en blanco (Star White)."
   },
   {
    "slug": "macbook-air-m5",
@@ -2708,13 +2708,13 @@
    "filas": [
     9
    ],
-   "estado": "sin-foto",
-   "imagen": null,
-   "pagina": null,
-   "color": null,
+   "estado": "ok",
+   "imagen": "https://cdn.sanity.io/images/nsyec4mj/production/4bee3a7a8d1882ef8a28db2b6c93ab3690c62bc6-3031x4000.png",
+   "pagina": "https://www.hmd.com/en_int/nokia-110-2022",
+   "color": "Negro",
    "archivo": "docs/catalogo/fotos/nokia-110.webp",
    "avisos": [],
-   "nota": "Las fotos oficiales del Nokia 110 traen fondo de color o de ambiente. Usar foto propia."
+   "nota": "Foto del Nokia 110 de 2022 (dice NOKIA atrás). El de 2023 dice HMD atrás y su foto oficial no se pudo limpiar."
   },
   {
    "slug": "nokia-6300-4g",
