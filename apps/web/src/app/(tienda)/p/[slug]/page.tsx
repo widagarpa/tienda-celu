@@ -7,14 +7,13 @@ import { ProductCard } from "@/components/catalog/product-card";
 import { ProductThumb } from "@/components/catalog/product-thumb";
 import { ProductPurchase } from "@/components/product/product-purchase";
 import { Badge } from "@/components/ui/badge";
-import { getProduct, listCatalogForHome, listPhoneModels, listProducts } from "@/lib/api";
+import { getProduct, listPhoneModels, listProducts, toCatalogItems } from "@/lib/api";
 import { categoryMeta, qualityLabel } from "@/lib/categories";
-import { fitsPhoneModel } from "@tienda-celu/contracts/compatibility";
 import { formatCop } from "@/lib/format";
 import { photoSizes } from "@/lib/images";
-import { toCard } from "@/lib/product-helpers";
+import { toCard, type CatalogItem } from "@/lib/product-helpers";
 import { SITE_NAME, absoluteUrl, jsonLd } from "@/lib/site";
-import type { Product } from "@tienda-celu/contracts";
+import type { Category, PhoneModel, Product } from "@tienda-celu/contracts";
 
 export async function generateStaticParams() {
   const { items } = await listProducts({ pageSize: 60 });
@@ -112,26 +111,90 @@ function ProductSkeleton() {
   );
 }
 
+/** Accesorios para un celular, en este orden: primero lo que lo protege. Gaming no va. */
+const ACCESSORY_ORDER: Category[] = ["forros", "vidrios", "cargadores", "audio", "accesorios"];
+const PROTECTION: Category[] = ["forros", "vidrios"];
+const RELATED = 4;
+
+/** Uno de cada categoría (en el orden de ACCESSORY_ORDER) antes de repetir: forro, vidrio, cargador… */
+function oneOfEach(items: CatalogItem[]): CatalogItem[] {
+  const queues = ACCESSORY_ORDER.map((c) => items.filter((p) => p.category === c));
+  const out: CatalogItem[] = [];
+  for (let round = 0; queues.some((q) => q.length > round); round++) {
+    for (const q of queues) if (q[round]) out.push(q[round]);
+  }
+  return out;
+}
+
+/**
+ * Relacionados de la ficha, pedidos a la API con filtros (no de los primeros productos del catálogo):
+ * - Celular disponible con modelo: accesorios que le sirven (misma regla de compatibilidad, por
+ *   modelo y conector), uno de cada categoría empezando por forros y vidrios, y primero lo de su
+ *   modelo, su marca o genérico.
+ * - Celular agotado, sin modelo o sin accesorios: otros celulares disponibles, primero de su marca.
+ * - Accesorio: más de su categoría, disponibles.
+ */
+async function relatedFor(product: Product, phoneModel: PhoneModel | undefined): Promise<{ title: string; items: CatalogItem[] }> {
+  const others = (items: CatalogItem[]) => items.filter((p) => p.id !== product.id);
+
+  if (product.category !== "celulares") {
+    const page = await listProducts({ category: product.category, inStockOnly: true, pageSize: RELATED + 1 });
+    return { title: "También te puede servir", items: others(await toCatalogItems(page.items)).slice(0, RELATED) };
+  }
+
+  const inStock = product.variants.some((v) => v.stock > 0);
+  if (phoneModel && inStock) {
+    const page = await listProducts({ phoneModelId: phoneModel.id, inStockOnly: true, pageSize: 60 });
+    const candidates = (await toCatalogItems(page.items)).filter((p) => ACCESSORY_ORDER.includes(p.category));
+    // Primero lo hecho para ese modelo y lo universal de su marca o genérico; lo de otras marcas solo
+    // si no alcanza (un cargador de MacBook le sirve a un Galaxy, pero no es lo que conviene ofrecer).
+    const fit = (p: CatalogItem) =>
+      p.compatibleModelIds.includes(phoneModel.id) ? 0 : p.brand === product.brand || p.brand === "Genérico" ? 1 : 2;
+    const fitting = candidates.filter((p) => fit(p) < 2).sort((a, b) => fit(a) - fit(b));
+    const others = candidates.filter((p) => fit(p) === 2);
+    const items = [...oneOfEach(fitting), ...oneOfEach(others)].slice(0, RELATED);
+    if (items.length > 0) {
+      const protects = items.some((p) => PROTECTION.includes(p.category));
+      return { title: protects ? "Protégelo desde el primer día" : `Accesorios para el ${phoneModel.name}`, items };
+    }
+  }
+
+  const [sameBrand, anyBrand] = await Promise.all([
+    listProducts({ category: "celulares", brand: product.brand, inStockOnly: true, pageSize: RELATED + 1 }),
+    listProducts({ category: "celulares", inStockOnly: true, pageSize: RELATED * 2 }),
+  ]);
+  const byId = new Map((await toCatalogItems([...sameBrand.items, ...anyBrand.items])).map((p) => [p.id, p]));
+  return {
+    title: inStock ? "Otros celulares que te pueden gustar" : "Celulares parecidos disponibles",
+    items: others([...byId.values()]).slice(0, RELATED),
+  };
+}
+
+async function RelatedProducts({ product, phoneModel }: { product: Product; phoneModel: PhoneModel | undefined }) {
+  const { title, items } = await relatedFor(product, phoneModel);
+  if (items.length === 0) return null;
+  return (
+    <section className="mt-10" aria-labelledby="related-title">
+      <h2 id="related-title" className="mb-3 text-base font-bold sm:text-lg">
+        {title}
+      </h2>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+        {items.map((p) => (
+          <ProductCard key={p.id} p={toCard(p)} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
 async function ProductDetails({ slug }: { slug: string }) {
-  const [product, models, catalog] = await Promise.all([getProduct(slug), listPhoneModels(), listCatalogForHome()]);
+  const [product, models] = await Promise.all([getProduct(slug), listPhoneModels()]);
   if (!product) notFound();
 
   const modelName = new Map(models.items.map((m) => [m.id, m.name]));
   const compatibleNames = product.compatibleModelIds.map((id) => modelName.get(id)).filter(Boolean) as string[];
   const isPhone = product.category === "celulares";
   const phoneModel = isPhone ? models.items.find((m) => m.id === product.phoneModelId) : undefined;
-
-  // Para un celular: accesorios que le sirven (misma regla que la API, por modelo y conector).
-  // Para un accesorio: más de la misma categoría.
-  const related = catalog
-    .filter((p) => p.id !== product.id)
-    .filter((p) =>
-      phoneModel
-        ? p.category !== "celulares" && p.category !== "gaming" && fitsPhoneModel(p, phoneModel)
-        : p.category === product.category,
-    )
-    .slice(0, 4)
-    .map(toCard);
 
   return (
     <>
@@ -213,18 +276,10 @@ async function ProductDetails({ slug }: { slug: string }) {
         </div>
       </div>
 
-      {related.length > 0 && (
-        <section className="mt-10" aria-labelledby="related-title">
-          <h2 id="related-title" className="mb-3 text-base font-bold sm:text-lg">
-            {isPhone ? "Protégelo desde el primer día" : "También te puede servir"}
-          </h2>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-            {related.map((p) => (
-              <ProductCard key={p.id} p={p} />
-            ))}
-          </div>
-        </section>
-      )}
+      {/* Los relacionados no frenan la ficha: llegan después si tardan. */}
+      <Suspense fallback={null}>
+        <RelatedProducts product={product} phoneModel={phoneModel} />
+      </Suspense>
     </>
   );
 }
