@@ -26,15 +26,18 @@ const PLACEHOLDERS =
 /**
  * `CLOUDINARY_URL` = cloudinary://API_KEY:API_SECRET@CLOUD_NAME (Cloudinary → Settings → API Keys →
  * "API environment variable"). Vacía = sin fotos subidas (el panel sigue aceptando links).
- * Acepta los errores típicos al pegarla (con "CLOUDINARY_URL=" adelante o entre comillas). Si igual viene
- * mal, NO tumba la API: las fotos quedan apagadas y `problem` explica qué corregir, sin mostrar el secreto.
+ * Acepta los errores típicos al pegarla: con "CLOUDINARY_URL=" adelante, entre comillas, o con las llaves
+ * reales todavía entre los signos del ejemplo (<123…>:<abc…>). Si igual viene mal, NO tumba la API: las
+ * fotos quedan apagadas y `problem` explica qué corregir, sin mostrar el secreto.
  */
 export function readCloudinaryUrl(raw: string | undefined, folder: string): { config: CloudinaryConfig | null; problem: string | null } {
   let value = raw?.trim() ?? "";
   value = value.replace(/^CLOUDINARY_URL\s*=\s*/i, "").trim();
   if (/^(["']).*\1$/.test(value)) value = value.slice(1, -1).trim();
   if (!value) return { config: null, problem: null };
-  if (/<|>|your_api_(key|secret)/i.test(value)) return { config: null, problem: PLACEHOLDERS };
+  if (/your_api_(key|secret)/i.test(value)) return { config: null, problem: PLACEHOLDERS };
+  // "<" y ">" nunca son parte de una llave de Cloudinary: son los signos del ejemplo que quedaron al pegar.
+  value = value.replace(/[<>]/g, "");
   let url: URL | null = null;
   try {
     url = new URL(value);

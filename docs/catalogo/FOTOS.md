@@ -10,13 +10,16 @@ Antes de publicar:
 - **Usados y reacondicionados**: la foto oficial sirve para el modelo; cada unidad debe llevar sus fotos reales.
 - **Derechos**: las fotos son de las marcas; úsalas solo para mostrar el producto que vendes.
 
-## Revisar (6)
-- **Motorola Moto G17**: La foto oficial trae un moto tag (el accesorio verde redondo); confirmar si viene incluido o usar foto propia.
-- **Motorola Moto G17 Power**: La foto oficial trae un moto tag (el accesorio verde redondo); confirmar si viene incluido o usar foto propia.
-- **Realme C75**: La foto oficial trae un efecto de agua (es de publicidad); se ve bien pero no es una foto limpia.
+## Revisar (2)
 - **Samsung Galaxy Watch 8 Classic**: Baja resolución: el producto mide 405x479 px en la original; se ve borroso.
 - **Antena Starlink Mini**: Baja resolución: el producto mide 222x88 px en la original; se ve borroso.
-- **ZTE V80 Pro**: Baja resolución: el producto mide 390x464 px en la original; se ve borroso.
+
+## Cambiadas el 2026-11-25 (estaban por revisar)
+Comparación en `revision-fotos/antes-y-despues-2026-11-25.jpg`.
+- **Motorola Moto G17**: sin el moto tag; gris oscuro, de frente y de espaldas (página de Motorola Irlanda).
+- **Motorola Moto G17 Power**: foto del propio G17 Power, sin el moto tag; azul oscuro (página de Motorola Bélgica).
+- **Realme C75**: sin el efecto de agua; dorado (página de especificaciones de realme). También existe en negro.
+- **ZTE V80 Pro**: más grande y nítida; negro, de espaldas (página de ZTE España). También existe en dorado.
 
 ## Con foto, pero con algo que confirmar
 - Cargador Apple original (cabeza): Foto del adaptador de 20 W: confirmar la potencia de la cabeza
@@ -44,18 +47,21 @@ Antes de publicar:
 - **Portátil Lenovo Core i3**: La lista no dice el modelo exacto (solo "Lenovo Core i3 14 pulgadas"). Confirmar el modelo para buscar la foto.
 - **Motorola Moto G5 Plus**: La lista dice "MOTO G5 PLUS" (modelo de 2017). Confirmar si es ese o el moto g05.
 - **Nokia 110**: Las fotos oficiales del Nokia 110 traen fondo de color o de ambiente. Usar foto propia.
-- **Cabeza de cargador Samsung 45W**: No hay foto oficial de la cabeza sola con enchufe de patas planas (las de Samsung son de enchufe europeo o inglés). Usar foto propia.
+- **Cabeza de cargador Samsung 45W**: No hay foto oficial de la cabeza sola con enchufe de patas planas (las de Samsung son de enchufe europeo o inglés). Desde el 2026-11-25 es la variante "Solo la cabeza" del Cargador Samsung 45W y usa la foto del producto (cabeza + cable); si se quiere, foto propia de la cabeza sola.
 - **Tecno Pova 6 5G**: Tecno tiene POVA 6 Pro 5G y POVA 6 Neo 5G: confirmar cuál es.
 - **Tecno MegaPad**: Tecno tiene MegaPad 10 y MegaPad 11: confirmar cuál es (la lista dice 4 GB + 256 GB).
 - **Parlante Xiaomi Mi 2 (Google)**: No sé qué modelo es "Mi Google 2": confirmar el nombre exacto.
 - **ZTE A57 Pro**: No encontré el "ZTE A57 Pro" (solo existe el nubia A57). Confirmar el modelo.
 - **ZTE Nubia Neo 05**: No encontré el "nubia Neo 05". Confirmar si es el nubia Neo 5.
 
-## No se buscó: falta saber qué producto es (7)
-- **iPhone Dúos (por confirmar)**: No se sabe qué producto es 'DÚOS'.
+## Identificados el 2026-11-25: falta buscar la foto (4)
+En `fotos.json` quedan como `pendiente`, con el nombre viejo hasta volver a correr `armar_manifiesto.py`.
+- **iPhone Duo** (en la lista, "DÚOS 512GB"): el plegable de Apple (apple.com/la/iphone-duo).
+- **Reloj Itel Fit O23 Plus**: reloj itel Smart Watch Fit O23 Plus (itel-life.com).
+- **Reloj Itel Fit 020 Plus**: reloj itel Smart Watch Fit 020 Plus.
+- **Infinix XPAD 30E (4G)** (en la lista, "TAB X PAD 30E 4G").
+
+## No se buscó: falta saber qué producto es (3)
 - **Dron DJI (Fly More Combo)**: Falta el modelo del dron.
 - **Audífonos Honor**: Falta el modelo de los audífonos.
-- **Itel Fit 020 Plus**: No se sabe qué es (¿celular, reloj?).
-- **Itel Fit O23 Plus**: No se sabe qué es (¿celular, reloj?).
-- **Tablet X Pad 30E 4G**: Falta la marca.
 - **Reloj Tecno**: Falta el modelo del reloj.

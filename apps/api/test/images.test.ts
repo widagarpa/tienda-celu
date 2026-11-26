@@ -182,6 +182,7 @@ describe("CLOUDINARY_URL y cliente de Cloudinary (sin red)", () => {
       "  CLOUDINARY_URL=cloudinary://123456:abc-DEF_9@tienda-celu  ", // con el nombre adelante
       '"cloudinary://123456:abc-DEF_9@tienda-celu"', // entre comillas
       "CLOUDINARY_URL='cloudinary://123456:abc-DEF_9@tienda-celu'",
+      "CLOUDINARY_URL=cloudinary://<123456>:<abc-DEF_9>@tienda-celu", // llaves reales con los signos del ejemplo
     ]) {
       assert.deepEqual(readCloudinaryUrl(pasted, "f"), { config: ok, problem: null }, pasted);
     }
