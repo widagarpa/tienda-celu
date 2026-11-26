@@ -348,7 +348,9 @@ def main():
         print(f"  + {c['slug']} · {c['name']} · {len(c['variants'])} var. · {rango} · garantía {c['warrantyMonths']} meses")
 
     if not args.cargar:
-        print("\nSimulación: no se subió, ni se creó, ni se cambió nada. Para hacerlo, agrega --cargar.")
+        print("\nSimulación: no se subió, ni se creó, ni se cambió nada. Para hacerlo de verdad, corre este comando "
+              "completo (es el mismo, con --cargar al final):\n")
+        print("python -I docs/catalogo/scripts/cargar_catalogo.py " + " ".join(sys.argv[1:] + ["--cargar"]))
         return
     if not nuevos and not cambios:
         print("\nNo hay nada que hacer.")
@@ -359,8 +361,8 @@ def main():
         if st != 200 or not r.get("productImages") or r.get("verified") is False:
             sys.exit(f"La API no puede subir fotos a Cloudinary: {mensaje(r)}")
     if not local:
-        resp = input(f"\nVas a crear {len(nuevos)} productos y poner al día {len(cambios)} en {base}. "
-                     f"Escribe CARGAR para seguir: ")
+        resp = input(f"\nVas a crear {len(nuevos)} productos y poner al día {len(cambios)} en {base}.\n"
+                     f"Escribe CARGAR aquí mismo y presiona Enter para seguir (cualquier otra cosa cancela): ")
         if resp.strip() != "CARGAR":
             sys.exit("Cancelado: no se subió, ni se creó, ni se cambió nada.")
 

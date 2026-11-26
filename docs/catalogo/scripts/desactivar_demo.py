@@ -91,14 +91,17 @@ def main():
     for p in activos:
         print(f"  - {p['slug']} · {p['name']} · {p['category']}")
     if not args.desactivar:
-        print("\nSimulación: no se desactivó nada. Para hacerlo, agrega --desactivar.")
+        print("\nSimulación: no se desactivó nada. Para hacerlo de verdad, corre este comando completo "
+              "(es el mismo, con --desactivar al final):\n")
+        print("python -I docs/catalogo/scripts/desactivar_demo.py " + " ".join(sys.argv[1:] + ["--desactivar"]))
         return
     if not activos:
         print("\nNo hay nada que desactivar.")
         return
     if local:
         print("\nOjo: en local los demás chats usan estos productos para probar.")
-    resp = input(f"\nVas a desactivar {len(activos)} productos de demostración en {base}. Escribe DESACTIVAR para seguir: ")
+    resp = input(f"\nVas a desactivar {len(activos)} productos de demostración en {base}.\n"
+                 f"Escribe DESACTIVAR aquí mismo y presiona Enter para seguir (cualquier otra cosa cancela): ")
     if resp.strip() != "DESACTIVAR":
         sys.exit("Cancelado: no se desactivó nada.")
 
