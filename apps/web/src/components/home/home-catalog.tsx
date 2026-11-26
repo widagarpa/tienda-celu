@@ -1,43 +1,61 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { Suspense, useDeferredValue, useMemo, useState } from "react";
 import Link from "next/link";
 import { X } from "lucide-react";
-import type { Category, Connector } from "@tienda-celu/contracts";
-// Solo la regla, sin zod: el contrato completo pesaría ~38 KB en el navegador.
-import { fitsPhoneModel } from "@tienda-celu/contracts/compatibility";
-import { ProductCard } from "@/components/catalog/product-card";
+import type { Category } from "@tienda-celu/contracts";
+import { ProductGrid, ProductGridSkeleton, ProductsLoadFailed } from "@/components/catalog/product-grid";
 import type { CardProduct } from "@/lib/product-helpers";
-import { categoryMeta, categoryOrder } from "@/lib/categories";
+import { categoryMeta } from "@/lib/categories";
 import { useMyPhoneModel } from "@/lib/my-phone";
+import { productGroupsUrl, useProductGroups } from "@/lib/product-groups";
+import { searchHref } from "@/lib/search-params";
 import { cn } from "@/lib/utils";
 
-type ModelOption = { id: string; name: string; brand: string; connector: Connector | null };
+type ModelOption = { id: string; slug: string; name: string; brand: string };
+type Filter = { model: ModelOption | null; category: Category | null };
+
+const NO_FILTER: Filter = { model: null, category: null };
+/** Tarjetas que muestra la home con un modelo o una categoría elegidos; el resto está en "Ver todo". */
+const LIMIT = 24;
 
 /**
  * Bloque interactivo de la home: "¿Cuál es tu celular?" + categorías + productos.
+ * Sin filtros muestra "Lo más pedido" (llega del servidor). Con un modelo o una categoría, la lista
+ * la arma la API con todo el catálogo (GET /api/productos), no un filtro sobre esos primeros productos.
  * El modelo elegido se recuerda en el navegador (useMyPhoneModel, base de WEB-05).
  */
-export function HomeCatalog({ products, phoneModels }: { products: CardProduct[]; phoneModels: ModelOption[] }) {
+export function HomeCatalog({
+  products,
+  categories,
+  phoneModels,
+}: {
+  products: CardProduct[];
+  /** Categorías que tienen productos en la tienda, en orden. */
+  categories: Category[];
+  phoneModels: ModelOption[];
+}) {
   const modelIds = useMemo(() => phoneModels.map((m) => m.id), [phoneModels]);
   const [modelId, chooseModel] = useMyPhoneModel(modelIds);
   const [category, setCategory] = useState<Category | null>(null);
-
   const model = phoneModels.find((m) => m.id === modelId) ?? null;
 
-  const visible = useMemo(
-    () =>
-      products.filter(
-        (p) => (!model || fitsPhoneModel(p, model)) && (!category || p.category === category),
-      ),
-    [products, model, category],
-  );
+  const filter = useMemo<Filter>(() => (model || category ? { model, category } : NO_FILTER), [model, category]);
+  // Mientras llega la lista nueva, el título y la lista anteriores se quedan (atenuados), sin saltar
+  // a un esqueleto. Los botones sí cambian enseguida.
+  const shown = useDeferredValue(filter, NO_FILTER);
+  const loading = shown !== filter;
 
-  const availableCategories = categoryOrder.filter((c) => products.some((p) => p.category === c));
-
-  const heading = [category ? categoryMeta[category].label : model ? "Para tu " + model.name : "Lo más pedido"]
-    .concat(category && model ? [`· ${model.name}`] : [])
+  const url =
+    shown === NO_FILTER
+      ? null
+      : productGroupsUrl({ modelId: shown.model?.id, categories: shown.category ? [shown.category] : [], limit: LIMIT });
+  const heading = [shown.category ? categoryMeta[shown.category].label : shown.model ? "Para tu " + shown.model.name : "Lo más pedido"]
+    .concat(shown.category && shown.model ? [`· ${shown.model.name}`] : [])
     .join(" ");
+  const emptyText =
+    `Aún no tenemos ${shown.category ? categoryMeta[shown.category].label.toLowerCase() : "productos"}` +
+    `${shown.model ? ` para ${shown.model.name}` : ""}. Escríbenos por WhatsApp y te lo conseguimos.`;
 
   return (
     <div className="space-y-6">
@@ -86,7 +104,7 @@ export function HomeCatalog({ products, phoneModels }: { products: CardProduct[]
       {/* Categorías */}
       <section aria-label="Categorías">
         <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
-          {availableCategories.map((c) => {
+          {categories.map((c) => {
             const { label, icon: Icon } = categoryMeta[c];
             const on = c === category;
             return (
@@ -121,25 +139,42 @@ export function HomeCatalog({ products, phoneModels }: { products: CardProduct[]
             {heading}
           </h2>
           <Link
-            href={category ? `/buscar?categoria=${category}` : "/buscar"}
+            href={searchHref({}, { modelo: shown.model?.slug, categoria: shown.category ?? undefined })}
             className="text-[13px] font-semibold text-primary underline-offset-2 hover:underline"
           >
             Ver todo
           </Link>
         </div>
-        {visible.length > 0 ? (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-            {visible.map((p) => (
-              <ProductCard key={p.id} p={p} />
-            ))}
-          </div>
-        ) : (
-          <p className="rounded-xl border border-dashed bg-card p-6 text-center text-sm text-muted-foreground">
-            Aún no tenemos {category ? categoryMeta[category].label.toLowerCase() : "productos"}
-            {model ? ` para ${model.name}` : ""}. Escríbenos por WhatsApp y te lo conseguimos.
-          </p>
-        )}
+        <div aria-busy={loading} className={cn("transition-opacity", loading && "opacity-60")}>
+          {/* Lo que pide el navegador (modelo o categoría). La Suspense queda montada siempre: al cambiar
+              de filtro, React deja la lista anterior mientras llega la nueva, en vez de un esqueleto. */}
+          <Suspense fallback={<ProductGridSkeleton count={8} />}>
+            {url && <FilteredProducts url={url} emptyText={emptyText} />}
+          </Suspense>
+          {/* "Lo más pedido" llega del servidor, en el HTML de la página. */}
+          {!url && <Products items={products} emptyText={emptyText} />}
+        </div>
       </section>
     </div>
   );
+}
+
+function Products({ items, emptyText }: { items: CardProduct[]; emptyText: string }) {
+  return items.length > 0 ? (
+    <ProductGrid products={items} />
+  ) : (
+    <p className="rounded-xl border border-dashed bg-card p-6 text-center text-sm text-muted-foreground">{emptyText}</p>
+  );
+}
+
+/** Lo del modelo y/o la categoría, pedido al servidor. "Reintentar" vuelve a montar y a pedir. */
+function FilteredProducts({ url, emptyText }: { url: string; emptyText: string }) {
+  const [attempt, setAttempt] = useState(0);
+  return <FilteredProductsAttempt key={attempt} url={url} emptyText={emptyText} onRetry={() => setAttempt((n) => n + 1)} />;
+}
+
+function FilteredProductsAttempt({ url, emptyText, onRetry }: { url: string; emptyText: string; onRetry: () => void }) {
+  const result = useProductGroups(url);
+  if (!result.ok) return <ProductsLoadFailed onRetry={onRetry} />;
+  return <Products items={result.groups[0]?.items ?? []} emptyText={emptyText} />;
 }
