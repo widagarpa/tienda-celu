@@ -5,10 +5,12 @@ import { useRouter } from "next/navigation";
 import { Plus, Trash2 } from "lucide-react";
 import type { AdminProduct, Category, Connector, PhoneModel } from "@tienda-celu/contracts";
 import { UNIVERSAL_CATEGORIES } from "@tienda-celu/contracts/compatibility";
+import { SUBCATEGORIES, isSubcategoryOf } from "@tienda-celu/contracts/subcategories";
 import { createProductAction, updateProductAction } from "@/actions/admin";
 import { Label, inputClass, selectClass } from "@/components/form/fields";
 import { connectorLabel } from "@/lib/admin/labels";
 import { categoryMeta, qualityLabel } from "@/lib/categories";
+import { WARRANTY_MONTHS } from "@/lib/site";
 import { Check, FormMessage, SubmitButton, intField, textField } from "./form-bits";
 import { ModelPicker } from "./model-picker";
 import { PhotoField } from "./photo-field";
@@ -37,6 +39,9 @@ export function ProductForm({
   const mode = product ? "edit" : "create";
   const router = useRouter();
   const [category, setCategory] = useState<Category>(product?.category ?? "celulares");
+  // (0.14.0) La subcategoría depende de la categoría: "" = sin subcategoría.
+  const [subcategory, setSubcategory] = useState<string>(product?.subcategory ?? "");
+  const subcategories = SUBCATEGORIES[category];
   const [compatible, setCompatible] = useState<string[]>(product?.compatibleModelIds ?? []);
   const [variantKeys, setVariantKeys] = useState<number[]>([0]);
   const { run, pending, error, done } = useAdminAction();
@@ -68,6 +73,8 @@ export function ProductForm({
           slug: textField(fd, "slug"),
           brand: textField(fd, "brand"),
           category,
+          // null = sin subcategoría (también la quita si la categoría no tiene o cambió).
+          subcategory: subcategory && isSubcategoryOf(category, subcategory) ? subcategory : null,
           description: String(fd.get("description") ?? "").trim(),
           quality: isPhone ? null : (quality ?? null),
           phoneModelId: isPhone ? (phoneModelId ?? null) : null,
@@ -100,7 +107,17 @@ export function ProductForm({
         <div className="grid grid-cols-2 gap-3">
           <div>
             <Label htmlFor="category">Categoría</Label>
-            <select id="category" name="category" value={category} onChange={(e) => setCategory(e.target.value as Category)} className={selectClass}>
+            <select
+              id="category"
+              name="category"
+              value={category}
+              onChange={(e) => {
+                const next = e.target.value as Category;
+                setCategory(next);
+                if (!isSubcategoryOf(next, subcategory)) setSubcategory("");
+              }}
+              className={selectClass}
+            >
               {categories.map((c) => (
                 <option key={c} value={c}>
                   {categoryMeta[c].label}
@@ -113,6 +130,27 @@ export function ProductForm({
             <input id="brand" name="brand" required maxLength={60} defaultValue={product?.brand} placeholder="Apple" className={inputClass} />
           </div>
         </div>
+
+        {subcategories.length > 0 && (
+          <div>
+            <Label htmlFor="subcategory" optional>
+              Subcategoría
+            </Label>
+            <select id="subcategory" value={subcategory} onChange={(e) => setSubcategory(e.target.value)} className={selectClass}>
+              <option value="">Sin subcategoría</option>
+              {subcategories.map((s) => (
+                <option key={s.key} value={s.key}>
+                  {s.label}
+                </option>
+              ))}
+            </select>
+            <p className="mt-1 text-[12px] text-muted-foreground">
+              Sale como filtro “Tipo” en el buscador de la tienda.
+              {category === "accesorios" && " “Para iPad”: no se le ofrece a ningún celular."}
+              {category === "celulares" && " “Teléfonos básicos” no sale en el filtro iPhone / Android."}
+            </p>
+          </div>
+        )}
 
         {isPhone ? (
           <div>
@@ -178,7 +216,19 @@ export function ProductForm({
         <div className="grid grid-cols-2 gap-3">
           <div>
             <Label htmlFor="warrantyMonths">Garantía (meses)</Label>
-            <input id="warrantyMonths" name="warrantyMonths" inputMode="numeric" defaultValue={product?.warrantyMonths ?? (isPhone ? 3 : 0)} className={inputClass} />
+            {/* Decisión del 2026-11-25: lo nuevo 12 meses; lo usado y el CPO, 6. En el panel casi
+                siempre se cargan celulares reacondicionados (los nuevos llegan con la carga del catálogo). */}
+            <input
+              id="warrantyMonths"
+              name="warrantyMonths"
+              inputMode="numeric"
+              defaultValue={product?.warrantyMonths ?? (isPhone ? WARRANTY_MONTHS.reacondicionado : WARRANTY_MONTHS.nuevo)}
+              aria-describedby="warranty-hint"
+              className={inputClass}
+            />
+            <p id="warranty-hint" className="mt-1 text-[12px] text-muted-foreground">
+              {WARRANTY_MONTHS.nuevo} lo nuevo, {WARRANTY_MONTHS.reacondicionado} lo usado y el CPO.
+            </p>
           </div>
           <div>
             <Label htmlFor="slug" optional>

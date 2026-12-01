@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
  * Piezas de las páginas de políticas (BIZ-03). Texto corto, títulos claros y listas: se leen
  * en el celular. Fecha de última actualización en POLICIES_UPDATED.
  */
-export const POLICIES_UPDATED = "22 de noviembre de 2026";
+export const POLICIES_UPDATED = "1 de diciembre de 2026";
 
 export const policyPages = [
   { href: "/garantia", label: "Garantía" },
@@ -67,8 +67,17 @@ export function Callout({ children }: { children: ReactNode }) {
 }
 
 export function A({ href, children }: { href: string; children: ReactNode }) {
+  const className = "font-semibold text-primary underline-offset-2 hover:underline";
+  // Otro sitio (la SIC): se abre aparte para no sacar al cliente de la tienda.
+  if (/^https?:\/\//.test(href)) {
+    return (
+      <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
+        {children}
+      </a>
+    );
+  }
   return (
-    <Link href={href} className="font-semibold text-primary underline-offset-2 hover:underline">
+    <Link href={href} className={className}>
       {children}
     </Link>
   );

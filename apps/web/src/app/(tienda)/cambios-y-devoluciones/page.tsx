@@ -29,7 +29,7 @@ export default async function ReturnsPage() {
             "El producto debe estar sin usar, en las mismas condiciones en que lo recibiste, con su caja, accesorios y regalos.",
             "El costo de enviarlo de vuelta lo asumes tú. Si estás en Pereira, puedes traerlo a la tienda.",
             <>
-              Te devolvemos todo el dinero pagado en <strong>máximo 30 días calendario</strong>, al mismo medio de pago o por transferencia.
+              Te devolvemos todo el dinero pagado en <strong>máximo 15 días calendario</strong>, al mismo medio de pago o por transferencia.
             </>,
           ]}
         />

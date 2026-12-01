@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
-import { AlertTriangle, Banknote, Check, CreditCard, Loader2, Lock, Repeat, Smartphone, Store } from "lucide-react";
+import { AlertTriangle, Banknote, Check, CreditCard, Loader2, Lock, Repeat, Smartphone, Store, Truck } from "lucide-react";
 import type { CartItem, CartQuote, CheckoutResponse, FulfillmentMethod, PaymentMethod } from "@tienda-celu/contracts";
 import { createOrderAction } from "@/actions/checkout";
 import { FieldError, Label, Segmented, TextField, selectClass } from "@/components/form/fields";
@@ -15,6 +15,7 @@ import { formatCop } from "@/lib/format";
 import { loadContracts, loadedContracts, preloadContracts, type Contracts } from "@/lib/lazy-contracts";
 import { enabledPaymentMethods, paymentLabel } from "@/lib/payment";
 import { saveCustomer, useSavedCustomer } from "@/lib/saved-customer";
+import { DELIVERY_TIME, ORDER_HOLD_HOURS } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 type Field =
@@ -59,7 +60,7 @@ const paymentIcon: Record<PaymentMethod, typeof Banknote> = {
 
 const paymentHint: Record<PaymentMethod, string> = {
   contraentrega: "Pagas en efectivo al recibir. Te confirmamos por WhatsApp antes de despachar.",
-  transferencia: "Te damos los datos al terminar. Despachamos cuando llegue el comprobante.",
+  transferencia: `Te damos los datos al terminar. Tienes ${ORDER_HOLD_HOURS.transferencia} horas para enviar el comprobante; despachamos cuando llegue.`,
   wompi: "Tarjeta débito/crédito o PSE.",
   mercadopago: "Pago en línea con Mercado Pago.",
 };
@@ -264,12 +265,20 @@ export function CheckoutForm({
                 <p>
                   {store.address}, {store.city}
                 </p>
-                <p className="text-[12.5px] opacity-80">{store.hours} · Te avisamos por WhatsApp cuando esté listo.</p>
+                <p className="text-[12.5px] opacity-80">{store.hours ? `${store.hours} · ` : ""}Te avisamos por WhatsApp cuando esté listo.</p>
               </div>
             </div>
           )}
           {/* Se oculta (sin borrar lo escrito) si recoge en tienda */}
           <div hidden={pickup} className="space-y-3">
+          {/* Plazo de entrega antes de terminar la compra (Ley 2439 de 2024): los mismos tiempos de /envios. */}
+          <p className="flex gap-2 rounded-lg bg-secondary p-3 text-[13px] text-secondary-foreground">
+            <Truck className="mt-0.5 size-4 shrink-0" aria-hidden />
+            <span>
+              <strong>Tiempo de entrega:</strong> en {store.city}, {DELIVERY_TIME.local}; al resto del país, {DELIVERY_TIME.national} por
+              transportadora. Cuenta desde que confirmamos tu pedido.
+            </span>
+          </p>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <Label htmlFor="department">Departamento</Label>

@@ -6,6 +6,8 @@ import { priceRanges, searchHref, type SearchState } from "@/lib/search-params";
 import { cn } from "@/lib/utils";
 
 export type ModelOption = { id: string; slug: string; name: string };
+/** (0.14.0) Subcategoría de la categoría elegida: clave y nombre visible. */
+export type SubcategoryOption = { key: string; label: string };
 
 /**
  * Filtros como enlaces: cada opción es un link a la URL con ese filtro puesto o quitado.
@@ -16,12 +18,15 @@ export function FiltersPanel({
   brands,
   models,
   categories,
+  subcategories,
 }: {
   state: SearchState;
   brands: string[];
   models: ModelOption[];
   /** Las que tienen productos (categoriesIn), en orden: nunca una categoría vacía o que la API no conozca. */
   categories: Category[];
+  /** Las de la categoría elegida que tienen productos, en orden. Vacío sin categoría. */
+  subcategories: SubcategoryOption[];
 }) {
   return (
     <div className="space-y-6">
@@ -47,11 +52,30 @@ export function FiltersPanel({
 
       <Group title="Categoría">
         {categories.map((c) => (
-          <Chip key={c} on={state.categoria === c} href={searchHref(state, { categoria: state.categoria === c ? undefined : c })}>
+          // Cambiar de categoría quita el tipo: es de la categoría anterior.
+          <Chip
+            key={c}
+            on={state.categoria === c}
+            href={searchHref(state, { categoria: state.categoria === c ? undefined : c, subcategoria: undefined })}
+          >
             {categoryMeta[c].label}
           </Chip>
         ))}
       </Group>
+
+      {state.categoria && subcategories.length > 0 && (
+        <Group title="Tipo">
+          {subcategories.map((s) => (
+            <Chip
+              key={s.key}
+              on={state.subcategoria === s.key}
+              href={searchHref(state, { subcategoria: state.subcategoria === s.key ? undefined : s.key })}
+            >
+              {s.label}
+            </Chip>
+          ))}
+        </Group>
+      )}
 
       <Group title="Estado">
         <Chip on={state.condicion === "nuevo"} href={searchHref(state, { condicion: state.condicion === "nuevo" ? undefined : "nuevo" })}>

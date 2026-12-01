@@ -9,6 +9,9 @@ export const connectorLabel: Record<Connector, string> = {
   micro_usb: "Micro USB (Android económicos)",
 };
 
+/** Para listas: "USB-C". */
+export const connectorShortLabel: Record<Connector, string> = { lightning: "Lightning", usb_c: "USB-C", micro_usb: "Micro USB" };
+
 export const orderStatusLabel: Record<OrderStatus, string> = {
   pendiente: "Pendiente de pago",
   pago_en_revision: "Pago en revisión",

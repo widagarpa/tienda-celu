@@ -3,6 +3,7 @@ import { A, Bullets, Callout, PolicyPage, Section } from "@/components/legal/pol
 import { StoreContact, hasRealAddress } from "@/components/legal/store-contact";
 import { getStoreInfo } from "@/lib/api";
 import { formatCop } from "@/lib/format";
+import { DELIVERY_TIME } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Envíos y entregas",
@@ -33,10 +34,10 @@ export default async function ShippingPage() {
         <Bullets
           items={[
             <>
-              <strong>En {store.city}:</strong> domicilio el mismo día o el siguiente día hábil.
+              <strong>En {store.city}:</strong> domicilio {DELIVERY_TIME.local}.
             </>,
             <>
-              <strong>Resto del país:</strong> por transportadora, de 2 a 5 días hábiles según la ciudad.
+              <strong>Resto del país:</strong> por transportadora, {DELIVERY_TIME.national} según la ciudad.
             </>,
             "Despachamos cuando el pago está confirmado. Con contraentrega, despachamos cuando confirmamos tu pedido por WhatsApp.",
             "Te enviamos el número de guía por WhatsApp y lo ves también en el rastreo de tu pedido.",
