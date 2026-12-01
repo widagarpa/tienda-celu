@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { AdminVariant, Condition } from "@tienda-celu/contracts";
 import { Label, inputClass, selectClass } from "@/components/form/fields";
 import { Check, intField, textField } from "./form-bits";
+import { PhotoField, readPhotos } from "./photo-field";
 
 /**
  * Campos de una variante (unidad vendible). Se usan en "nuevo producto" (varias a la vez,
@@ -13,10 +14,13 @@ export function VariantFields({
   prefix = "",
   variant,
   mode,
+  uploads,
 }: {
   prefix?: string;
   variant?: AdminVariant;
   mode: "create" | "edit";
+  /** Con esto aparecen las fotos propias de la variante (WEB-06). */
+  uploads?: { enabled: boolean; reason?: string };
 }) {
   const [type, setType] = useState<Condition["type"]>(variant?.condition.type ?? "nuevo");
   const n = (k: string) => `${prefix}${k}`;
@@ -105,6 +109,18 @@ export function VariantFields({
           <input id={n("lowStockThreshold")} name={n("lowStockThreshold")} inputMode="numeric" placeholder="2" className={inputClass} />
         </div>
       )}
+      {uploads && (
+        <div className="col-span-2">
+          <PhotoField
+            name={n("images")}
+            label="Fotos de esta variante"
+            optional
+            defaultUrls={variant?.images.map((i) => i.url) ?? []}
+            uploads={uploads}
+            hint="Las de esta unidad (clave en reacondicionados) o de este color. Sin fotos, la tienda muestra las del producto."
+          />
+        </div>
+      )}
       {mode === "edit" && (
         <div className="col-span-2">
           <Check name={n("isActive")} label="A la venta" hint="Si la apagas, deja de verse en la tienda." defaultChecked={variant?.isActive ?? true} />
@@ -128,6 +144,8 @@ export function readVariant(fd: FormData, prefix: string, mode: "create" | "edit
   const compare = intField(fd, n("compareAtPriceCop"));
   const imei = type === "reacondicionado" ? textField(fd, n("imei")) : undefined;
   const serial = type === "reacondicionado" ? textField(fd, n("serial")) : undefined;
+  // Fotos propias (WEB-06): solo si el formulario las tiene. Al editar, una lista vacía las quita.
+  const images = fd.has(n("images")) ? readPhotos(fd, n("images"), textField(fd, n("label"))) : undefined;
   return {
     label: textField(fd, n("label")),
     sku: textField(fd, n("sku")),
@@ -138,6 +156,7 @@ export function readVariant(fd: FormData, prefix: string, mode: "create" | "edit
     serial: mode === "edit" ? (serial ?? null) : serial,
     condition,
     lowStockThreshold: intField(fd, n("lowStockThreshold")),
+    ...(images && (mode === "edit" || images.length > 0) ? { images } : {}),
     ...(mode === "create" ? { stock: intField(fd, n("stock")) ?? 0 } : { isActive: fd.get(n("isActive")) === "on" }),
   };
 }
