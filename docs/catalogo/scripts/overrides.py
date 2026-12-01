@@ -17,7 +17,7 @@ OVR = {
     "XIAOMI PAD 9.7 4/128GB": ("Xiaomi Pad 9.7", None, []),
     "XAIOMI PAD 2 4/128GB": ("Xiaomi Pad 2", None, []),
     "XIAOMI PAD 2 8/256GB": ("Xiaomi Pad 2", None, []),
-    "TECNO MEGA PAD 4/256GB": ("Tecno MegaPad", None, []),
+    "TECNO MEGA PAD 4/256GB": ("Tecno MegaPad 10", None, []),  # la de 4 GB + 256 GB (tecno-mobile.com), 2026-12-01
     "LENOVO TAB PLUS 8/256 ESTUCHE": ("Lenovo Tab Plus", '11" · 8 GB + 256 GB · Incluye estuche', []),
     "HUAWEI MATE PAD SE 6/128GB": ("Huawei MatePad SE", None, []),
     "BOSÉ S1 PRO PLUS": ("Bose S1 Pro+", None, []),

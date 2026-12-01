@@ -1751,13 +1751,13 @@
    "filas": [
     26
    ],
-   "estado": "sin-foto",
-   "imagen": null,
-   "pagina": null,
-   "color": null,
-   "archivo": null,
+   "estado": "ok",
+   "imagen": "https://www-file.honor.com/content/dam/honor/common/product-list/tablets/product-series/honor-pad-x8b/honor-pad-x8b-list.png",
+   "pagina": "https://www.honor.com/sa-en/tablets/honor-pad-x8b/buy/",
+   "color": "Gris",
+   "archivo": "docs/catalogo/fotos/honor-pad-x8d.webp",
    "avisos": [],
-   "nota": "Honor solo muestra el Pad X8a/X8b; no encontré foto del Pad X8d. Usar foto propia o confirmar el modelo."
+   "nota": "Honor publica la Pad X8d en la página de la Pad X8b (misma tableta de 11\" y 10100 mAh): foto de la Pad X8b, 500 px (2026-12-01)."
   },
   {
    "slug": "huawei-matepad-se",
@@ -2019,11 +2019,11 @@
    "nota": "Foto del itel A50C (la lista dice A50CS)"
   },
   {
-   "slug": "itel-fit-020-plus",
-   "producto": "Itel Fit 020 Plus",
+   "slug": "reloj-itel-fit-020-plus",
+   "producto": "Reloj Itel Fit 020 Plus",
    "marca": "Itel",
-   "categoria": "celulares",
-   "subcategoria": "Smartphones",
+   "categoria": "relojes",
+   "subcategoria": "Smartwatch",
    "condiciones": [
     "Nuevo"
    ],
@@ -2033,20 +2033,20 @@
    "filas": [
     61
    ],
-   "estado": "pendiente",
+   "estado": "sin-foto",
    "imagen": null,
    "pagina": null,
    "color": null,
    "archivo": null,
    "avisos": [],
-   "nota": "Identificado el 2026-11-25: reloj itel Smart Watch Fit 020 Plus. Falta buscar la foto."
+   "nota": "Falta el modelo: itel no tiene un \"Fit O20 Plus\"; tiene el Smart Watch Fit O20 Ultra y el Watch O2O. Confirmar cuál es."
   },
   {
-   "slug": "itel-fit-o23-plus",
-   "producto": "Itel Fit O23 Plus",
+   "slug": "reloj-itel-fit-o23-plus",
+   "producto": "Reloj Itel Fit O23 Plus",
    "marca": "Itel",
-   "categoria": "celulares",
-   "subcategoria": "Smartphones",
+   "categoria": "relojes",
+   "subcategoria": "Smartwatch",
    "condiciones": [
     "Nuevo"
    ],
@@ -2056,13 +2056,13 @@
    "filas": [
     60
    ],
-   "estado": "pendiente",
-   "imagen": null,
-   "pagina": null,
-   "color": null,
-   "archivo": null,
+   "estado": "ok",
+   "imagen": "https://www.itel-life.com/fileadmin/user_upload/O23_________.png",
+   "pagina": "https://www.itel-life.com/products/smart-life/wear/smart-watch-fit-o23-plus",
+   "color": "Negro",
+   "archivo": "docs/catalogo/fotos/reloj-itel-fit-o23-plus.webp",
    "avisos": [],
-   "nota": "Identificado el 2026-11-25: reloj itel Smart Watch Fit O23 Plus (itel-life.com). Falta buscar la foto."
+   "nota": "itel Smart Watch Fit O23 Plus (2026-12-01). Foto de la lista de productos de itel (600 px)."
   },
   {
    "slug": "jbl-boombox-3",
@@ -2886,9 +2886,9 @@
    "nota": ""
   },
   {
-   "slug": "tablet-x-pad-30e-4g",
-   "producto": "Tablet X Pad 30E 4G",
-   "marca": "Por confirmar",
+   "slug": "infinix-xpad-30e",
+   "producto": "Infinix XPAD 30E",
+   "marca": "Infinix",
    "categoria": "tablets",
    "subcategoria": "Tablets Android",
    "condiciones": [
@@ -2900,13 +2900,13 @@
    "filas": [
     18
    ],
-   "estado": "pendiente",
-   "imagen": null,
-   "pagina": null,
-   "color": null,
-   "archivo": null,
+   "estado": "ok",
+   "imagen": "https://ph.pro.infinixmobility.com/media/catalog/product/x/p/xpad30ebase1.png",
+   "pagina": "https://ph.infinixmobility.com/shop/1755",
+   "color": "Gris oscuro",
+   "archivo": "docs/catalogo/fotos/infinix-xpad-30e.webp",
    "avisos": [],
-   "nota": "Identificado el 2026-11-25: tablet Infinix XPAD 30E (4G). Falta buscar la foto."
+   "nota": "La lista dice \"TAB X PAD 30E 4G\" (2026-12-01)."
   },
   {
    "slug": "realme-c75",
@@ -3778,8 +3778,8 @@
    "nota": "Falta el modelo del reloj."
   },
   {
-   "slug": "tecno-megapad",
-   "producto": "Tecno MegaPad",
+   "slug": "tecno-megapad-10",
+   "producto": "Tecno MegaPad 10",
    "marca": "Tecno",
    "categoria": "tablets",
    "subcategoria": "Tablets Android",
@@ -3792,13 +3792,13 @@
    "filas": [
     22
    ],
-   "estado": "sin-foto",
-   "imagen": null,
-   "pagina": null,
-   "color": null,
-   "archivo": null,
+   "estado": "ok",
+   "imagen": "https://d13pvy8xd75yde.cloudfront.net/global/laptops/megapad-10/productpic/grey.png",
+   "pagina": "https://www.tecno-mobile.com/laptops/tech-specs/techspecs/megapad-10/",
+   "color": "Gris claro (Tecno: grey); también existe en negro",
+   "archivo": "docs/catalogo/fotos/tecno-megapad-10.webp",
    "avisos": [],
-   "nota": "Tecno tiene MegaPad 10 y MegaPad 11: confirmar cuál es (la lista dice 4 GB + 256 GB)."
+   "nota": "La lista dice \"TECNO MEGA PAD 4/256GB\": la MegaPad 10 es la que viene en 4 GB + 256 GB (2026-12-01)."
   },
   {
    "slug": "parlante-xiaomi-30w",
