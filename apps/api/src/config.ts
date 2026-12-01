@@ -98,6 +98,14 @@ export function loadConfig() {
         orderTtlMinutes: int("WOMPI_ORDER_TTL_MINUTES", 60),
       };
     })(),
+    /**
+     * Horas que un pedido sin pagar aparta el stock antes de cancelarse solo (0 = no vence).
+     * Transferencia: hasta que suba el comprobante. Contraentrega: hasta que la tienda lo despache.
+     */
+    orderHold: {
+      transferenciaHours: int("ORDER_HOLD_TRANSFER_HOURS", 24),
+      contraentregaHours: int("ORDER_HOLD_COD_HOURS", 48),
+    },
     admin: {
       sessionHours: int("ADMIN_SESSION_HOURS", 12),
       maxFailedLogins: 5,

@@ -4,6 +4,7 @@ import { after, before, beforeEach, describe, test } from "node:test";
 import { CartQuote, CheckoutResponse, OrderTracking } from "@tienda-celu/contracts";
 import type { PrismaClient } from "@prisma/client";
 import type { FastifyInstance } from "fastify";
+import { expireUnpaidOrders } from "../src/modules/payments/service.ts";
 import { call, closeAll, makeApp, resetDb, validCheckout } from "./helpers.ts";
 
 let app: FastifyInstance;
@@ -227,5 +228,71 @@ describe("rastreo GET /v1/orders/track/:code", () => {
     const bad = await call(app, "/v1/orders/track/hola");
     assert.equal(bad.status, 404);
     assert.equal(bad.body.error.code, "NOT_FOUND");
+  });
+});
+
+describe("pedidos sin pagar no acaparan el stock (API-14)", () => {
+  const age = (code: string, hours: number) =>
+    db.order.update({ where: { code }, data: { createdAt: new Date(Date.now() - hours * 3_600_000) } });
+  const trackStatus = async (code: string) => OrderTracking.parse((await call(app, `/v1/orders/track/${code}`)).body);
+
+  test("líneas repetidas no pasan el tope de 20 unidades por producto", async () => {
+    await setStock("var_vidrio9d_ip13", 60);
+    const res = await checkout(
+      validCheckout([
+        { variantId: "var_vidrio9d_ip13", quantity: 20 },
+        { variantId: "var_vidrio9d_ip13", quantity: 1 },
+      ]),
+    );
+    assert.equal(res.status, 400);
+    assert.match(res.body.error.message, /Máximo 20 unidades/);
+    assert.deepEqual(res.body.error.details, { variantId: "var_vidrio9d_ip13", max: 20 });
+    assert.equal(await stockOf("var_vidrio9d_ip13"), 60);
+    const q = (await call(app, { method: "POST", url: "/v1/cart/quote", payload: { items: [{ variantId: "var_vidrio9d_ip13", quantity: 20 }, { variantId: "var_vidrio9d_ip13", quantity: 5 }] } })).body;
+    assert.ok(q.warnings.some((w: string) => w.startsWith("Máximo 20 unidades")));
+  });
+
+  test("transferencia: sin comprobante en 24 h se cancela y devuelve el stock; con comprobante no", async () => {
+    await setStock("var_vidrio9d_ip13", 30);
+    const sinPago = (await checkout(validCheckout([{ variantId: "var_vidrio9d_ip13", quantity: 5 }], "transferencia"))).body.order.code;
+    const conComprobante = (await checkout(validCheckout([{ variantId: "var_vidrio9d_ip13", quantity: 3 }], "transferencia"))).body.order.code;
+    const withProof = await db.order.findUniqueOrThrow({ where: { code: conComprobante } });
+    await db.paymentProof.create({ data: { orderId: withProof.id, storageKey: "x.jpg", contentType: "image/jpeg", sizeBytes: 10 } });
+    assert.equal(await stockOf("var_vidrio9d_ip13"), 22);
+
+    await age(sinPago, 23);
+    await age(conComprobante, 30);
+    assert.deepEqual(await expireUnpaidOrders(db, app.config), []); // 23 h: todavía en plazo
+    await age(sinPago, 25);
+    assert.deepEqual(await expireUnpaidOrders(db, app.config), [sinPago]);
+
+    const t = await trackStatus(sinPago);
+    assert.equal(t.status, "cancelado");
+    assert.match(t.statusHistory.at(-1)!.note!, /No recibimos el comprobante a tiempo/);
+    assert.equal(await stockOf("var_vidrio9d_ip13"), 27);
+    assert.equal((await trackStatus(conComprobante)).status, "pendiente");
+  });
+
+  test("contraentrega: si nadie la despacha en 48 h se cancela; despachada no", async () => {
+    await setStock("var_vidrio9d_ip13", 30);
+    const olvidado = (await checkout(validCheckout([{ variantId: "var_vidrio9d_ip13", quantity: 4 }]))).body.order.code;
+    const despachado = (await checkout(validCheckout([{ variantId: "var_vidrio9d_ip13", quantity: 2 }]))).body.order.code;
+    await db.order.update({ where: { code: despachado }, data: { status: "enviado" } });
+    await age(olvidado, 47);
+    assert.deepEqual(await expireUnpaidOrders(db, app.config), []);
+    await age(olvidado, 49);
+    await age(despachado, 49);
+    assert.deepEqual(await expireUnpaidOrders(db, app.config), [olvidado]);
+    assert.match((await trackStatus(olvidado)).statusHistory.at(-1)!.note!, /No pudimos confirmar el pedido a tiempo/);
+    assert.equal(await stockOf("var_vidrio9d_ip13"), 28);
+  });
+
+  test("plazo en 0 = no vence; el aviso del plazo sale en las instrucciones de transferencia", async () => {
+    await setStock("var_vidrio9d_ip13", 30);
+    const res = await checkout(validCheckout([{ variantId: "var_vidrio9d_ip13", quantity: 1 }], "transferencia"));
+    assert.match(res.body.payment.instructions, /Te apartamos los productos 24 horas/);
+    await age(res.body.order.code, 500);
+    const off = { ...app.config, orderHold: { transferenciaHours: 0, contraentregaHours: 0 } };
+    assert.deepEqual(await expireUnpaidOrders(db, off), []);
   });
 });

@@ -234,23 +234,41 @@ export async function retryPayment(db: PrismaClient, config: Config, rawCode: st
 }
 
 // ---------------------------------------------------------------------------
-// Vencimiento: pedidos en línea sin pagar liberan su stock
+// Vencimiento: pedidos sin pagar liberan su stock
 // ---------------------------------------------------------------------------
 
+const hoursAgo = (now: Date, hours: number) => new Date(now.getTime() - hours * 3_600_000);
+
+const EXPIRED_NOTE: Record<"wompi" | "transferencia" | "contraentrega", string> = {
+  wompi: "No recibimos el pago a tiempo: el pedido se canceló y los productos quedaron libres.",
+  transferencia: "No recibimos el comprobante a tiempo: el pedido se canceló y los productos quedaron libres.",
+  contraentrega: "No pudimos confirmar el pedido a tiempo: se canceló y los productos quedaron libres. Escríbenos por WhatsApp si aún lo quieres.",
+};
+
 /**
- * Cancela los pedidos Wompi que siguen pendientes después del plazo (+15 min de margen) y no
- * tienen un pago aprobado: devuelve el stock y libera la retoma. Corre cada pocos minutos.
+ * Cancela los pedidos que siguen "pendiente" después de su plazo, devuelve el stock y libera la
+ * retoma (así nadie aparta el inventario con pedidos que no piensa pagar). Corre cada pocos minutos.
+ * - Wompi: plazo de pago (+15 min de margen) y sin pago aprobado.
+ * - Transferencia: `orderHold.transferenciaHours` sin comprobante subido.
+ * - Contraentrega: `orderHold.contraentregaHours` sin que la tienda lo despache.
+ * Un plazo en 0 apaga el vencimiento de ese medio.
  */
 export async function expireUnpaidOrders(db: PrismaClient, config: Config, now = new Date()): Promise<string[]> {
-  const cutoff = new Date(now.getTime() - (config.wompi.orderTtlMinutes + GRACE_MINUTES) * 60_000);
-  const candidates = await db.order.findMany({
-    where: {
+  const { transferenciaHours, contraentregaHours } = config.orderHold;
+  const or: Prisma.OrderWhereInput[] = [
+    {
       paymentMethod: "wompi",
-      status: "pendiente",
-      createdAt: { lt: cutoff },
+      createdAt: { lt: new Date(now.getTime() - (config.wompi.orderTtlMinutes + GRACE_MINUTES) * 60_000) },
       payments: { none: { status: "APPROVED" } },
     },
-    select: { id: true, code: true },
+  ];
+  if (transferenciaHours) {
+    or.push({ paymentMethod: "transferencia", createdAt: { lt: hoursAgo(now, transferenciaHours) }, paymentProof: null });
+  }
+  if (contraentregaHours) or.push({ paymentMethod: "contraentrega", createdAt: { lt: hoursAgo(now, contraentregaHours) } });
+  const candidates = await db.order.findMany({
+    where: { status: "pendiente", OR: or },
+    select: { id: true, code: true, paymentMethod: true },
   });
   const expired: string[] = [];
   for (const c of candidates) {
@@ -259,9 +277,10 @@ export async function expireUnpaidOrders(db: PrismaClient, config: Config, now =
         SELECT "status"::text AS "status" FROM "Order" WHERE "id" = ${c.id} FOR UPDATE`;
       if (locked[0]?.status !== "pendiente") return false;
       if (await tx.paymentAttempt.findFirst({ where: { orderId: c.id, status: "APPROVED" } })) return false;
+      if (c.paymentMethod === "transferencia" && (await tx.paymentProof.findUnique({ where: { orderId: c.id } }))) return false;
       await tx.order.update({ where: { id: c.id }, data: { status: "cancelado" } });
       await tx.orderStatusChange.create({
-        data: { orderId: c.id, status: "cancelado", note: "No recibimos el pago a tiempo: el pedido se canceló y los productos quedaron libres." },
+        data: { orderId: c.id, status: "cancelado", note: EXPIRED_NOTE[c.paymentMethod as keyof typeof EXPIRED_NOTE] ?? EXPIRED_NOTE.wompi },
       });
       await tx.paymentAttempt.updateMany({ where: { orderId: c.id, status: "PENDING" }, data: { status: "VOIDED" } });
       await releaseCancelledOrderTx(tx, c.id, c.code, null);
