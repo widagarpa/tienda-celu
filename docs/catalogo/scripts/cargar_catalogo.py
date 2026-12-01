@@ -266,6 +266,7 @@ def main():
     api.token = r["token"]
     if r["user"]["role"] != "admin":
         sys.exit("El usuario no es admin: solo un admin crea productos.")
+    print("Entré al panel. Reviso lo que ya está en la tienda…", flush=True)
 
     # ¿La API ya tiene el contrato 0.14.0? Con 0.13.0, pedir una categoría nueva responde 400.
     st, _ = api.pedir("GET", "/v1/products", consulta={"category": "tablets", "pageSize": 1})
@@ -299,7 +300,12 @@ def main():
     # Con --actualizar: qué hay que cambiar en los que ya existen.
     al_dia, cambios = 0, []
     if args.actualizar:
-        for p in ya:
+        if ya:
+            print(f"Reviso uno por uno los {len(ya)} productos que ya están"
+                  f"{'' if local else ' (tarda 1 o 2 minutos)'}…", flush=True)
+        for i, p in enumerate(ya, start=1):
+            if i % 25 == 0:
+                print(f"  {i} de {len(ya)}", flush=True)
             c = p["cuerpo"]
             st, actual = api.pedir("GET", f"/v1/admin/products/{existentes[c['slug']]}")
             if st != 200:
