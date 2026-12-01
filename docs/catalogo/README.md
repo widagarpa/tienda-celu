@@ -37,7 +37,8 @@ python -I docs/catalogo/scripts/cargar_catalogo.py --cargar   # carga
 ```
 
 En producción, solo con el OK del usuario, que lo corre en su terminal: el script pide el correo y la clave del panel,
-sin mostrar la clave, y antes de crear nada pide escribir CARGAR. La API y la web de producción corren el contrato
+sin mostrar la clave, y antes de crear nada pide escribir CARGAR. Con `--actualizar`, después de la clave revisa uno por
+uno los productos que ya están: en producción tarda 1 o 2 minutos y va mostrando el avance. La API y la web de producción corren el contrato
 0.14.0 desde el 2026-12-01 (dato del BACK), y la API ya tiene Cloudinary.
 
 ```
@@ -45,7 +46,7 @@ python -I docs/catalogo/scripts/cargar_catalogo.py --api https://api-production-
 python -I docs/catalogo/scripts/cargar_catalogo.py --api https://api-production-3a29638e.up.railway.app --produccion --cargar
 ```
 
-Orden en producción (los pasos 1 a 3 se hicieron el 2026-11-25), cada paso primero sin la última opción, para simular:
+Orden en producción (los pasos 1 a 3 se hicieron el 2026-11-25 y el 4, el 2026-12-01), cada paso primero sin la última opción, para simular:
 1. El BACK une a `main` y despliega la API con el arreglo del filtro iPhone / Android (`feat/back` 9eb4003), con el
    OK del usuario. Si se desactivan los de demostración antes, esos filtros quedan vacíos hasta ese despliegue.
 2. `desactivar_demo.py --api … --produccion --desactivar`: desactiva los 45 productos de demostración del seed
@@ -53,7 +54,7 @@ Orden en producción (los pasos 1 a 3 se hicieron el 2026-11-25), cada paso prim
 3. `cargar_catalogo.py --api … --produccion --cargar`: crea el catálogo.
 4. Con el contrato 0.14.0 (desplegado el 2026-12-01): `cargar_catalogo.py --api … --produccion --actualizar --cargar`:
    crea los 34 productos de las categorías nuevas y pone al día los demás (subcategoría y el conector USB-C del
-   cargador de MacBook). Probado en local el 2026-12-01: 34 creados y 147 puestos al día, sin errores.
+   cargador de MacBook). Hecho el 2026-12-01: 34 creados y 148 puestos al día, sin errores (182 productos en la tienda).
 
 Después de cambiar precios o datos en el catálogo (por ejemplo, tras la revisión de la ganancia), `--actualizar`
 pone al día lo que ya está cargado: precio y condición de las variantes, garantía, calidad, conector y nombre.

@@ -102,8 +102,8 @@ categoría que la web no conoce tumba la tienda. **El BACK las desplegó el 2026
 de subcategoría (`reglas.SUBCATEGORIA`; por ejemplo "power-banks" o "telefonos-basicos"). El comando de carga lo
 detecta solo: suma 34 productos de las categorías nuevas (los que tienen foto) y, con `--actualizar`, pone la
 subcategoría a los ya cargados. Con ella, el Nokia 110, el Nokia 6300 4G y el Alcatel 1041 salen del filtro
-"Android". En local ya se corrió el 2026-12-01 (34 creados y 147 puestos al día, sin errores); en producción lo corre
-el usuario (`README.md`, paso 4).
+"Android". Se corrió primero en local y luego en producción, donde lo corrió el usuario el mismo 2026-12-01: 34 creados
+y 148 puestos al día, sin errores. **La tienda queda con 182 productos.**
 
 ## Pendiente
 - Las 6 filas que siguen en "Revisar" (arriba).
