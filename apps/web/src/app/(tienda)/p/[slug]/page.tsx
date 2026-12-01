@@ -8,6 +8,7 @@ import { ProductThumb } from "@/components/catalog/product-thumb";
 import { ProductPurchase } from "@/components/product/product-purchase";
 import { Badge } from "@/components/ui/badge";
 import { getProduct, listPhoneModels, listProducts, toCatalogItems } from "@/lib/api";
+import { subcategoryLabel } from "@tienda-celu/contracts/subcategories";
 import { categoryMeta, qualityLabel } from "@/lib/categories";
 import { formatCop } from "@/lib/format";
 import { photoSizes } from "@/lib/images";
@@ -220,6 +221,12 @@ async function ProductDetails({ slug }: { slug: string }) {
               <span>{product.brand}</span>
               <span aria-hidden>·</span>
               <span>{categoryMeta[product.category].label}</span>
+              {product.subcategory && (
+                <>
+                  <span aria-hidden>·</span>
+                  <span>{subcategoryLabel(product.category, product.subcategory)}</span>
+                </>
+              )}
               {product.quality && (
                 <Badge variant="secondary" className="rounded-full text-[10px] font-bold uppercase">
                   {qualityLabel[product.quality]}

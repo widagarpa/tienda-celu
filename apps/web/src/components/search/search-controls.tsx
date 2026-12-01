@@ -9,7 +9,7 @@ import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle, SheetTrigger
 import { Button } from "@/components/ui/button";
 import { useMyPhoneModel } from "@/lib/my-phone";
 import { searchHref, sortLabels, type SearchState } from "@/lib/search-params";
-import { FiltersPanel, type ModelOption } from "./filters-panel";
+import { FiltersPanel, type ModelOption, type SubcategoryOption } from "./filters-panel";
 
 /** Botón "Filtros" + panel inferior en celular. */
 export function FiltersSheet({
@@ -17,6 +17,7 @@ export function FiltersSheet({
   brands,
   models,
   categories,
+  subcategories,
   activeCount,
   total,
 }: {
@@ -24,6 +25,7 @@ export function FiltersSheet({
   brands: string[];
   models: ModelOption[];
   categories: Category[];
+  subcategories: SubcategoryOption[];
   activeCount: number;
   total: number;
 }) {
@@ -48,7 +50,7 @@ export function FiltersSheet({
           <SheetTitle className="text-lg font-bold">Filtros</SheetTitle>
         </SheetHeader>
         <div className="overflow-y-auto px-4">
-          <FiltersPanel state={state} brands={brands} models={models} categories={categories} />
+          <FiltersPanel state={state} brands={brands} models={models} categories={categories} subcategories={subcategories} />
         </div>
         <SheetFooter className="pb-safe flex-row gap-2 border-t">
           {activeCount > 0 && (

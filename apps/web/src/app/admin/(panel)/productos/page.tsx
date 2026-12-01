@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { AdminProductListResponse, Category, adminEndpoints } from "@tienda-celu/contracts";
+import { subcategoryLabel } from "@tienda-celu/contracts/subcategories";
 import { ProductThumb } from "@/components/catalog/product-thumb";
 import { EmptyState, FilterChips, PageHeader, Pager, SearchBox, StatusPill, withQuery, PageSkeleton } from "@/components/admin/ui";
 import { adminGet, requireStaff } from "@/lib/admin/api";
@@ -64,7 +65,9 @@ async function AdminProductsPageView({ searchParams }: PageProps<"/admin/product
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{p.name}</p>
                   <p className="text-[12.5px] text-muted-foreground">
-                    {p.brand} · {p.variantCount} {p.variantCount === 1 ? "variante" : "variantes"} · desde {formatCop(p.minPriceCop)}
+                    {p.brand}
+                    {p.subcategory && ` · ${subcategoryLabel(p.category, p.subcategory)}`} · {p.variantCount}{" "}
+                    {p.variantCount === 1 ? "variante" : "variantes"} · desde {formatCop(p.minPriceCop)}
                   </p>
                   <div className="mt-1 flex flex-wrap gap-1.5">
                     <StatusPill tone={p.totalStock === 0 ? "bad" : p.lowStockVariants > 0 ? "warn" : "neutral"} className="h-5.5 text-[11.5px]">
