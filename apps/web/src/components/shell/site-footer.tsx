@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
-import { Facebook, Instagram, Music2 } from "lucide-react";
+import { ExternalLink, Facebook, Instagram, Music2 } from "lucide-react";
 import { policyPages } from "@/components/legal/policy";
-import { SOCIAL } from "@/lib/site";
+import { SIC_URL, SOCIAL } from "@/lib/site";
 import { whatsappLink } from "@/lib/whatsapp";
 
 const social = [
@@ -74,6 +74,19 @@ export function SiteFooter() {
                 </Link>
               </li>
             ))}
+            {/* Enlace visible a la autoridad de protección al consumidor (Ley 1480, art. 50, parágrafo). */}
+            <li>
+              <a
+                href={SIC_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-muted-foreground transition-colors hover:text-foreground"
+              >
+                Superintendencia de Industria y Comercio (SIC)
+                <ExternalLink className="size-3" aria-hidden />
+                <span className="sr-only"> (se abre en otra pestaña)</span>
+              </a>
+            </li>
           </ul>
         </nav>
         <p className="text-[11.5px] text-muted-foreground sm:col-span-2">Tienda Celu · Hecho en Colombia</p>

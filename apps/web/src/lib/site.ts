@@ -24,6 +24,22 @@ export const GOOGLE_SITE_VERIFICATION = process.env.GOOGLE_SITE_VERIFICATION || 
 export const WARRANTY_MONTHS = { nuevo: 12, reacondicionado: 6 } as const;
 
 /**
+ * Tiempos de entrega. La Ley 2439 de 2024 (art. 4, literal h) pide informarlos antes de terminar la
+ * compra (si no, se entiende que son 30 días calendario): los usan /envios y el checkout para decir lo mismo.
+ */
+export const DELIVERY_TIME = { local: "el mismo día o el siguiente día hábil", national: "de 2 a 5 días hábiles" } as const;
+
+/**
+ * Horas que un pedido sin pagar aparta los productos antes de cancelarse solo. Son los valores de la API
+ * (ORDER_HOLD_TRANSFER_HOURS y ORDER_HOLD_COD_HOURS, API-14); /v1/store no los expone, así que si cambian
+ * allá se cambian aquí. Los usan /terminos y el checkout.
+ */
+export const ORDER_HOLD_HOURS = { transferencia: 24, contraentrega: 48 } as const;
+
+/** Autoridad de protección al consumidor: la Ley 1480 (art. 50, parágrafo) pide un enlace visible a su página. */
+export const SIC_URL = "https://www.sic.gov.co";
+
+/**
  * Responsable del tratamiento de datos y de las ventas (políticas, BIZ-03):
  *   NEXT_PUBLIC_STORE_LEGAL_NAME  nombre de la persona o empresa y su cédula/NIT, ej. "Ana Pérez · C.C. 123"
  *   NEXT_PUBLIC_STORE_EMAIL       correo para peticiones, quejas y datos personales
