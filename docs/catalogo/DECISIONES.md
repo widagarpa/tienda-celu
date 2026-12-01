@@ -9,7 +9,7 @@ Las toma el usuario. Aquí queda lo decidido, para el Excel de revisión y para 
 | CPO | Se publican como **reacondicionado grado A con 100 % de batería**. Si una unidad trae menos, se cambia en el panel. Cada CPO es un **producto aparte** ("iPhone 13 CPO"), porque la garantía va por producto. | 2026-11-25 |
 | Reacondicionados (usados) | **No entran en la carga del catálogo.** Se cargan desde el panel cuando cada unidad esté en la tienda, con su grado, su batería y fotos reales. | 2026-11-25 |
 | Garantía | **Lo nuevo, 12 meses** (celulares, accesorios, audio, consolas). **Lo usado y el CPO, 6 meses.** | 2026-11-25 |
-| Categorías | Se carga ya lo que cabe en las categorías de hoy. Al BACK se le piden las categorías nuevas y la subcategoría; lo demás se carga cuando estén. | 2026-11-25 |
+| Categorías | Se carga ya lo que cabe en las categorías de hoy. Al BACK se le piden las categorías nuevas y la subcategoría; lo demás se carga cuando estén (están en producción desde el 2026-12-01). | 2026-11-25 |
 | Productos de demostración | Los 45 del seed que hay en producción se **desactivan todos** antes de la carga real (`scripts/desactivar_demo.py`). No se borran: se pueden volver a activar en el panel. | 2026-11-25 |
 | Forros y vidrios | Los sube el usuario más adelante, por referencia y con sus fotos. Mientras tanto esas secciones quedan vacías. | 2026-11-25 |
 
@@ -63,6 +63,10 @@ Identificados por el chat CATÁLOGO en las páginas oficiales (si algo no cuadra
 - "DÚOS 512GB" es el **iPhone Duo**, el plegable de Apple. En Colombia arranca en $9.199.000 el de 256 GB.
 - "FIT O23 PLUS" y "FIT 020 PLUS" son **relojes** itel Smart Watch. Pasan a Relojes y bandas.
 - "TAB X PAD 30E 4G" es la **Infinix XPAD 30E**.
+- "TECNO MEGA PAD 4/256GB" es la **Tecno MegaPad 10**, la que viene en 4 GB + 256 GB (2026-12-01).
+- La **Honor Pad X8d** es la misma tableta que Honor publica como Pad X8b en otros países; lleva esa foto (2026-12-01).
+- "FIT 020 PLUS" no existe así en la página de itel: hay un Smart Watch Fit O20 Ultra y un Watch O2O. Queda sin
+  foto hasta saber cuál es.
 
 Siguen en "Revisar" (6):
 - Sin precio: Samsung Galaxy A07 4 GB + 64 GB, iPhone 18 Pro Max 256 GB.
@@ -89,26 +93,24 @@ Lo decidió el usuario después de revisar las fotos:
 
 Una fila entra si cumple todo esto (`scripts/reglas.py`; el Excel lo dice en la columna "¿Primera carga?"):
 - No es reacondicionado (esos van por el panel). Los CPO sí entran.
-- Su categoría ya existe en la tienda: celulares, forros, vidrios, cargadores, audio, gaming o accesorios.
+- Su categoría ya existe en la tienda: celulares, forros, vidrios, cargadores, audio, gaming o accesorios y, desde el
+  2026-12-01 (contrato 0.14.0), tablets, computadores, relojes, movilidad y otros.
 - El producto tiene foto (`ok` o `revisar` en `fotos.json`, en alguna de sus filas). La API pide al menos una foto
   por producto.
 - No tiene nada pendiente en la columna "Revisar".
 - No se decidió dejarla fuera (fila repetida, o el iPhone 16 Pro Max CPO de 256 GB).
 
-Las 54 filas de categorías nuevas (tablets, computadores, relojes, movilidad y otros) se cargan **solo cuando el BACK
-avise** que la API y la web con el contrato nuevo (0.14.0) están desplegadas juntas. La web valida lo que manda la API:
-un producto con una categoría que la web no conoce tumba la tienda. El contrato 0.14.0 ya está en `feat/back`
-(d62ac86), con las claves de subcategoría (`reglas.SUBCATEGORIA`; por ejemplo "power-banks" o "telefonos-basicos").
-Cuando la API lo tenga, el mismo comando de carga lo detecta solo: suma 34 productos de las categorías nuevas (los
-que tienen foto) y, con `--actualizar`, pone la subcategoría a los ya cargados.
+Las 54 filas de categorías nuevas (tablets, computadores, relojes, movilidad y otros) esperaron a que la API y la web
+con el contrato 0.14.0 estuvieran desplegadas juntas: la web valida lo que manda la API, y un producto con una
+categoría que la web no conoce tumba la tienda. **El BACK las desplegó el 2026-12-01** (main fdd1c26), con las claves
+de subcategoría (`reglas.SUBCATEGORIA`; por ejemplo "power-banks" o "telefonos-basicos"). El comando de carga lo
+detecta solo: suma 34 productos de las categorías nuevas (los que tienen foto) y, con `--actualizar`, pone la
+subcategoría a los ya cargados. Con ella, el Nokia 110, el Nokia 6300 4G y el Alcatel 1041 salen del filtro
+"Android". Se corrió primero en local y luego en producción, donde lo corrió el usuario el mismo 2026-12-01: 34 creados
+y 148 puestos al día, sin errores. **La tienda queda con 182 productos.**
 
 ## Pendiente
 - Las 6 filas que siguen en "Revisar" (arriba).
-- **Filtro iPhone / Android** (según el BACK, 2026-11-25): la tienda lo saca del modelo del celular (`phoneModelId`),
-  y los del catálogo no lo tienen. El arreglo ya está en `feat/back` 9eb4003: un celular sin modelo toma el sistema
-  de su marca (Apple → iPhone, el resto → Android). En local, "iPhone" pasó de 6 a 17 celulares y "Android" de 9 a
-  90. Falta unirlo a `main` y desplegarlo, con el OK del usuario, **antes** de desactivar los de demostración en
-  producción. El Nokia 6300 4G y el Alcatel 1041 salen en "Android" hasta que exista la subcategoría (0.14.0).
 - **Destacados del inicio** (opcional): la portada muestra los 24 primeros: primero los disponibles, luego los
   destacados y luego los más recientes. Sin destacados salen los más recientes, así que no queda vacía. Si el
   usuario escoge destacados, salen primero.
@@ -117,4 +119,5 @@ que tienen foto) y, con `--actualizar`, pone la subcategoría a los ya cargados.
   antes en el panel.
 - Colores de las fotos: la lista casi nunca dice el color, y la foto usa el que publica la marca (columna "Color en
   la foto").
-- Los 20 productos que siguen sin foto (`FOTOS.md`). Ya no quedan fotos por revisar.
+- Los 16 productos que siguen sin foto (`FOTOS.md`). El 2026-12-01 se consiguieron 4 (Infinix XPAD 30E, Tecno MegaPad 10,
+  Honor Pad X8d y el reloj itel Fit O23 Plus); en local ya se cargaron, falta producción.
