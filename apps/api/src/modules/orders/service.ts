@@ -32,6 +32,9 @@ export function shippingFor(config: Config, subtotalCop: number): number {
   return subtotalCop >= config.shipping.freeFromCop ? 0 : config.shipping.flatCop;
 }
 
+/** Tope por producto en un pedido: el mismo del contrato por línea, ahora también sumando líneas repetidas. */
+export const MAX_UNITS_PER_PRODUCT = 20;
+
 /** Une líneas repetidas de la misma variante. */
 function mergeItems(items: CartItem[]): CartItem[] {
   const map = new Map<string, number>();
@@ -90,6 +93,7 @@ export async function quoteCart(db: PrismaClient, config: Config, req: QuoteInpu
       warnings.push("Un producto de tu carrito ya no está disponible y lo quitamos.");
       continue;
     }
+    if (item.quantity > MAX_UNITS_PER_PRODUCT) warnings.push(`Máximo ${MAX_UNITS_PER_PRODUCT} unidades de ${v.product.name} (${v.label}) por pedido.`);
     if (v.stock === 0) warnings.push(`${v.product.name} (${v.label}) se agotó.`);
     else if (item.quantity > v.stock) warnings.push(`Solo quedan ${v.stock} de ${v.product.name} (${v.label}).`);
     lines.push({
@@ -182,6 +186,13 @@ export async function checkout(db: PrismaClient, config: Config, req: CheckoutIn
 
   // Orden estable por id: dos transacciones bloquean las filas en el mismo orden (sin deadlocks).
   const items = mergeItems(req.items).toSorted((a, b) => a.variantId.localeCompare(b.variantId));
+  const tooMany = items.find((i) => i.quantity > MAX_UNITS_PER_PRODUCT);
+  if (tooMany) {
+    throw badRequest(`Máximo ${MAX_UNITS_PER_PRODUCT} unidades de un mismo producto por pedido. Para más, escríbenos por WhatsApp.`, {
+      variantId: tooMany.variantId,
+      max: MAX_UNITS_PER_PRODUCT,
+    });
+  }
 
   for (let attempt = 1; ; attempt++) {
     try {
@@ -321,9 +332,11 @@ function paymentInstructions(
     const accounts = config.store.transferAccounts
       ? ` Cuentas: ${config.store.transferAccounts}.`
       : " Te enviamos los datos de la cuenta por WhatsApp.";
+    const hours = config.orderHold.transferenciaHours;
+    const deadline = hours ? ` Te apartamos los productos ${hours} horas: si no recibimos el comprobante en ese plazo, el pedido se cancela solo.` : "";
     return {
       method: "transferencia",
-      instructions: `Transfiere ${total} por Nequi o Bre-B a la cuenta de la tienda y envíanos el comprobante por WhatsApp con tu código ${code}.${accounts} ${pickup ? `Te avisamos cuando esté listo para recoger en ${where}` : "Despachamos cuando confirmemos el pago."}`,
+      instructions: `Transfiere ${total} por Nequi o Bre-B a la cuenta de la tienda y envíanos el comprobante por WhatsApp con tu código ${code}.${accounts}${deadline} ${pickup ? `Te avisamos cuando esté listo para recoger en ${where}` : "Despachamos cuando confirmemos el pago."}`,
       uploadProofUrl: `/pedido/${code}`,
     };
   }
