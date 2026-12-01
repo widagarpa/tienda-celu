@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
-import { Boxes, ChevronRight, ExternalLink, KeyRound, LogOut, SearchX, Tags, Users } from "lucide-react";
+import { Boxes, ChevronRight, ExternalLink, KeyRound, LogOut, SearchX, Smartphone, Tags, Users } from "lucide-react";
 import { logoutAction } from "@/actions/admin";
 import { CloudinaryCheck } from "@/components/admin/cloudinary-check";
 import { PageHeader, PageSkeleton } from "@/components/admin/ui";
@@ -23,7 +23,12 @@ async function MorePageView() {
     { href: "/admin/inventario", label: "Inventario", hint: "Stock de todo y alertas de pocas unidades", icon: Boxes },
     { href: "/admin/busquedas", label: "Lo que buscan y no tenemos", hint: "Búsquedas sin resultados: qué traer", icon: SearchX },
     { href: "/admin/retomas/precios", label: "Precios de retoma", hint: "Cuánto pagamos por cada modelo", icon: Tags },
-    ...(user.role === "admin" ? [{ href: "/admin/equipo", label: "Equipo", hint: "Empleados, roles y claves", icon: Users }] : []),
+    ...(user.role === "admin"
+      ? [
+          { href: "/admin/modelos", label: "Modelos de celular", hint: "Los de “¿Cuál es tu celular?”: conector y búsqueda", icon: Smartphone },
+          { href: "/admin/equipo", label: "Equipo", hint: "Empleados, roles y claves", icon: Users },
+        ]
+      : []),
     { href: "/admin/cuenta", label: "Mi cuenta", hint: "Cambiar mi clave", icon: KeyRound },
   ];
   return (
