@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { Bullets, Callout, PolicyPage, Section } from "@/components/legal/policy";
+import { A, Bullets, Callout, PolicyPage, Section } from "@/components/legal/policy";
 import { StoreContact } from "@/components/legal/store-contact";
 import { getStoreInfo } from "@/lib/api";
-import { STORE_LEGAL_NAME } from "@/lib/site";
+import { SIC_URL, STORE_LEGAL_NAME } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Tratamiento de datos",
@@ -70,7 +70,9 @@ export default async function PrivacyPage() {
             "Pedir prueba de la autorización que nos diste.",
             "Saber cómo hemos usado tus datos.",
             "Revocar la autorización o pedir que borremos tus datos, cuando no tengamos un deber legal de conservarlos.",
-            "Presentar quejas ante la Superintendencia de Industria y Comercio (SIC).",
+            <>
+              Presentar quejas ante la <A href={SIC_URL}>Superintendencia de Industria y Comercio (SIC)</A>.
+            </>,
           ]}
         />
         <p>

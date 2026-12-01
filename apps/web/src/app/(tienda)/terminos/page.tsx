@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { A, Bullets, PolicyPage, Section } from "@/components/legal/policy";
 import { StoreContact } from "@/components/legal/store-contact";
 import { getStoreInfo } from "@/lib/api";
-import { STORE_LEGAL_NAME } from "@/lib/site";
+import { ORDER_HOLD_HOURS, SIC_URL, STORE_LEGAL_NAME } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Términos y condiciones",
@@ -33,7 +33,8 @@ export default async function TermsPage() {
             "Al hacer el pedido recibes un código (TC-…) para seguirlo y te confirmamos por WhatsApp.",
             "Contraentrega: pagas al recibir, en efectivo, donde la transportadora lo permita.",
             "Transferencia (Nequi o Bre-B): despachamos cuando confirmamos el pago. Envíanos el comprobante con tu código.",
-            "Si en 48 horas no recibimos el pago de un pedido por transferencia, podemos cancelarlo y liberar las unidades.",
+            `Transferencia: si en ${ORDER_HOLD_HOURS.transferencia} horas no recibimos el comprobante, el pedido se cancela solo y los productos quedan libres.`,
+            `Contraentrega: si en ${ORDER_HOLD_HOURS.contraentrega} horas no logramos confirmar tu pedido y despacharlo (o tenerlo listo para recoger), se cancela solo. Escríbenos por WhatsApp si aún lo quieres.`,
           ]}
         />
       </Section>
@@ -81,7 +82,8 @@ export default async function TermsPage() {
       <Section title="Quejas y ley aplicable">
         <p>
           Estas condiciones se rigen por las leyes de Colombia, en especial el Estatuto del Consumidor (Ley 1480 de 2011). Si tienes una queja,
-          escríbenos primero: queremos resolverla. También puedes acudir a la Superintendencia de Industria y Comercio (SIC).
+          escríbenos primero: queremos resolverla. También puedes acudir a la{" "}
+          <A href={SIC_URL}>Superintendencia de Industria y Comercio (SIC)</A>.
         </p>
         <StoreContact store={store} topic="una queja o pregunta" />
       </Section>

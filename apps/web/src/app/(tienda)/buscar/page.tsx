@@ -8,6 +8,7 @@ import { SearchBox } from "@/components/search/search-box";
 import { FiltersSheet, MyPhoneSuggestion, SortSelect } from "@/components/search/search-controls";
 import { buttonVariants } from "@/components/ui/button";
 import { listAllProducts, listPhoneModels, listProducts, toCatalogItems } from "@/lib/api";
+import { SUBCATEGORIES, subcategoryLabel } from "@tienda-celu/contracts/subcategories";
 import { categoriesIn, categoryMeta, qualityLabel } from "@/lib/categories";
 import { formatCop } from "@/lib/format";
 import { toCard } from "@/lib/product-helpers";
@@ -43,6 +44,7 @@ async function SearchResults({ state }: { state: SearchState }) {
   const result = await listProducts({
     q: state.q,
     category: state.categoria,
+    subcategory: state.subcategoria,
     brand: state.marca,
     condition: state.condicion,
     os: state.sistema,
@@ -62,6 +64,12 @@ async function SearchResults({ state }: { state: SearchState }) {
 
   const brands = [...new Set(catalog.map((p) => p.brand))].filter((b) => b !== "Genérico").sort();
   const categories = categoriesIn(catalog);
+  // "Tipo": las subcategorías de la categoría elegida que tienen productos, en el orden del contrato.
+  const subcategories = state.categoria
+    ? SUBCATEGORIES[state.categoria]
+        .filter((s) => catalog.some((p) => p.category === state.categoria && p.subcategory === s.key))
+        .map(({ key, label }) => ({ key, label }))
+    : [];
   const modelOptions = models.items.map(({ id, slug, name }) => ({ id, slug, name }));
   const suggestions = [...new Set([...models.items.map((m) => m.name), ...catalog.map((p) => p.name)])];
   const active = activeFilters(state, model?.name);
@@ -74,7 +82,7 @@ async function SearchResults({ state }: { state: SearchState }) {
 
       <div className="mt-4 md:grid md:grid-cols-[230px_1fr] md:gap-8">
         <aside className="hidden md:block" aria-label="Filtros">
-          <FiltersPanel state={state} brands={brands} models={modelOptions} categories={categories} />
+          <FiltersPanel state={state} brands={brands} models={modelOptions} categories={categories} subcategories={subcategories} />
         </aside>
 
         <section aria-labelledby="resultados" className="min-w-0">
@@ -84,6 +92,7 @@ async function SearchResults({ state }: { state: SearchState }) {
               brands={brands}
               models={modelOptions}
               categories={categories}
+              subcategories={subcategories}
               activeCount={active.length}
               total={result.total}
             />
@@ -214,7 +223,8 @@ function activeFilters(s: SearchState, modelName?: string): { label: string; rem
   const out: { label: string; remove: Partial<SearchState> }[] = [];
   if (s.sistema) out.push({ label: s.sistema === "ios" ? "iPhone" : "Android", remove: { sistema: undefined } });
   if (s.modelo) out.push({ label: modelName ?? s.modelo, remove: { modelo: undefined } });
-  if (s.categoria) out.push({ label: categoryMeta[s.categoria].label, remove: { categoria: undefined } });
+  if (s.categoria) out.push({ label: categoryMeta[s.categoria].label, remove: { categoria: undefined, subcategoria: undefined } });
+  if (s.categoria && s.subcategoria) out.push({ label: subcategoryLabel(s.categoria, s.subcategoria), remove: { subcategoria: undefined } });
   if (s.condicion) out.push({ label: s.condicion === "nuevo" ? "Nuevo" : "Reacondicionado", remove: { condicion: undefined } });
   if (s.calidad) out.push({ label: qualityLabel[s.calidad], remove: { calidad: undefined } });
   if (s.marca) out.push({ label: s.marca, remove: { marca: undefined } });

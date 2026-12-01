@@ -8,6 +8,8 @@ import {
   AdminLoginRequest,
   AdminLoginResponse,
   AdminOrder,
+  AdminPhoneModelCreate,
+  AdminPhoneModelUpdate,
   AdminProduct,
   AdminProductCreate,
   AdminProductUpdate,
@@ -20,6 +22,7 @@ import {
   InventoryMovement,
   OkResponse,
   PRODUCT_IMAGE_MAX_BYTES,
+  PhoneModel,
   ProductImageMime,
   StaffAccount,
   StaffCreate,
@@ -178,6 +181,18 @@ export async function listMovementsAction(variantId: string): Promise<Result<z.o
 
 export async function adjustStockAction(variantId: string, input: unknown) {
   return send(input, StockAdjustment, StockAdjustmentResponse, buildPath(e.adjustStock.path, { id: variantId }), "POST", ["catalogo"]);
+}
+
+// ---------------------------------------------------------------------------
+// Modelos de celular (solo admin): "¿Cuál es tu celular?", compatibilidad y retoma
+// ---------------------------------------------------------------------------
+
+export async function createPhoneModelAction(input: unknown) {
+  return send(input, AdminPhoneModelCreate, PhoneModel, e.createPhoneModel.path, "POST", ["catalogo", "retoma"]);
+}
+
+export async function updatePhoneModelAction(id: string, input: unknown) {
+  return send(input, AdminPhoneModelUpdate, PhoneModel, buildPath(e.updatePhoneModel.path, { id }), "PATCH", ["catalogo", "retoma"]);
 }
 
 // ---------------------------------------------------------------------------

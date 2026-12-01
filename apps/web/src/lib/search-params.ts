@@ -10,6 +10,8 @@ import type { Category, ConditionType, OperatingSystem, ProductSort, Quality } f
 export type SearchState = {
   q?: string;
   categoria?: Category;
+  /** (0.14.0) Clave de una subcategoría de `categoria`, ej. "power-banks". Sin categoría no aplica. */
+  subcategoria?: string;
   marca?: string;
   condicion?: ConditionType;
   /** "ios" (iPhone) o "android" (0.3.0) */
@@ -42,7 +44,18 @@ export function searchHref(state: SearchState, patch: Partial<SearchState> = {})
 
 /** ¿Hay algún filtro aparte del texto y el orden? */
 export function hasFilters(s: SearchState): boolean {
-  return !!(s.categoria || s.sistema || s.marca || s.condicion || s.calidad || s.min !== undefined || s.max !== undefined || s.disponible || s.modelo);
+  return !!(
+    s.categoria ||
+    s.subcategoria ||
+    s.sistema ||
+    s.marca ||
+    s.condicion ||
+    s.calidad ||
+    s.min !== undefined ||
+    s.max !== undefined ||
+    s.disponible ||
+    s.modelo
+  );
 }
 
 /** Rangos de precio predefinidos (más fáciles en el celular que escribir números). */
