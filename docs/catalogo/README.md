@@ -26,7 +26,7 @@ Las fotos se hacen con la skill `fotos-producto` (`.claude/skills/fotos-producto
 ## Cargar a la tienda
 
 `scripts/cargar_catalogo.py` crea en la tienda, por la API del panel, los productos con "Sí" en "¿Primera carga?"
-(al 2026-11-25: 181 filas, 148 productos). Sube sus fotos a Cloudinary por la API y deja un registro en `cargas/`,
+(con el contrato 0.14.0: 220 filas, 182 productos). Sube sus fotos a Cloudinary por la API y deja un registro en `cargas/`,
 que no va a git. Sin `--cargar` solo simula. No repite: salta los productos que ya existen (mismo slug).
 
 En local (API de :4000, con el usuario de desarrollo del README de la API):
@@ -36,21 +36,24 @@ python -I docs/catalogo/scripts/cargar_catalogo.py            # simula
 python -I docs/catalogo/scripts/cargar_catalogo.py --cargar   # carga
 ```
 
-En producción, solo con el OK del usuario. Lo corre él en su terminal: el script le pide el correo y la clave del
-panel, sin mostrar la clave, y antes de crear nada le pide escribir CARGAR. La API de producción (dato del BACK,
-2026-11-25) corre el contrato 0.13.0 y ya tiene Cloudinary.
+En producción, solo con el OK del usuario, que lo corre en su terminal: el script pide el correo y la clave del panel,
+sin mostrar la clave, y antes de crear nada pide escribir CARGAR. La API y la web de producción corren el contrato
+0.14.0 desde el 2026-12-01 (dato del BACK), y la API ya tiene Cloudinary.
 
 ```
 python -I docs/catalogo/scripts/cargar_catalogo.py --api https://api-production-3a29638e.up.railway.app --produccion
 python -I docs/catalogo/scripts/cargar_catalogo.py --api https://api-production-3a29638e.up.railway.app --produccion --cargar
 ```
 
-Orden en producción, cada paso primero sin la última opción, para simular:
+Orden en producción (los pasos 1 a 3 se hicieron el 2026-11-25), cada paso primero sin la última opción, para simular:
 1. El BACK une a `main` y despliega la API con el arreglo del filtro iPhone / Android (`feat/back` 9eb4003), con el
    OK del usuario. Si se desactivan los de demostración antes, esos filtros quedan vacíos hasta ese despliegue.
 2. `desactivar_demo.py --api … --produccion --desactivar`: desactiva los 45 productos de demostración del seed
    (decisión del 2026-11-25). Pide escribir DESACTIVAR.
 3. `cargar_catalogo.py --api … --produccion --cargar`: crea el catálogo.
+4. Con el contrato 0.14.0 (desplegado el 2026-12-01): `cargar_catalogo.py --api … --produccion --actualizar --cargar`:
+   crea los 34 productos de las categorías nuevas y pone al día los demás (subcategoría y el conector USB-C del
+   cargador de MacBook). Probado en local el 2026-12-01: 34 creados y 147 puestos al día, sin errores.
 
 Después de cambiar precios o datos en el catálogo (por ejemplo, tras la revisión de la ganancia), `--actualizar`
 pone al día lo que ya está cargado: precio y condición de las variantes, garantía, calidad, conector y nombre.
