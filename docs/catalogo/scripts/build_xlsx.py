@@ -16,7 +16,12 @@ from openpyxl.worksheet.datavalidation import DataValidation
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ganancia import LIMITE_FIJA, TRAMOS_FIJOS, TRAMOS_PORCENTAJE  # noqa: E402
-from reglas import CATEGORIAS_TIENDA, FOTO_LISTA, STOCK_INICIAL, foto_por_producto, motivos_sin_carga  # noqa: E402
+from reglas import (  # noqa: E402
+    CATEGORIAS_014, CATEGORIAS_TIENDA, FOTO_LISTA, STOCK_INICIAL, foto_por_producto, motivos_sin_carga,
+)
+
+# La API y la web corren el contrato 0.14.0 desde el 2026-12-01 (BACK): las categorías nuevas ya entran en la carga.
+EN_TIENDA = CATEGORIAS_TIENDA | CATEGORIAS_014
 
 data = json.load(open(sys.argv[1], encoding="utf-8"))
 OUT = sys.argv[2]
@@ -106,7 +111,7 @@ r = HR + 1
 for it in items:
     foto = foto_de_fila[it["fila"]]
     est_prod = foto_prod[(it["categoria"], it["producto"])]
-    motivos = motivos_sin_carga(it, est_prod)
+    motivos = motivos_sin_carga(it, est_prod, EN_TIENDA)
     g = it["ganancia"]
     vals = {
         "Categoría": label[it["categoria"]], "Subcategoría": it["subcategoria"], "Marca": it["marca"],
@@ -184,7 +189,7 @@ for k, v in cats.items():
         wc.cell(row=rr, column=2, value=sub).font = font
         wc.cell(row=rr, column=3, value=f"=COUNTIFS({rng('Categoría')},A{rr},{rng('Subcategoría')},B{rr})").font = font
         wc.cell(row=rr, column=4, value=k).font = font
-        wc.cell(row=rr, column=5, value="Sí" if k in CATEGORIAS_TIENDA else "No: categoría nueva (pedida al BACK)").font = font
+        wc.cell(row=rr, column=5, value="Sí" if k in EN_TIENDA else "No: la tienda no tiene esta categoría").font = font
         wc.cell(row=rr, column=6, value=f'=COUNTIFS({rng("Categoría")},A{rr},{rng("Subcategoría")},B{rr},'
                                         f'{rng("¿Primera carga?")},"Sí")').font = font
         rr += 1
@@ -219,14 +224,14 @@ decisiones = [
     ("CPO (certificados)", "Se publican como reacondicionado grado A con 100 % de batería.", "Decidido", FECHA),
     ("Reacondicionados (usados)", "No entran en la carga del catálogo: se cargan desde el panel cuando cada unidad "
      "esté en la tienda, con su grado, su batería y fotos reales.", "Decidido", FECHA),
-    ("Categorías nuevas", "Se carga ya lo que cabe en las categorías de hoy. Se pidió al BACK agregar Tablets, "
-     "Computadores, Relojes y bandas, Movilidad eléctrica y Más tecnología, y la subcategoría.",
-     "Decidido: esperando al BACK", FECHA),
+    ("Categorías nuevas", "Tablets, Computadores, Relojes y bandas, Movilidad eléctrica y Más tecnología, con "
+     "subcategorías, están en la tienda desde el 2026-12-01 (contrato 0.14.0, del BACK). Entran en la carga como las "
+     "demás.", "Hecho", "2026-12-01"),
     ("Filas por revisar", f"Revisadas con el usuario el {FECHA} (ver DECISIONES.md). Quedan "
      f"{sum(1 for it in items if it['revisar'])}: en la hoja Catálogo, filtra la columna 'Revisar'.", "Pendiente", None),
     ("Colores de las fotos", "La lista casi nunca dice el color: la foto usa el que publica la marca (columna 'Color "
      "en la foto'). Avisa dónde no sea el que vendes.", "Pendiente", None),
-    ("Fotos por revisar y sin foto", "6 fotos por revisar y 24 productos sin foto (columna 'Foto' y FOTOS.md).",
+    ("Productos sin foto", "20 productos sin foto; ninguna foto por revisar (columna 'Foto' y FOTOS.md).",
      "Pendiente", None),
 ]
 for j, h in enumerate(("Tema", "Decisión", "Estado", "Fecha"), start=1):
@@ -274,4 +279,4 @@ wd.column_dimensions["D"].width = 12
 wb.calculation.fullCalcOnLoad = True
 wb.save(OUT)
 print("ok", OUT, "filas", last - HR, "primera carga",
-      sum(1 for it in items if not motivos_sin_carga(it, foto_prod[(it["categoria"], it["producto"])])))
+      sum(1 for it in items if not motivos_sin_carga(it, foto_prod[(it["categoria"], it["producto"])], EN_TIENDA)))
