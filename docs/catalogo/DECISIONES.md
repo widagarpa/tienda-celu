@@ -63,6 +63,10 @@ Identificados por el chat CATÁLOGO en las páginas oficiales (si algo no cuadra
 - "DÚOS 512GB" es el **iPhone Duo**, el plegable de Apple. En Colombia arranca en $9.199.000 el de 256 GB.
 - "FIT O23 PLUS" y "FIT 020 PLUS" son **relojes** itel Smart Watch. Pasan a Relojes y bandas.
 - "TAB X PAD 30E 4G" es la **Infinix XPAD 30E**.
+- "TECNO MEGA PAD 4/256GB" es la **Tecno MegaPad 10**, la que viene en 4 GB + 256 GB (2026-12-01).
+- La **Honor Pad X8d** es la misma tableta que Honor publica como Pad X8b en otros países; lleva esa foto (2026-12-01).
+- "FIT 020 PLUS" no existe así en la página de itel: hay un Smart Watch Fit O20 Ultra y un Watch O2O. Queda sin
+  foto hasta saber cuál es.
 
 Siguen en "Revisar" (6):
 - Sin precio: Samsung Galaxy A07 4 GB + 64 GB, iPhone 18 Pro Max 256 GB.
@@ -115,4 +119,5 @@ y 148 puestos al día, sin errores. **La tienda queda con 182 productos.**
   antes en el panel.
 - Colores de las fotos: la lista casi nunca dice el color, y la foto usa el que publica la marca (columna "Color en
   la foto").
-- Los 20 productos que siguen sin foto (`FOTOS.md`). Ya no quedan fotos por revisar.
+- Los 16 productos que siguen sin foto (`FOTOS.md`). El 2026-12-01 se consiguieron 4 (Infinix XPAD 30E, Tecno MegaPad 10,
+  Honor Pad X8d y el reloj itel Fit O23 Plus); en local ya se cargaron, falta producción.
