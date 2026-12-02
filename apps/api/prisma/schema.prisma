@@ -91,8 +91,8 @@ model Product {
   name           String
   description    String      @default("")
   category       Category
-  /// (0.14.0) Clave de SUBCATEGORIES[category] del contrato ("power-banks"). Texto y no enum: una
-  /// subcategoría nueva no pide migración. La API valida que sea de la categoría.
+  /// (0.14.0) Clave de la subcategoría ("power-banks"). Texto y no relación: (0.17.0) es Subcategory.key
+  /// de su categoría; la API valida al crear o editar que sea una activa de la categoría.
   subcategory    String?
   brand          String
   /// Solo accesorios.
@@ -325,6 +325,23 @@ model Coupon {
   usedCount          Int        @default(0)
   createdAt          DateTime   @default(now())
   updatedAt          DateTime   @updatedAt
+}
+
+/// (0.17.0) Subcategorías por categoría, administradas desde el panel. La migración sembró las de
+/// SUBCATEGORIES del contrato. `key` sale del nombre al crearla y no cambia al renombrarla.
+model Subcategory {
+  id        String   @id @default(cuid())
+  category  Category
+  key       String
+  label     String
+  position  Int      @default(0)
+  /// Inactiva: sus productos la conservan, pero no sale en filtros ni en el selector del panel.
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([category, key])
+  @@index([category, position])
 }
 
 model OrderItem {

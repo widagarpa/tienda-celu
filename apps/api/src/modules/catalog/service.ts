@@ -8,6 +8,7 @@ import {
   type ProductListResponse,
   type ProductListQuery as ProductListQuerySchema,
   type ProductSummary,
+  type SubcategoryItem,
 } from "@tienda-celu/contracts";
 import type { z } from "zod";
 import { normalize } from "../../lib/text.ts";
@@ -213,6 +214,15 @@ export async function getProductBySlug(db: Db, slug: string): Promise<Product | 
   return row ? toProduct(row) : null;
 }
 
+/** (0.17.0) Subcategorías activas para filtros y menú, por categoría y posición. */
+export async function listSubcategories(db: Db): Promise<SubcategoryItem[]> {
+  return db.subcategory.findMany({
+    where: { isActive: true },
+    orderBy: [{ category: "asc" }, { position: "asc" }, { label: "asc" }],
+    select: { id: true, category: true, key: true, label: true, position: true },
+  });
+}
+
 export async function listPhoneModels(db: Db): Promise<PhoneModel[]> {
   const rows = await db.phoneModel.findMany({
     orderBy: [{ brand: "asc" }, { releaseYear: { sort: "desc", nulls: "last" } }, { name: "asc" }],
@@ -236,9 +246,13 @@ export async function reindexProducts(db: Db, productIds: string[]): Promise<voi
       compatibleModels: { select: { phoneModel: { select: { name: true, aliases: true } } } },
     },
   });
+  // (0.17.0) El nombre de la subcategoría sale de la tabla del panel (también si está inactiva).
+  const subcategories = await db.subcategory.findMany({ select: { category: true, key: true, label: true } });
+  const labels = new Map(subcategories.map((s) => [`${s.category}/${s.key}`, s.label]));
   for (const p of rows) {
     const searchText = buildSearchText({
       ...p,
+      subcategoryLabel: p.subcategory ? (labels.get(`${p.category}/${p.subcategory}`) ?? p.subcategory) : null,
       models: [...(p.phoneModel ? [p.phoneModel] : []), ...p.compatibleModels.map((c) => c.phoneModel)],
     });
     if (searchText !== p.searchText) await db.product.update({ where: { id: p.id }, data: { searchText } });

@@ -46,6 +46,40 @@ Notas para el Chat FRONT (comportamiento de la API real, sin cambios de contrato
   La API usa `\d+`. **Arreglado también en el mock** al unir las ramas.
 - `phoneModelId` acepta también el slug del modelo (`?phoneModelId=iphone-13`).
 
+## 0.17.0 — 2026-12-02 (Chat BACK) — retrocompatible: subcategorías desde el panel
+
+Decisión del usuario (chat FRONT): las subcategorías se manejan desde el panel y no desde una lista fija.
+✅ Implementado en la API (rama `claude/bold-pascal-41e3fd`, sale de `feat/back` con 0.16.0). Falta en el FRONT:
+`/admin/subcategorias`, el selector del producto, los filtros de /buscar y los botones de la portada.
+
+- **Base de datos:** tabla `Subcategory` (`id`, `category`, `key`, `label` 1–40, `position`, `isActive`), `key` única
+  por categoría. La migración `20261202180000_subcategorias` siembra con SQL las de `SUBCATEGORIES` de 0.16.0, en el
+  mismo orden (ids `sc_<categoría>_<key>`): nada de lo cargado cambia. `Product.subcategory` sigue siendo texto (la key).
+- **Público:** `endpoints.listSubcategories` `GET /v1/subcategories` → `SubcategoryListResponse { items: SubcategoryItem[] }`
+  (`id`, `category`, `key`, `label`, `position`): solo activas, por categoría y posición, sin conteo de productos.
+- **Admin (`adminEndpoints`, solo rol admin; staff 403):**
+  - `listSubcategories` `GET /v1/admin/subcategories` → `AdminSubcategoryListResponse`: todas, también inactivas, con
+    `isActive` y `productCount` (productos activos o no que la usan).
+  - `createSubcategory` `POST /v1/admin/subcategories` `{ category, label }` → 201 `AdminSubcategory`. La `key` sale del
+    nombre ("Power banks" → `power-banks`) y queda de última. 409 (`details.field: "label"`) si ese nombre ya existe en la
+    categoría, sin importar mayúsculas ni tildes. Si la key está ocupada por una renombrada, se usa `-2`, `-3`…
+  - `updateSubcategory` `PATCH /v1/admin/subcategories/:id` `{ label?, position?, isActive? }`. Renombrar **no cambia la
+    key** (productos y enlaces `?subcategory=` siguen sirviendo) y reindexa la búsqueda de sus productos. 409 si el nombre
+    nuevo ya existe en la categoría.
+  - `deleteSubcategory` `DELETE /v1/admin/subcategories/:id` → `{ ok: true }`; 409 si algún producto la usa
+    (`details.productCount`): el panel ofrece desactivarla.
+  - `reorderSubcategories` `PUT /v1/admin/subcategories/order` `{ category, ids }`: `ids` son **todas** las de la
+    categoría (también inactivas) en el orden nuevo; si falta, sobra o se repite alguna → 400. Responde la lista completa
+    como `listSubcategories`.
+- **Productos:** al crear o editar, `subcategory` tiene que ser una subcategoría **activa** de su categoría (antes:
+  `SUBCATEGORIES`), si no → 400 `details.field: "subcategory"`. Reenviar la que el producto ya tiene se acepta aunque esté
+  desactivada. Cambiar de categoría sin mandar subcategoría la quita si no es una activa de la nueva.
+- **Desactivada:** sus productos la conservan y `?subcategory=<key>` sigue filtrando, pero no sale en
+  `GET /v1/subcategories` (filtros, menú, selector).
+- **Búsqueda:** el nombre que entra al texto de búsqueda sale de la tabla (`buildSearchText` recibe `subcategoryLabel`).
+- **`SUBCATEGORIES` / `subcategoryLabel` / `isSubcategoryOf`** quedan como lista inicial y de respaldo sin red; pueden
+  no traer las nuevas ni los nombres cambiados. El front debe leer los nombres de `GET /v1/subcategories` (o del admin).
+
 ## 0.16.0 — 2026-12-02 (Chat BACK) — retrocompatible: cupones (API-12)
 
 Pedido del usuario: "una sección en admin, donde se creen los promo codes y ponerles las reglas de duración".

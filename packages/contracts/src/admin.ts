@@ -10,7 +10,7 @@
  * significa "no cambiar". En la creación, la API aplica los mismos defaults que `Product`.
  */
 import { z } from "zod";
-import { Category, Condition, ConditionType, Connector, OperatingSystem, PhoneModel, Product, ProductImage, Quality, Variant } from "./catalog.ts";
+import { Category, Condition, ConditionType, Connector, OperatingSystem, PhoneModel, Product, ProductImage, Quality, SubcategoryItem, Variant } from "./catalog.ts";
 import { Order, OrderStatus, PaymentMethod, PaymentProofInfo } from "./orders.ts";
 import { Cop, Id, IsoDate, Pagination, Slug, paginated } from "./primitives.ts";
 
@@ -167,8 +167,9 @@ export const AdminProductFields = z.object({
   description: z.string().max(4000).optional(),
   category: Category,
   /**
-   * (0.14.0) Clave de `SUBCATEGORIES[category]` ("power-banks"). null = sin subcategoría. Una clave de otra
-   * categoría → 400. Si un PATCH cambia la categoría sin mandar subcategoría y la anterior no es de la
+   * (0.14.0) Clave de subcategoría ("power-banks"). null = sin subcategoría. (0.17.0) Tiene que ser una
+   * subcategoría ACTIVA de su categoría (tabla del panel, `listSubcategories`); si no → 400. Reenviar la
+   * que el producto ya tiene se acepta aunque esté desactivada. Si un PATCH cambia la categoría sin mandar subcategoría y la anterior no es de la
    * nueva categoría, la API la quita.
    */
   subcategory: Slug.max(40).nullable().optional(),
@@ -455,6 +456,40 @@ export const AdminCouponUpdate = z.object({
 });
 
 // ---------------------------------------------------------------------------
+// (0.17.0) Subcategorías: el admin las crea, renombra, ordena, desactiva y borra
+// ---------------------------------------------------------------------------
+
+const SubcategoryLabel = z.string().trim().min(1).max(40);
+
+/** Lo de `SubcategoryItem` más su estado y cuántos productos (activos o no) la usan. */
+export const AdminSubcategory = SubcategoryItem.extend({
+  isActive: z.boolean(),
+  productCount: z.number().int().nonnegative(),
+});
+
+/** Todas, también las inactivas, por categoría y posición. */
+export const AdminSubcategoryListResponse = z.object({ items: z.array(AdminSubcategory) });
+
+/**
+ * Crear: la `key` sale del nombre ("Power banks" → "power-banks") y queda al final de su categoría.
+ * 409 si ese nombre ya existe en la categoría (sin importar mayúsculas ni tildes).
+ */
+export const AdminSubcategoryCreate = z.object({ category: Category, label: SubcategoryLabel });
+
+/**
+ * Editar: campo ausente = no cambiar. Renombrar no cambia la `key` (los productos y los enlaces siguen
+ * sirviendo). `isActive: false` la saca de filtros y del selector; sus productos la conservan.
+ */
+export const AdminSubcategoryUpdate = z.object({
+  label: SubcategoryLabel.optional(),
+  position: z.number().int().min(0).max(10_000).optional(),
+  isActive: z.boolean().optional(),
+});
+
+/** Reordenar una categoría: `ids` son TODAS sus subcategorías (también inactivas) en el orden nuevo. */
+export const AdminSubcategoryOrder = z.object({ category: Category, ids: z.array(Id).min(1).max(200) });
+
+// ---------------------------------------------------------------------------
 // Rutas
 // ---------------------------------------------------------------------------
 
@@ -520,6 +555,17 @@ export const adminEndpoints = {
   listCoupons: { method: "GET", path: "/v1/admin/coupons", response: AdminCouponListResponse, role: "admin" },
   createCoupon: { method: "POST", path: "/v1/admin/coupons", body: AdminCouponCreate, response: AdminCoupon, role: "admin" },
   updateCoupon: { method: "PATCH", path: "/v1/admin/coupons/:id", body: AdminCouponUpdate, response: AdminCoupon, role: "admin" },
+
+  /** (0.17.0) Subcategorías (también inactivas) con `productCount`. */
+  listSubcategories: { method: "GET", path: "/v1/admin/subcategories", response: AdminSubcategoryListResponse, role: "admin" },
+  /** 201; 409 si el nombre ya existe en la categoría. */
+  createSubcategory: { method: "POST", path: "/v1/admin/subcategories", body: AdminSubcategoryCreate, response: AdminSubcategory, role: "admin" },
+  /** Renombrar, mover o desactivar. 409 si el nombre nuevo ya existe en la categoría. */
+  updateSubcategory: { method: "PATCH", path: "/v1/admin/subcategories/:id", body: AdminSubcategoryUpdate, response: AdminSubcategory, role: "admin" },
+  /** 409 si algún producto la usa: el panel ofrece desactivarla. */
+  deleteSubcategory: { method: "DELETE", path: "/v1/admin/subcategories/:id", response: OkResponse, role: "admin" },
+  /** Reordena una categoría; responde la lista completa como `listSubcategories`. 400 si `ids` no son todas las de la categoría. */
+  reorderSubcategories: { method: "PUT", path: "/v1/admin/subcategories/order", body: AdminSubcategoryOrder, response: AdminSubcategoryListResponse, role: "admin" },
 } as const;
 
 export type AdminEndpointName = keyof typeof adminEndpoints;
@@ -567,3 +613,8 @@ export type AdminCoupon = z.output<typeof AdminCoupon>;
 export type AdminCouponListResponse = z.output<typeof AdminCouponListResponse>;
 export type AdminCouponCreate = z.input<typeof AdminCouponCreate>;
 export type AdminCouponUpdate = z.input<typeof AdminCouponUpdate>;
+export type AdminSubcategory = z.output<typeof AdminSubcategory>;
+export type AdminSubcategoryListResponse = z.output<typeof AdminSubcategoryListResponse>;
+export type AdminSubcategoryCreate = z.input<typeof AdminSubcategoryCreate>;
+export type AdminSubcategoryUpdate = z.input<typeof AdminSubcategoryUpdate>;
+export type AdminSubcategoryOrder = z.input<typeof AdminSubcategoryOrder>;

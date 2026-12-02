@@ -125,8 +125,9 @@ export const Product = z.object({
   description: z.string().default(""),
   category: Category,
   /**
-   * (0.14.0, opcional) Subcategoría: una clave de `SUBCATEGORIES[category]` ("power-banks"). Es texto y
-   * no enum, para que una subcategoría nueva no rompa a quien valida; el nombre sale de `subcategoryLabel`.
+   * (0.14.0, opcional) Subcategoría: su clave ("power-banks"). Es texto y no enum, para que una
+   * subcategoría nueva no rompa a quien valida. (0.17.0) El nombre sale de `GET /v1/subcategories`
+   * (`subcategoryLabel` del contrato queda de respaldo).
    */
   subcategory: z.string().min(1).optional(),
   brand: z.string().min(1),
@@ -218,6 +219,22 @@ export const ProductListResponse = paginated(ProductSummary).extend({
 
 export const PhoneModelListResponse = z.object({ items: z.array(PhoneModel) });
 
+/**
+ * (0.17.0) Subcategoría administrada desde el panel. `key` es lo que guarda `Product.subcategory` y lo que
+ * va en `?subcategory=`: se genera del nombre al crearla y no cambia al renombrarla. `label` es el nombre
+ * visible; `position`, el orden dentro de la categoría.
+ */
+export const SubcategoryItem = z.object({
+  id: Id,
+  category: Category,
+  key: Slug,
+  label: z.string().min(1).max(40),
+  position: z.number().int(),
+});
+
+/** (0.17.0) `GET /v1/subcategories`: solo las activas, ordenadas por categoría y posición. */
+export const SubcategoryListResponse = z.object({ items: z.array(SubcategoryItem) });
+
 // Tipos (mismo nombre que el esquema)
 export type Category = z.output<typeof Category>;
 export type Quality = z.output<typeof Quality>;
@@ -236,3 +253,5 @@ export type ProductSort = z.output<typeof ProductSort>;
 export type ProductListQuery = z.input<typeof ProductListQuery>;
 export type ProductListResponse = z.output<typeof ProductListResponse>;
 export type PhoneModelListResponse = z.output<typeof PhoneModelListResponse>;
+export type SubcategoryItem = z.output<typeof SubcategoryItem>;
+export type SubcategoryListResponse = z.output<typeof SubcategoryListResponse>;

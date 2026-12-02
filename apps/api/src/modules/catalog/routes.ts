@@ -3,7 +3,7 @@ import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { notFound } from "../../errors.ts";
 import { recordSearchMiss } from "./search-misses.ts";
-import { getPhoneModelBySlug, getProductBySlug, listPhoneModels, listProducts } from "./service.ts";
+import { getPhoneModelBySlug, getProductBySlug, listPhoneModels, listProducts, listSubcategories } from "./service.ts";
 
 const errors = { 400: ApiError, 404: ApiError, 429: ApiError, 500: ApiError };
 const SlugParams = z.object({ slug: z.string().min(1).max(120) });
@@ -55,6 +55,18 @@ export const catalogRoutes: FastifyPluginAsyncZod = async (app) => {
       if (!product) throw notFound("No encontramos ese producto. Puede que ya no esté disponible.");
       return product;
     },
+  );
+
+  app.get(
+    endpoints.listSubcategories.path,
+    {
+      schema: {
+        tags: ["catálogo"],
+        summary: "Subcategorías activas para filtros y menú (por categoría y posición)",
+        response: { 200: endpoints.listSubcategories.response, ...errors },
+      },
+    },
+    async () => ({ items: await listSubcategories(app.db) }),
   );
 
   app.get(

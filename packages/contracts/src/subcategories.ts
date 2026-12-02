@@ -4,8 +4,11 @@
  *
  * - `key` es lo que se guarda y viaja en la API (`Product.subcategory`, filtro `?subcategory=`).
  * - `label` es el nombre visible que propuso el CATÁLOGO; el front puede mostrar otro.
- * - Agregar una subcategoría NO rompe: en las respuestas `subcategory` es un texto, no un enum. La API
- *   solo acepta, al crear o editar, una clave de la lista de la categoría del producto.
+ * - Agregar una subcategoría NO rompe: en las respuestas `subcategory` es un texto, no un enum.
+ *
+ * (0.17.0) Las subcategorías se manejan desde el panel (tabla `Subcategory`, `GET /v1/subcategories`).
+ * Esta lista queda como la inicial (la migración la sembró en este orden) y de respaldo sin red: puede
+ * no traer las nuevas ni los nombres cambiados. La API ya no valida contra ella.
  */
 import type { Category } from "./catalog.ts";
 
