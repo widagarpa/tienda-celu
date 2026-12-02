@@ -46,6 +46,36 @@ Notas para el Chat FRONT (comportamiento de la API real, sin cambios de contrato
   La API usa `\d+`. **Arreglado también en el mock** al unir las ramas.
 - `phoneModelId` acepta también el slug del modelo (`?phoneModelId=iphone-13`).
 
+## 0.16.0 — 2026-12-02 (Chat BACK) — retrocompatible: cupones (API-12)
+
+Pedido del usuario: "una sección en admin, donde se creen los promo codes y ponerles las reglas de duración".
+✅ Implementado en la API (`feat/back`). Falta la pantalla del panel (FRONT, `/admin`) y mostrar el cupón en el checkout.
+
+- **Admin (`adminEndpoints`, solo rol admin):** `listCoupons` `GET /v1/admin/coupons` (`{ items }`, más nuevos
+  primero), `createCoupon` `POST /v1/admin/coupons` (201) y `updateCoupon` `PATCH /v1/admin/coupons/:id`.
+  Desactivar = `PATCH { isActive: false }` (no hay DELETE). Esquemas: `CouponType` (`porcentaje` 1–100 | `monto`
+  en COP), `CouponStatus` (`vigente`, `programado`, `vencido`, `agotado`, `inactivo`, calculado),
+  `CouponCode` (3–20 letras, números, `-` o `_`; se guarda en mayúsculas), `AdminCoupon`,
+  `AdminCouponListResponse`, `AdminCouponCreate`, `AdminCouponUpdate`.
+  - Reglas: vigencia `startsAt` / `endsAt` (opcionales), `isActive`, `minSubtotalCop` (subtotal de productos, sin
+    envío), `maxUses` y `maxUsesPerWhatsapp` (opcionales), `usedCount` (solo lectura).
+  - En el PATCH, `null` quita una fecha o un límite; el código no se puede cambiar.
+  - Errores: 400 con `details.field` (`value` si el porcentaje pasa de 100; `endsAt` si termina antes de empezar),
+    409 si el código ya existe, 404 si el id no existe.
+- **`CartQuote`:** nuevos opcionales `coupon: { code, discountCop }` (cuando aplica) y `couponError` (por qué no
+  aplica; el mismo texto también va en `warnings`). Ejemplos: "El cupón NAVIDAD venció el 31 de diciembre de 2026.",
+  "… ya se agotó.", "… no está activo.", "… empieza a regir el …", "… aplica en compras desde $ 100.000 (sin
+  contar el envío).", "El cupón X no existe. Revisa que esté bien escrito."
+- **Checkout:** `couponCode` (ya existía) ahora se aplica. Si no aplica → 400 con el mismo mensaje y
+  `details.couponCode`. Si otro pedido se llevó el último uso en ese instante → 409. Con `maxUsesPerWhatsapp` →
+  400 "Ya usaste el cupón X con este WhatsApp."
+- **`Order`:** nuevo opcional `couponCode` (en mayúsculas). El descuento va dentro de `discountCop`.
+- **Descuento:** porcentaje sobre el subtotal de productos (redondeado hacia abajo), o monto fijo; nunca más que el
+  subtotal y nunca sobre el envío. Con retoma: primero el cupón y luego la retoma sobre lo que queda; `discountCop`
+  es la suma. El envío gratis se calcula con el subtotal antes del descuento.
+- **Usos:** se cuentan en la misma transacción del pedido con un UPDATE condicional (como el stock). Cancelar un
+  pedido (panel o vencimiento) devuelve el uso.
+
 ## 0.15.0 — 2026-12-02 (Chat BACK) — ⚠️ el rastreo público ya no trae el detalle
 
 Revisión de seguridad B2, decisión del usuario ("Sí, eso mejoraría la privacidad"): con solo el código del pedido

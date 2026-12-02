@@ -9,6 +9,7 @@ import { getOrder, listOrders, updateOrderStatus } from "./orders.ts";
 import { readPaymentProof } from "../orders/payment-proof.ts";
 import { listSearchMisses } from "../catalog/search-misses.ts";
 import { changeOwnPassword, createStaff, listStaff, updateStaff } from "./staff.ts";
+import { createCoupon, listCoupons, updateCoupon } from "./coupons.ts";
 import {
   adjustStock,
   createPhoneModel,
@@ -334,5 +335,35 @@ export const adminRoutes: FastifyPluginAsyncZod = async (app) => {
       await changeOwnPassword(db, app.config, req.staff!.id, req.staff!.sessionId, req.body);
       return { ok: true as const };
     },
+  );
+
+  // --- Cupones (0.16.0, API-12) ----------------------------------------------------
+  app.get(
+    e.listCoupons.path,
+    { schema: { tags, security, summary: "Listar cupones (solo admin)", response: { 200: e.listCoupons.response, ...errors } }, preValidation: adminOnly },
+    async () => ({ items: await listCoupons(db) }),
+  );
+  app.post(
+    e.createCoupon.path,
+    {
+      schema: { tags, security, summary: "Crear cupón (solo admin)", body: e.createCoupon.body, response: { 201: e.createCoupon.response, ...errors } },
+      preValidation: adminOnly,
+    },
+    async (req, reply) => reply.status(201).send(await createCoupon(db, req.body)),
+  );
+  app.patch(
+    e.updateCoupon.path,
+    {
+      schema: {
+        tags,
+        security,
+        summary: "Editar o desactivar un cupón (solo admin)",
+        params: IdParams,
+        body: e.updateCoupon.body,
+        response: { 200: e.updateCoupon.response, ...errors },
+      },
+      preValidation: adminOnly,
+    },
+    async (req) => updateCoupon(db, req.params.id, req.body),
   );
 };

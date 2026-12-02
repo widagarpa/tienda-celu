@@ -381,6 +381,80 @@ export const UploadStatus = z.object({
 });
 
 // ---------------------------------------------------------------------------
+// (0.16.0) Cupones (API-12): solo el admin los gestiona; el checkout los aplica
+// ---------------------------------------------------------------------------
+
+/** porcentaje: `value` de 1 a 100 sobre el subtotal de productos. monto: `value` en COP. */
+export const CouponType = z.enum(["porcentaje", "monto"]);
+
+/** Estado calculado para el panel. */
+export const CouponStatus = z.enum(["vigente", "programado", "vencido", "agotado", "inactivo"]);
+
+/** Código: letras, números, guion o guion bajo; se guarda en mayúsculas ("bienvenida" → "BIENVENIDA"). */
+export const CouponCode = z
+  .string()
+  .trim()
+  .toUpperCase()
+  .regex(/^[A-Z0-9_-]{3,20}$/, "El código lleva de 3 a 20 letras, números, guion o guion bajo, sin espacios");
+
+export const AdminCoupon = z.object({
+  id: Id,
+  code: z.string(),
+  type: CouponType,
+  value: z.number().int().positive(),
+  /** Nota interna, ej. "Campaña Instagram diciembre". */
+  description: z.string().optional(),
+  /** Vigencia: desde / hasta (sin fecha = sin límite). */
+  startsAt: IsoDate.optional(),
+  endsAt: IsoDate.optional(),
+  isActive: z.boolean(),
+  /** Compra mínima (subtotal de productos, sin envío). */
+  minSubtotalCop: Cop.optional(),
+  /** Usos en total y por WhatsApp (sin valor = sin límite). */
+  maxUses: z.number().int().positive().optional(),
+  maxUsesPerWhatsapp: z.number().int().positive().optional(),
+  /** Pedidos que lo usaron (un pedido cancelado devuelve su uso). */
+  usedCount: z.number().int().nonnegative(),
+  status: CouponStatus,
+  createdAt: IsoDate,
+  updatedAt: IsoDate,
+});
+
+export const AdminCouponListResponse = z.object({ items: z.array(AdminCoupon) });
+
+/**
+ * Crear cupón. La API además valida: porcentaje ≤ 100 y `endsAt` posterior a `startsAt`
+ * (400 con `details.field`). Código repetido → 409.
+ */
+export const AdminCouponCreate = z.object({
+  code: CouponCode,
+  type: CouponType,
+  value: z.number().int().positive(),
+  description: z.string().trim().max(120).optional(),
+  startsAt: IsoDate.optional(),
+  endsAt: IsoDate.optional(),
+  /** Por defecto true. */
+  isActive: z.boolean().optional(),
+  minSubtotalCop: Cop.optional(),
+  maxUses: z.number().int().positive().optional(),
+  maxUsesPerWhatsapp: z.number().int().positive().optional(),
+});
+
+/** Editar: campo ausente = no cambiar; `null` = quitar el límite o la fecha. El código no se cambia. */
+export const AdminCouponUpdate = z.object({
+  type: CouponType.optional(),
+  value: z.number().int().positive().optional(),
+  description: z.string().trim().max(120).nullable().optional(),
+  startsAt: IsoDate.nullable().optional(),
+  endsAt: IsoDate.nullable().optional(),
+  /** false = desactivar (deja de aplicar en el checkout de inmediato). */
+  isActive: z.boolean().optional(),
+  minSubtotalCop: Cop.nullable().optional(),
+  maxUses: z.number().int().positive().nullable().optional(),
+  maxUsesPerWhatsapp: z.number().int().positive().nullable().optional(),
+});
+
+// ---------------------------------------------------------------------------
 // Rutas
 // ---------------------------------------------------------------------------
 
@@ -441,6 +515,11 @@ export const adminEndpoints = {
   updateStaff: { method: "PATCH", path: "/v1/admin/users/:id", body: StaffUpdate, response: StaffAccount, role: "admin" },
   /** (0.4.0) Cualquier usuario cambia su propia clave; cierra sus otras sesiones. */
   changePassword: { method: "POST", path: "/v1/admin/auth/password", body: ChangeOwnPassword, response: OkResponse },
+
+  /** (0.16.0) Cupones, más nuevos primero. Desactivar = PATCH `{ isActive: false }`. */
+  listCoupons: { method: "GET", path: "/v1/admin/coupons", response: AdminCouponListResponse, role: "admin" },
+  createCoupon: { method: "POST", path: "/v1/admin/coupons", body: AdminCouponCreate, response: AdminCoupon, role: "admin" },
+  updateCoupon: { method: "PATCH", path: "/v1/admin/coupons/:id", body: AdminCouponUpdate, response: AdminCoupon, role: "admin" },
 } as const;
 
 export type AdminEndpointName = keyof typeof adminEndpoints;
@@ -482,3 +561,9 @@ export type StaffAccount = z.output<typeof StaffAccount>;
 export type StaffCreate = z.input<typeof StaffCreate>;
 export type StaffUpdate = z.input<typeof StaffUpdate>;
 export type ChangeOwnPassword = z.input<typeof ChangeOwnPassword>;
+export type CouponType = z.output<typeof CouponType>;
+export type CouponStatus = z.output<typeof CouponStatus>;
+export type AdminCoupon = z.output<typeof AdminCoupon>;
+export type AdminCouponListResponse = z.output<typeof AdminCouponListResponse>;
+export type AdminCouponCreate = z.input<typeof AdminCouponCreate>;
+export type AdminCouponUpdate = z.input<typeof AdminCouponUpdate>;

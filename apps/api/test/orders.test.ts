@@ -43,7 +43,7 @@ describe("cotización POST /v1/cart/quote", () => {
     assert.equal(q.totalCop, 55_000 + 12_000);
     assert.ok(q.warnings.some((w) => w.includes("se agotó")));
     assert.ok(q.warnings.some((w) => w.includes("ya no está disponible")));
-    assert.ok(q.warnings.some((w) => w.includes("cupones")));
+    assert.ok(q.warnings.includes("El cupón BIENVENIDA no existe. Revisa que esté bien escrito."));
   });
 
   test("envío gratis desde $200.000 y aviso de pocas unidades", async () => {

@@ -51,6 +51,13 @@ export const CartQuote = z.object({
   totalCop: Cop,
   /** Avisos legibles: "Solo quedan 2 unidades", "Cupón vencido". */
   warnings: z.array(z.string()).default([]),
+  /**
+   * (0.16.0, opcional) Cupón aplicado. `discountCop` del cupón ya va sumado en el `discountCop` total
+   * (que también incluye la retoma). Ausente si no se mandó cupón o no aplica.
+   */
+  coupon: z.object({ code: z.string(), discountCop: Cop }).optional(),
+  /** (0.16.0, opcional) Por qué no aplica el cupón ("El cupón X venció el …"). También va en `warnings`. */
+  couponError: z.string().optional(),
 });
 
 // ---------------------------------------------------------------------------
@@ -162,6 +169,8 @@ export const Order = z.object({
   tradeInCode: z.string().optional(),
   /** (0.5.0, opcional) Pago en línea: estado del último intento. */
   payment: PaymentSummary.optional(),
+  /** (0.16.0, opcional) Cupón aplicado (en mayúsculas). Su descuento va dentro de `discountCop`. */
+  couponCode: z.string().optional(),
 });
 
 /** Instrucciones de pago que el front muestra tras crear el pedido. */

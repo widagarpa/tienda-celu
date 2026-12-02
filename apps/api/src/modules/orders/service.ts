@@ -13,6 +13,7 @@ import type { Config } from "../../config.ts";
 import { AppError, badRequest } from "../../errors.ts";
 import { formatCop } from "../../lib/format.ts";
 import { createPaymentAttemptTx, enabledPaymentMethods } from "../payments/service.ts";
+import { claimCouponTx, couponDiscount, findCouponFor } from "./coupons.ts";
 import { orderInclude, paymentLabel, toOrder, toPublicTracking, toTracking } from "./mappers.ts";
 
 type QuoteInput = z.output<typeof CartQuoteRequestSchema>;
@@ -73,6 +74,12 @@ async function findTradeInForDiscount(
   return { id: t.id, code: t.code, finalOfferCop: t.finalOfferCop, customerWhatsapp: t.customerWhatsapp };
 }
 
+/**
+ * Cupón y retoma se suman: primero el cupón (sobre el subtotal de productos), luego la retoma sobre
+ * lo que queda. Entre los dos nunca pasan del subtotal; el envío se cobra completo.
+ */
+const tradeInDiscount = (offerCop: number, subtotalCop: number, couponCop: number) => Math.min(offerCop, subtotalCop - couponCop);
+
 // ---------------------------------------------------------------------------
 // Cotización (POST /v1/cart/quote)
 // ---------------------------------------------------------------------------
@@ -108,22 +115,29 @@ export async function quoteCart(db: PrismaClient, config: Config, req: QuoteInpu
     });
   }
 
-  if (req.couponCode) warnings.push("Los cupones llegan pronto.");
   const subtotalCop = lines.reduce((s, l) => s + l.lineTotalCop, 0);
+
+  let coupon: CartQuote["coupon"];
+  let couponError: string | undefined;
+  if (req.couponCode) {
+    const c = await findCouponFor(db, req.couponCode, subtotalCop);
+    if ("error" in c) warnings.push((couponError = c.error));
+    else coupon = { code: c.code, discountCop: couponDiscount(c, subtotalCop) };
+  }
 
   const wantsPickup = req.fulfillmentMethod === "recoger_en_tienda";
   const pickup = wantsPickup && pickupEnabled(config);
   if (wantsPickup && !pickup) warnings.push("Recoger en tienda aún no está disponible; calculamos envío a domicilio.");
   const shippingCop = pickup || subtotalCop === 0 ? 0 : shippingFor(config, subtotalCop);
 
-  let discountCop = 0;
+  let discountCop = coupon?.discountCop ?? 0;
   if (req.tradeInCode) {
     const t = await findTradeInForDiscount(db, req.tradeInCode);
     if ("error" in t) warnings.push(t.error);
-    else discountCop = Math.min(t.finalOfferCop, subtotalCop);
+    else discountCop += tradeInDiscount(t.finalOfferCop, subtotalCop, discountCop);
   }
   const totalCop = Math.max(0, subtotalCop + shippingCop - discountCop);
-  return { lines, subtotalCop, shippingCop, discountCop, totalCop, warnings };
+  return { lines, subtotalCop, shippingCop, discountCop, totalCop, warnings, coupon, couponError };
 }
 
 // ---------------------------------------------------------------------------
@@ -229,7 +243,17 @@ export async function checkout(db: PrismaClient, config: Config, req: CheckoutIn
 
           const subtotalCop = items.reduce((s, i) => s + byId.get(i.variantId)!.priceCop * i.quantity, 0);
           const shippingCop = pickup ? 0 : shippingFor(config, subtotalCop);
-          const discountCop = tradeIn ? Math.min(tradeIn.finalOfferCop, subtotalCop) : 0;
+          // Cupón: se valida con los precios de ahora y su uso se cuenta en esta misma transacción.
+          let couponCode: string | undefined;
+          let couponCop = 0;
+          if (req.couponCode) {
+            const c = await findCouponFor(tx, req.couponCode, subtotalCop);
+            if ("error" in c) throw badRequest(c.error, { couponCode: req.couponCode });
+            await claimCouponTx(tx, c, req.customer.whatsapp, subtotalCop);
+            couponCode = c.code;
+            couponCop = couponDiscount(c, subtotalCop);
+          }
+          const discountCop = couponCop + (tradeIn ? tradeInDiscount(tradeIn.finalOfferCop, subtotalCop, couponCop) : 0);
           const customer = await tx.customer.upsert({
             where: { whatsapp: req.customer.whatsapp },
             create: { whatsapp: req.customer.whatsapp, name: req.customer.name, email: req.customer.email },
@@ -255,7 +279,7 @@ export async function checkout(db: PrismaClient, config: Config, req: CheckoutIn
               shippingCop,
               discountCop,
               totalCop: Math.max(0, subtotalCop + shippingCop - discountCop),
-              couponCode: req.couponCode,
+              couponCode,
               utm: req.utm ?? Prisma.DbNull,
               items: {
                 create: items.map((i) => {
@@ -406,7 +430,9 @@ function whatsappUrl(config: Config, order: CheckoutResponse["order"]): string {
     order.fulfillmentMethod === "recoger_en_tienda"
       ? "Lo recojo en la tienda"
       : `Envío a: ${order.shipping.city}, ${order.shipping.department}`,
-    ...(order.tradeInCode ? [`Retoma aplicada: ${order.tradeInCode} (−${formatCop(order.discountCop)})`] : []),
+    ...(order.couponCode ? [`Cupón: ${order.couponCode}`] : []),
+    ...(order.tradeInCode ? [`Retoma aplicada: ${order.tradeInCode}`] : []),
+    ...(order.discountCop ? [`Descuento: −${formatCop(order.discountCop)}`] : []),
     `A nombre de: ${order.customer.name}`,
   ].join("\n");
   const base = config.store.whatsappNumber ? `https://wa.me/${config.store.whatsappNumber}` : "https://wa.me/";

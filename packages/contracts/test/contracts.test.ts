@@ -393,3 +393,19 @@ test("(0.14.0) un accesorio 'para-ipad' no es universal para celulares", async (
   // Si lista el modelo, manda la lista
   assert.equal(fitsPhoneModel({ category: "accesorios", subcategory: "para-ipad", compatibleModelIds: ["pm_iphone14"] }, iphone14), true);
 });
+
+test("(0.16.0) cupones: código en mayúsculas, PATCH con null para quitar límites y campos opcionales", async () => {
+  const { AdminCouponCreate, AdminCouponUpdate, CartQuote, Order, adminEndpoints } = await import("../src/index.ts");
+  assert.equal(AdminCouponCreate.parse({ code: " bienvenida-10 ", type: "porcentaje", value: 10 }).code, "BIENVENIDA-10");
+  assert.equal(AdminCouponCreate.safeParse({ code: "con espacio", type: "monto", value: 5000 }).success, false);
+  assert.equal(AdminCouponCreate.safeParse({ code: "OK1", type: "monto", value: 0 }).success, false);
+  assert.deepEqual(AdminCouponUpdate.parse({ endsAt: null, maxUses: null }), { endsAt: null, maxUses: null });
+  assert.equal("code" in AdminCouponUpdate.shape, false);
+  // Retrocompatible: una cotización y un pedido sin los campos nuevos siguen siendo válidos.
+  const quote = { lines: [], subtotalCop: 0, shippingCop: 0, discountCop: 0, totalCop: 0 };
+  assert.ok(CartQuote.safeParse(quote).success);
+  assert.ok(CartQuote.safeParse({ ...quote, coupon: { code: "X10", discountCop: 1000 }, couponError: "No aplica" }).success);
+  assert.ok(Order.shape.couponCode.safeParse(undefined).success);
+  assert.equal(adminEndpoints.updateCoupon.path, "/v1/admin/coupons/:id");
+  assert.equal(adminEndpoints.createCoupon.role, "admin");
+});
