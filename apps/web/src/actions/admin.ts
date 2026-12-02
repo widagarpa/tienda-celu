@@ -98,7 +98,8 @@ export async function loginAction(input: unknown): Promise<Result<{ name: string
 export async function logoutAction(): Promise<void> {
   const token = await getAdminToken();
   if (token) await adminRawCall(e.logout.path, { method: "POST", token }).catch(() => null);
-  (await cookies()).delete(ADMIN_COOKIE);
+  // Con el prefijo __Host- el navegador solo acepta el borrado si también va con Secure y Path=/.
+  (await cookies()).delete({ name: ADMIN_COOKIE, path: "/", secure: process.env.NODE_ENV === "production" });
   redirect("/admin/login");
 }
 
