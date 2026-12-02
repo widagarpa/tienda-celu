@@ -46,13 +46,16 @@ export const orderRoutes: FastifyPluginAsyncZod = async (app) => {
     },
   );
 
+  const notFoundMessage = "No encontramos un pedido con ese código. Revisa que esté bien escrito (ej. TC-7K3P9Q).";
+  const CodeParams = z.object({ code: z.string().min(1).max(20) });
+
   app.get(
     endpoints.trackOrder.path,
     {
       schema: {
         tags: ["pedidos"],
-        summary: "Rastrear un pedido por su código (sin datos personales)",
-        params: z.object({ code: z.string().min(1).max(20) }),
+        summary: "Rastrear un pedido por su código (solo estado y fechas)",
+        params: CodeParams,
         response: { 200: endpoints.trackOrder.response, ...errors },
       },
       config: { rateLimit: { max: app.config.rateLimit.trackMax, timeWindow: "1 minute" } },
@@ -61,7 +64,30 @@ export const orderRoutes: FastifyPluginAsyncZod = async (app) => {
       const tracking = await trackOrder(app.db, req.params.code);
       if (!tracking) {
         req.log.warn({ code: req.params.code }, "rastreo de un pedido que no existe");
-        throw notFound("No encontramos un pedido con ese código. Revisa que esté bien escrito (ej. TC-7K3P9Q).");
+        throw notFound(notFoundMessage);
+      }
+      return tracking;
+    },
+  );
+
+  app.post(
+    endpoints.trackOrderDetail.path,
+    {
+      schema: {
+        tags: ["pedidos"],
+        summary: "Detalle del pedido (productos, total, ciudad y notas) con el WhatsApp del pedido",
+        description: "Código inexistente o WhatsApp distinto → el mismo 404 (no revela pedidos ajenos).",
+        params: CodeParams,
+        body: endpoints.trackOrderDetail.body,
+        response: { 200: endpoints.trackOrderDetail.response, ...errors },
+      },
+      config: { rateLimit: { max: app.config.rateLimit.trackMax, timeWindow: "1 minute" } },
+    },
+    async (req) => {
+      const tracking = await trackOrder(app.db, req.params.code, req.body.whatsapp);
+      if (!tracking) {
+        req.log.warn({ code: req.params.code }, "detalle de pedido con código o WhatsApp que no coinciden");
+        throw notFound(notFoundMessage);
       }
       return tracking;
     },

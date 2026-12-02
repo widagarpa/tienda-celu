@@ -46,6 +46,22 @@ Notas para el Chat FRONT (comportamiento de la API real, sin cambios de contrato
   La API usa `\d+`. **Arreglado también en el mock** al unir las ramas.
 - `phoneModelId` acepta también el slug del modelo (`?phoneModelId=iphone-13`).
 
+## 0.15.0 — 2026-12-02 (Chat BACK) — ⚠️ el rastreo público ya no trae el detalle
+
+Revisión de seguridad B2, decisión del usuario ("Sí, eso mejoraría la privacidad"): con solo el código del pedido
+ya no se ven productos, total, ciudad ni notas de la tienda. ✅ Implementado en la API (`feat/back`).
+
+- **`GET /v1/orders/track/:code`** devuelve la versión pública: código, estado, fechas del historial (sin
+  `note`), `createdAt`, `fulfillmentMethod`, `paymentMethod`, `payment`, `hasPaymentProof` y el nuevo
+  `detailHidden: true`.
+- **Nuevo `trackOrderDetail`**: `POST /v1/orders/track/:code` con `{ whatsapp }` (`TrackOrderDetailRequest`)
+  devuelve el `OrderTracking` completo. Código inexistente o WhatsApp distinto → el mismo 404.
+  Límite de 30/min por IP (igual que el GET).
+- **`OrderTracking`**: `items`, `totalCop` y `city` pasan a **opcionales**; nuevo `detailHidden` opcional.
+  **Rompe la web:** `apps/web/src/app/(tienda)/pedido/[code]/page.tsx` (líneas 79 y 86) no compila. El FRONT
+  pide el WhatsApp en `/pedido/[código]` cuando llega `detailHidden` y llama `trackOrderDetail`. Se une a `main`
+  junto con ese cambio. `POST /v1/payments/wompi/verify` sigue devolviendo el detalle completo.
+
 ## 0.14.0 — 2026-11-25 (Chat BACK) — ⚠️ agrega valores a `Category`
 
 Pedido del CATÁLOGO para cargar el catálogo real: 52 filas que no cabían en las categorías de antes.

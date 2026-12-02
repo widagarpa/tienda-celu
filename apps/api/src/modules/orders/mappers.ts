@@ -77,6 +77,12 @@ export function toOrder(o: OrderRow): Order {
 }
 
 /** Vista pública del rastreo: sin nombre, teléfono ni dirección (solo la ciudad). */
+/** Rastreo con solo el código: sin productos, total, ciudad ni notas (revisión de seguridad B2). */
+export function toPublicTracking(o: OrderRow): OrderTracking {
+  const { items: _items, totalCop: _total, city: _city, statusHistory, ...rest } = toTracking(o);
+  return { ...rest, statusHistory: statusHistory.map(({ status, at }) => ({ status, at })), detailHidden: true };
+}
+
 export function toTracking(o: OrderRow): OrderTracking {
   return {
     code: o.code,

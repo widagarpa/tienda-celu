@@ -8,7 +8,7 @@ import type { FastifyInstance } from "fastify";
 import type { Config } from "../src/config.ts";
 import { expireUnpaidOrders, setWompiFetch } from "../src/modules/payments/service.ts";
 import { integritySignature, verifyEventChecksum } from "../src/modules/payments/wompi.ts";
-import { call, closeAll, makeApp, resetDb, validCheckout } from "./helpers.ts";
+import { call, closeAll, makeApp, resetDb, validCheckout, trackDetail } from "./helpers.ts";
 
 const WOMPI = {
   publicKey: "pub_test_tiendacelu123",
@@ -54,7 +54,7 @@ const sendEvent = (payload: { data: { transaction: object } }, wompiSays: object
   return call(app, { method: "POST", url: "/v1/payments/wompi/events", payload });
 };
 const stockOf = async (id: string) => (await db.variant.findUniqueOrThrow({ where: { id } })).stock;
-const track = async (code: string) => OrderTracking.parse((await call(app, `/v1/orders/track/${code}`)).body);
+const track = async (code: string) => OrderTracking.parse((await trackDetail(app, code)).body);
 
 async function wompiOrder(variantId = "var_carg25w", whatsapp = "3001234567") {
   const res = await call(app, {

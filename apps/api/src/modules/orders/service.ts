@@ -13,7 +13,7 @@ import type { Config } from "../../config.ts";
 import { AppError, badRequest } from "../../errors.ts";
 import { formatCop } from "../../lib/format.ts";
 import { createPaymentAttemptTx, enabledPaymentMethods } from "../payments/service.ts";
-import { orderInclude, paymentLabel, toOrder, toTracking } from "./mappers.ts";
+import { orderInclude, paymentLabel, toOrder, toPublicTracking, toTracking } from "./mappers.ts";
 
 type QuoteInput = z.output<typeof CartQuoteRequestSchema>;
 type CheckoutInput = z.output<typeof CheckoutRequestSchema>;
@@ -417,9 +417,12 @@ function whatsappUrl(config: Config, order: CheckoutResponse["order"]): string {
 // Rastreo (GET /v1/orders/track/:code)
 // ---------------------------------------------------------------------------
 
-export async function trackOrder(db: PrismaClient, rawCode: string): Promise<OrderTracking | null> {
+/** Sin WhatsApp: versión pública. Con WhatsApp: el detalle, solo si coincide con el del pedido. */
+export async function trackOrder(db: PrismaClient, rawCode: string, whatsapp?: string): Promise<OrderTracking | null> {
   const code = rawCode.trim().toUpperCase();
   if (!/^TC-[A-Z0-9]{6}$/.test(code)) return null;
   const row = await db.order.findUnique({ where: { code }, include: orderInclude });
-  return row ? toTracking(row) : null;
+  if (!row) return null;
+  if (whatsapp === undefined) return toPublicTracking(row);
+  return row.customerWhatsapp === whatsapp ? toTracking(row) : null;
 }

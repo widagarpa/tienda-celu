@@ -65,6 +65,12 @@ export async function loginAs(app: FastifyInstance, who: { email: string; passwo
   return res.body.token as string;
 }
 
+/** Detalle del pedido como lo ve su cliente (POST con el WhatsApp del pedido). */
+export async function trackDetail(app: FastifyInstance, code: string) {
+  const { customerWhatsapp: whatsapp } = await testDb().order.findUniqueOrThrow({ where: { code: code.toUpperCase() } });
+  return call(app, { method: "POST", url: `/v1/orders/track/${code}`, payload: { whatsapp } });
+}
+
 export const auth = (token: string) => ({ authorization: `Bearer ${token}` });
 
 export const validCheckout = (items: { variantId: string; quantity: number }[], paymentMethod = "contraentrega") => ({

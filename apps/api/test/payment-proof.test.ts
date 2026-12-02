@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { AdminOrder, OrderTracking, PaymentProofReceipt } from "@tienda-celu/contracts";
 import type { FastifyInstance } from "fastify";
-import { ADMIN, auth, call, closeAll, loginAs, makeApp, resetDb, validCheckout } from "./helpers.ts";
+import { ADMIN, auth, call, closeAll, loginAs, makeApp, resetDb, validCheckout, trackDetail } from "./helpers.ts";
 
 let app: FastifyInstance;
 let uploads: string;
@@ -68,7 +68,7 @@ describe("comprobante de transferencia (WEB-14)", () => {
     assert.equal(res.status, 201, JSON.stringify(res.body));
     const receipt = PaymentProofReceipt.parse(res.body);
     assert.equal(receipt.status, "pago_en_revision");
-    const t = OrderTracking.parse((await call(app, `/v1/orders/track/${code}`)).body);
+    const t = OrderTracking.parse((await trackDetail(app, code)).body);
     assert.equal(t.status, "pago_en_revision");
     assert.equal(t.paymentMethod, "transferencia");
     assert.equal(t.hasPaymentProof, true);
@@ -125,7 +125,7 @@ describe("comprobante de transferencia (WEB-14)", () => {
     const json = await call(app, { method: "POST", url: `/v1/orders/${fresh}/payment-proof`, payload: { whatsapp: "3001234567" } });
     assert.equal(json.status, 400);
     // Nada de esto cambió el pedido.
-    assert.equal((await call(app, `/v1/orders/track/${fresh}`)).body.status, "pendiente");
+    assert.equal((await trackDetail(app, fresh)).body.status, "pendiente");
   });
 
   test("solo pedidos por transferencia que esperan pago", async () => {

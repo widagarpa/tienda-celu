@@ -106,7 +106,7 @@ export function loadConfig() {
      */
     orderHold: {
       transferenciaHours: int("ORDER_HOLD_TRANSFER_HOURS", 24),
-      contraentregaHours: int("ORDER_HOLD_COD_HOURS", 48),
+      contraentregaHours: int("ORDER_HOLD_COD_HOURS", 24),
     },
     /** Topes contra pedidos falsos que apartan stock (0 = sin tope). */
     orderLimits: {

@@ -4,7 +4,7 @@ import { after, before, describe, test } from "node:test";
 import { AdminOrder, AdminProduct, InventoryResponse, OrderTracking } from "@tienda-celu/contracts";
 import type { PrismaClient } from "@prisma/client";
 import type { FastifyInstance } from "fastify";
-import { ADMIN, STAFF, auth, call, closeAll, loginAs, makeApp, resetDb, validCheckout } from "./helpers.ts";
+import { ADMIN, STAFF, auth, call, closeAll, loginAs, makeApp, resetDb, validCheckout, trackDetail } from "./helpers.ts";
 
 let app: FastifyInstance;
 let db: PrismaClient;
@@ -364,7 +364,7 @@ describe("pedidos en el panel", () => {
     assert.equal(sent.status, 200);
     assert.deepEqual(sent.body.allowedNextStatuses, ["entregado", "cancelado"]);
 
-    const t = OrderTracking.parse((await call(app, `/v1/orders/track/${code}`)).body);
+    const t = OrderTracking.parse((await trackDetail(app, code)).body);
     assert.equal(t.status, "enviado");
     assert.deepEqual(
       t.statusHistory.map((h) => h.status),

@@ -13,6 +13,7 @@ import {
   CheckoutResponse,
   OrderTracking,
   PaymentProofFields,
+  TrackOrderDetailRequest,
   PaymentProofReceipt,
 } from "./orders.ts";
 import { ChatRequest, ChatStreamEvent } from "./chat.ts";
@@ -63,9 +64,20 @@ export const endpoints = {
     body: CheckoutRequest,
     response: CheckoutResponse,
   },
+  /** (0.15.0) Versión pública: solo estado y fechas (`detailHidden: true`). */
   trackOrder: {
     method: "GET",
     path: "/v1/orders/track/:code",
+    response: OrderTracking,
+  },
+  /**
+   * (0.15.0) Detalle del pedido (productos, total, ciudad y notas) con el WhatsApp del pedido.
+   * 404 si el código no existe o el WhatsApp no coincide (mismo error: no revela pedidos ajenos).
+   */
+  trackOrderDetail: {
+    method: "POST",
+    path: "/v1/orders/track/:code",
+    body: TrackOrderDetailRequest,
     response: OrderTracking,
   },
   /**
