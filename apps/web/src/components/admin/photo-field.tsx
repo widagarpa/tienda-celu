@@ -11,7 +11,7 @@ const ACCEPT = "image/jpeg,image/png,image/webp";
 /** Las acciones del servidor aceptan hasta 6 MB (next.config); ya achicadas pesan mucho menos. */
 const MAX_SEND = 5.5 * 1024 * 1024;
 
-const toUrls = (text: string) =>
+export const toUrls = (text: string) =>
   text
     .split(/\s+/)
     .map((s) => s.trim())
@@ -20,16 +20,26 @@ const toUrls = (text: string) =>
 /**
  * (API-08) Fotos del producto: subirlas desde el celular (cámara o galería) o pegar links, una por
  * línea. Las subidas van a Cloudinary por la API y su link se agrega a la lista. La primera es la
- * portada. El textarea `images` es lo que lee el formulario al guardar.
+ * portada. El textarea `name` ("images") es lo que lee el formulario al guardar (ver `readPhotos`).
+ * Con `optional` sirve para las fotos propias de una variante (WEB-06), que pueden quedar vacías.
  */
 export function PhotoField({
   defaultUrls,
   uploads,
   disabled,
+  name = "images",
+  label = "Fotos",
+  optional,
+  hint,
 }: {
   defaultUrls: string[];
   uploads: { enabled: boolean; reason?: string };
   disabled?: boolean;
+  name?: string;
+  label?: string;
+  optional?: boolean;
+  /** Texto de ayuda antes del "Sube fotos o pega links". */
+  hint?: string;
 }) {
   const [text, setText] = useState(defaultUrls.join("\n"));
   const [busy, setBusy] = useState<string | null>(null);
@@ -69,7 +79,9 @@ export function PhotoField({
 
   return (
     <div>
-      <Label htmlFor="images">Fotos</Label>
+      <Label htmlFor={name} optional={optional}>
+        {label}
+      </Label>
       {urls.length > 0 && (
         <ul className="mb-2 flex flex-wrap gap-2">
           {urls.map((u, i) => (
@@ -108,10 +120,10 @@ export function PhotoField({
       )}
 
       <textarea
-        id="images"
-        name="images"
-        rows={3}
-        required
+        id={name}
+        name={name}
+        rows={optional ? 2 : 3}
+        required={!optional}
         value={text}
         onChange={(e) => setText(e.target.value)}
         className={`${inputClass} h-auto py-2.5 font-mono text-[12.5px]`}
@@ -123,9 +135,15 @@ export function PhotoField({
         </p>
       )}
       <p className="mt-1 text-[12px] text-muted-foreground">
+        {hint ? `${hint} ` : ""}
         {uploads.enabled ? "Sube fotos o pega links (uno por línea)." : "Pega links de fotos (uno por línea)."} La primera es la portada.
         {!uploads.enabled && uploads.reason ? ` Para subir fotos desde el celular: ${uploads.reason}` : ""}
       </p>
     </div>
   );
+}
+
+/** Fotos de un PhotoField en la forma del contrato. */
+export function readPhotos(fd: FormData, name: string, alt?: string) {
+  return toUrls(String(fd.get(name) ?? "")).map((url) => ({ url, alt: alt ?? "" }));
 }

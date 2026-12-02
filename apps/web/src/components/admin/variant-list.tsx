@@ -15,7 +15,19 @@ import { VariantFields, readVariant } from "./variant-fields";
 type Open = { id: string; panel: "editar" | "stock" } | null;
 
 /** Variantes de un producto: precio, condición, stock y alertas. */
-export function VariantList({ productId, variants, canEdit }: { productId: string; variants: AdminVariant[]; canEdit: boolean }) {
+type Uploads = { enabled: boolean; reason?: string };
+
+export function VariantList({
+  productId,
+  variants,
+  canEdit,
+  uploads,
+}: {
+  productId: string;
+  variants: AdminVariant[];
+  canEdit: boolean;
+  uploads: Uploads;
+}) {
   const [open, setOpen] = useState<Open>(null);
   const [adding, setAdding] = useState(false);
   const toggle = (id: string, panel: "editar" | "stock") =>
@@ -47,6 +59,11 @@ export function VariantList({ productId, variants, canEdit }: { productId: strin
                   {v.isLowStock && " · ¡pocas!"}
                 </span>
                 {!v.isActive && <span className="rounded-full bg-secondary px-2.5 py-1 text-muted-foreground">No está a la venta</span>}
+                {v.images.length > 0 && (
+                  <span className="rounded-full bg-secondary px-2.5 py-1">
+                    {v.images.length} {v.images.length === 1 ? "foto propia" : "fotos propias"}
+                  </span>
+                )}
                 <span className="ml-auto flex gap-1">
                   <button
                     type="button"
@@ -74,7 +91,7 @@ export function VariantList({ productId, variants, canEdit }: { productId: strin
                 {open.panel === "stock" ? (
                   <StockAdjust variantId={v.id} stock={v.stock} />
                 ) : (
-                  <VariantForm variant={v} productId={productId} onDone={() => setOpen(null)} />
+                  <VariantForm variant={v} productId={productId} uploads={uploads} onDone={() => setOpen(null)} />
                 )}
               </div>
             )}
@@ -86,7 +103,7 @@ export function VariantList({ productId, variants, canEdit }: { productId: strin
         (adding ? (
           <div className="rounded-xl border bg-card p-3.5">
             <p className="mb-2 text-[13px] font-bold text-muted-foreground">Nueva variante</p>
-            <VariantForm productId={productId} onDone={() => setAdding(false)} />
+            <VariantForm productId={productId} uploads={uploads} onDone={() => setAdding(false)} />
           </div>
         ) : (
           <button
@@ -101,7 +118,17 @@ export function VariantList({ productId, variants, canEdit }: { productId: strin
   );
 }
 
-function VariantForm({ variant, productId, onDone }: { variant?: AdminVariant; productId: string; onDone: () => void }) {
+function VariantForm({
+  variant,
+  productId,
+  uploads,
+  onDone,
+}: {
+  variant?: AdminVariant;
+  productId: string;
+  uploads: Uploads;
+  onDone: () => void;
+}) {
   const mode = variant ? "edit" : "create";
   const { run, pending, error } = useAdminAction();
   return (
@@ -114,7 +141,7 @@ function VariantForm({ variant, productId, onDone }: { variant?: AdminVariant; p
         run(() => (variant ? updateVariantAction(variant.id, data) : createVariantAction(productId, data)), { onOk: onDone });
       }}
     >
-      <VariantFields variant={variant} mode={mode} />
+      <VariantFields variant={variant} mode={mode} uploads={uploads} />
       <FormMessage error={error} />
       <div className="flex gap-2">
         <button type="button" onClick={onDone} className="h-12 flex-1 rounded-lg bg-secondary text-[15px] font-semibold hover:bg-accent">

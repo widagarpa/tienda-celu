@@ -7,13 +7,15 @@ import type { Product, Variant } from "@tienda-celu/contracts";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cart } from "@/lib/cart";
 import { discountPercent, formatCop } from "@/lib/format";
-import { defaultVariant, gradeInfo } from "@/lib/product-helpers";
+import { gradeInfo } from "@/lib/product-helpers";
 import { cn } from "@/lib/utils";
 import { whatsappLink } from "@/lib/whatsapp";
+import { useSelectedVariant } from "./selected-variant";
 
 /** Selector de variante + precio + cantidad + botones de compra (WEB-06). */
 export function ProductPurchase({ product }: { product: Product }) {
-  const [variantId, setVariantId] = useState(() => (defaultVariant(product) ?? product.variants[0]!).id);
+  // La variante elegida la comparte con la galería (sus fotos propias).
+  const [variantId, setVariantId] = useSelectedVariant();
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
 

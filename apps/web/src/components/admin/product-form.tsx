@@ -269,7 +269,7 @@ export function ProductForm({
                   </button>
                 )}
               </div>
-              <VariantFields prefix={`v${k}.`} mode="create" />
+              <VariantFields prefix={`v${k}.`} mode="create" uploads={uploads} />
             </div>
           ))}
           <button

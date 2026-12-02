@@ -54,7 +54,12 @@ async function AdminProductPageView({ params, searchParams }: PageProps<"/admin/
             Puedes ajustar el stock. Para cambiar precios o datos, pídeselo al administrador.
           </p>
         )}
-        <VariantList productId={product.id} variants={product.variants} canEdit={canEdit} />
+        <VariantList
+          productId={product.id}
+          variants={product.variants}
+          canEdit={canEdit}
+          uploads={{ enabled: uploads.productImages, reason: uploads.reason }}
+        />
         <section>
           <h2 className="mb-2 text-[15px] font-bold">Datos del producto</h2>
           <ProductForm
