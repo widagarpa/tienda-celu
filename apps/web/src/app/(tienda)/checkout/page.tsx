@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CheckoutFlow } from "@/components/checkout/checkout-flow";
 import { getStoreInfo } from "@/lib/api";
+import { activePaymentMethods } from "@/lib/payment";
 
 export const metadata: Metadata = { title: "Finalizar compra", robots: { index: false } };
 
@@ -16,6 +17,7 @@ export default async function CheckoutPage() {
           city: store.city,
           department: store.department,
           hours: store.hours,
+          paymentMethods: activePaymentMethods(store.paymentMethods),
         }}
       />
     </div>

@@ -12,6 +12,7 @@ import {
   ProductListResponse,
   buildPath,
   endpoints,
+  paymentEndpoints,
   StoreInfo,
   TradeInCreateResponse,
   TradeInModelListResponse,
@@ -224,6 +225,26 @@ export async function uploadPaymentProof(code: string, form: FormData): Promise<
 export async function trackOrder(code: string): Promise<OrderTracking | null> {
   if (USE_MOCKS) return mock.trackOrder(code);
   return requestOrNull(OrderTracking, buildPath(endpoints.trackOrder.path, { code }), { headers: await forwardedClientIp() });
+}
+
+/**
+ * API-11: al volver de Wompi (`/pedido/<código>?id=<transacción>`) se pide a la API que consulte la
+ * transacción y actualice el pedido. Si falla, null: la página muestra el rastreo normal.
+ */
+export async function verifyWompiPayment(transactionId: string): Promise<OrderTracking | null> {
+  if (USE_MOCKS) return null;
+  try {
+    const r = await post(OrderTracking, paymentEndpoints.wompiVerify.path, { transactionId });
+    return r.ok ? r.data : null;
+  } catch {
+    return null;
+  }
+}
+
+/** API-11: nuevo link de pago de Wompi para un pedido pendiente (pago rechazado, vencido o ventana cerrada). */
+export async function retryWompiPayment(code: string, whatsapp: string): Promise<Result<z.output<typeof paymentEndpoints.retryPayment.response>>> {
+  if (USE_MOCKS) return { ok: false, error: { code: "INTERNAL_ERROR", message: "El pago en línea no está disponible en modo de prueba." } };
+  return post(paymentEndpoints.retryPayment.response, buildPath(paymentEndpoints.retryPayment.path, { code }), { whatsapp });
 }
 
 // ---------------------------------------------------------------------------

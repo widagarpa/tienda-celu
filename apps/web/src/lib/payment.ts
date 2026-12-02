@@ -3,12 +3,18 @@ import type { PaymentMethod } from "@tienda-celu/contracts";
 export const paymentLabel: Record<PaymentMethod, string> = {
   contraentrega: "Contraentrega (efectivo)",
   transferencia: "Transferencia Nequi / Bre-B",
-  wompi: "Tarjeta o PSE",
+  wompi: "Tarjeta, PSE o Nequi",
   mercadopago: "Mercado Pago",
 };
 
+/** Orden en que se muestran los medios de pago en el checkout. */
+const paymentOrder: PaymentMethod[] = ["wompi", "transferencia", "contraentrega", "mercadopago"];
+
 /**
- * Medios activos en el checkout. Las pasarelas (Wompi / Mercado Pago) se activan
- * cuando el negocio tenga la cuenta (BIZ-05) y el back las integre (API-11).
+ * Medios activos en el checkout: los que dice la API en GET /v1/store (`paymentMethods`, 0.5.0; "wompi"
+ * aparece solo cuando hay llaves). Una API anterior no lo manda: quedan contraentrega y transferencia.
  */
-export const enabledPaymentMethods: PaymentMethod[] = ["contraentrega", "transferencia"];
+export function activePaymentMethods(fromStore: PaymentMethod[] | undefined): PaymentMethod[] {
+  const on = new Set(fromStore ?? ["contraentrega", "transferencia"]);
+  return paymentOrder.filter((m) => on.has(m));
+}
