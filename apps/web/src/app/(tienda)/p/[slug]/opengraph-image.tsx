@@ -27,7 +27,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const nuevo = p?.variants.some((v) => v.condition.type === "nuevo");
   const tags = [
     p ? categoryMeta[p.category].label : null,
-    refurb && nuevo ? "Nuevo y reacondicionado" : refurb ? "Reacondicionado" : nuevo ? "Nuevo" : null,
+    refurb && nuevo ? "Nuevo y usado" : refurb ? "Usado" : nuevo ? "Nuevo" : null,
     p && p.warrantyMonths > 0 ? `${p.warrantyMonths} ${p.warrantyMonths === 1 ? "mes" : "meses"} de garantía` : null,
   ].filter(Boolean) as string[];
 

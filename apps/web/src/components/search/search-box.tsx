@@ -7,7 +7,7 @@ import { searchHref, type SearchState } from "@/lib/search-params";
 import { cn } from "@/lib/utils";
 
 /** Lo que más busca la gente en Colombia (docs/PALABRAS-CLAVE.md). */
-const POPULAR = ["forro iphone", "vidrio templado", "control play 5", "cargador tipo c", "iphone reacondicionado", "samsung"];
+const POPULAR = ["forro iphone", "vidrio templado", "control play 5", "cargador tipo c", "iphone usado", "samsung"];
 
 const normalize = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
 

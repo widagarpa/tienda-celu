@@ -6,7 +6,7 @@ import { WARRANTY_MONTHS } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Garantía",
-  description: "Garantía de celulares nuevos y reacondicionados, forros, vidrios y accesorios en Tienda Celu: qué cubre y cómo hacerla válida.",
+  description: "Garantía de celulares nuevos y usados, forros, vidrios y accesorios en Tienda Celu: qué cubre y cómo hacerla válida.",
   alternates: { canonical: "/garantia" },
 };
 
@@ -25,7 +25,7 @@ export default async function WarrantyPage() {
               cargadores, audio, consolas y demás accesorios.
             </>,
             <>
-              <strong>Celulares reacondicionados (también los CPO):</strong> {WARRANTY_MONTHS.reacondicionado} meses, contados desde que lo
+              <strong>Celulares usados (también los CPO):</strong> {WARRANTY_MONTHS.reacondicionado} meses, contados desde que lo
               recibes.
             </>,
           ]}
@@ -55,7 +55,7 @@ export default async function WarrantyPage() {
           ]}
         />
         <p className="text-[14px] text-muted-foreground">
-          En los reacondicionados la batería se entrega con la salud que dice la ficha (por ejemplo 89 %). La garantía cubre fallas de la batería,
+          En los usados la batería se entrega con la salud que dice la ficha (por ejemplo 89 %). La garantía cubre fallas de la batería,
           no la pérdida normal de capacidad por el uso.
         </p>
       </Section>
