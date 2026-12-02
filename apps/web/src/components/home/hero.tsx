@@ -8,7 +8,7 @@ export function Hero() {
     <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-hero-from to-hero-to px-5 py-7 text-hero-foreground sm:px-10 sm:py-12">
       <p className="text-xs font-bold tracking-wider uppercase opacity-80">Reacondicionados</p>
       <h1 className="mt-1.5 max-w-[14ch] text-[28px] leading-[1.1] font-extrabold tracking-tight sm:text-5xl">
-        Celulares con garantía, a precio de verdad
+        Precios del centro sin salir de tu casa
       </h1>
       <p className="mt-3 flex items-center gap-1.5 text-[13px] opacity-90 sm:text-base">
         <ShieldCheck className="size-4 shrink-0" aria-hidden />

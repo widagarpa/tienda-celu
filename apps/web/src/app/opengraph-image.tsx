@@ -17,7 +17,7 @@ export default async function Image() {
         {/* eslint-disable-next-line @next/next/no-img-element -- ImageResponse solo entiende <img> */}
         <img src={logoSrc} width={520} height={520} alt="" />
         <div style={{ display: "flex", flexDirection: "column", gap: 24, width: 560, color: "#04425b" }}>
-          <div style={{ fontSize: 56, fontWeight: 800, lineHeight: 1.08 }}>Celulares con garantía, a precio de verdad</div>
+          <div style={{ fontSize: 56, fontWeight: 800, lineHeight: 1.08 }}>Precios del centro sin salir de tu casa</div>
           <div style={{ fontSize: 30, color: "#4a6876" }}>Nuevos y reacondicionados · Forros · Vidrio templado · Accesorios</div>
           <div style={{ display: "flex", gap: 14, fontSize: 26, fontWeight: 700 }}>
             <span style={{ background: "#e75b29", color: "#ffffff", padding: "10px 22px", borderRadius: 999 }}>Pereira</span>
