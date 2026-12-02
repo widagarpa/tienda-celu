@@ -17,13 +17,13 @@
  * SECRETOS Y DATOS DE LA TIENDA (panel de Railway; luego aquí como preserve()):
  *   Ya creados (abajo como preserve()):
  *     api: CLIENT_IP_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD, STORE_HOURS, STORE_WHATSAPP_NUMBER,
- *          STORE_ADDRESS, CLOUDINARY_URL
+ *          STORE_ADDRESS, CLOUDINARY_URL, WOMPI_PUBLIC_KEY, WOMPI_PRIVATE_KEY, WOMPI_EVENTS_SECRET,
+ *          WOMPI_INTEGRITY_SECRET
  *     web: NEXT_PUBLIC_WHATSAPP_NUMBER, NEXT_PUBLIC_INSTAGRAM_URL, GOOGLE_SITE_VERIFICATION,
  *          NEXT_PUBLIC_STORE_LEGAL_NAME, NEXT_PUBLIC_STORE_EMAIL
  *          (CLIENT_IP_SECRET de la web es una referencia: ${{api.CLIENT_IP_SECRET}})
  *   Pendientes (agregarlos aquí solo después de crearlos en el panel):
- *     api: STORE_TRANSFER_ACCOUNTS, WOMPI_PUBLIC_KEY, WOMPI_PRIVATE_KEY, WOMPI_EVENTS_SECRET,
- *          WOMPI_INTEGRITY_SECRET, ANTHROPIC_API_KEY
+ *     api: STORE_TRANSFER_ACCOUNTS, ANTHROPIC_API_KEY
  *     web: NEXT_PUBLIC_FACEBOOK_URL, NEXT_PUBLIC_TIKTOK_URL
  */
 import { defineRailway, group, postgres, preserve, project, service, volume } from "railway/iac";
@@ -102,6 +102,11 @@ export default defineRailway(() => {
       STORE_WHATSAPP_NUMBER: preserve(),
       // Dirección de la tienda: con ella se activa "Recoger en tienda" (vacía = solo domicilio).
       STORE_ADDRESS: preserve(),
+      // Pagos con Wompi (API-11), llaves de Producción puestas en el panel el 2026-12-02.
+      WOMPI_PUBLIC_KEY: preserve(),
+      WOMPI_PRIVATE_KEY: preserve(),
+      WOMPI_INTEGRITY_SECRET: preserve(),
+      WOMPI_EVENTS_SECRET: preserve(),
     },
   });
 
