@@ -188,11 +188,14 @@ export const CheckoutResponse = z.object({
 export const OrderTracking = z.object({
   code: OrderCode,
   status: OrderStatus,
+  /** Sin `note` en la versión pública (las notas de la tienda solo van con el WhatsApp). */
   statusHistory: z.array(StatusChange),
-  items: z.array(OrderItem.pick({ productName: true, variantLabel: true, quantity: true })),
-  totalCop: Cop,
-  /** Solo la ciudad, no la dirección. */
-  city: z.string(),
+  /** (0.15.0, opcional) Solo con el WhatsApp del pedido (`trackOrderDetail`). */
+  items: z.array(OrderItem.pick({ productName: true, variantLabel: true, quantity: true })).optional(),
+  /** (0.15.0, opcional) Solo con el WhatsApp del pedido. */
+  totalCop: Cop.optional(),
+  /** (0.15.0, opcional) Solo la ciudad, no la dirección; solo con el WhatsApp del pedido. */
+  city: z.string().optional(),
   createdAt: IsoDate,
   /** (0.3.0, opcional) Con recoger_en_tienda, "enviado" significa "listo para recoger". */
   fulfillmentMethod: FulfillmentMethod.optional(),
@@ -202,7 +205,15 @@ export const OrderTracking = z.object({
   paymentMethod: PaymentMethod.optional(),
   /** (0.6.0, opcional) true si ya llegó un comprobante de pago. */
   hasPaymentProof: z.boolean().optional(),
+  /**
+   * (0.15.0, opcional) true en la versión pública (GET solo con el código): sin productos, total,
+   * ciudad ni notas. Para verlos, pedir el WhatsApp del pedido y llamar `trackOrderDetail`.
+   */
+  detailHidden: z.boolean().optional(),
 });
+
+/** (0.15.0) POST /v1/orders/track/:code — el WhatsApp del pedido prueba que es el cliente. */
+export const TrackOrderDetailRequest = z.object({ whatsapp: ColombianMobile });
 
 // ---------------------------------------------------------------------------
 // (0.6.0) Comprobante de pago por transferencia (WEB-14)
@@ -261,6 +272,7 @@ export type Order = z.output<typeof Order>;
 export type PaymentInstructions = z.output<typeof PaymentInstructions>;
 export type CheckoutResponse = z.output<typeof CheckoutResponse>;
 export type OrderTracking = z.output<typeof OrderTracking>;
+export type TrackOrderDetailRequest = z.input<typeof TrackOrderDetailRequest>;
 export type PaymentProofMime = z.output<typeof PaymentProofMime>;
 export type PaymentProofFields = z.input<typeof PaymentProofFields>;
 export type PaymentProofReceipt = z.output<typeof PaymentProofReceipt>;

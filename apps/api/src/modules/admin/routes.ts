@@ -48,7 +48,7 @@ export const adminRoutes: FastifyPluginAsyncZod = async (app) => {
     {
       schema: {
         tags,
-        summary: "Iniciar sesión (bloqueo tras 5 intentos fallidos en 15 min)",
+        summary: "Iniciar sesión (5 fallos en 15 min bloquean esa cuenta desde esa IP)",
         body: e.login.body,
         response: { 200: e.login.response, ...errors },
       },

@@ -15,11 +15,6 @@ declare module "fastify" {
 const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
 const INVALID = "Correo o contraseña incorrectos.";
 
-/**
- * Login del panel (API-07).
- * Bloqueo: 5 intentos fallidos dentro de 15 minutos bloquean la cuenta 15 minutos.
- * El mensaje de error es el mismo exista o no el correo (no revela qué cuentas existen).
- */
 /** Lanza 403 si la cuenta está bloqueada por intentos fallidos. */
 export function assertNotLocked(user: { lockedUntil: Date | null }, now = new Date()): void {
   if (user.lockedUntil && user.lockedUntil > now) {
@@ -41,8 +36,9 @@ export async function registerFailedAttempt(
   db: PrismaClient,
   config: Config,
   userId: string,
+  maxFailedLogins = config.admin.maxFailedLogins,
 ): Promise<{ locked: boolean; remainingAttempts: number }> {
-  const { maxFailedLogins, lockMinutes } = config.admin;
+  const { lockMinutes } = config.admin;
   const now = new Date();
   const windowStart = new Date(now.getTime() - lockMinutes * 60_000);
   const rows = await db.$queryRaw<{ failedLoginCount: number }[]>`
@@ -63,32 +59,55 @@ export async function registerFailedAttempt(
   return { locked: true, remainingAttempts: 0 };
 }
 
+// shortcut: fallos por cuenta+IP en memoria (se reinician en cada deploy, una sola réplica); pasarlos a la base si la API tiene más de una réplica.
+const failuresByUserIp = new Map<string, number[]>();
+
+function recentFailures(key: string, windowMs: number, now = Date.now()): number[] {
+  const recent = (failuresByUserIp.get(key) ?? []).filter((t) => now - t < windowMs);
+  if (recent.length) failuresByUserIp.set(key, recent);
+  else failuresByUserIp.delete(key);
+  return recent;
+}
+
+/** Olvida los fallos de login de un usuario desde todas las IPs (al desbloquear o restablecer su clave). */
+export function clearLoginFailures(userId: string): void {
+  for (const key of failuresByUserIp.keys()) if (key.startsWith(`${userId}|`)) failuresByUserIp.delete(key);
+}
+
+/**
+ * Login del panel (API-07).
+ * Bloqueo por cuenta + IP: 5 fallos en 15 min desde una IP la bloquean 15 min para esa cuenta; otra IP
+ * (el dueño) sigue entrando. La cuenta entera solo se bloquea con muchos más fallos (`maxFailedLoginsAllIps`).
+ * Toda falla responde el mismo 401: no revela si el correo existe, ni intentos restantes, ni bloqueos.
+ */
 export async function login(
   db: PrismaClient,
   config: Config,
   input: { email: string; password: string },
   ip?: string,
 ): Promise<AdminLoginResponse> {
-  const { maxFailedLogins, lockMinutes, sessionHours } = config.admin;
+  const { maxFailedLogins, maxFailedLoginsAllIps, lockMinutes, sessionHours } = config.admin;
   const now = new Date();
   const user = await db.staffUser.findUnique({ where: { email: input.email } });
+  const key = `${user?.id}|${ip ?? "?"}`;
+  const windowMs = lockMinutes * 60_000;
+  const blocked =
+    !user ||
+    !user.isActive ||
+    (user.lockedUntil !== null && user.lockedUntil > now) ||
+    recentFailures(key, windowMs).length >= maxFailedLogins;
 
-  if (!user || !user.isActive) {
-    await verifyPassword(input.password, DUMMY_HASH);
+  if (blocked || !(await verifyPassword(input.password, user.passwordHash))) {
+    if (blocked) {
+      await verifyPassword(input.password, DUMMY_HASH); // mismo tiempo de respuesta
+    } else {
+      failuresByUserIp.set(key, [...recentFailures(key, windowMs), now.getTime()]);
+      if (failuresByUserIp.size > 10_000) for (const k of failuresByUserIp.keys()) recentFailures(k, windowMs);
+      await registerFailedAttempt(db, config, user.id, maxFailedLoginsAllIps);
+    }
     throw new AppError("UNAUTHORIZED", INVALID);
   }
-  assertNotLocked(user, now);
-
-  if (!(await verifyPassword(input.password, user.passwordHash))) {
-    const { locked, remainingAttempts } = await registerFailedAttempt(db, config, user.id);
-    if (locked) {
-      throw new AppError(
-        "FORBIDDEN",
-        `Cuenta bloqueada ${lockMinutes} minutos por ${maxFailedLogins} intentos fallidos.`,
-      );
-    }
-    throw new AppError("UNAUTHORIZED", INVALID, { remainingAttempts });
-  }
+  failuresByUserIp.delete(key);
 
   const token = randomBytes(32).toString("base64url");
   const expiresAt = new Date(now.getTime() + sessionHours * 3_600_000);

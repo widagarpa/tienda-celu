@@ -4,7 +4,7 @@ import { after, before, describe, test } from "node:test";
 import { AdminOrder, AdminProduct, InventoryResponse, OrderTracking } from "@tienda-celu/contracts";
 import type { PrismaClient } from "@prisma/client";
 import type { FastifyInstance } from "fastify";
-import { ADMIN, STAFF, auth, call, closeAll, loginAs, makeApp, resetDb, validCheckout } from "./helpers.ts";
+import { ADMIN, STAFF, auth, call, closeAll, loginAs, makeApp, resetDb, validCheckout, trackDetail } from "./helpers.ts";
 
 let app: FastifyInstance;
 let db: PrismaClient;
@@ -55,27 +55,30 @@ describe("autenticación (API-07)", () => {
     assert.equal(u.failedLoginCount, 0);
   });
 
-  test("5 intentos fallidos en 15 min bloquean la cuenta (aunque luego acierte)", async () => {
+  test("5 fallos desde una IP la bloquean para esa cuenta; el dueño entra desde otra IP (seguridad M2/B1)", async () => {
     await db.staffUser.create({
       data: { email: "bloqueo@test.co", name: "Bloqueo", role: "staff", passwordHash: (await db.staffUser.findUniqueOrThrow({ where: { email: STAFF.email } })).passwordHash },
     });
-    const attempt = (password: string) =>
-      call(app, { method: "POST", url: "/v1/admin/auth/login", payload: { email: "bloqueo@test.co", password } });
-    for (let i = 1; i <= 4; i++) {
+    const attempt = (password: string, remoteAddress = "10.8.0.1", email = "bloqueo@test.co") =>
+      call(app, { method: "POST", url: "/v1/admin/auth/login", payload: { email, password }, remoteAddress });
+    const unknown = await attempt("mala", "10.8.0.1", "nadie@test.co");
+    for (let i = 1; i <= 5; i++) {
       const r = await attempt("mala");
       assert.equal(r.status, 401);
-      assert.equal(r.body.error.details.remainingAttempts, 5 - i);
+      assert.deepEqual(r.body, unknown.body); // sin intentos restantes ni pista de que el correo existe
     }
-    const fifth = await attempt("mala");
-    assert.equal(fifth.status, 403);
-    assert.match(fifth.body.error.message, /bloqueada/);
-    const correct = await attempt(STAFF.password);
-    assert.equal(correct.status, 403);
-    assert.match(correct.body.error.message, /Inténtalo de nuevo en 15 minutos/);
+    const sameIp = await attempt(STAFF.password);
+    assert.equal(sameIp.status, 401);
+    assert.deepEqual(sameIp.body, unknown.body); // bloqueado con el mismo 401 genérico
+    assert.equal((await attempt(STAFF.password, "10.8.0.2")).status, 200);
 
-    // Pasado el bloqueo puede entrar.
+    // La cuenta entera solo se bloquea en la base (umbral alto); también responde el 401 genérico.
+    await db.staffUser.update({ where: { email: "bloqueo@test.co" }, data: { lockedUntil: new Date(Date.now() + 60_000) } });
+    const locked = await attempt(STAFF.password, "10.8.0.3");
+    assert.equal(locked.status, 401);
+    assert.deepEqual(locked.body, unknown.body);
     await db.staffUser.update({ where: { email: "bloqueo@test.co" }, data: { lockedUntil: new Date(Date.now() - 1000) } });
-    assert.equal((await attempt(STAFF.password)).status, 200);
+    assert.equal((await attempt(STAFF.password, "10.8.0.3")).status, 200);
   });
 
   test("intentos fallidos fuera de la ventana de 15 min no se acumulan", async () => {
@@ -85,7 +88,7 @@ describe("autenticación (API-07)", () => {
     });
     const r = await call(app, { method: "POST", url: "/v1/admin/auth/login", payload: { email, password: "mala" } });
     assert.equal(r.status, 401);
-    assert.equal(r.body.error.details.remainingAttempts, 4);
+    assert.equal((await db.staffUser.findUniqueOrThrow({ where: { email } })).failedLoginCount, 1);
   });
 });
 
@@ -361,7 +364,7 @@ describe("pedidos en el panel", () => {
     assert.equal(sent.status, 200);
     assert.deepEqual(sent.body.allowedNextStatuses, ["entregado", "cancelado"]);
 
-    const t = OrderTracking.parse((await call(app, `/v1/orders/track/${code}`)).body);
+    const t = OrderTracking.parse((await trackDetail(app, code)).body);
     assert.equal(t.status, "enviado");
     assert.deepEqual(
       t.statusHistory.map((h) => h.status),

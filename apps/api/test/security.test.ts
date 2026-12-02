@@ -115,6 +115,13 @@ describe("OpenAPI en /docs", () => {
     assert.ok(checkout.requestBody.content["application/json"].schema.properties.customer);
     assert.equal((await call(app, "/docs")).status, 200);
   });
+
+  test("en producción /docs no se publica (seguridad B4)", async () => {
+    const prod = await makeApp((c) => ({ ...c, isProduction: true }));
+    assert.equal((await call(prod, "/docs")).status, 404);
+    assert.equal((await call(prod, "/docs/json")).status, 404);
+    await prod.close();
+  });
 });
 
 describe("rate limit en el panel (API-14)", () => {

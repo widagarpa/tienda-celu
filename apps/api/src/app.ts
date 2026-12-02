@@ -131,7 +131,7 @@ export async function buildApp(opts: BuildOptions = {}): Promise<FastifyInstance
     limits: { fileSize: PAYMENT_PROOF_MAX_BYTES, files: 1, fields: 5, fieldSize: 1024, parts: 8 },
   });
 
-  // --- OpenAPI en /docs ------------------------------------------------------
+  // --- OpenAPI en /docs (solo fuera de producción) ----------------------------
   await app.register(swagger, {
     openapi: {
       openapi: "3.1.0",
@@ -156,11 +156,14 @@ export async function buildApp(opts: BuildOptions = {}): Promise<FastifyInstance
     },
     transform: createJsonSchemaTransform({ skipList: ["/docs", "/docs/*", "/docs/json", "/docs/yaml", "/docs/static/*"] }),
   });
-  await app.register(swaggerUi, {
-    routePrefix: "/docs",
-    staticCSP: true,
-    transformStaticCSP: (header) => header,
-  });
+  // En producción no se publica: el mapa de rutas del panel le ahorra trabajo a un atacante (seguridad B4).
+  if (!config.isProduction) {
+    await app.register(swaggerUi, {
+      routePrefix: "/docs",
+      staticCSP: true,
+      transformStaticCSP: (header) => header,
+    });
+  }
 
   // --- Errores con la forma ApiError ---------------------------------------
   app.setErrorHandler((err: FastifyError | AppError | ResponseContractError, req, reply) => {

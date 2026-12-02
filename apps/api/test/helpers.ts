@@ -34,7 +34,9 @@ export async function resetDb(): Promise<PrismaClient> {
 
 export async function makeApp(overrides: (c: Config) => Config = (c) => c): Promise<FastifyInstance> {
   // Los tests nunca suben fotos a la cuenta real, aunque el .env tenga CLOUDINARY_URL (images.test.ts usa uno falso).
-  const app = await buildApp({ db: testDb(), config: overrides({ ...loadConfig(), cloudinary: null, cloudinaryProblem: null }), logger: false });
+  // Sin topes de pedidos: las suites hacen muchos pedidos con el mismo WhatsApp (orders.test.ts prueba los topes).
+  const base = { ...loadConfig(), cloudinary: null, cloudinaryProblem: null, orderLimits: { pendingPerWhatsapp: 0, perIpPerDay: 0 } };
+  const app = await buildApp({ db: testDb(), config: overrides(base), logger: false });
   await app.ready();
   return app;
 }
@@ -61,6 +63,12 @@ export async function loginAs(app: FastifyInstance, who: { email: string; passwo
   const res = await call(app, { method: "POST", url: "/v1/admin/auth/login", payload: who });
   if (res.status !== 200) throw new Error(`login falló: ${res.status} ${JSON.stringify(res.body)}`);
   return res.body.token as string;
+}
+
+/** Detalle del pedido como lo ve su cliente (POST con el WhatsApp del pedido). */
+export async function trackDetail(app: FastifyInstance, code: string) {
+  const { customerWhatsapp: whatsapp } = await testDb().order.findUniqueOrThrow({ where: { code: code.toUpperCase() } });
+  return call(app, { method: "POST", url: `/v1/orders/track/${code}`, payload: { whatsapp } });
 }
 
 export const auth = (token: string) => ({ authorization: `Bearer ${token}` });

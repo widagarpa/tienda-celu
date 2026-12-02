@@ -48,6 +48,8 @@ export function loadConfig() {
       max: int("RATE_LIMIT_MAX", 300),
       checkoutMax: int("RATE_LIMIT_CHECKOUT_MAX", 10),
       loginMax: int("RATE_LIMIT_LOGIN_MAX", 10),
+      /** Consultas de pedido o retoma por código (contra adivinar códigos). */
+      trackMax: int("RATE_LIMIT_TRACK_MAX", 30),
       /** IPs sin límite (por defecto el propio equipo: el servidor de Next en desarrollo). */
       allowList: list("RATE_LIMIT_ALLOWLIST", env === "production" ? "" : "127.0.0.1,::1,::ffff:127.0.0.1"),
     },
@@ -104,11 +106,21 @@ export function loadConfig() {
      */
     orderHold: {
       transferenciaHours: int("ORDER_HOLD_TRANSFER_HOURS", 24),
-      contraentregaHours: int("ORDER_HOLD_COD_HOURS", 48),
+      contraentregaHours: int("ORDER_HOLD_COD_HOURS", 24),
+    },
+    /** Topes contra pedidos falsos que apartan stock (0 = sin tope). */
+    orderLimits: {
+      /** Pedidos en estado `pendiente` por WhatsApp. */
+      pendingPerWhatsapp: int("ORDER_MAX_PENDING_PER_WHATSAPP", 2),
+      /** Pedidos por IP en 24 h (alto: en datos móviles muchas personas salen por la misma IP). */
+      perIpPerDay: int("ORDER_MAX_PER_IP_DAY", 10),
     },
     admin: {
       sessionHours: int("ADMIN_SESSION_HOURS", 12),
+      /** Fallos de login desde una misma IP (o de cambio de clave) que bloquean `lockMinutes`. */
       maxFailedLogins: 5,
+      /** Fallos de login desde todas las IPs que bloquean la cuenta entera (contra bloquear al dueño). */
+      maxFailedLoginsAllIps: 50,
       lockMinutes: 15,
     },
   };

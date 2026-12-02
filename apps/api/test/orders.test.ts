@@ -5,7 +5,7 @@ import { CartQuote, CheckoutResponse, OrderTracking } from "@tienda-celu/contrac
 import type { PrismaClient } from "@prisma/client";
 import type { FastifyInstance } from "fastify";
 import { expireUnpaidOrders } from "../src/modules/payments/service.ts";
-import { call, closeAll, makeApp, resetDb, validCheckout } from "./helpers.ts";
+import { call, closeAll, makeApp, resetDb, trackDetail, validCheckout } from "./helpers.ts";
 
 let app: FastifyInstance;
 let db: PrismaClient;
@@ -207,8 +207,8 @@ describe("checkout POST /v1/checkout", () => {
   });
 });
 
-describe("rastreo GET /v1/orders/track/:code", () => {
-  test("muestra estado e ítems sin datos personales; acepta minúsculas", async () => {
+describe("rastreo /v1/orders/track/:code", () => {
+  test("con solo el código: estado y fechas, sin productos, total, ciudad ni notas; acepta minúsculas", async () => {
     await setStock("var_carg25w", 15);
     const created = await checkout(validCheckout([{ variantId: "var_carg25w", quantity: 1 }]));
     const code: string = created.body.order.code;
@@ -217,10 +217,32 @@ describe("rastreo GET /v1/orders/track/:code", () => {
     const t = OrderTracking.parse(res.body);
     assert.equal(t.code, code);
     assert.equal(t.status, "pendiente");
+    assert.equal(t.detailHidden, true);
+    assert.equal(t.items, undefined);
+    assert.equal(t.totalCop, undefined);
+    assert.equal(t.city, undefined);
+    assert.ok(t.statusHistory.every((h) => h.note === undefined));
+    const raw = JSON.stringify(res.body);
+    assert.doesNotMatch(raw, /Laura|3001234567|Calle 10|Poblado|example\.com|Medellín|Cargador/);
+  });
+
+  test("con el WhatsApp del pedido: el detalle; con otro WhatsApp, el mismo 404 que un código inexistente", async () => {
+    const created = await checkout(validCheckout([{ variantId: "var_carg25w", quantity: 1 }]));
+    const code: string = created.body.order.code;
+    const detail = (whatsapp: string, c = code) => call(app, { method: "POST", url: `/v1/orders/track/${c.toLowerCase()}`, payload: { whatsapp } });
+    const res = await detail("+57 300 123 4567");
+    assert.equal(res.status, 200);
+    const t = OrderTracking.parse(res.body);
+    assert.equal(t.detailHidden, undefined);
     assert.equal(t.city, "Medellín");
     assert.deepEqual(t.items, [{ productName: "Cargador carga rápida 25W tipo C", variantLabel: "Cabezal + cable C a C", quantity: 1 }]);
-    const raw = JSON.stringify(res.body);
-    assert.doesNotMatch(raw, /Laura|3001234567|Calle 10|Poblado|example\.com/);
+    assert.match(t.statusHistory[0]!.note!, /Pedido creado/);
+    assert.doesNotMatch(JSON.stringify(res.body), /Laura|3001234567|Calle 10|Poblado|example\.com/);
+    const wrong = await detail("3109998877");
+    const missing = await detail("3001234567", "TC-ZZZZZZ");
+    assert.equal(wrong.status, 404);
+    assert.deepEqual(wrong.body, missing.body);
+    assert.equal((await detail("123")).status, 400);
   });
 
   test("código inexistente o mal escrito → 404", async () => {
@@ -234,7 +256,7 @@ describe("rastreo GET /v1/orders/track/:code", () => {
 describe("pedidos sin pagar no acaparan el stock (API-14)", () => {
   const age = (code: string, hours: number) =>
     db.order.update({ where: { code }, data: { createdAt: new Date(Date.now() - hours * 3_600_000) } });
-  const trackStatus = async (code: string) => OrderTracking.parse((await call(app, `/v1/orders/track/${code}`)).body);
+  const trackStatus = async (code: string) => OrderTracking.parse((await trackDetail(app, code)).body);
 
   test("líneas repetidas no pasan el tope de 20 unidades por producto", async () => {
     await setStock("var_vidrio9d_ip13", 60);
@@ -273,15 +295,15 @@ describe("pedidos sin pagar no acaparan el stock (API-14)", () => {
     assert.equal((await trackStatus(conComprobante)).status, "pendiente");
   });
 
-  test("contraentrega: si nadie la despacha en 48 h se cancela; despachada no", async () => {
+  test("contraentrega: si nadie la despacha en 24 h se cancela; despachada no", async () => {
     await setStock("var_vidrio9d_ip13", 30);
     const olvidado = (await checkout(validCheckout([{ variantId: "var_vidrio9d_ip13", quantity: 4 }]))).body.order.code;
     const despachado = (await checkout(validCheckout([{ variantId: "var_vidrio9d_ip13", quantity: 2 }]))).body.order.code;
     await db.order.update({ where: { code: despachado }, data: { status: "enviado" } });
-    await age(olvidado, 47);
+    await age(olvidado, 23);
     assert.deepEqual(await expireUnpaidOrders(db, app.config), []);
-    await age(olvidado, 49);
-    await age(despachado, 49);
+    await age(olvidado, 25);
+    await age(despachado, 25);
     assert.deepEqual(await expireUnpaidOrders(db, app.config), [olvidado]);
     assert.match((await trackStatus(olvidado)).statusHistory.at(-1)!.note!, /No pudimos confirmar el pedido a tiempo/);
     assert.equal(await stockOf("var_vidrio9d_ip13"), 28);
@@ -294,5 +316,42 @@ describe("pedidos sin pagar no acaparan el stock (API-14)", () => {
     await age(res.body.order.code, 500);
     const off = { ...app.config, orderHold: { transferenciaHours: 0, contraentregaHours: 0 } };
     assert.deepEqual(await expireUnpaidOrders(db, off), []);
+  });
+});
+
+describe("topes contra pedidos falsos (revisión de seguridad M1)", () => {
+  const order = (whatsapp: string) => ({
+    ...validCheckout([{ variantId: "var_vidrio9d_ip13", quantity: 1 }]),
+    customer: { name: "Prueba Tope", whatsapp },
+  });
+
+  test("el tercer pedido pendiente con el mismo WhatsApp → 409 y no toca el stock", async () => {
+    await setStock("var_vidrio9d_ip13", 30);
+    const limited = await makeApp((c) => ({ ...c, orderLimits: { pendingPerWhatsapp: 2, perIpPerDay: 0 } }));
+    const send = (whatsapp: string) => call(limited, { method: "POST", url: "/v1/checkout", payload: order(whatsapp) });
+    assert.equal((await send("3119990001")).status, 201);
+    assert.equal((await send("3119990001")).status, 201);
+    const before = await stockOf("var_vidrio9d_ip13");
+    const third = await send("3119990001");
+    assert.equal(third.status, 409);
+    assert.match(third.body.error.message, /pendientes/);
+    assert.equal(await stockOf("var_vidrio9d_ip13"), before);
+    assert.equal((await send("3119990002")).status, 201); // otro WhatsApp sí puede
+    await limited.close();
+  });
+
+  test("tope de pedidos por IP en 24 h; otra IP sigue comprando", async () => {
+    const limited = await makeApp((c) => ({
+      ...c,
+      orderLimits: { pendingPerWhatsapp: 0, perIpPerDay: 2 },
+      rateLimit: { ...c.rateLimit, allowList: [] },
+    }));
+    const send = (remoteAddress: string, whatsapp: string) =>
+      call(limited, { method: "POST", url: "/v1/checkout", payload: order(whatsapp), remoteAddress });
+    assert.equal((await send("10.9.0.1", "3119990003")).status, 201);
+    assert.equal((await send("10.9.0.1", "3119990004")).status, 201);
+    assert.equal((await send("10.9.0.1", "3119990005")).status, 409);
+    assert.equal((await send("10.9.0.2", "3119990005")).status, 201);
+    await limited.close();
   });
 });

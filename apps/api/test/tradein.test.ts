@@ -13,7 +13,7 @@ import {
 import type { PrismaClient } from "@prisma/client";
 import type { FastifyInstance } from "fastify";
 import { calculateTradeIn, DEFAULT_TRADE_IN_SETTINGS } from "../src/modules/tradein/calc.ts";
-import { ADMIN, STAFF, auth, call, closeAll, loginAs, makeApp, resetDb, validCheckout } from "./helpers.ts";
+import { ADMIN, STAFF, auth, call, closeAll, loginAs, makeApp, resetDb, validCheckout, trackDetail } from "./helpers.ts";
 
 let app: FastifyInstance; // tienda con dirección: recoger en tienda activo
 let noStore: FastifyInstance; // sin dirección configurada
@@ -296,7 +296,7 @@ describe("domicilio o recoger en tienda (API-17)", () => {
 
     const ready = await call(app, { method: "PATCH", url: `/v1/admin/orders/${order.code}/status`, headers: auth(staffToken), payload: { status: "enviado" } });
     assert.equal(ready.status, 200);
-    const track = (await call(app, `/v1/orders/track/${order.code}`)).body;
+    const track = (await trackDetail(app, order.code)).body;
     assert.equal(track.fulfillmentMethod, "recoger_en_tienda");
     assert.equal(track.statusHistory.at(-1).note, "Tu pedido está listo para recoger en la tienda.");
   });
