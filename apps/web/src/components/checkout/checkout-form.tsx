@@ -378,12 +378,14 @@ export function CheckoutForm({
                 </label>
               );
             })}
-            <div className="flex items-start gap-3 rounded-lg border border-dashed p-3.5 text-muted-foreground">
-              <CreditCard className="mt-0.5 size-5 shrink-0" aria-hidden />
-              <span className="text-sm">
-                <span className="font-bold">Tarjeta o PSE</span> · muy pronto
-              </span>
-            </div>
+            {!store.paymentMethods.includes("wompi") && (
+              <div className="flex items-start gap-3 rounded-lg border border-dashed p-3.5 text-muted-foreground">
+                <CreditCard className="mt-0.5 size-5 shrink-0" aria-hidden />
+                <span className="text-sm">
+                  <span className="font-bold">Tarjeta o PSE</span> · muy pronto
+                </span>
+              </div>
+            )}
           </div>
           <FieldError id="paymentMethod-error" message={errors.paymentMethod} />
         </Section>
