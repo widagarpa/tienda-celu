@@ -227,6 +227,17 @@ export async function trackOrder(code: string): Promise<OrderTracking | null> {
   return requestOrNull(OrderTracking, buildPath(endpoints.trackOrder.path, { code }), { headers: await forwardedClientIp() });
 }
 
+/** (0.15.0) Detalle del pedido (productos, total, ciudad y notas) con el WhatsApp del pedido. */
+export async function trackOrderDetail(code: string, whatsapp: string): Promise<Result<OrderTracking>> {
+  if (USE_MOCKS) return mock.trackOrderDetail(code, whatsapp);
+  const r = await post(OrderTracking, buildPath(endpoints.trackOrderDetail.path, { code }), { whatsapp });
+  // La API responde igual a un código que no existe y a un WhatsApp que no coincide.
+  if (!r.ok && r.error.code === "NOT_FOUND") {
+    return { ok: false, error: { ...r.error, message: "Ese WhatsApp no coincide con el del pedido." } };
+  }
+  return r;
+}
+
 /**
  * API-11: al volver de Wompi (`/pedido/<código>?id=<transacción>`) se pide a la API que consulte la
  * transacción y actualice el pedido. Si falla, null: la página muestra el rastreo normal.

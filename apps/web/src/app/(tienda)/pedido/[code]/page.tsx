@@ -3,18 +3,18 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { Ban, Check, ChevronLeft, CircleAlert, CircleCheck, Clock, PackageCheck, Truck, Wallet } from "lucide-react";
 import { PAYMENT_PROOF_MAX_BYTES, type OrderStatus, type OrderTracking } from "@tienda-celu/contracts";
+import { OrderDetail } from "@/components/order/order-detail";
 import { PaymentProofUpload } from "@/components/order/payment-proof-upload";
 import { TrackForm } from "@/components/order/track-form";
 import { WompiRetry } from "@/components/order/wompi-retry";
 import { trackOrder, verifyWompiPayment } from "@/lib/api";
-import { formatCop } from "@/lib/format";
 import { normalizeOrderCode } from "@/lib/order-code";
 import { cn } from "@/lib/utils";
 import { whatsappLink } from "@/lib/whatsapp";
 
 export const metadata: Metadata = { title: "Estado de tu pedido", robots: { index: false } };
 
-/** WEB-12: estado del pedido por código. Sin datos personales (solo ciudad). */
+/** WEB-12: estado del pedido por código. Productos, total, ciudad y notas solo con el WhatsApp (0.15.0). */
 export default function OrderStatusPage({ params, searchParams }: PageProps<"/pedido/[code]">) {
   return (
     <div className="mx-auto w-full max-w-lg px-4 pt-3 sm:pt-6">
@@ -60,7 +60,7 @@ async function OrderStatusView({ rawCode, transactionId }: { rawCode: string; tr
         <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">Pedido</p>
         <h1 className="font-mono text-2xl font-extrabold tracking-widest">{order.code}</h1>
         <p className="text-sm text-muted-foreground">
-          Hecho el {formatDate(order.createdAt)} · Envío a {order.city}
+          Hecho el {formatDate(order.createdAt)}
         </p>
       </div>
 
@@ -73,19 +73,8 @@ async function OrderStatusView({ rawCode, transactionId }: { rawCode: string; tr
         <PaymentProofUpload code={order.code} alreadySent={!!order.hasPaymentProof || order.status === "pago_en_revision"} maxBytes={PAYMENT_PROOF_MAX_BYTES} />
       )}
 
-      <div className="rounded-xl border bg-card p-4">
-        <p className="text-sm font-bold">Productos</p>
-        <ul className="mt-2 space-y-1 text-[13.5px]">
-          {order.items.map((i, idx) => (
-            <li key={idx}>
-              {i.quantity} × {i.productName} <span className="text-muted-foreground">({i.variantLabel})</span>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-3 border-t pt-2 text-sm">
-          Total <span className="font-extrabold">{formatCop(order.totalCop)}</span>
-        </p>
-      </div>
+      {/* Al volver de Wompi la API ya trae el detalle; si no, se pide el WhatsApp. */}
+      <OrderDetail code={order.code} initial={order.items ? order : undefined} />
 
       <a
         href={whatsappLink(`¡Hola! Quiero saber cómo va mi pedido ${order.code}.`)}
@@ -215,8 +204,6 @@ function StatusSteps({ order }: { order: OrderTracking }) {
           const now = i === current && !done;
           const Icon = step.icon;
           const h = entry(step.status);
-          // Notas del admin útiles para el cliente (ej. "Guía Servientrega 123456"); el paso 1 ya tiene su texto.
-          const note = i > 0 ? h?.note : undefined;
           return (
             <li key={step.status} className="relative flex gap-3 pb-5 last:pb-0" aria-current={now ? "step" : undefined}>
               {i < STEPS.length - 1 && (
@@ -241,7 +228,6 @@ function StatusSteps({ order }: { order: OrderTracking }) {
                   {now && order.status === "pago_en_revision" && " · revisando pago"}
                 </p>
                 {h && <p className="text-xs text-muted-foreground">{formatDate(h.at)}</p>}
-                {note && <p className="mt-0.5 text-[13px] font-medium">{note}</p>}
               </div>
             </li>
           );
