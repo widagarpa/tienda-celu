@@ -14,7 +14,11 @@ import { forwardedClientIp } from "@/lib/client-ip";
  *
  * El panel necesita la API real (el modo mock no tiene administración).
  */
-export const ADMIN_COOKIE = "tc_admin";
+/**
+ * En producción lleva el prefijo __Host-: el navegador la acepta solo por HTTPS, sin Domain y con Path=/, así
+ * que un subdominio no puede pisarla. En local va sin prefijo porque el celular entra por http://192.168.x.x.
+ */
+export const ADMIN_COOKIE = process.env.NODE_ENV === "production" ? "__Host-tc_admin" : "tc_admin";
 export const ADMIN_AVAILABLE = process.env.NEXT_PUBLIC_USE_MOCKS === "false";
 
 export async function getAdminToken(): Promise<string | null> {
