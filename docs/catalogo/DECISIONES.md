@@ -120,4 +120,5 @@ y 148 puestos al día, sin errores. **La tienda queda con 182 productos.**
 - Colores de las fotos: la lista casi nunca dice el color, y la foto usa el que publica la marca (columna "Color en
   la foto").
 - Los 16 productos que siguen sin foto (`FOTOS.md`). El 2026-12-01 se consiguieron 4 (Infinix XPAD 30E, Tecno MegaPad 10,
-  Honor Pad X8d y el reloj itel Fit O23 Plus); en local ya se cargaron, falta producción.
+  Honor Pad X8d y el reloj itel Fit O23 Plus) y ese día se cargaron en producción, sin errores: la tienda queda con
+  186 productos.
