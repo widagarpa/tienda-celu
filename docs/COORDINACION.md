@@ -3,13 +3,14 @@
 Desde el 2026-11-24. Cada chat tiene **su carpeta, su rama, sus archivos y sus puertos**. Nadie edita la
 carpeta de otro, ni sus archivos, ni cierra sus procesos. Lo que necesite de otro chat, lo pide por mensaje.
 
-## Los tres chats
+## Los chats
 
 | Chat | Qué hace | Carpeta | Rama | Edita solo |
 |---|---|---|---|---|
 | **FRONT** | Tienda y panel (`apps/web`) | `C:\Users\widag\Proyectos\tienda-celu-front` | `feat/front` | `apps/web/**`; sus filas WEB-* del ROADMAP y de Notion |
 | **BACK** | API, base de datos, contrato, unir a `main` y desplegar | `C:\Users\widag\Proyectos\tienda-celu-back` (programar) y `C:\Users\widag\Proyectos\tienda-celu` (unir, desplegar, entorno local) | `feat/back` (y `main` en la carpeta principal) | `apps/api/**`, `packages/contracts/**`, `docs/CONTRACT-CHANGELOG.md`, `.railway/**`, `docker-compose.yml`; filas API-* e INFRA-* |
 | **CATÁLOGO** | Cargar los productos, subir las fotos a Cloudinary y llevar las decisiones del negocio | `C:\Users\widag\Proyectos\tienda-celu-catalogo` | `feat/catalogo` | `docs/catalogo/**`, `.claude/skills/fotos-producto/**`; filas BIZ-* |
+| **MARKETING** | Contenido de Instagram y TikTok (reels, carruseles, textos) y reportes a Daniela por Slack | `C:\Users\widag\Proyectos\tienda-celu-contenido` (repo aparte, sin remoto) | `main` de ese repo | Solo su carpeta. No edita este repo: lee la API pública y pide lo demás por mensaje |
 
 La carpeta principal `C:\Users\widag\Proyectos\tienda-celu` queda en la rama `main`. Solo la usa el BACK.
 
