@@ -26,7 +26,7 @@ export function SiteFooter() {
         <div className="space-y-2">
           <Logo />
           <p className="max-w-xs text-[13px] text-muted-foreground">
-            Celulares nuevos y reacondicionados con garantía, forros, vidrio templado y accesorios. En Pereira, con envíos a toda Colombia.
+            Celulares nuevos y usados con garantía, estuches y vidrios templados, y accesorios.
           </p>
           <a
             href={whatsappLink("¡Hola! Tengo una pregunta.")}
