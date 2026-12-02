@@ -6,9 +6,9 @@ import type { PhoneModel } from "@tienda-celu/contracts";
 import { inputClass } from "@/components/form/fields";
 
 /**
- * Elegir modelos de celular compatibles (forros, vidrios…). Sin ninguno, un cargador o unos audífonos
- * (categoría universal) le sirven a todos; un forro o un vidrio no sale en "¿Cuál es tu celular?",
- * como el forro de un control o de unos audífonos.
+ * Elegir modelos de celular compatibles (estuches, vidrios…). Sin ninguno, un cargador o unos audífonos
+ * (categoría universal) le sirven a todos; un estuche o un vidrio no sale en "¿Cuál es tu celular?",
+ * como el estuche de un control o de unos audífonos.
  */
 export function ModelPicker({
   models,
@@ -47,7 +47,7 @@ export function ModelPicker({
             ? selected.length
             : universal
               ? "ninguno = sirve para todos"
-              : "ninguno = no es para un celular, como el forro de un control o de audífonos"}
+              : "ninguno = no es para un celular, como el estuche de un control o de audífonos"}
           )
         </span>
       </p>

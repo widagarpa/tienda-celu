@@ -29,7 +29,7 @@ function withFriendlyConflict<T>(r: Result<T>): Result<T> {
 
 /**
  * Crear o editar un modelo de celular (WEB-13, solo admin). Lo usan "¿Cuál es tu celular?", la
- * compatibilidad de forros, vidrios y cargadores, el modelo de cada celular y la retoma.
+ * compatibilidad de estuches, vidrios y cargadores, el modelo de cada celular y la retoma.
  */
 export function PhoneModelForm({ model, brands }: { model?: PhoneModel; brands: string[] }) {
   const router = useRouter();

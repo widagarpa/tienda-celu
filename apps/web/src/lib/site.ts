@@ -11,7 +11,7 @@
 export const SITE_NAME = "Tienda Celu";
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
 export const SITE_DESCRIPTION =
-  "Celulares nuevos y usados con garantía, forros, vidrio templado, cargadores y controles para Play en Pereira, con envíos a toda Colombia. Compra en línea o por WhatsApp.";
+  "Celulares nuevos y usados con garantía, estuches, vidrio templado, cargadores y controles para Play en Pereira, con envíos a toda Colombia. Compra en línea o por WhatsApp.";
 
 export const GOOGLE_SITE_VERIFICATION = process.env.GOOGLE_SITE_VERIFICATION || undefined;
 

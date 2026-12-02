@@ -26,7 +26,7 @@ export function CartView({ freeShippingFromCop }: { freeShippingFromCop: number 
         </span>
         <p className="text-lg font-bold">Tu carrito está vacío</p>
         <p className="max-w-xs text-sm text-muted-foreground">
-          Elige tu celular en la página de inicio y te mostramos forros, vidrios y cargadores que le sirven.
+          Elige tu celular en la página de inicio y te mostramos estuches, vidrios y cargadores que le sirven.
         </p>
         <Link href="/" className={buttonVariants({ className: "mt-2 h-11 rounded-full px-6" })}>
           Ver productos

@@ -119,7 +119,7 @@ const ACCESSORY_ORDER: Category[] = ["forros", "vidrios", "cargadores", "audio",
 const PROTECTION: Category[] = ["forros", "vidrios"];
 const RELATED = 4;
 
-/** Uno de cada categoría (en el orden de ACCESSORY_ORDER) antes de repetir: forro, vidrio, cargador… */
+/** Uno de cada categoría (en el orden de ACCESSORY_ORDER) antes de repetir: estuche, vidrio, cargador… */
 function oneOfEach(items: CatalogItem[]): CatalogItem[] {
   const queues = ACCESSORY_ORDER.map((c) => items.filter((p) => p.category === c));
   const out: CatalogItem[] = [];
@@ -132,7 +132,7 @@ function oneOfEach(items: CatalogItem[]): CatalogItem[] {
 /**
  * Relacionados de la ficha, pedidos a la API con filtros (no de los primeros productos del catálogo):
  * - Celular disponible con modelo: accesorios que le sirven (misma regla de compatibilidad, por
- *   modelo y conector), uno de cada categoría empezando por forros y vidrios, y primero lo de su
+ *   modelo y conector), uno de cada categoría empezando por estuches y vidrios, y primero lo de su
  *   modelo, su marca o genérico.
  * - Celular agotado, sin modelo o sin accesorios: otros celulares disponibles, primero de su marca.
  * - Accesorio: más de su categoría, disponibles.
