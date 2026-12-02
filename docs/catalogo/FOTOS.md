@@ -7,7 +7,7 @@
 
 Antes de publicar:
 - **Color**: la lista casi nunca dice el color, así que se usó el que publica la marca. Cambiarlo donde no sea el que tienes.
-- **Usados y reacondicionados**: la foto oficial sirve para el modelo; cada unidad debe llevar sus fotos reales.
+- **Usados**: la foto oficial sirve para el modelo; cada unidad debe llevar sus fotos reales.
 - **Derechos**: las fotos son de las marcas; úsalas solo para mostrar el producto que vendes.
 
 ## Revisar (0)

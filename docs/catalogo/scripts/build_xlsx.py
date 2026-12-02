@@ -101,7 +101,7 @@ ws.cell(row=HR, column=C["Ganancia fija (COP)"]).comment = Comment(
     "Ganancia en pesos que se suma al precio de lista. Propuesta según tus reglas del 2026-11-25 (hoja Decisiones).",
     "Tienda Celu")
 ws.cell(row=HR, column=C["¿Primera carga?"]).comment = Comment(
-    f"Entra si: no es reacondicionado (esos van por el panel), su categoría ya existe en la tienda, el producto tiene "
+    f"Entra si: no es usado (esos van por el panel), su categoría ya existe en la tienda, el producto tiene "
     f"foto, no tiene nada en 'Revisar' y no se decidió dejarla fuera (repetida…). Se carga con {STOCK_INICIAL} "
     f"unidades.", "Tienda Celu")
 
@@ -156,7 +156,7 @@ ws.row_dimensions[HR].height = 30
 
 # Listas desplegables y ayudas al escribir
 dv_cat = DataValidation(type="list", formula1=f"'Categorías'!$H$2:$H${1 + len(cats)}", allow_blank=False)
-dv_cond = DataValidation(type="list", formula1='"Nuevo,Reacondicionado,Reacondicionado (CPO)"', allow_blank=False)
+dv_cond = DataValidation(type="list", formula1='"Nuevo,Usado,Usado (CPO)"', allow_blank=False)
 dv_pct = DataValidation(type="decimal", operator="between", formula1="0", formula2="10", allow_blank=True,
                         showInputMessage=True, promptTitle="Ganancia %",
                         prompt="Porcentaje sobre el precio de lista, por ejemplo 45 %. Si llenas % y fija, manda el %.",
@@ -221,8 +221,8 @@ decisiones = [
      "gama $100.000 a $200.000). Lo demás: 33 %, 45 % o 65 %; desde $500.000, fija como los celulares (así nada "
      "queda más caro que algo que en la lista cuesta más). Sin redondeo. Abajo está la propuesta inicial; se revisa "
      "fila por fila en la hoja Catálogo.", "Decidido: falta revisar fila por fila", FECHA),
-    ("CPO (certificados)", "Se publican como reacondicionado grado A con 100 % de batería.", "Decidido", FECHA),
-    ("Reacondicionados (usados)", "No entran en la carga del catálogo: se cargan desde el panel cuando cada unidad "
+    ("CPO (certificados)", "Se publican como usado grado A con 100 % de batería.", "Decidido", FECHA),
+    ("Usados", "No entran en la carga del catálogo: se cargan desde el panel cuando cada unidad "
      "esté en la tienda, con su grado, su batería y fotos reales.", "Decidido", FECHA),
     ("Categorías nuevas", "Tablets, Computadores, Relojes y bandas, Movilidad eléctrica y Más tecnología, con "
      "subcategorías, están en la tienda desde el 2026-12-01 (contrato 0.14.0, del BACK). Entran en la carga como las "

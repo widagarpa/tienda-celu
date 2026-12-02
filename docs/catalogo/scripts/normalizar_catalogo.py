@@ -136,10 +136,10 @@ def split_variant(name):
     # Estado / detalles
     cond = "Nuevo"
     if re.search(r"\bCPO\b", s, flags=re.I):
-        cond = "Reacondicionado (CPO)"
+        cond = "Usado (CPO)"
         s = re.sub(r"\bCPO\b", "", s, flags=re.I).strip()
     if re.search(r"\bUSADO\b", s, flags=re.I):
-        cond = "Reacondicionado"
+        cond = "Usado"
         s = re.sub(r"\bUSADO\b(\s+CON CAJA)?", "", s, flags=re.I).strip()
         flags.append("Usado con caja")
     if re.search(r"\(SIN ACTIVAR\)", s, flags=re.I):
@@ -264,7 +264,7 @@ for r in rows:
     model, var, extras, cond, flags = split_variant(fixed)
     group = r["grupo"]
     if group == "iPhone usado":
-        cond = "Reacondicionado"
+        cond = "Usado"
     n = norm(model)
     brand = brand_of(group, fixed)
     cat, sub = classify(group, n)
@@ -279,7 +279,7 @@ for r in rows:
     if raw in AMBOS:
         name = AMBOS[raw][0]
     # Cada CPO es un producto aparte ("iPhone 13 CPO"): la garantía va por producto y la del CPO es de 6 meses.
-    if cond == "Reacondicionado (CPO)" and not name.endswith(" CPO"):
+    if cond == "Usado (CPO)" and not name.endswith(" CPO"):
         name = f"{name} CPO"
     dec = DECIDIDO.get(r["fila"]) or DECIDIDO.get(raw) or {}
     brand = dec.get("marca", brand)
@@ -296,16 +296,16 @@ for r in rows:
     if nota and nota.lower() != "sin precio en la lista":
         notas.append(f"Nota de la lista: {nota}")
     if re.search(r"\busado\b", nota, flags=re.I):
-        cond = "Reacondicionado"
+        cond = "Usado"
     if re.search(r"open box", nota, flags=re.I):
         revisar.append("Open box (caja abierta): ¿se vende como nuevo?")
     if re.search(r"revisar precio", nota, flags=re.I):
         revisar.append("Revisar precio (la lista trae otro valor)")
     # Decidido el 2026-11-25 (DECISIONES.md): ya no se preguntan.
-    if cond == "Reacondicionado":
-        notas.append("Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)")
-    if cond == "Reacondicionado (CPO)":
-        notas.append("CPO: sale como reacondicionado grado A con 100 % de batería")
+    if cond == "Usado":
+        notas.append("Usado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)")
+    if cond == "Usado (CPO)":
+        notas.append("CPO: sale como usado grado A con 100 % de batería")
     if brand == "Por confirmar":
         revisar.append("Marca por confirmar")
     if extras:
@@ -382,9 +382,9 @@ for it in items:
     for pref in dec.get("resuelve", []):
         it["revisar"] = [t for t in it["revisar"] if not t.startswith(pref)]
 
-# Reacondicionados: van por el panel y el precio se pone al cargar cada unidad, así que sus avisos pasan a "Notas".
+# Usados: van por el panel y el precio se pone al cargar cada unidad, así que sus avisos pasan a "Notas".
 for it in items:
-    if it["condicion"] == "Reacondicionado" and it["revisar"]:
+    if it["condicion"] == "Usado" and it["revisar"]:
         it["notas"].extend(f"Al cargar la unidad: {t}" for t in it["revisar"])
         it["revisar"] = []
 

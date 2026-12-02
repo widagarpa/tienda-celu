@@ -8,7 +8,7 @@ Uso, desde la raíz del repo:
   ... --actualizar   # además pone al día los productos que ya existen (datos, precios y variantes nuevas)
 
 - Qué carga: las filas con "Sí" en "¿Primera carga?" del Excel (reglas.py), agrupadas por producto, con el precio
-  de venta del JSON, 5 unidades, la garantía por condición y el CPO como reacondicionado A con 100 % de batería.
+  de venta del JSON, 5 unidades, la garantía por condición y el CPO como usado A con 100 % de batería.
 - Con --actualizar, en los productos que ya existen cambia nombre, categoría, marca, calidad, conector, garantía,
   precio y condición de las variantes, y crea las variantes que falten. Nunca toca el stock ni borra nada: las
   variantes que sobran solo las avisa. Las fotos solo con --fotos, y solo si la que está la puso este script.

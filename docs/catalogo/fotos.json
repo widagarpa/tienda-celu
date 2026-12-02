@@ -586,7 +586,7 @@
    "categoria": "celulares",
    "subcategoria": "Smartphones",
    "condiciones": [
-    "Reacondicionado (CPO)"
+    "Usado (CPO)"
    ],
    "variantes": [
     "256 GB"
@@ -609,7 +609,7 @@
    "categoria": "celulares",
    "subcategoria": "Smartphones",
    "condiciones": [
-    "Reacondicionado"
+    "Usado"
    ],
    "variantes": [
     "128 GB"
@@ -632,7 +632,7 @@
    "categoria": "celulares",
    "subcategoria": "Smartphones",
    "condiciones": [
-    "Reacondicionado"
+    "Usado"
    ],
    "variantes": [
     "128 GB"
@@ -655,7 +655,7 @@
    "categoria": "celulares",
    "subcategoria": "Smartphones",
    "condiciones": [
-    "Reacondicionado (CPO)"
+    "Usado (CPO)"
    ],
    "variantes": [
     "eSIM"
@@ -678,7 +678,7 @@
    "categoria": "celulares",
    "subcategoria": "Smartphones",
    "condiciones": [
-    "Reacondicionado"
+    "Usado"
    ],
    "variantes": [
     "256 GB",
@@ -703,7 +703,7 @@
    "categoria": "celulares",
    "subcategoria": "Smartphones",
    "condiciones": [
-    "Reacondicionado"
+    "Usado"
    ],
    "variantes": [
     "128 GB"
@@ -727,7 +727,7 @@
    "subcategoria": "Smartphones",
    "condiciones": [
     "Nuevo",
-    "Reacondicionado"
+    "Usado"
    ],
    "variantes": [
     "128 GB · SIM física",
@@ -752,7 +752,7 @@
    "categoria": "celulares",
    "subcategoria": "Smartphones",
    "condiciones": [
-    "Reacondicionado"
+    "Usado"
    ],
    "variantes": [
     "128 GB"
@@ -776,8 +776,8 @@
    "subcategoria": "Smartphones",
    "condiciones": [
     "Nuevo",
-    "Reacondicionado (CPO)",
-    "Reacondicionado"
+    "Usado (CPO)",
+    "Usado"
    ],
    "variantes": [
     "128 GB",
@@ -806,7 +806,7 @@
    "categoria": "celulares",
    "subcategoria": "Smartphones",
    "condiciones": [
-    "Reacondicionado"
+    "Usado"
    ],
    "variantes": [
     "256 GB"
@@ -830,7 +830,7 @@
    "subcategoria": "Smartphones",
    "condiciones": [
     "Nuevo",
-    "Reacondicionado"
+    "Usado"
    ],
    "variantes": [
     "128 GB · SIM física",
@@ -855,7 +855,7 @@
    "categoria": "celulares",
    "subcategoria": "Smartphones",
    "condiciones": [
-    "Reacondicionado"
+    "Usado"
    ],
    "variantes": [
     "128 GB"
@@ -878,7 +878,7 @@
    "categoria": "celulares",
    "subcategoria": "Smartphones",
    "condiciones": [
-    "Reacondicionado"
+    "Usado"
    ],
    "variantes": [
     "128 GB"
@@ -901,8 +901,8 @@
    "categoria": "celulares",
    "subcategoria": "Smartphones",
    "condiciones": [
-    "Reacondicionado (CPO)",
-    "Reacondicionado"
+    "Usado (CPO)",
+    "Usado"
    ],
    "variantes": [
     "256 GB",
@@ -929,7 +929,7 @@
    "categoria": "celulares",
    "subcategoria": "Smartphones",
    "condiciones": [
-    "Reacondicionado"
+    "Usado"
    ],
    "variantes": [
     "128 GB"
@@ -977,7 +977,7 @@
    "categoria": "celulares",
    "subcategoria": "Smartphones",
    "condiciones": [
-    "Reacondicionado"
+    "Usado"
    ],
    "variantes": [
     "256 GB"
@@ -1001,7 +1001,7 @@
    "subcategoria": "Smartphones",
    "condiciones": [
     "Nuevo",
-    "Reacondicionado"
+    "Usado"
    ],
    "variantes": [
     "512 GB",
@@ -1031,7 +1031,7 @@
    "subcategoria": "Smartphones",
    "condiciones": [
     "Nuevo",
-    "Reacondicionado"
+    "Usado"
    ],
    "variantes": [
     "2 TB",
@@ -1152,7 +1152,7 @@
    "categoria": "computadores",
    "subcategoria": "MacBook",
    "condiciones": [
-    "Reacondicionado (CPO)",
+    "Usado (CPO)",
     "Nuevo"
    ],
    "variantes": [
@@ -1179,7 +1179,7 @@
    "subcategoria": "Smartwatch",
    "condiciones": [
     "Nuevo",
-    "Reacondicionado"
+    "Usado"
    ],
    "variantes": [
     "42 mm",
@@ -1204,7 +1204,7 @@
    "categoria": "relojes",
    "subcategoria": "Smartwatch",
    "condiciones": [
-    "Reacondicionado (CPO)"
+    "Usado (CPO)"
    ],
    "variantes": [
     "49 mm"
@@ -3243,7 +3243,7 @@
    "categoria": "celulares",
    "subcategoria": "Smartphones",
    "condiciones": [
-    "Reacondicionado"
+    "Usado"
    ],
    "variantes": [
     "12 GB + 256 GB"

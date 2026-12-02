@@ -4,7 +4,7 @@ Hecho a partir de la lista de precios del mayorista (`fuente/Lista_precios_Celu_
 
 | Archivo | Qué es |
 |---|---|
-| `DECISIONES.md` | Lo que decidió el usuario (stock, ganancia, CPO, reacondicionados, categorías) y qué entra en la primera carga. |
+| `DECISIONES.md` | Lo que decidió el usuario (stock, ganancia, CPO, usados, categorías) y qué entra en la primera carga. |
 | `Catalogo_propuesto.xlsx` | Para revisar con el usuario. Hoja "Catálogo": categoría, subcategoría, producto, variante, condición, precio de lista, ganancia propuesta por fila (columnas amarillas "Ganancia %" o "Ganancia fija"), precio de venta (fórmula), si entra en la primera carga, foto y color, y "Revisar" (lo que falta decidir). Hoja "Decisiones": lo decidido y lo pendiente, con la tabla de la ganancia propuesta. |
 | `catalogo-propuesto.json` | Lo mismo en datos (`items` con `ganancia` y `precioVenta`, `categorias`, `reglasGanancia`), para el script de carga. |
 | `fotos.json` | Una foto por producto: estado (`ok`, `revisar`, `sin-foto`, `omitido`), fuente oficial, color y notas. |

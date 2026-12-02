@@ -6,12 +6,13 @@ Las toma el usuario. Aquí queda lo decidido, para el Excel de revisión y para 
 |---|---|---|
 | Stock inicial | **5 unidades** de cada producto, por ahora. Después se ajustan en el panel. | 2026-11-25 |
 | Ganancia | Fija para celulares y para lo caro; % para lo demás (ver abajo). **Sin redondeo.** Se revisa **fila por fila** en el Excel. | 2026-11-25 |
-| CPO | Se publican como **reacondicionado grado A con 100 % de batería**. Si una unidad trae menos, se cambia en el panel. Cada CPO es un **producto aparte** ("iPhone 13 CPO"), porque la garantía va por producto. | 2026-11-25 |
-| Reacondicionados (usados) | **No entran en la carga del catálogo.** Se cargan desde el panel cuando cada unidad esté en la tienda, con su grado, su batería y fotos reales. | 2026-11-25 |
+| CPO | Se publican como **usado grado A con 100 % de batería**. Si una unidad trae menos, se cambia en el panel. Cada CPO es un **producto aparte** ("iPhone 13 CPO"), porque la garantía va por producto. | 2026-11-25 |
+| Usados | **No entran en la carga del catálogo.** Se cargan desde el panel cuando cada unidad esté en la tienda, con su grado, su batería y fotos reales. | 2026-11-25 |
 | Garantía | **Lo nuevo, 12 meses** (celulares, accesorios, audio, consolas). **Lo usado y el CPO, 6 meses.** | 2026-11-25 |
 | Categorías | Se carga ya lo que cabe en las categorías de hoy. Al BACK se le piden las categorías nuevas y la subcategoría; lo demás se carga cuando estén (están en producción desde el 2026-12-01). | 2026-11-25 |
 | Productos de demostración | Los 45 del seed que hay en producción se **desactivan todos** antes de la carga real (`scripts/desactivar_demo.py`). No se borran: se pueden volver a activar en el panel. | 2026-11-25 |
 | Forros y vidrios | Los sube el usuario más adelante, por referencia y con sus fotos. Mientras tanto esas secciones quedan vacías. | 2026-11-25 |
+| Palabra | Se dice **"usado"**, no "reacondicionado", en toda la tienda y en el Excel. El valor interno del contrato (`reacondicionado`) no cambia. | 2026-12-02 |
 
 ## Ganancia
 
@@ -56,7 +57,7 @@ Lo decidió el usuario; está en `scripts/overrides.py` (`OVR` para nombres y va
 - **Cargadores Samsung:** "cargador" es cabeza + cable USB-C; "cabeza" o "adaptador" es solo la cabeza. Queda un
   producto por potencia (25W y 45W) con las dos variantes. La de 45W sin cable usa la foto del producto.
 - **Alcatel 1:** la fila 59 repite la 56 con el mismo precio; se carga solo la 56.
-- **Reacondicionados:** sus avisos de precio (iPhone 14 Pro, 17 Pro y 17 Pro Max) pasan a "Notas": el precio se pone al
+- **Usados:** sus avisos de precio (iPhone 14 Pro, 17 Pro y 17 Pro Max) pasan a "Notas": el precio se pone al
   cargar cada unidad en el panel.
 
 Identificados por el chat CATÁLOGO en las páginas oficiales (si algo no cuadra, se corrige):
@@ -99,7 +100,7 @@ Lo decidió el usuario después de revisar las fotos:
 ## Qué entra en la primera carga
 
 Una fila entra si cumple todo esto (`scripts/reglas.py`; el Excel lo dice en la columna "¿Primera carga?"):
-- No es reacondicionado (esos van por el panel). Los CPO sí entran.
+- No es usado (esos van por el panel). Los CPO sí entran.
 - Su categoría ya existe en la tienda: celulares, forros, vidrios, cargadores, audio, gaming o accesorios y, desde el
   2026-12-01 (contrato 0.14.0), tablets, computadores, relojes, movilidad y otros.
 - El producto tiene foto (`ok` o `revisar` en `fotos.json`, en alguna de sus filas). La API pide al menos una foto
