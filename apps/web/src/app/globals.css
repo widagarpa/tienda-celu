@@ -201,6 +201,34 @@
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
+  /* Sin la espera del doble toque (zoom) al tocar botones y enlaces en el celular */
+  a,
+  button,
+  [role="button"],
+  input,
+  label,
+  select,
+  summary,
+  textarea {
+    touch-action: manipulation;
+  }
+  /* Títulos sin una palabra sola en la última línea */
+  h1,
+  h2 {
+    text-wrap: balance;
+  }
+}
+
+/* Quien pide menos movimiento en su celular no ve animaciones ni desplazamientos suaves */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 @utility no-scrollbar {
