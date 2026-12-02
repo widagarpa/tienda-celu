@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, Loader2 } from "lucide-react";
-import type { CheckoutResponse, FulfillmentMethod } from "@tienda-celu/contracts";
+import type { CheckoutResponse, FulfillmentMethod, PaymentMethod } from "@tienda-celu/contracts";
 import { buttonVariants } from "@/components/ui/button";
 import { readCheckoutDraft, updateCheckoutDraft } from "@/lib/checkout-draft";
 import { useCartQuote } from "@/lib/use-cart-quote";
@@ -18,6 +18,8 @@ export type CheckoutStore = {
   city: string;
   department: string;
   hours: string;
+  /** Medios de pago activos, en el orden en que se muestran (lib/payment). */
+  paymentMethods: PaymentMethod[];
 };
 
 /** Página de checkout: formulario → confirmación (WEB-09, WEB-21). */

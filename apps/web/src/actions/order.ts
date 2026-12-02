@@ -1,7 +1,7 @@
 "use server";
 
-import { PAYMENT_PROOF_MAX_BYTES, PaymentProofFields, PaymentProofMime, type PaymentProofReceipt } from "@tienda-celu/contracts";
-import { uploadPaymentProof } from "@/lib/api";
+import { PAYMENT_PROOF_MAX_BYTES, PaymentProofFields, PaymentProofMime, RetryPaymentRequest, type PaymentProofReceipt } from "@tienda-celu/contracts";
+import { retryWompiPayment, uploadPaymentProof } from "@/lib/api";
 import type { Result } from "@/lib/api/types";
 import { normalizeOrderCode } from "@/lib/order-code";
 
@@ -36,4 +36,24 @@ export async function uploadPaymentProofAction(rawCode: string, form: FormData):
   out.set("whatsapp", fields.data.whatsapp);
   if (fields.data.note) out.set("note", fields.data.note);
   return uploadPaymentProof(code, out);
+}
+
+/** API-11: el cliente vuelve a intentar el pago con Wompi. Devuelve el link para ir a pagar. */
+export async function retryWompiPaymentAction(rawCode: string, whatsapp: string): Promise<Result<{ redirectUrl: string }>> {
+  const code = normalizeOrderCode(rawCode);
+  if (!code) return { ok: false, error: { code: "VALIDATION_ERROR", message: "Código de pedido inválido." } };
+  const body = RetryPaymentRequest.safeParse({ whatsapp });
+  if (!body.success) {
+    return { ok: false, error: { code: "VALIDATION_ERROR", message: "Escribe el WhatsApp con el que hiciste el pedido (10 dígitos)." } };
+  }
+  try {
+    const r = await retryWompiPayment(code, body.data.whatsapp);
+    if (!r.ok) return r;
+    if (r.data.payment.method !== "wompi") {
+      return { ok: false, error: { code: "INTERNAL_ERROR", message: "Este pedido no se paga en línea. Escríbenos por WhatsApp." } };
+    }
+    return { ok: true, data: { redirectUrl: r.data.payment.redirectUrl } };
+  } catch {
+    return { ok: false, error: { code: "INTERNAL_ERROR", message: "Se cortó la conexión. Inténtalo de nuevo." } };
+  }
 }

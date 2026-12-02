@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { BatteryMedium, Check, Minus, Plus, ShoppingBag } from "lucide-react";
 import type { Product, Variant } from "@tienda-celu/contracts";
@@ -18,6 +18,8 @@ export function ProductPurchase({ product }: { product: Product }) {
   const [variantId, setVariantId] = useSelectedVariant();
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
+  const actions = useRef<HTMLDivElement>(null);
+  const showBar = useScrolledPast(actions);
 
   const v = product.variants.find((x) => x.id === variantId) ?? product.variants[0]!;
   const off = discountPercent(v.priceCop, v.compareAtPriceCop);
@@ -41,7 +43,7 @@ export function ProductPurchase({ product }: { product: Product }) {
       {/* Precio */}
       <div>
         <div className="flex items-baseline gap-2">
-          <p className="text-3xl font-extrabold tracking-tight">{formatCop(v.priceCop)}</p>
+          <p className="text-3xl font-extrabold tracking-tight text-price">{formatCop(v.priceCop)}</p>
           {off && (
             <span className="rounded-full bg-sale px-2 py-0.5 text-xs font-bold text-sale-foreground">-{off}%</span>
           )}
@@ -102,7 +104,7 @@ export function ProductPurchase({ product }: { product: Product }) {
       ) : null}
 
       {/* Cantidad + acciones */}
-      <div className="space-y-3">
+      <div ref={actions} className="space-y-3">
         {maxQty > 1 && (
           <div className="flex items-center gap-3">
             <span className="text-sm font-bold">Cantidad</span>
@@ -143,7 +145,8 @@ export function ProductPurchase({ product }: { product: Product }) {
           </div>
         ) : (
           <Button
-            className="h-12 w-full rounded-full text-[15px] font-bold"
+            // Naranja de marca con letra de 19px en negrita: se lee bien (texto grande, contraste 3:1).
+            className="h-12 w-full rounded-full bg-cta text-[19px] font-bold text-cta-foreground hover:bg-cta/90"
             disabled={v.stock === 0}
             onClick={add}
           >
@@ -166,8 +169,63 @@ export function ProductPurchase({ product }: { product: Product }) {
           Preguntar por WhatsApp
         </a>
       </div>
+
+      {/* Celular: al bajar a la descripción, precio y botón quedan a mano, encima del menú inferior */}
+      {v.stock > 0 && (
+        <div
+          aria-hidden={!showBar}
+          inert={!showBar}
+          className={cn(
+            "fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 flex items-center gap-3 border-t bg-background/95 px-4 py-2.5 backdrop-blur-md transition-[translate,opacity] duration-200 md:hidden",
+            !showBar && "pointer-events-none translate-y-full opacity-0",
+          )}
+        >
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[12px] text-muted-foreground">{v.label}</p>
+            <p className="text-lg leading-tight font-extrabold text-price">{formatCop(v.priceCop * qty)}</p>
+          </div>
+          {added ? (
+            <Link href="/carrito" className={buttonVariants({ className: "h-11 rounded-full px-5 text-[15px] font-bold" })}>
+              <ShoppingBag className="size-5" aria-hidden /> Ver carrito
+            </Link>
+          ) : (
+            <Button className="h-11 rounded-full bg-cta px-5 text-[19px] font-bold text-cta-foreground hover:bg-cta/90" onClick={add}>
+              Agregar al carrito
+            </Button>
+          )}
+        </div>
+      )}
     </div>
   );
+}
+
+/**
+ * true cuando el bloque ya quedó arriba, fuera de la pantalla, y aún no se llega al final de la página
+ * (ahí la barra taparía los enlaces del pie).
+ */
+function useScrolledPast(ref: React.RefObject<HTMLElement | null>) {
+  const [past, setPast] = useState(false);
+  useEffect(() => {
+    let frame = 0;
+    const check = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const el = ref.current;
+        if (!el) return;
+        const nearEnd = window.innerHeight + window.scrollY > document.documentElement.scrollHeight - 240;
+        setPast(el.getBoundingClientRect().bottom < 0 && !nearEnd);
+      });
+    };
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("resize", check);
+    return () => {
+      window.removeEventListener("scroll", check);
+      window.removeEventListener("resize", check);
+      cancelAnimationFrame(frame);
+    };
+  }, [ref]);
+  return past;
 }
 
 function StockLine({ stock }: { stock: number }) {

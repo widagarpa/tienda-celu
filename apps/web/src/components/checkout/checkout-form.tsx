@@ -13,7 +13,7 @@ import { clearCheckoutDraft, draftFields, readCheckoutDraft, updateCheckoutDraft
 import { departments } from "@/lib/colombia";
 import { formatCop } from "@/lib/format";
 import { loadContracts, loadedContracts, preloadContracts, type Contracts } from "@/lib/lazy-contracts";
-import { enabledPaymentMethods, paymentLabel } from "@/lib/payment";
+import { paymentLabel } from "@/lib/payment";
 import { saveCustomer, useSavedCustomer } from "@/lib/saved-customer";
 import { DELIVERY_TIME, ORDER_HOLD_HOURS } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -61,7 +61,7 @@ const paymentIcon: Record<PaymentMethod, typeof Banknote> = {
 const paymentHint: Record<PaymentMethod, string> = {
   contraentrega: "Pagas en efectivo al recibir. Te confirmamos por WhatsApp antes de despachar.",
   transferencia: `Te damos los datos al terminar. Tienes ${ORDER_HOLD_HOURS.transferencia} horas para enviar el comprobante; despachamos cuando llegue.`,
-  wompi: "Tarjeta débito/crédito o PSE.",
+  wompi: "Tarjeta débito o crédito, PSE, Nequi o Bancolombia. Pagas en la página segura de Wompi.",
   mercadopago: "Pago en línea con Mercado Pago.",
 };
 
@@ -96,9 +96,11 @@ export function CheckoutForm({
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [serverError, setServerError] = useState<{ message: string; stock: boolean } | null>(null);
   const [method, setMethod] = useState<PaymentMethod | null>(() =>
-    draft.paymentMethod && enabledPaymentMethods.includes(draft.paymentMethod) ? draft.paymentMethod : null,
+    draft.paymentMethod && store.paymentMethods.includes(draft.paymentMethod) ? draft.paymentMethod : null,
   );
   const [submitting, startSubmit] = useTransition();
+  // Va camino a Wompi: el botón sigue bloqueado mientras carga la otra página (evita un segundo pedido).
+  const [leaving, setLeaving] = useState(false);
   const [codeDraft, setCodeDraft] = useState(tradeInCode);
   const [codeError, setCodeError] = useState<string | null>(null);
 
@@ -199,6 +201,12 @@ export function CheckoutForm({
       }
       clearCheckoutDraft();
       cart.clear();
+      if (result.data.payment.method === "wompi") {
+        // Wompi devuelve al cliente a /pedido/<código>?id=<transacción> (API-11).
+        setLeaving(true);
+        window.location.assign(result.data.payment.redirectUrl);
+        return;
+      }
       onDone(result.data);
       window.scrollTo({ top: 0 });
     });
@@ -329,7 +337,7 @@ export function CheckoutForm({
         {/* 3. Pago */}
         <Section step={3} title="¿Cómo vas a pagar?">
           <div role="radiogroup" aria-label="Medio de pago" aria-invalid={!!errors.paymentMethod} className="space-y-2">
-            {enabledPaymentMethods.map((m) => {
+            {store.paymentMethods.map((m) => {
               const Icon = paymentIcon[m];
               const on = method === m;
               return (
@@ -370,12 +378,14 @@ export function CheckoutForm({
                 </label>
               );
             })}
-            <div className="flex items-start gap-3 rounded-lg border border-dashed p-3.5 text-muted-foreground">
-              <CreditCard className="mt-0.5 size-5 shrink-0" aria-hidden />
-              <span className="text-sm">
-                <span className="font-bold">Tarjeta o PSE</span> · muy pronto
-              </span>
-            </div>
+            {!store.paymentMethods.includes("wompi") && (
+              <div className="flex items-start gap-3 rounded-lg border border-dashed p-3.5 text-muted-foreground">
+                <CreditCard className="mt-0.5 size-5 shrink-0" aria-hidden />
+                <span className="text-sm">
+                  <span className="font-bold">Tarjeta o PSE</span> · muy pronto
+                </span>
+              </div>
+            )}
           </div>
           <FieldError id="paymentMethod-error" message={errors.paymentMethod} />
         </Section>
@@ -528,11 +538,13 @@ export function CheckoutForm({
           </p>
         )}
 
-        <Button type="submit" disabled={submitting || blocked} className="h-12 w-full rounded-full text-[15px] font-bold">
-          {submitting ? (
+        <Button type="submit" disabled={submitting || leaving || blocked} className="h-12 w-full rounded-full text-[15px] font-bold">
+          {submitting || leaving ? (
             <>
-              <Loader2 className="size-5 animate-spin" aria-hidden /> Creando pedido…
+              <Loader2 className="size-5 animate-spin" aria-hidden /> {leaving ? "Abriendo el pago…" : "Creando pedido…"}
             </>
+          ) : method === "wompi" ? (
+            <>Ir a pagar · {formatCop(quote.totalCop)}</>
           ) : (
             <>Confirmar pedido · {formatCop(quote.totalCop)}</>
           )}

@@ -136,7 +136,7 @@ export function FiltersPanel({
         >
           <span
             className={cn(
-              "absolute top-0.5 size-5 rounded-full bg-white shadow transition-all",
+              "absolute top-0.5 size-5 rounded-full bg-white shadow transition-[left]",
               state.disponible ? "left-[18px]" : "left-0.5",
             )}
           />

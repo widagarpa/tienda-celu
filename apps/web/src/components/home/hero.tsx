@@ -5,18 +5,18 @@ import { WARRANTY_MONTHS } from "@/lib/site";
 /** Banner principal: reacondicionados con garantía (lo que más confianza necesita). */
 export function Hero() {
   return (
-    <section className="relative overflow-hidden rounded-xl bg-gradient-to-br from-hero-from to-hero-to p-5 text-hero-foreground sm:p-8">
+    <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-hero-from to-hero-to px-5 py-7 text-hero-foreground sm:px-10 sm:py-12">
       <p className="text-xs font-bold tracking-wider uppercase opacity-80">Reacondicionados</p>
-      <h1 className="mt-1 max-w-[16ch] text-[22px] leading-tight font-extrabold sm:text-3xl">
-        Celulares con garantía, a precio de verdad
+      <h1 className="mt-1.5 max-w-[14ch] text-[28px] leading-[1.1] font-extrabold tracking-tight sm:text-5xl">
+        Precios del centro sin salir de tu casa
       </h1>
-      <p className="mt-2 flex items-center gap-1.5 text-[13px] opacity-90 sm:text-sm">
+      <p className="mt-3 flex items-center gap-1.5 text-[13px] opacity-90 sm:text-base">
         <ShieldCheck className="size-4 shrink-0" aria-hidden />
         Grado y batería a la vista. Garantía de {WARRANTY_MONTHS.reacondicionado} meses.
       </p>
       <Link
         href="/buscar?condicion=reacondicionado"
-        className="mt-4 inline-flex h-10 items-center rounded-full bg-white px-5 text-sm font-bold text-[#1e40af] transition-transform active:scale-95"
+        className="mt-5 inline-flex h-11 items-center rounded-full bg-white px-6 text-[15px] font-bold text-hero-from transition-transform active:scale-95"
       >
         Ver reacondicionados
       </Link>

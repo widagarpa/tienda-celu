@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
-import { Ban, Check, ChevronLeft, Clock, PackageCheck, Truck, Wallet } from "lucide-react";
+import { Ban, Check, ChevronLeft, CircleAlert, CircleCheck, Clock, PackageCheck, Truck, Wallet } from "lucide-react";
 import { PAYMENT_PROOF_MAX_BYTES, type OrderStatus, type OrderTracking } from "@tienda-celu/contracts";
 import { PaymentProofUpload } from "@/components/order/payment-proof-upload";
 import { TrackForm } from "@/components/order/track-form";
-import { trackOrder } from "@/lib/api";
+import { WompiRetry } from "@/components/order/wompi-retry";
+import { trackOrder, verifyWompiPayment } from "@/lib/api";
 import { formatCop } from "@/lib/format";
 import { normalizeOrderCode } from "@/lib/order-code";
 import { cn } from "@/lib/utils";
@@ -14,7 +15,7 @@ import { whatsappLink } from "@/lib/whatsapp";
 export const metadata: Metadata = { title: "Estado de tu pedido", robots: { index: false } };
 
 /** WEB-12: estado del pedido por código. Sin datos personales (solo ciudad). */
-export default function OrderStatusPage({ params }: PageProps<"/pedido/[code]">) {
+export default function OrderStatusPage({ params, searchParams }: PageProps<"/pedido/[code]">) {
   return (
     <div className="mx-auto w-full max-w-lg px-4 pt-3 sm:pt-6">
       <Link
@@ -24,17 +25,20 @@ export default function OrderStatusPage({ params }: PageProps<"/pedido/[code]">)
         <ChevronLeft className="size-4" aria-hidden /> Otro pedido
       </Link>
       <Suspense fallback={<div className="mt-3 h-72 animate-pulse rounded-xl bg-muted" aria-busy="true" aria-label="Buscando tu pedido" />}>
-        {params.then(({ code }) => (
-          <OrderStatusView rawCode={decodeURIComponent(code)} />
+        {Promise.all([params, searchParams]).then(([{ code }, { id }]) => (
+          // Wompi devuelve al cliente con ?id=<transacción> (API-11).
+          <OrderStatusView rawCode={decodeURIComponent(code)} transactionId={typeof id === "string" ? id : undefined} />
         ))}
       </Suspense>
     </div>
   );
 }
 
-async function OrderStatusView({ rawCode }: { rawCode: string }) {
+async function OrderStatusView({ rawCode, transactionId }: { rawCode: string; transactionId?: string }) {
   const code = normalizeOrderCode(rawCode);
-  const order = code ? await trackOrder(code) : null;
+  // Al volver de Wompi se consulta la transacción primero, para no mostrar "pendiente" si ya pagó.
+  const verified = code && transactionId ? await verifyWompiPayment(transactionId) : null;
+  const order = verified?.code === code ? verified : code ? await trackOrder(code) : null;
 
   if (!order) {
     return (
@@ -61,6 +65,8 @@ async function OrderStatusView({ rawCode }: { rawCode: string }) {
       </div>
 
       <StatusSteps order={order} />
+
+      {order.paymentMethod === "wompi" && <WompiStatus order={order} justPaid={!!transactionId} />}
 
       {/* WEB-14: comprobante de transferencia mientras el pago no esté confirmado */}
       {order.paymentMethod === "transferencia" && (order.status === "pendiente" || order.status === "pago_en_revision") && (
@@ -89,6 +95,57 @@ async function OrderStatusView({ rawCode }: { rawCode: string }) {
       >
         Preguntar por WhatsApp
       </a>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Pago en línea (Wompi, API-11)
+// ---------------------------------------------------------------------------
+
+function WompiStatus({ order, justPaid }: { order: OrderTracking; justPaid: boolean }) {
+  const status = order.payment?.status ?? "PENDING";
+  if (status === "APPROVED") {
+    if (!justPaid) return null; // la línea de tiempo ya dice "Pago confirmado"
+    return (
+      <div role="status" className="flex gap-3 rounded-xl border border-success/30 bg-success/10 p-4">
+        <CircleCheck className="size-5 shrink-0 text-success" aria-hidden />
+        <div className="text-sm">
+          <p className="font-bold">¡Pago aprobado!</p>
+          <p>Ya estamos alistando tu pedido. Te escribimos por WhatsApp.</p>
+        </div>
+      </div>
+    );
+  }
+  if (order.status !== "pendiente") return null;
+
+  // Acaba de pagar y Wompi aún no confirma (PSE puede tardar): no se ofrece pagar otra vez.
+  if (status === "PENDING" && justPaid) {
+    return (
+      <div role="status" className="flex gap-3 rounded-xl border bg-card p-4">
+        <Clock className="size-5 shrink-0 text-primary" aria-hidden />
+        <div className="text-sm">
+          <p className="font-bold">Tu pago está en proceso</p>
+          <p>Wompi nos lo confirma en unos minutos. Vuelve a abrir esta página para ver si ya quedó.</p>
+        </div>
+      </div>
+    );
+  }
+
+  const failed = status !== "PENDING";
+  return (
+    <div className="space-y-3 rounded-xl border bg-card p-4">
+      <div className="flex gap-3" role={failed ? "alert" : undefined}>
+        {failed ? <CircleAlert className="size-5 shrink-0 text-sale" aria-hidden /> : <Wallet className="size-5 shrink-0 text-primary" aria-hidden />}
+        <div className="text-sm">
+          <p className="font-bold">{failed ? "No se pudo hacer el pago" : "Falta pagar tu pedido"}</p>
+          <p>
+            {failed ? "No te cobramos nada. Puedes intentarlo de nuevo con otra tarjeta o con PSE." : "Paga con tarjeta, PSE o Nequi en la página segura de Wompi."}
+            {order.payment && ` Tienes hasta el ${formatDate(order.payment.expiresAt)}; después el pedido se cancela solo.`}
+          </p>
+        </div>
+      </div>
+      <WompiRetry code={order.code} label={failed ? "Intentar de nuevo" : "Pagar ahora"} />
     </div>
   );
 }

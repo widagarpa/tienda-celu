@@ -11,9 +11,10 @@ export function ProductCard({ p }: { p: CardProduct }) {
   const isPhone = p.category === "celulares";
 
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-xl border bg-card text-card-foreground transition-shadow hover:shadow-md">
-      <div className="relative">
-        <ProductThumb category={p.category} src={p.imageUrl} alt={p.name} />
+    <article className="group relative flex flex-col">
+      {/* Sin borde ni sombra: la foto (fondo blanco) se funde con la página */}
+      <div className="relative overflow-hidden rounded-xl">
+        <ProductThumb category={p.category} src={p.imageUrl} alt={p.name} className="transition-transform duration-300 group-hover:scale-[1.03]" />
         {off && (
           <Badge className="absolute top-2 left-2 rounded-full bg-sale px-2 text-[11px] font-bold text-sale-foreground">
             -{off}%
@@ -22,16 +23,15 @@ export function ProductCard({ p }: { p: CardProduct }) {
         {p.quality && (
           <Badge
             variant="secondary"
-            className="absolute top-2 right-2 rounded-full bg-card/90 px-2 text-[10px] font-bold tracking-wide uppercase"
+            className="absolute top-2 right-2 rounded-full bg-muted/90 px-2 text-[10px] font-bold tracking-wide uppercase"
           >
             {qualityLabel[p.quality]}
           </Badge>
         )}
       </div>
 
-      <div className="flex flex-1 flex-col gap-1 p-3">
-        <p className="text-[11px] font-semibold text-muted-foreground">{p.brand}</p>
-        <h3 className="line-clamp-2 text-[13.5px] leading-snug font-bold sm:text-sm">
+      <div className="flex flex-1 flex-col gap-1 px-1 pt-2.5">
+        <h3 className="line-clamp-2 text-[14px] leading-snug font-bold sm:text-[15px]">
           {/* El enlace cubre toda la tarjeta; el botón "+" queda por encima */}
           <Link href={`/p/${p.slug}`} className="after:absolute after:inset-0 after:content-['']">
             {p.name}
@@ -52,7 +52,7 @@ export function ProductCard({ p }: { p: CardProduct }) {
             ) : isPhone ? (
               <p className="text-[11px] font-semibold text-muted-foreground">desde</p>
             ) : null}
-            <p className="text-base leading-tight font-extrabold whitespace-nowrap">{formatCop(p.minPriceCop)}</p>
+            <p className="text-[17px] leading-tight font-extrabold whitespace-nowrap text-price">{formatCop(p.minPriceCop)}</p>
           </div>
           <AddToCartIconButton variantId={p.defaultVariantId} productName={p.name} />
         </div>
