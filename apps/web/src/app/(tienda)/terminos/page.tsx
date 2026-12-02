@@ -6,7 +6,7 @@ import { ORDER_HOLD_HOURS, SIC_URL, STORE_LEGAL_NAME } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Términos y condiciones",
-  description: "Condiciones de compra de Tienda Celu: precios, pagos, celulares reacondicionados, retoma, garantía y envíos.",
+  description: "Condiciones de compra de Tienda Celu: precios, pagos, celulares usados, retoma, garantía y envíos.",
   alternates: { canonical: "/terminos" },
 };
 
@@ -21,7 +21,7 @@ export default async function TermsPage() {
         <Bullets
           items={[
             "Los precios están en pesos colombianos (COP) y son los que ves al momento de pagar.",
-            "Las unidades son limitadas, sobre todo en reacondicionados. Antes de pagar confirmamos que haya stock.",
+            "Las unidades son limitadas, sobre todo en usados. Antes de pagar confirmamos que haya stock.",
             "Si por un error evidente un precio sale mal publicado, te avisamos y puedes seguir con el precio correcto o cancelar sin costo.",
           ]}
         />
@@ -39,9 +39,9 @@ export default async function TermsPage() {
         />
       </Section>
 
-      <Section title="Celulares reacondicionados">
+      <Section title="Celulares usados">
         <p>
-          Un celular reacondicionado es un equipo usado que revisamos y probamos antes de venderlo. En la ficha de cada uno ves su grado y la
+          Un celular usado es un equipo que ya tuvo dueño; lo revisamos y probamos antes de venderlo. En la ficha de cada uno ves su grado y la
           salud de la batería:
         </p>
         <Bullets

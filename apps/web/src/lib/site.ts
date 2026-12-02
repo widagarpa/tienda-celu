@@ -11,13 +11,13 @@
 export const SITE_NAME = "Tienda Celu";
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
 export const SITE_DESCRIPTION =
-  "Celulares nuevos y reacondicionados con garantía, forros, vidrio templado, cargadores y controles para Play en Pereira, con envíos a toda Colombia. Compra en línea o por WhatsApp.";
+  "Celulares nuevos y usados con garantía, forros, vidrio templado, cargadores y controles para Play en Pereira, con envíos a toda Colombia. Compra en línea o por WhatsApp.";
 
 export const GOOGLE_SITE_VERIFICATION = process.env.GOOGLE_SITE_VERIFICATION || undefined;
 
 /**
  * Garantía de la tienda, en meses (decisión del negocio del 2026-11-25, docs/catalogo/DECISIONES.md):
- * lo nuevo, 12 meses (celulares, accesorios, audio, consolas); lo usado (reacondicionado) y el CPO, 6.
+ * lo nuevo, 12 meses (celulares, accesorios, audio, consolas); lo usado y el CPO, 6.
  * La usan la portada y /garantia para no contradecirse; el tiempo de cada producto sale en su ficha
  * (`warrantyMonths`). Si cambia, se cambia aquí.
  */

@@ -85,7 +85,7 @@ export function FiltersPanel({
           on={state.condicion === "reacondicionado"}
           href={searchHref(state, { condicion: state.condicion === "reacondicionado" ? undefined : "reacondicionado" })}
         >
-          Reacondicionado
+          Usado
         </Chip>
       </Group>
 

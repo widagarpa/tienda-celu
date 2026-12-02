@@ -13,7 +13,7 @@ const social = [
 
 const links = [
   { href: "/buscar", label: "Buscar productos" },
-  { href: "/buscar?condicion=reacondicionado", label: "Celulares reacondicionados" },
+  { href: "/buscar?condicion=reacondicionado", label: "Celulares usados" },
   { href: "/retoma", label: "Retoma: tu celu como parte de pago" },
   { href: "/mi-celu", label: "Accesorios para mi celular" },
   { href: "/pedido", label: "Rastrear mi pedido" },

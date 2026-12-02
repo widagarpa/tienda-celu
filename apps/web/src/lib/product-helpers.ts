@@ -12,7 +12,7 @@ export type CatalogItem = ProductSummary & { variants: VariantSummary[]; compati
  * cada celular lo filtra la API (GET /api/productos y los filtros de /buscar).
  */
 export type CardProduct = Omit<ProductSummary, "phoneModelId" | "compatibleModelIds" | "connector" | "variants"> & {
-  /** "Reacondicionado · Grado A · 89 % batería", o null. */
+  /** "Usado · Grado A · 89 % batería", o null. */
   conditionText: string | null;
   /** Variante que agrega el botón "+" de la tarjeta (la más barata con stock). */
   defaultVariantId: string | null;
@@ -79,8 +79,8 @@ export function toCard(item: CatalogItem): CardProduct {
 
 /**
  * Texto corto de condición para tarjetas.
- * - Una unidad:    "Reacondicionado · Grado A · 89 % batería"
- * - Varias:        "Reacondicionado · Grado A y B" (el detalle va en la ficha)
+ * - Una unidad:    "Usado · Grado A · 89 % batería"
+ * - Varias:        "Usado · Grado A y B" (el detalle va en la ficha)
  * Así el texto nunca contradice el precio "desde".
  */
 export function conditionLabel(p: { variants: Array<{ condition: Condition }> }): string | null {
@@ -88,11 +88,11 @@ export function conditionLabel(p: { variants: Array<{ condition: Condition }> })
   if (refurbished.length === 0) return null;
   if (refurbished.length === 1) {
     const c = refurbished[0]!;
-    return `Reacondicionado · Grado ${c.grade} · ${c.batteryHealth} % batería`;
+    return `Usado · Grado ${c.grade} · ${c.batteryHealth} % batería`;
   }
   const grades = [...new Set(refurbished.map((c) => c.grade))].sort();
   const list = grades.length === 1 ? grades[0] : `${grades.slice(0, -1).join(", ")} y ${grades.at(-1)}`;
-  return `Reacondicionado · Grado ${list}`;
+  return `Usado · Grado ${list}`;
 }
 
 /** Qué significa cada grado, en palabras del cliente. */

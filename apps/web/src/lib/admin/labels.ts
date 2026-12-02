@@ -83,7 +83,7 @@ export const tradeInTone: Record<TradeInStatus, Tone> = {
 };
 
 export function conditionText(c: Condition) {
-  return c.type === "nuevo" ? "Nuevo" : `Reacondicionado · Grado ${c.grade} · Batería ${c.batteryHealth} %`;
+  return c.type === "nuevo" ? "Nuevo" : `Usado · Grado ${c.grade} · Batería ${c.batteryHealth} %`;
 }
 
 const dateTime = new Intl.DateTimeFormat("es-CO", {

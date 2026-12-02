@@ -225,7 +225,7 @@ function activeFilters(s: SearchState, modelName?: string): { label: string; rem
   if (s.modelo) out.push({ label: modelName ?? s.modelo, remove: { modelo: undefined } });
   if (s.categoria) out.push({ label: categoryMeta[s.categoria].label, remove: { categoria: undefined, subcategoria: undefined } });
   if (s.categoria && s.subcategoria) out.push({ label: subcategoryLabel(s.categoria, s.subcategoria), remove: { subcategoria: undefined } });
-  if (s.condicion) out.push({ label: s.condicion === "nuevo" ? "Nuevo" : "Reacondicionado", remove: { condicion: undefined } });
+  if (s.condicion) out.push({ label: s.condicion === "nuevo" ? "Nuevo" : "Usado", remove: { condicion: undefined } });
   if (s.calidad) out.push({ label: qualityLabel[s.calidad], remove: { calidad: undefined } });
   if (s.marca) out.push({ label: s.marca, remove: { marca: undefined } });
   if (s.min !== undefined || s.max !== undefined) {

@@ -47,7 +47,7 @@
 
   /* Estados */
   --destructive: #d92d20;
-  --success: #0e8a5f; /* en stock, garantía, info de reacondicionado */
+  --success: #0e8a5f; /* en stock, garantía, info de usado */
   --success-foreground: #ffffff;
   --sale: #c4481a; /* descuentos y avisos (naranja que se lee en letra pequeña) */
   --sale-foreground: #ffffff;

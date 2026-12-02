@@ -86,11 +86,11 @@ export function ProductPurchase({ product }: { product: Product }) {
         </fieldset>
       )}
 
-      {/* Estado del reacondicionado */}
+      {/* Estado del usado */}
       {v.condition.type === "reacondicionado" ? (
         <div className="space-y-3 rounded-xl border bg-card p-4">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-sm font-bold">Reacondicionado · Grado {v.condition.grade}</p>
+            <p className="text-sm font-bold">Usado · Grado {v.condition.grade}</p>
             <span className="rounded-full bg-success/12 px-2.5 py-0.5 text-[11px] font-bold text-success">Revisado</span>
           </div>
           <p className="text-[13px] text-muted-foreground">{gradeInfo[v.condition.grade]}</p>

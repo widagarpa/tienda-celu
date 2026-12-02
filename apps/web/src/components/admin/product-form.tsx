@@ -102,7 +102,7 @@ export function ProductForm({
         <legend className="sr-only">Datos del producto</legend>
         <div>
           <Label htmlFor="name">Nombre</Label>
-          <input id="name" name="name" required minLength={2} maxLength={120} defaultValue={product?.name} placeholder="iPhone 13 reacondicionado" className={inputClass} />
+          <input id="name" name="name" required minLength={2} maxLength={120} defaultValue={product?.name} placeholder="iPhone 13 usado" className={inputClass} />
         </div>
         <div className="grid grid-cols-2 gap-3">
           <div>
@@ -217,7 +217,7 @@ export function ProductForm({
           <div>
             <Label htmlFor="warrantyMonths">Garantía (meses)</Label>
             {/* Decisión del 2026-11-25: lo nuevo 12 meses; lo usado y el CPO, 6. En el panel casi
-                siempre se cargan celulares reacondicionados (los nuevos llegan con la carga del catálogo). */}
+                siempre se cargan celulares usados (los nuevos llegan con la carga del catálogo). */}
             <input
               id="warrantyMonths"
               name="warrantyMonths"
@@ -253,7 +253,7 @@ export function ProductForm({
         <section className="space-y-3">
           <div>
             <h2 className="text-[15px] font-bold">Variantes</h2>
-            <p className="text-[12.5px] text-muted-foreground">Cada capacidad, color o unidad reacondicionada con su precio y stock.</p>
+            <p className="text-[12.5px] text-muted-foreground">Cada capacidad, color o unidad usada con su precio y stock.</p>
           </div>
           {variantKeys.map((k, idx) => (
             <div key={k} className="rounded-xl border bg-card p-4">

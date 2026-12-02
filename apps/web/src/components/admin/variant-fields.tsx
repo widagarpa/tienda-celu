@@ -70,7 +70,7 @@ export function VariantFields({
         <Label htmlFor={n("condition")}>Condición</Label>
         <select id={n("condition")} name={n("condition")} value={type} onChange={(e) => setType(e.target.value as Condition["type"])} className={selectClass}>
           <option value="nuevo">Nuevo</option>
-          <option value="reacondicionado">Reacondicionado</option>
+          <option value="reacondicionado">Usado</option>
         </select>
       </div>
       {type === "reacondicionado" && (
@@ -117,7 +117,7 @@ export function VariantFields({
             optional
             defaultUrls={variant?.images.map((i) => i.url) ?? []}
             uploads={uploads}
-            hint="Las de esta unidad (clave en reacondicionados) o de este color. Sin fotos, la tienda muestra las del producto."
+            hint="Las de esta unidad (clave en los usados) o de este color. Sin fotos, la tienda muestra las del producto."
           />
         </div>
       )}
