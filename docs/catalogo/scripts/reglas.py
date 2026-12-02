@@ -26,8 +26,9 @@ SUBCATEGORIA = {
 
 STOCK_INICIAL = 5
 
-# CPO: reacondicionado grado A con 100 % de batería. Cada CPO es un producto aparte ("iPhone 13 CPO"), porque la
+# CPO: usado grado A con 100 % de batería. Cada CPO es un producto aparte ("iPhone 13 CPO"), porque la
 # garantía va por producto y la del CPO no es la del nuevo.
+# "reacondicionado" es el valor interno del contrato: no cambia (la tienda lo muestra como "usado", 2026-12-02).
 CONDICION_CPO = {"type": "reacondicionado", "grade": "A", "batteryHealth": 100}
 
 # Garantía en meses según la condición (usuario, 2026-11-25): lo nuevo 1 año; lo usado y el CPO, 6 meses.
@@ -60,16 +61,16 @@ def condicion(item):
     """Condición de la variante para la API (contrato `Condition`)."""
     if item["condicion"] == "Nuevo":
         return {"type": "nuevo"}
-    if item["condicion"] == "Reacondicionado (CPO)":
+    if item["condicion"] == "Usado (CPO)":
         return dict(CONDICION_CPO)
-    raise ValueError(f"Fila {item['fila']}: los reacondicionados se cargan desde el panel, no con el script")
+    raise ValueError(f"Fila {item['fila']}: los usados se cargan desde el panel, no con el script")
 
 
 def garantia(filas):
     """Meses de garantía de un producto. Todas sus filas deben tener la misma condición."""
     tipos = {condicion(it)["type"] for it in filas}
     if len(tipos) != 1:
-        raise ValueError(f"{filas[0]['producto']}: mezcla nuevo y reacondicionado; la garantía va por producto")
+        raise ValueError(f"{filas[0]['producto']}: mezcla nuevo y usado; la garantía va por producto")
     return GARANTIA_MESES[tipos.pop()]
 
 
@@ -102,8 +103,8 @@ def motivos_sin_carga(item, foto_estado, categorias=CATEGORIAS_TIENDA):
     motivos = []
     if item.get("omitir"):
         motivos.append(item["omitir"])
-    if item["condicion"] == "Reacondicionado":
-        motivos.append("reacondicionado: se carga desde el panel")
+    if item["condicion"] == "Usado":
+        motivos.append("usado: se carga desde el panel")
     if item["categoria"] not in categorias:
         motivos.append("falta la categoría en la tienda")
     if foto_estado not in FOTO_LISTA:

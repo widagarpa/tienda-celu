@@ -3189,12 +3189,12 @@
    "marca": "Samsung",
    "producto": "Samsung Galaxy S23 Ultra",
    "variante": "12 GB + 256 GB",
-   "condicion": "Reacondicionado",
+   "condicion": "Usado",
    "precioLista": 1700000,
    "revisar": [],
    "notas": [
     "Nota de la lista: USADO",
-    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
+    "Usado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
    ],
    "ganancia": {
     "grupo": "Celular gama media",
@@ -4432,11 +4432,11 @@
    "marca": "Apple",
    "producto": "MacBook Neo CPO",
    "variante": "256 GB",
-   "condicion": "Reacondicionado (CPO)",
+   "condicion": "Usado (CPO)",
    "precioLista": 2200000,
    "revisar": [],
    "notas": [
-    "CPO: sale como reacondicionado grado A con 100 % de batería"
+    "CPO: sale como usado grado A con 100 % de batería"
    ],
    "ganancia": {
     "grupo": "Fija (desde $500.000)",
@@ -4864,11 +4864,11 @@
    "marca": "Apple",
    "producto": "Apple Watch Ultra 2 CPO",
    "variante": "49 mm",
-   "condicion": "Reacondicionado (CPO)",
+   "condicion": "Usado (CPO)",
    "precioLista": 2350000,
    "revisar": [],
    "notas": [
-    "CPO: sale como reacondicionado grado A con 100 % de batería"
+    "CPO: sale como usado grado A con 100 % de batería"
    ],
    "ganancia": {
     "grupo": "Fija (desde $500.000)",
@@ -4908,12 +4908,12 @@
    "marca": "Apple",
    "producto": "Apple Watch Series 11",
    "variante": "46 mm",
-   "condicion": "Reacondicionado",
+   "condicion": "Usado",
    "precioLista": 1150000,
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')",
-    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)",
+    "Usado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)",
     "Usado con caja"
    ],
    "ganancia": {
@@ -4954,11 +4954,11 @@
    "marca": "Apple",
    "producto": "iPhone 13 CPO",
    "variante": "256 GB",
-   "condicion": "Reacondicionado (CPO)",
+   "condicion": "Usado (CPO)",
    "precioLista": 1600000,
    "revisar": [],
    "notas": [
-    "CPO: sale como reacondicionado grado A con 100 % de batería"
+    "CPO: sale como usado grado A con 100 % de batería"
    ],
    "ganancia": {
     "grupo": "Celular gama media",
@@ -4976,11 +4976,11 @@
    "marca": "Apple",
    "producto": "iPhone 14 Plus CPO",
    "variante": "128 GB · eSIM",
-   "condicion": "Reacondicionado (CPO)",
+   "condicion": "Usado (CPO)",
    "precioLista": 1450000,
    "revisar": [],
    "notas": [
-    "CPO: sale como reacondicionado grado A con 100 % de batería"
+    "CPO: sale como usado grado A con 100 % de batería"
    ],
    "ganancia": {
     "grupo": "Celular gama media",
@@ -5040,11 +5040,11 @@
    "marca": "Apple",
    "producto": "iPhone 15 Pro CPO",
    "variante": "256 GB",
-   "condicion": "Reacondicionado (CPO)",
+   "condicion": "Usado (CPO)",
    "precioLista": 2500000,
    "revisar": [],
    "notas": [
-    "CPO: sale como reacondicionado grado A con 100 % de batería"
+    "CPO: sale como usado grado A con 100 % de batería"
    ],
    "ganancia": {
     "grupo": "Celular tope de gama",
@@ -5084,11 +5084,11 @@
    "marca": "Apple",
    "producto": "iPhone 16 Pro Max CPO",
    "variante": "256 GB",
-   "condicion": "Reacondicionado (CPO)",
+   "condicion": "Usado (CPO)",
    "precioLista": 3450000,
    "revisar": [],
    "notas": [
-    "CPO: sale como reacondicionado grado A con 100 % de batería"
+    "CPO: sale como usado grado A con 100 % de batería"
    ],
    "omitir": "a igual precio se publica solo el de 512 GB",
    "ganancia": {
@@ -5107,11 +5107,11 @@
    "marca": "Apple",
    "producto": "iPhone 16 Pro Max CPO",
    "variante": "512 GB",
-   "condicion": "Reacondicionado (CPO)",
+   "condicion": "Usado (CPO)",
    "precioLista": 3450000,
    "revisar": [],
    "notas": [
-    "CPO: sale como reacondicionado grado A con 100 % de batería"
+    "CPO: sale como usado grado A con 100 % de batería"
    ],
    "ganancia": {
     "grupo": "Celular tope de gama",
@@ -5322,12 +5322,12 @@
    "marca": "Apple",
    "producto": "iPhone 13 Pro Max",
    "variante": "128 GB",
-   "condicion": "Reacondicionado",
+   "condicion": "Usado",
    "precioLista": 1700000,
    "revisar": [],
    "notas": [
     "Nota de la lista: GRADO A",
-    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
+    "Usado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
    ],
    "ganancia": {
     "grupo": "Celular gama media",
@@ -5345,11 +5345,11 @@
    "marca": "Apple",
    "producto": "iPhone 14",
    "variante": "128 GB",
-   "condicion": "Reacondicionado",
+   "condicion": "Usado",
    "precioLista": 1350000,
    "revisar": [],
    "notas": [
-    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
+    "Usado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
    ],
    "ganancia": {
     "grupo": "Celular gama media",
@@ -5367,11 +5367,11 @@
    "marca": "Apple",
    "producto": "iPhone 14 Pro",
    "variante": "256 GB",
-   "condicion": "Reacondicionado",
+   "condicion": "Usado",
    "precioLista": 1750000,
    "revisar": [],
    "notas": [
-    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)",
+    "Usado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)",
     "Al cargar la unidad: Precio raro: 512 GB cuesta igual o menos que 256 GB"
    ],
    "ganancia": {
@@ -5390,11 +5390,11 @@
    "marca": "Apple",
    "producto": "iPhone 14 Pro",
    "variante": "512 GB",
-   "condicion": "Reacondicionado",
+   "condicion": "Usado",
    "precioLista": 1700000,
    "revisar": [],
    "notas": [
-    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)",
+    "Usado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)",
     "Al cargar la unidad: Precio raro: 512 GB cuesta igual o menos que 256 GB"
    ],
    "ganancia": {
@@ -5413,12 +5413,12 @@
    "marca": "Apple",
    "producto": "iPhone 14 Pro Max",
    "variante": "128 GB",
-   "condicion": "Reacondicionado",
+   "condicion": "Usado",
    "precioLista": 1900000,
    "revisar": [],
    "notas": [
     "Nota de la lista: GRADO A",
-    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
+    "Usado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
    ],
    "ganancia": {
     "grupo": "Celular gama media",
@@ -5436,11 +5436,11 @@
    "marca": "Apple",
    "producto": "iPhone 15",
    "variante": "128 GB",
-   "condicion": "Reacondicionado",
+   "condicion": "Usado",
    "precioLista": 1500000,
    "revisar": [],
    "notas": [
-    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
+    "Usado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
    ],
    "ganancia": {
     "grupo": "Celular gama media",
@@ -5458,11 +5458,11 @@
    "marca": "Apple",
    "producto": "iPhone 15 Plus",
    "variante": "128 GB",
-   "condicion": "Reacondicionado",
+   "condicion": "Usado",
    "precioLista": 1480000,
    "revisar": [],
    "notas": [
-    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
+    "Usado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
    ],
    "ganancia": {
     "grupo": "Celular gama media",
@@ -5480,11 +5480,11 @@
    "marca": "Apple",
    "producto": "iPhone 15 Pro",
    "variante": "128 GB",
-   "condicion": "Reacondicionado",
+   "condicion": "Usado",
    "precioLista": 1900000,
    "revisar": [],
    "notas": [
-    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
+    "Usado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
    ],
    "ganancia": {
     "grupo": "Celular gama media",
@@ -5502,11 +5502,11 @@
    "marca": "Apple",
    "producto": "iPhone 15 Pro Max",
    "variante": "256 GB",
-   "condicion": "Reacondicionado",
+   "condicion": "Usado",
    "precioLista": 2300000,
    "revisar": [],
    "notas": [
-    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
+    "Usado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
    ],
    "ganancia": {
     "grupo": "Celular tope de gama",
@@ -5524,11 +5524,11 @@
    "marca": "Apple",
    "producto": "iPhone 15 Pro",
    "variante": "512 GB",
-   "condicion": "Reacondicionado",
+   "condicion": "Usado",
    "precioLista": 2150000,
    "revisar": [],
    "notas": [
-    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
+    "Usado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
    ],
    "ganancia": {
     "grupo": "Celular tope de gama",
@@ -5546,12 +5546,12 @@
    "marca": "Apple",
    "producto": "iPhone 16e",
    "variante": "128 GB",
-   "condicion": "Reacondicionado",
+   "condicion": "Usado",
    "precioLista": 1350000,
    "revisar": [],
    "notas": [
     "Nombre ajustado (el original está en 'Nombre en la lista')",
-    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
+    "Usado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
    ],
    "ganancia": {
     "grupo": "Celular gama media",
@@ -5569,11 +5569,11 @@
    "marca": "Apple",
    "producto": "iPhone 16",
    "variante": "128 GB",
-   "condicion": "Reacondicionado",
+   "condicion": "Usado",
    "precioLista": 2000000,
    "revisar": [],
    "notas": [
-    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
+    "Usado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
    ],
    "ganancia": {
     "grupo": "Celular tope de gama",
@@ -5591,12 +5591,12 @@
    "marca": "Apple",
    "producto": "iPhone 16 Plus",
    "variante": "128 GB",
-   "condicion": "Reacondicionado",
+   "condicion": "Usado",
    "precioLista": 2000000,
    "revisar": [],
    "notas": [
     "Nota de la lista: (PROMO)",
-    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
+    "Usado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
    ],
    "ganancia": {
     "grupo": "Celular tope de gama",
@@ -5614,11 +5614,11 @@
    "marca": "Apple",
    "producto": "iPhone 16 Pro",
    "variante": "128 GB",
-   "condicion": "Reacondicionado",
+   "condicion": "Usado",
    "precioLista": 2300000,
    "revisar": [],
    "notas": [
-    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
+    "Usado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
    ],
    "ganancia": {
     "grupo": "Celular tope de gama",
@@ -5636,11 +5636,11 @@
    "marca": "Apple",
    "producto": "iPhone 16 Pro Max",
    "variante": "256 GB",
-   "condicion": "Reacondicionado",
+   "condicion": "Usado",
    "precioLista": 2700000,
    "revisar": [],
    "notas": [
-    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
+    "Usado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
    ],
    "ganancia": {
     "grupo": "Celular tope de gama",
@@ -5658,11 +5658,11 @@
    "marca": "Apple",
    "producto": "iPhone 17 Air",
    "variante": "256 GB",
-   "condicion": "Reacondicionado",
+   "condicion": "Usado",
    "precioLista": 2450000,
    "revisar": [],
    "notas": [
-    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
+    "Usado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
    ],
    "ganancia": {
     "grupo": "Celular tope de gama",
@@ -5680,12 +5680,12 @@
    "marca": "Apple",
    "producto": "iPhone 17 Pro",
    "variante": "256 GB",
-   "condicion": "Reacondicionado",
+   "condicion": "Usado",
    "precioLista": 3500000,
    "revisar": [],
    "notas": [
     "Nota de la lista: En la lista original aparece también \"-3450\" (revisar precio)",
-    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)",
+    "Usado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)",
     "Al cargar la unidad: Revisar precio (la lista trae otro valor)"
    ],
    "ganancia": {
@@ -5704,11 +5704,11 @@
    "marca": "Apple",
    "producto": "iPhone 17 Pro",
    "variante": "512 GB",
-   "condicion": "Reacondicionado",
+   "condicion": "Usado",
    "precioLista": 3600000,
    "revisar": [],
    "notas": [
-    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
+    "Usado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)"
    ],
    "ganancia": {
     "grupo": "Celular tope de gama",
@@ -5726,12 +5726,12 @@
    "marca": "Apple",
    "producto": "iPhone 17 Pro Max",
    "variante": "256 GB",
-   "condicion": "Reacondicionado",
+   "condicion": "Usado",
    "precioLista": 3700000,
    "revisar": [],
    "notas": [
     "Nota de la lista: En la lista original aparece también \"-3750\" (revisar precio)",
-    "Reacondicionado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)",
+    "Usado: se carga desde el panel al tener la unidad (grado, batería y fotos reales)",
     "Al cargar la unidad: Revisar precio (la lista trae otro valor)"
    ],
    "ganancia": {
