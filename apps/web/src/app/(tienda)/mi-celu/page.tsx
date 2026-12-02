@@ -4,7 +4,7 @@ import { listPhoneModels } from "@/lib/api";
 
 export const metadata: Metadata = {
   title: "Mi celu",
-  description: "Elige tu modelo de celular y mira los forros, vidrios templados y cargadores que le sirven.",
+  description: "Elige tu modelo de celular y mira los estuches, vidrios templados y cargadores que le sirven.",
 };
 
 /**

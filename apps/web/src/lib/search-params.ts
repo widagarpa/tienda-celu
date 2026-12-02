@@ -5,7 +5,7 @@ import type { Category, ConditionType, OperatingSystem, ProductSort, Quality } f
 
 /**
  * Filtros de /buscar en la URL, con nombres en español para que los links
- * compartidos por WhatsApp se entiendan: /buscar?q=forro&modelo=iphone-13&orden=precio_asc
+ * compartidos por WhatsApp se entiendan: /buscar?q=estuche&modelo=iphone-13&orden=precio_asc
  */
 export type SearchState = {
   q?: string;

@@ -272,20 +272,42 @@ export async function checkout(input: CheckoutRequest): Promise<CheckoutResult> 
   return { ok: true, data: CheckoutResponseSchema.parse({ order, payment, whatsappUrl }) };
 }
 
+/** Como la API (0.15.0): solo con el código, sin productos, total, ciudad ni notas. */
 export async function trackOrder(code: string): Promise<OrderTracking | null> {
   const o = orders.get(code.toUpperCase());
   if (!o) return null;
   return {
     code: o.code,
     status: o.status,
-    statusHistory: o.statusHistory,
-    items: o.items.map(({ productName, variantLabel, quantity }) => ({ productName, variantLabel, quantity })),
-    totalCop: o.totalCop,
-    city: o.shipping.city,
+    statusHistory: o.statusHistory.map((h) => ({ ...h, note: undefined })),
     fulfillmentMethod: o.fulfillmentMethod,
     paymentMethod: o.paymentMethod,
     hasPaymentProof: proofs.has(o.code),
     createdAt: o.createdAt,
+    detailHidden: true,
+  };
+}
+
+/** Con el WhatsApp del pedido: todo. Mismo 404 si el código no existe o el WhatsApp no coincide. */
+export async function trackOrderDetail(code: string, whatsapp: string): Promise<Result<OrderTracking>> {
+  const o = orders.get(code.toUpperCase());
+  if (!o || o.customer.whatsapp !== whatsapp) {
+    return { ok: false, error: { code: "NOT_FOUND", message: "Pedido no encontrado." } };
+  }
+  return {
+    ok: true,
+    data: {
+      code: o.code,
+      status: o.status,
+      statusHistory: o.statusHistory,
+      items: o.items.map(({ productName, variantLabel, quantity }) => ({ productName, variantLabel, quantity })),
+      totalCop: o.totalCop,
+      city: o.shipping.city,
+      fulfillmentMethod: o.fulfillmentMethod,
+      paymentMethod: o.paymentMethod,
+      hasPaymentProof: proofs.has(o.code),
+      createdAt: o.createdAt,
+    },
   };
 }
 

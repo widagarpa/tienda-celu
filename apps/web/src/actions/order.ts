@@ -1,7 +1,15 @@
 "use server";
 
-import { PAYMENT_PROOF_MAX_BYTES, PaymentProofFields, PaymentProofMime, RetryPaymentRequest, type PaymentProofReceipt } from "@tienda-celu/contracts";
-import { retryWompiPayment, uploadPaymentProof } from "@/lib/api";
+import {
+  PAYMENT_PROOF_MAX_BYTES,
+  PaymentProofFields,
+  PaymentProofMime,
+  RetryPaymentRequest,
+  TrackOrderDetailRequest,
+  type OrderTracking,
+  type PaymentProofReceipt,
+} from "@tienda-celu/contracts";
+import { retryWompiPayment, trackOrderDetail, uploadPaymentProof } from "@/lib/api";
 import type { Result } from "@/lib/api/types";
 import { normalizeOrderCode } from "@/lib/order-code";
 
@@ -53,6 +61,21 @@ export async function retryWompiPaymentAction(rawCode: string, whatsapp: string)
       return { ok: false, error: { code: "INTERNAL_ERROR", message: "Este pedido no se paga en línea. Escríbenos por WhatsApp." } };
     }
     return { ok: true, data: { redirectUrl: r.data.payment.redirectUrl } };
+  } catch {
+    return { ok: false, error: { code: "INTERNAL_ERROR", message: "Se cortó la conexión. Inténtalo de nuevo." } };
+  }
+}
+
+/** (0.15.0) Productos, total, ciudad y notas del pedido: solo con el WhatsApp con que se hizo. */
+export async function trackOrderDetailAction(rawCode: string, whatsapp: string): Promise<Result<OrderTracking>> {
+  const code = normalizeOrderCode(rawCode);
+  if (!code) return { ok: false, error: { code: "VALIDATION_ERROR", message: "Código de pedido inválido." } };
+  const body = TrackOrderDetailRequest.safeParse({ whatsapp });
+  if (!body.success) {
+    return { ok: false, error: { code: "VALIDATION_ERROR", message: "Escribe el WhatsApp con el que hiciste el pedido (10 dígitos)." } };
+  }
+  try {
+    return await trackOrderDetail(code, body.data.whatsapp);
   } catch {
     return { ok: false, error: { code: "INTERNAL_ERROR", message: "Se cortó la conexión. Inténtalo de nuevo." } };
   }

@@ -37,13 +37,12 @@ const nextConfig: NextConfig = {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
   /**
-   * Fotos de producto con next/image (WebP del ancho justo para cada pantalla). Hoy se pegan como
-   * link en el panel, de cualquier sitio https, por eso se acepta cualquier dominio https. Next 16
-   * ya bloquea direcciones internas, SVG y archivos de más de 50 MB. Cuando las fotos se suban desde
-   * el panel (API-08), conviene dejar aquí solo el dominio de ese almacenamiento.
+   * Fotos de producto con next/image. El optimizador solo acepta Cloudinary, donde el panel sube las
+   * fotos; con "cualquier dominio" cualquiera podía usar la tienda como proxy de imágenes. Un link
+   * pegado de otro sitio se muestra sin optimizar (ver ProductThumb).
    */
   images: {
-    remotePatterns: [{ protocol: "https", hostname: "**" }],
+    remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }],
     // Solo los anchos que usa la tienda (menos versiones de cada foto que generar y guardar).
     deviceSizes: [640, 750, 828, 1080, 1200, 1920],
     // Una foto ya optimizada se reutiliza 7 días.

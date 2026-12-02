@@ -38,9 +38,12 @@ function storeJsonLd(store: StoreInfo) {
 }
 
 export default async function Home() {
-  const [catalog, all, models, store] = await Promise.all([listCatalogForHome(), listAllProducts(), listPhoneModels(), getStoreInfo()]);
+  const [all, models, store] = await Promise.all([listAllProducts(), listPhoneModels(), getStoreInfo()]);
   // Las categorías salen de todo el catálogo, no de los primeros productos (que pueden ser solo celulares).
   const categories = categoriesIn(all);
+  // La portada abre en Celulares (decisión del usuario, 2026-12-02); sin celulares, "Lo más pedido".
+  const defaultCategory = categories.includes("celulares") ? "celulares" : null;
+  const catalog = await listCatalogForHome(24, defaultCategory ?? undefined);
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-8 px-4 pt-4 sm:pt-6">
@@ -50,7 +53,7 @@ export default async function Home() {
         className="flex h-12 items-center gap-2.5 rounded-full bg-muted px-4 text-[14px] text-muted-foreground transition-colors hover:bg-accent"
       >
         <Search className="size-[18px] shrink-0" aria-hidden />
-        <span className="truncate">Busca: iPhone 13, forro, control play 5…</span>
+        <span className="truncate">Busca: iPhone 13, estuche, control play 5…</span>
       </Link>
 
       <Hero />
@@ -58,6 +61,7 @@ export default async function Home() {
       <HomeCatalog
         products={catalog.map(toCard)}
         categories={categories}
+        defaultCategory={defaultCategory}
         phoneModels={models.items.map(({ id, slug, name, brand }) => ({ id, slug, name, brand }))}
       />
     </div>

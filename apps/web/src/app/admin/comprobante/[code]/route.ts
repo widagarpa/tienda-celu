@@ -24,6 +24,9 @@ export async function GET(req: Request, ctx: RouteContext<"/admin/comprobante/[c
       "content-disposition": `${safe.success ? "inline" : "attachment"}; filename="comprobante-${code}.${ext}"`,
       "cache-control": "private, no-store",
       "x-content-type-options": "nosniff",
+      // Las fotos se abren aisladas del panel (sin scripts ni cookies). Al PDF no se le pone: con sandbox,
+      // Chrome no abre su visor de PDF, que de todas formas corre aparte de la página.
+      ...(safe.success && type !== "application/pdf" ? { "content-security-policy": "sandbox" } : {}),
     },
   });
 }

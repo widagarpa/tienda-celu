@@ -1,6 +1,6 @@
 ---
 name: fotos-producto
-description: Consigue y prepara las fotos de producto de Tienda Celu. Busca la foto oficial de cada modelo en la página de la marca, la descarga en alta y la deja uniforme (cuadrado blanco de 1200 px, producto centrado con margen y sombra suave, WebP) lista para subir a Cloudinary. Úsala cuando haya que poner, cambiar o revisar fotos de celulares, tablets, parlantes, cargadores, forros o accesorios.
+description: Consigue y prepara las fotos de producto de Tienda Celu. Busca la foto oficial de cada modelo en la página de la marca, la descarga en alta y la deja uniforme (cuadrado blanco de 1200 px, producto centrado con margen y sombra suave, WebP) lista para subir a Cloudinary. Úsala cuando haya que poner, cambiar o revisar fotos de celulares, tablets, parlantes, cargadores, estuches o accesorios.
 ---
 
 # Fotos de producto

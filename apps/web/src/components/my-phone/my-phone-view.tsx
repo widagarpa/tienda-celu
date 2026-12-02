@@ -79,7 +79,7 @@ export function MyPhoneView({ models }: { models: Model[] }) {
       <p className="text-center text-sm text-muted-foreground">
         ¿Buscas algo que no ves?{" "}
         <a
-          href={whatsappLink(`¡Hola! Tengo un ${model.name}. ¿Qué forros, vidrios o accesorios tienen para él?`)}
+          href={whatsappLink(`¡Hola! Tengo un ${model.name}. ¿Qué estuches, vidrios o accesorios tienen para él?`)}
           target="_blank"
           rel="noopener noreferrer"
           className="font-semibold text-primary underline underline-offset-2"
@@ -115,7 +115,7 @@ function ModelPicker({
       <div>
         <h1 className="text-2xl font-extrabold">¿Cuál es tu celular?</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Lo guardamos en este celular y te mostramos solo los forros, vidrios y cargadores que le sirven.
+          Lo guardamos en este celular y te mostramos solo los estuches, vidrios y cargadores que le sirven.
         </p>
       </div>
 
@@ -164,7 +164,7 @@ function ModelPicker({
         <div className="rounded-xl border border-dashed bg-card p-5 text-center text-sm">
           <p className="font-semibold">Aún no tenemos “{q}” en la lista.</p>
           <a
-            href={whatsappLink(`¡Hola! Tengo un ${q}. ¿Tienen forros o vidrios para ese modelo?`)}
+            href={whatsappLink(`¡Hola! Tengo un ${q}. ¿Tienen estuches o vidrios para ese modelo?`)}
             target="_blank"
             rel="noopener noreferrer"
             className="mt-2 inline-block font-semibold text-primary underline underline-offset-2"

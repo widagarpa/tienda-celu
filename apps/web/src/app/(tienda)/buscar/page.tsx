@@ -17,8 +17,8 @@ import { hasFilters, searchHref, type SearchState } from "@/lib/search-params";
 import { whatsappLink } from "@/lib/whatsapp";
 
 export const metadata: Metadata = {
-  title: "Buscar celulares, forros y accesorios",
-  description: "Busca por modelo, marca o producto: iPhone, Samsung, Xiaomi, forros, vidrio templado, cargadores y controles para Play.",
+  title: "Buscar celulares, estuches y accesorios",
+  description: "Busca por modelo, marca o producto: iPhone, Samsung, Xiaomi, estuches, vidrio templado, cargadores y controles para Play.",
 };
 
 const PAGE_SIZE = 24;

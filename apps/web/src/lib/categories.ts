@@ -26,7 +26,7 @@ export type AnyCategory = Category | "tablets" | "computadores" | "relojes" | "m
 /** Etiquetas visibles con el lenguaje que usa la gente (ver docs/PALABRAS-CLAVE.md). */
 export const categoryMeta: Record<AnyCategory, { label: string; icon: LucideIcon }> = {
   celulares: { label: "Celulares", icon: Smartphone },
-  forros: { label: "Forros", icon: SmartphoneNfc },
+  forros: { label: "Estuches", icon: SmartphoneNfc },
   vidrios: { label: "Vidrio templado", icon: Layers },
   cargadores: { label: "Cargadores", icon: BatteryCharging },
   audio: { label: "Audio", icon: Headphones },

@@ -6,7 +6,7 @@ import { WARRANTY_MONTHS } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Garantía",
-  description: "Garantía de celulares nuevos y usados, forros, vidrios y accesorios en Tienda Celu: qué cubre y cómo hacerla válida.",
+  description: "Garantía de celulares nuevos y usados, estuches, vidrios y accesorios en Tienda Celu: qué cubre y cómo hacerla válida.",
   alternates: { canonical: "/garantia" },
 };
 
@@ -21,7 +21,7 @@ export default async function WarrantyPage() {
         <Bullets
           items={[
             <>
-              <strong>Lo nuevo:</strong> {WARRANTY_MONTHS.nuevo} meses, contados desde que lo recibes. Vale para celulares, forros, vidrios,
+              <strong>Lo nuevo:</strong> {WARRANTY_MONTHS.nuevo} meses, contados desde que lo recibes. Vale para celulares, estuches, vidrios,
               cargadores, audio, consolas y demás accesorios.
             </>,
             <>
