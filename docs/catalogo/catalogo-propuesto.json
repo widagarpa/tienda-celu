@@ -3028,13 +3028,17 @@
    "producto": "Samsung Galaxy A07",
    "variante": "4 GB + 64 GB",
    "condicion": "Nuevo",
-   "precioLista": null,
-   "revisar": [
-    "Sin precio en la lista"
+   "precioLista": 390000,
+   "revisar": [],
+   "notas": [
+    "Precio de lista estimado (la lista no lo trae): venta $465.000, decidida por el usuario el 2026-12-01. Samsung Colombia ya no lo vende"
    ],
-   "notas": [],
-   "ganancia": null,
-   "precioVenta": null
+   "ganancia": {
+    "grupo": "Celular gama baja",
+    "tipo": "fija",
+    "valor": 75000
+   },
+   "precioVenta": 465000
   },
   {
    "fila": 143,
@@ -5274,15 +5278,18 @@
    "producto": "iPhone 18 Pro Max",
    "variante": "256 GB · Borgoña, azul o blanco",
    "condicion": "Nuevo",
-   "precioLista": null,
-   "revisar": [
-    "Sin precio en la lista"
-   ],
+   "precioLista": 5999000,
+   "revisar": [],
    "notas": [
-    "Nombre ajustado (el original está en 'Nombre en la lista')"
+    "Nombre ajustado (el original está en 'Nombre en la lista')",
+    "Precio de lista estimado (la lista no lo trae): venta $6.199.000, el precio sugerido en Colombia, decidida por el usuario el 2026-12-01"
    ],
-   "ganancia": null,
-   "precioVenta": null
+   "ganancia": {
+    "grupo": "Celular tope de gama",
+    "tipo": "fija",
+    "valor": 200000
+   },
+   "precioVenta": 6199000
   },
   {
    "fila": 250,

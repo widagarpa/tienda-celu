@@ -125,4 +125,10 @@ DECIDIDO = {
     "iPhone 16 PRO MAX 256 CPO": {"omitir": "a igual precio se publica solo el de 512 GB", "resuelve": ["Precio raro"]},
     "iPhone 16 PRO MAX 512GB CPO": {"resuelve": ["Precio raro"]},
     59: {"omitir": "repetido de la fila 56, con el mismo precio", "resuelve": ["Repetido"]},  # ALCATEL 1
+    # Sin precio en la lista: el usuario escogió el precio de venta (2026-12-01); la lista se deja en venta - ganancia.
+    "A07 4/64GB": {"precioLista": 390_000, "nota": "Precio de lista estimado (la lista no lo trae): venta $465.000, "
+                   "decidida por el usuario el 2026-12-01. Samsung Colombia ya no lo vende"},
+    "iPhone 18 PRO MAX 256 BORGOÑA, AZUL Y BLACO": {
+        "precioLista": 5_999_000, "nota": "Precio de lista estimado (la lista no lo trae): venta $6.199.000, el precio "
+        "sugerido en Colombia, decidida por el usuario el 2026-12-01"},
 }

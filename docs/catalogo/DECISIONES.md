@@ -68,8 +68,15 @@ Identificados por el chat CATÁLOGO en las páginas oficiales (si algo no cuadra
 - "FIT 020 PLUS" no existe así en la página de itel: hay un Smart Watch Fit O20 Ultra y un Watch O2O. Queda sin
   foto hasta saber cuál es.
 
-Siguen en "Revisar" (6):
-- Sin precio: Samsung Galaxy A07 4 GB + 64 GB, iPhone 18 Pro Max 256 GB.
+Sin precio en la lista (decidido por el usuario el 2026-12-01, después de buscar el precio en las páginas oficiales):
+- **Samsung Galaxy A07 4 GB + 64 GB: $465.000.** Samsung Colombia ya no lo vende, así que no tiene precio oficial; queda
+  un poco por debajo del de 4 GB + 128 GB ($480.000).
+- **iPhone 18 Pro Max 256 GB: $6.199.000**, el precio sugerido en Colombia (Apple no tiene tienda en línea aquí; lo
+  publican iShop y Jumbo). Ktronix lo tiene a $5.889.010.
+- En `overrides.py` el precio de lista queda estimado (venta menos la ganancia fija del tramo). Si el mayorista da
+  el precio real, se cambia ahí.
+
+Siguen en "Revisar" (4):
 - La Fly Go Pad con teclado y mouse aparece dos veces, a $450.000 y a $500.000.
 - Falta el modelo: dron DJI (Fly More Combo), audífonos Honor, reloj Tecno.
 
@@ -110,7 +117,7 @@ subcategoría a los ya cargados. Con ella, el Nokia 110, el Nokia 6300 4G y el A
 y 148 puestos al día, sin errores. **La tienda queda con 182 productos.**
 
 ## Pendiente
-- Las 6 filas que siguen en "Revisar" (arriba).
+- Las 4 filas que siguen en "Revisar" (arriba).
 - **Destacados del inicio** (opcional): la portada muestra los 24 primeros: primero los disponibles, luego los
   destacados y luego los más recientes. Sin destacados salen los más recientes, así que no queda vacía. Si el
   usuario escoge destacados, salen primero.
