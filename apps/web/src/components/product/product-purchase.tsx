@@ -176,20 +176,20 @@ export function ProductPurchase({ product }: { product: Product }) {
           aria-hidden={!showBar}
           inert={!showBar}
           className={cn(
-            "fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 flex items-center gap-3 border-t bg-background/95 px-4 py-2.5 backdrop-blur-md transition-[translate,opacity] duration-200 md:hidden",
-            !showBar && "pointer-events-none translate-y-full opacity-0",
+            "glass fixed inset-x-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-md items-center gap-2 rounded-[1.75rem] py-2 pr-2 pl-4 transition-[translate,opacity] duration-200 md:hidden",
+            !showBar && "pointer-events-none translate-y-4 opacity-0",
           )}
         >
           <div className="min-w-0 flex-1">
             <p className="truncate text-[12px] text-muted-foreground">{v.label}</p>
-            <p className="text-lg leading-tight font-extrabold text-price">{formatCop(v.priceCop * qty)}</p>
+            <p className="text-[17px] leading-tight font-extrabold whitespace-nowrap text-price">{formatCop(v.priceCop * qty)}</p>
           </div>
           {added ? (
             <Link href="/carrito" className={buttonVariants({ className: "h-11 rounded-full px-5 text-[15px] font-bold" })}>
               <ShoppingBag className="size-5" aria-hidden /> Ver carrito
             </Link>
           ) : (
-            <Button className="h-11 rounded-full bg-cta px-5 text-[19px] font-bold text-cta-foreground hover:bg-cta/90" onClick={add}>
+            <Button className="h-11 shrink-0 rounded-full bg-cta px-4 text-[19px] font-bold text-cta-foreground hover:bg-cta/90" onClick={add}>
               Agregar al carrito
             </Button>
           )}
