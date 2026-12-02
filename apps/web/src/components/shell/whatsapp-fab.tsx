@@ -1,6 +1,8 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import { cn } from "@/lib/utils";
 import { whatsappLink } from "@/lib/whatsapp";
 
 /**
@@ -9,9 +11,13 @@ import { whatsappLink } from "@/lib/whatsapp";
  */
 const HIDDEN_ON = ["/carrito", "/checkout", "/pedido/", "/retoma", "/p/"];
 
-/** Botón flotante de WhatsApp. En celular queda encima de la barra inferior. */
+/**
+ * Botón flotante de WhatsApp. En celular queda encima de la barra inferior. Se esconde mientras se
+ * baja por la página (tapaba el "+" de las tarjetas de la columna derecha) y vuelve al subir o arriba.
+ */
 export function WhatsAppFab() {
   const pathname = usePathname();
+  const hidden = useHideOnScrollDown();
   if (HIDDEN_ON.some((p) => pathname.startsWith(p))) return null;
   return (
     <a
@@ -19,11 +25,38 @@ export function WhatsAppFab() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Escríbenos por WhatsApp"
-      className="fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 grid size-14 place-items-center rounded-full bg-whatsapp text-whatsapp-foreground shadow-lg shadow-black/15 transition-transform hover:scale-105 active:scale-95 md:right-6 md:bottom-6"
+      className={cn(
+        "fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 grid size-14 place-items-center rounded-full bg-whatsapp text-whatsapp-foreground shadow-lg shadow-black/15 transition-[translate,opacity,scale] duration-200 hover:scale-105 active:scale-95 md:right-6 md:bottom-6",
+        hidden && "pointer-events-none translate-y-4 opacity-0",
+      )}
     >
       <WhatsAppIcon className="size-7" />
     </a>
   );
+}
+
+/** true mientras el cliente va bajando (más de 8 px desde el último cambio); false al subir o cerca del inicio. */
+function useHideOnScrollDown() {
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    let frame = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const y = window.scrollY;
+        if (Math.abs(y - last) < 8) return;
+        setHidden(y > last && y > 120);
+        last = y;
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+  return hidden;
 }
 
 function WhatsAppIcon({ className }: { className?: string }) {
