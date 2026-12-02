@@ -34,7 +34,9 @@ export function ProductThumb({
 }) {
   const Icon = categoryMeta[category].icon;
   // Con getImageProps, `preload` solo quita la carga diferida: la prioridad alta se pide aparte.
-  // Fotos de Cloudinary (0.12.0): cada ancho del srcset sale directo de su CDN; los demás links, del optimizador de Next.
+  // Fotos de Cloudinary (0.12.0): cada ancho del srcset sale directo de su CDN. Un link pegado de otro
+  // sitio se muestra tal cual (sin pasar por el optimizador de Next, que solo acepta Cloudinary).
+  const cloudinary = isRealPhoto(src) && isCloudinaryUrl(src);
   const photo = isRealPhoto(src)
     ? getImageProps({
         src,
@@ -43,7 +45,8 @@ export function ProductThumb({
         sizes,
         preload,
         fetchPriority: preload ? "high" : undefined,
-        loader: isCloudinaryUrl(src) ? cloudinaryLoader : undefined,
+        loader: cloudinary ? cloudinaryLoader : undefined,
+        unoptimized: !cloudinary,
       }).props
     : null;
   return (
