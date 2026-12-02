@@ -7,13 +7,13 @@
  *   npm test -w apps/api -- test/orders.test.ts → uno
  */
 import { spawnSync } from "node:child_process";
-import { PrismaClient } from "@prisma/client";
+import { createDb } from "../src/db.ts";
 import { loadEnv, testDatabaseUrl } from "./env.ts";
 
 loadEnv();
 const url = testDatabaseUrl();
 const schema = new URL(url).searchParams.get("schema") ?? "public";
-if (schema === "public" && !process.env.TEST_DATABASE_URL) {
+if (schema === "public") {
   console.error("✖ La base de tests no puede ser el schema public.");
   process.exit(1);
 }
@@ -25,7 +25,7 @@ const fail = (msg: string, detail?: unknown) => {
   process.exit(1);
 };
 
-const admin = new PrismaClient({ datasourceUrl: url });
+const admin = createDb(url);
 try {
   await admin.$executeRawUnsafe(`DROP SCHEMA IF EXISTS "${schema}" CASCADE`);
   await admin.$executeRawUnsafe(`CREATE SCHEMA "${schema}"`);

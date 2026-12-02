@@ -1,6 +1,7 @@
-import { PrismaClient } from "@prisma/client";
+import type { PrismaClient } from "@prisma/client";
 import type { FastifyInstance, InjectOptions } from "fastify";
 import { buildApp } from "../src/app.ts";
+import { createDb } from "../src/db.ts";
 import { loadConfig, type Config } from "../src/config.ts";
 import { hashPassword } from "../src/modules/admin/password.ts";
 import { seedAdmin, seedCatalog, truncateAll } from "../src/seed/index.ts";
@@ -12,11 +13,13 @@ let db: PrismaClient | undefined;
 
 /** Cliente de la base de TEST. Se niega a correr contra la base de desarrollo. */
 export function testDb(): PrismaClient {
-  const url = process.env.DATABASE_URL ?? "";
-  if (!url.includes("schema=test") && !process.env.TEST_DATABASE_URL) {
-    throw new Error("Los tests deben correr con `npm test -w apps/api` (usa el schema \"test\", no tus datos).");
+  // Sin ?schema= (o con public) el SQL crudo de los tests caería en los datos reales. truncateAll revisa además
+  // current_schema() en la base.
+  const schema = URL.canParse(process.env.DATABASE_URL ?? "") ? new URL(process.env.DATABASE_URL!).searchParams.get("schema") : null;
+  if (!schema || schema === "public") {
+    throw new Error("Los tests deben correr con `npm test -w apps/api` y un ?schema= propio (nunca public).");
   }
-  db ??= new PrismaClient();
+  db ??= createDb();
   return db;
 }
 

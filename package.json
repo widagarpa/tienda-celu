@@ -22,5 +22,8 @@
   },
   "devDependencies": {
     "railway": "^3.17.0"
+  },
+  "overrides": {
+    "effect": "^3.22.6"
   }
 }

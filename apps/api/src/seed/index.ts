@@ -147,6 +147,8 @@ export async function seedAdmin(
 
 /** Solo tests: vacía todas las tablas. */
 export async function truncateAll(db: PrismaClient): Promise<void> {
+  const [row] = await db.$queryRaw<{ schema: string }[]>`SELECT current_schema() AS schema`;
+  if (row?.schema === "public") throw new Error("truncateAll se niega a vaciar el schema public (es para tests).");
   const tables = await db.$queryRaw<{ tablename: string }[]>`
     SELECT tablename FROM pg_tables WHERE schemaname = current_schema() AND tablename <> '_prisma_migrations'`;
   if (tables.length === 0) return;
