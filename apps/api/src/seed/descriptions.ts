@@ -40,7 +40,7 @@ export const productDescriptions: Record<string, string> = {
   "cargador-carga-rapida-25w-tipo-c":
     "Cargador Samsung original de 25 W con Carga Súper Rápida y salida USB-C. Sirve para Samsung y para cualquier celular con USB-C.",
   "forro-silicona-galaxy-a55":
-    "Forro original Samsung de silicona suave, hecho a la medida del Galaxy A55: protege sin abultar y deja libres los botones y las cámaras.",
+    "Estuche original Samsung de silicona suave, hecho a la medida del Galaxy A55: protege sin abultar y deja libres los botones y las cámaras.",
 
   // --- Xiaomi ---------------------------------------------------------------
   "xiaomi-redmi-note-13-nuevo":
@@ -67,16 +67,16 @@ export const productDescriptions: Record<string, string> = {
     "Audífonos de diadema JBL inalámbricos por Bluetooth. Escríbenos por WhatsApp para confirmar el modelo exacto y la duración de la batería.",
 
   // --- Genéricos -----------------------------------------------------------------
-  // Ni "estuche" ni "case": para el negocio (y la gente) esas palabras son sinónimo de FORRO, la
-  // cubierta del celular, del control o de los audífonos. La caja que los carga es la "cajita de carga".
+  // "Estuche" (o funda, case) es la cubierta del celular, del control o de los audífonos; "forro" no se usa
+  // en la tienda (decisión del usuario, 2026-12-02). La caja que carga los audífonos es la "cajita de carga".
   "audifonos-inalambricos-bluetooth":
     "Audífonos tipo botón que se guardan y se cargan en su cajita. Hasta 20 horas de uso con las recargas de la cajita.",
   "forro-silicona-iphone-13":
-    "Forro de silicona suave al tacto, hecho a la medida del iPhone 13. Cuida el celular de rayones y golpes leves.",
+    "Estuche de silicona suave al tacto, hecho a la medida del iPhone 13. Cuida el celular de rayones y golpes leves.",
   "forro-antichoque-galaxy-a15":
-    "Forro antichoque con esquinas reforzadas, hecho a la medida del Galaxy A15.",
+    "Estuche antichoque con esquinas reforzadas, hecho a la medida del Galaxy A15.",
   "forro-antichoque-moto-g54":
-    "Forro antichoque con esquinas reforzadas, hecho a la medida del Moto g54 5G.",
+    "Estuche antichoque con esquinas reforzadas, hecho a la medida del Moto g54 5G.",
   "vidrio-templado-redmi-note-13":
     "Vidrio templado para la pantalla del Redmi Note 13: la cuida de rayones y golpes.",
   "parlante-bluetooth-portatil":

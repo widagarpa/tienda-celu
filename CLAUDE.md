@@ -1,6 +1,6 @@
 # CLAUDE.md — Tienda Celu
 
-Tienda online **mobile-first** (Colombia, COP) de celulares nuevos y usados, forros,
+Tienda online **mobile-first** (Colombia, COP) de celulares nuevos y usados, estuches,
 vidrios templados, cargadores y accesorios gaming. Negocio familiar. Nombre: **"Tienda Celu"** (elegido el 2026-11-21; antes "Tienda Cel").
 Carpeta local: `C:\Users\widag\Proyectos\tienda-celu`. Repo privado: https://github.com/widagarpa/tienda-celu.
 El código de pedido sigue siendo `TC-XXXXXX`. La tienda está en **Pereira (Risaralda)**: domicilios locales
@@ -63,6 +63,8 @@ Copia `.env.example` → `.env`. Nunca subas `.env` ni claves reales.
 - Condición por **variante** (unidad vendible): `nuevo` o `reacondicionado` (+ grado A/B/C y % batería).
   En la UI la gente ve **"usado"** (decisión del usuario, 2026-12-02); el valor `reacondicionado` del
   contrato y de `?condicion=` no cambia. El buscador entiende las dos palabras.
-- Lenguaje de la gente en la UI: **forros**, **vidrio templado**, **control play 5**, **cargador tipo C**.
+- Lenguaje de la gente en la UI: **estuches** (o funda, case; nunca "forro", decisión del usuario 2026-12-02:
+  en su dialecto suena mal), **vidrio templado**, **control play 5**, **cargador tipo C**. La categoría interna
+  `forros` y `?categoria=forros` no cambian; el buscador entiende estuche, funda, case y forro.
 - WhatsApp del cliente es obligatorio en el checkout (celular colombiano, se normaliza a 10 dígitos).
 - Chatbot: Claude Haiku (`claude-haiku-5-5`). Nunca inventa precios ni stock.

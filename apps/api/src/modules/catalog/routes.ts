@@ -17,7 +17,7 @@ export const catalogRoutes: FastifyPluginAsyncZod = async (app) => {
         tags: ["catálogo"],
         summary: "Listar, filtrar y buscar productos",
         description:
-          "`q` ignora tildes, exige todas las palabras y entiende sinónimos (funda→forro, mica→vidrio, play→ps, usado→reacondicionado…). Si nombra un modelo y algo más (\"cargador a05s\"), también trae lo que le sirve a ese modelo aunque su texto no lo nombre (\"iphone 13 pro\" no es el iPhone 13). `phoneModelId` (id o slug) devuelve el celular, sus accesorios y los universales (cargadores, audio y accesorios sin modelos listados; si tienen conector, solo para modelos con ese conector). Los agotados van al final. Si `q` no encuentra nada, `suggestions` trae hasta 8 disponibles con todas las palabras menos una.",
+          "`q` ignora tildes, exige todas las palabras y entiende sinónimos (estuche, funda o case→categoría forros, mica→vidrio, play→ps, usado→reacondicionado…). Si nombra un modelo y algo más (\"cargador a05s\"), también trae lo que le sirve a ese modelo aunque su texto no lo nombre (\"iphone 13 pro\" no es el iPhone 13). `phoneModelId` (id o slug) devuelve el celular, sus accesorios y los universales (cargadores, audio y accesorios sin modelos listados; si tienen conector, solo para modelos con ese conector). Los agotados van al final. Si `q` no encuentra nada, `suggestions` trae hasta 8 disponibles con todas las palabras menos una.",
         querystring: endpoints.listProducts.query,
         response: { 200: endpoints.listProducts.response, ...errors },
       },

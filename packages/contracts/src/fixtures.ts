@@ -84,12 +84,12 @@ export const products: z.input<typeof Product>[] = [
   {
     id: "prd_forro_silicona_ip13",
     slug: "forro-silicona-iphone-13",
-    name: "Forro de silicona con felpa",
+    name: "Estuche de silicona con felpa",
     category: "forros",
     brand: "Genérico",
     quality: "aaa",
     compatibleModelIds: ["pm_iphone13"],
-    images: [img("Forro silicona")],
+    images: [img("Estuche silicona")],
     variants: [
       { id: "var_forro_ip13_negro", sku: "FOR-SIL-IP13-NEG", label: "Negro", attributes: { color: "Negro" }, priceCop: 25_000, stock: 12, condition: { type: "nuevo" } },
       { id: "var_forro_ip13_lila", sku: "FOR-SIL-IP13-LIL", label: "Lila", attributes: { color: "Lila" }, priceCop: 25_000, stock: 0, condition: { type: "nuevo" } },
