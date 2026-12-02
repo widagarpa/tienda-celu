@@ -10,7 +10,7 @@ CATEGORIAS_TIENDA = {"celulares", "forros", "vidrios", "cargadores", "audio", "g
 # API ya las acepta (lo prueba pidiendo category=tablets), así que con una API 0.13.0 todo sigue igual.
 CATEGORIAS_014 = {"tablets", "computadores", "relojes", "movilidad", "otros"}
 
-# Subcategoría: nombre en el catálogo -> clave de la API (se manda la clave, nunca el nombre). Forros y vidrios no
+# Subcategoría: nombre en el catálogo -> clave de la API (se manda la clave, nunca el nombre). Estuches (clave `forros`) y vidrios no
 # llevan subcategoría.
 SUBCATEGORIA = {
     ("celulares", "Smartphones"): "smartphones", ("celulares", "Teléfonos básicos"): "telefonos-basicos",

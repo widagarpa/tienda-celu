@@ -11,8 +11,9 @@ Las toma el usuario. Aquí queda lo decidido, para el Excel de revisión y para 
 | Garantía | **Lo nuevo, 12 meses** (celulares, accesorios, audio, consolas). **Lo usado y el CPO, 6 meses.** | 2026-11-25 |
 | Categorías | Se carga ya lo que cabe en las categorías de hoy. Al BACK se le piden las categorías nuevas y la subcategoría; lo demás se carga cuando estén (están en producción desde el 2026-12-01). | 2026-11-25 |
 | Productos de demostración | Los 45 del seed que hay en producción se **desactivan todos** antes de la carga real (`scripts/desactivar_demo.py`). No se borran: se pueden volver a activar en el panel. | 2026-11-25 |
-| Forros y vidrios | Los sube el usuario más adelante, por referencia y con sus fotos. Mientras tanto esas secciones quedan vacías. | 2026-11-25 |
+| Estuches y vidrios | Los sube el usuario más adelante, por referencia y con sus fotos. Mientras tanto esas secciones quedan vacías. | 2026-11-25 |
 | Palabra | Se dice **"usado"**, no "reacondicionado", en toda la tienda y en el Excel. El valor interno del contrato (`reacondicionado`) no cambia. | 2026-12-02 |
+| Palabra | Se dice **"estuche"** (o case, funda), nunca "forro": en Pereira suena mal. La clave interna `forros` del contrato no cambia. | 2026-12-02 |
 
 ## Ganancia
 
@@ -101,7 +102,7 @@ Lo decidió el usuario después de revisar las fotos:
 
 Una fila entra si cumple todo esto (`scripts/reglas.py`; el Excel lo dice en la columna "¿Primera carga?"):
 - No es usado (esos van por el panel). Los CPO sí entran.
-- Su categoría ya existe en la tienda: celulares, forros, vidrios, cargadores, audio, gaming o accesorios y, desde el
+- Su categoría ya existe en la tienda: celulares, estuches, vidrios, cargadores, audio, gaming o accesorios y, desde el
   2026-12-01 (contrato 0.14.0), tablets, computadores, relojes, movilidad y otros.
 - El producto tiene foto (`ok` o `revisar` en `fotos.json`, en alguna de sus filas). La API pide al menos una foto
   por producto.
@@ -122,7 +123,7 @@ y 148 puestos al día, sin errores. **La tienda queda con 182 productos.**
 - **Destacados del inicio** (opcional): la portada muestra los 24 primeros: primero los disponibles, luego los
   destacados y luego los más recientes. Sin destacados salen los más recientes, así que no queda vacía. Si el
   usuario escoge destacados, salen primero.
-- **Para cuando se suban forros y vidrios:** cada uno necesita sus modelos compatibles ("¿Cuál es tu celular?").
+- **Para cuando se suban estuches y vidrios:** cada uno necesita sus modelos compatibles ("¿Cuál es tu celular?").
   Hoy hay 16 modelos (iPhone 11 a 16, algunos Galaxy, Redmi y Moto), sin iPhone 17 ni 18; los que falten se crean
   antes en el panel.
 - Colores de las fotos: la lista casi nunca dice el color, y la foto usa el que publica la marca (columna "Color en
