@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Tienda Celu Pereira",
     short_name: "Tienda Celu",
-    description: "Celulares, forros, vidrio templado y accesorios. Compra en línea o por WhatsApp.",
+    description: "Celulares, estuches, vidrio templado y accesorios. Compra en línea o por WhatsApp.",
     lang: "es-CO",
     start_url: "/",
     display: "standalone",

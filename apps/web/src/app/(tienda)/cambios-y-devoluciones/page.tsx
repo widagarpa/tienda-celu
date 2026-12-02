@@ -34,14 +34,14 @@ export default async function ReturnsPage() {
           ]}
         />
         <p className="text-[14px] text-muted-foreground">
-          Un vidrio templado ya instalado, un forro con marcas de uso o un celular al que se le cambió la configuración de fábrica ya no están
+          Un vidrio templado ya instalado, un estuche con marcas de uso o un celular al que se le cambió la configuración de fábrica ya no están
           “sin usar”.
         </p>
       </Section>
 
       <Section title="Cambio por modelo equivocado">
         <p>
-          ¿Pediste el forro o el vidrio para otro modelo? Te lo cambiamos por el correcto dentro de los mismos 5 días hábiles, si está sin usar
+          ¿Pediste el estuche o el vidrio para otro modelo? Te lo cambiamos por el correcto dentro de los mismos 5 días hábiles, si está sin usar
           y en su empaque. Si el correcto cuesta más, pagas la diferencia; si cuesta menos, te devolvemos la diferencia.
         </p>
         <Callout>

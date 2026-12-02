@@ -7,7 +7,7 @@ import { searchHref, type SearchState } from "@/lib/search-params";
 import { cn } from "@/lib/utils";
 
 /** Lo que más busca la gente en Colombia (docs/PALABRAS-CLAVE.md). */
-const POPULAR = ["forro iphone", "vidrio templado", "control play 5", "cargador tipo c", "iphone usado", "samsung"];
+const POPULAR = ["estuche iphone", "vidrio templado", "control play 5", "cargador tipo c", "iphone usado", "samsung"];
 
 const normalize = (s: string) => s.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
 
@@ -70,7 +70,7 @@ export function SearchBox({
           autoComplete="off"
           autoFocus={autoFocus}
           value={value}
-          placeholder="iPhone 13, forro, control play 5…"
+          placeholder="iPhone 13, estuche, control play 5…"
           aria-label="Buscar productos"
           role="combobox"
           aria-expanded={showList}
