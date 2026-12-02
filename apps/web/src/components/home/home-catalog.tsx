@@ -15,39 +15,46 @@ import { cn } from "@/lib/utils";
 type ModelOption = { id: string; slug: string; name: string; brand: string };
 type Filter = { model: ModelOption | null; category: Category | null };
 
-const NO_FILTER: Filter = { model: null, category: null };
 /** Tarjetas que muestra la home con un modelo o una categoría elegidos; el resto está en "Ver todo". */
 const LIMIT = 24;
 
 /**
  * Bloque interactivo de la home: "¿Cuál es tu celular?" + categorías + productos.
- * Sin filtros muestra "Lo más pedido" (llega del servidor). Con un modelo o una categoría, la lista
+ * Abre en `defaultCategory` (Celulares), cuya lista llega del servidor; sin categoría ni modelo es "Lo más pedido". Con un modelo o una categoría, la lista
  * la arma la API con todo el catálogo (GET /api/productos), no un filtro sobre esos primeros productos.
  * El modelo elegido se recuerda en el navegador (useMyPhoneModel, base de WEB-05).
  */
 export function HomeCatalog({
   products,
   categories,
+  defaultCategory,
   phoneModels,
 }: {
+  /** Lo de `defaultCategory` (o lo más pedido si es null), en el HTML de la página. */
   products: CardProduct[];
   /** Categorías que tienen productos en la tienda, en orden. */
   categories: Category[];
+  /** Categoría con la que abre la portada. */
+  defaultCategory: Category | null;
   phoneModels: ModelOption[];
 }) {
   const modelIds = useMemo(() => phoneModels.map((m) => m.id), [phoneModels]);
   const [modelId, chooseModel] = useMyPhoneModel(modelIds);
-  const [category, setCategory] = useState<Category | null>(null);
+  const [category, setCategory] = useState<Category | null>(defaultCategory);
   const model = phoneModels.find((m) => m.id === modelId) ?? null;
 
-  const filter = useMemo<Filter>(() => (model || category ? { model, category } : NO_FILTER), [model, category]);
+  const initial = useMemo<Filter>(() => ({ model: null, category: defaultCategory }), [defaultCategory]);
+  const filter = useMemo<Filter>(
+    () => (model || category !== defaultCategory ? { model, category } : initial),
+    [model, category, defaultCategory, initial],
+  );
   // Mientras llega la lista nueva, el título y la lista anteriores se quedan (atenuados), sin saltar
   // a un esqueleto. Los botones sí cambian enseguida.
-  const shown = useDeferredValue(filter, NO_FILTER);
+  const shown = useDeferredValue(filter, initial);
   const loading = shown !== filter;
 
   const url =
-    shown === NO_FILTER
+    shown === initial
       ? null
       : productGroupsUrl({ modelId: shown.model?.id, categories: shown.category ? [shown.category] : [], limit: LIMIT });
   const heading = [shown.category ? categoryMeta[shown.category].label : shown.model ? "Para tu " + shown.model.name : "Lo más pedido"]
@@ -151,7 +158,7 @@ export function HomeCatalog({
           <Suspense fallback={<ProductGridSkeleton count={8} />}>
             {url && <FilteredProducts url={url} emptyText={emptyText} />}
           </Suspense>
-          {/* "Lo más pedido" llega del servidor, en el HTML de la página. */}
+          {/* La lista con la que abre (Celulares) llega del servidor, en el HTML de la página. */}
           {!url && <Products items={products} emptyText={emptyText} />}
         </div>
       </section>

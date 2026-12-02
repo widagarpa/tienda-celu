@@ -20,6 +20,7 @@ import {
   TradeInRequestView,
   tradeInEndpoints,
   type CartQuoteRequest,
+  type Category,
   type CheckoutRequest,
   type ProductListQuery,
   type ProductSummary,
@@ -115,12 +116,14 @@ export async function getPhoneModel(slug: string): Promise<PhoneModel | null> {
  * que no puede quedarse corto (retoma, buscador, Mi celu, relacionados) usa `listAllProducts` o pide
  * a la API con filtros.
  */
-export async function listCatalogForHome(limit = 24): Promise<CatalogItem[]> {
+export async function listCatalogForHome(limit = 24, category?: Category): Promise<CatalogItem[]> {
   "use cache";
   cacheLife("minutes");
   cacheTag("catalogo");
-  if (USE_MOCKS) return (await mock.listFullProducts()).slice(0, limit).map(toCatalogItem);
-  const list = await listProducts({ pageSize: limit });
+  if (USE_MOCKS) {
+    return (await mock.listFullProducts()).filter((p) => !category || p.category === category).slice(0, limit).map(toCatalogItem);
+  }
+  const list = await listProducts({ pageSize: limit, category });
   return toCatalogItems(list.items);
 }
 
