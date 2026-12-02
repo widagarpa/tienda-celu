@@ -21,7 +21,7 @@ function storeJsonLd(store: StoreInfo) {
     name: SITE_NAME,
     description: SITE_DESCRIPTION,
     url: SITE_URL,
-    logo: absoluteUrl("/icon.svg"),
+    logo: absoluteUrl("/brand/logo.jpg"),
     image: absoluteUrl("/opengraph-image"),
     telephone: store.whatsappNumber ? `+${store.whatsappNumber}` : undefined,
     address: {
@@ -43,11 +43,11 @@ export default async function Home() {
   const categories = categoriesIn(all);
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 px-4 pt-4 sm:pt-6">
+    <div className="mx-auto w-full max-w-6xl space-y-8 px-4 pt-4 sm:pt-6">
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(storeJsonLd(store))} />
       <Link
         href="/buscar"
-        className="flex h-12 items-center gap-2.5 rounded-lg border bg-card px-4 text-[14px] text-muted-foreground transition-colors hover:border-primary/40"
+        className="flex h-12 items-center gap-2.5 rounded-full bg-muted px-4 text-[14px] text-muted-foreground transition-colors hover:bg-accent"
       >
         <Search className="size-[18px] shrink-0" aria-hidden />
         <span className="truncate">Busca: iPhone 13, forro, control play 5…</span>

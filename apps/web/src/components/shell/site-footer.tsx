@@ -21,7 +21,7 @@ const links = [
 
 export function SiteFooter() {
   return (
-    <footer className="pb-safe-nav mt-12 border-t bg-card md:pb-8">
+    <footer className="pb-safe-nav mt-12 bg-muted md:pb-8">
       <div className="mx-auto grid w-full max-w-6xl gap-6 px-4 pt-8 sm:grid-cols-[1fr_auto]">
         <div className="space-y-2">
           <Logo />

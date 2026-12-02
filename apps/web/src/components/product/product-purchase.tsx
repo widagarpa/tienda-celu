@@ -41,7 +41,7 @@ export function ProductPurchase({ product }: { product: Product }) {
       {/* Precio */}
       <div>
         <div className="flex items-baseline gap-2">
-          <p className="text-3xl font-extrabold tracking-tight">{formatCop(v.priceCop)}</p>
+          <p className="text-3xl font-extrabold tracking-tight text-price">{formatCop(v.priceCop)}</p>
           {off && (
             <span className="rounded-full bg-sale px-2 py-0.5 text-xs font-bold text-sale-foreground">-{off}%</span>
           )}
@@ -143,7 +143,8 @@ export function ProductPurchase({ product }: { product: Product }) {
           </div>
         ) : (
           <Button
-            className="h-12 w-full rounded-full text-[15px] font-bold"
+            // Naranja de marca con letra de 19px en negrita: se lee bien (texto grande, contraste 3:1).
+            className="h-12 w-full rounded-full bg-cta text-[19px] font-bold text-cta-foreground hover:bg-cta/90"
             disabled={v.stock === 0}
             onClick={add}
           >

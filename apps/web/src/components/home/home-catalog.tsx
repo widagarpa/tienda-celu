@@ -60,10 +60,10 @@ export function HomeCatalog({
   return (
     <div className="space-y-6">
       {/* ¿Cuál es tu celular? */}
-      <section aria-labelledby="mi-celu-title" className="rounded-xl border bg-card p-4 sm:p-5">
+      <section aria-labelledby="mi-celu-title" className="rounded-2xl bg-muted p-4 sm:p-5">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 id="mi-celu-title" className="text-base font-bold">
+            <h2 id="mi-celu-title" className="text-lg font-extrabold tracking-tight">
               ¿Cuál es tu celular?
             </h2>
             <p className="mt-0.5 text-[13px] text-muted-foreground">
@@ -91,7 +91,7 @@ export function HomeCatalog({
                 onClick={() => chooseModel(on ? null : m.id)}
                 className={cn(
                   "h-10 shrink-0 rounded-full px-4 text-[13.5px] font-semibold transition-colors",
-                  on ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground hover:bg-accent",
+                  on ? "bg-primary text-primary-foreground" : "bg-card text-card-foreground hover:bg-accent",
                 )}
               >
                 {m.name}
@@ -117,8 +117,8 @@ export function HomeCatalog({
               >
                 <span
                   className={cn(
-                    "grid size-14 place-items-center rounded-xl border transition-colors",
-                    on ? "border-primary bg-primary text-primary-foreground" : "bg-card text-primary group-hover:bg-accent",
+                    "grid size-14 place-items-center rounded-2xl transition-colors",
+                    on ? "bg-primary text-primary-foreground" : "bg-muted text-primary group-hover:bg-accent",
                   )}
                 >
                   <Icon className="size-6" aria-hidden />
@@ -135,7 +135,7 @@ export function HomeCatalog({
       {/* Productos */}
       <section aria-labelledby="productos-title">
         <div className="mb-3 flex items-baseline justify-between gap-2">
-          <h2 id="productos-title" className="text-base font-bold sm:text-lg">
+          <h2 id="productos-title" className="text-xl font-extrabold tracking-tight sm:text-2xl">
             {heading}
           </h2>
           <Link
