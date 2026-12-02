@@ -48,7 +48,11 @@ function wompiEvent(tx: { id: string; reference: string; status: string; amount_
     sent_at: new Date().toISOString(),
   };
 }
-const sendEvent = (payload: object) => call(app, { method: "POST", url: "/v1/payments/wompi/events", payload });
+/** Envía el evento; la API de Wompi (simulada) confirma la misma transacción, salvo que se le pase otra. */
+const sendEvent = (payload: { data: { transaction: object } }, wompiSays: object = payload.data.transaction) => {
+  setWompiFetch(async () => new Response(JSON.stringify({ data: wompiSays }), { status: 200, headers: { "content-type": "application/json" } }));
+  return call(app, { method: "POST", url: "/v1/payments/wompi/events", payload });
+};
 const stockOf = async (id: string) => (await db.variant.findUniqueOrThrow({ where: { id } })).stock;
 const track = async (code: string) => OrderTracking.parse((await call(app, `/v1/orders/track/${code}`)).body);
 
@@ -141,6 +145,23 @@ describe("pago en línea con Wompi (API-11)", () => {
     const t = await track(order.code);
     assert.equal(t.status, "pendiente");
     assert.match(t.statusHistory.at(-1)!.note!, /distinto al total/);
+  });
+
+  test("se aplica lo que dice la API de Wompi, no el evento; si Wompi no responde → 500 (reintenta)", async () => {
+    const { order } = await wompiOrder();
+    const tx = { id: "444-1", reference: `${order.code}-1`, status: "APPROVED", amount_in_cents: order.totalCop * 100 };
+    // El evento dice APPROVED pero Wompi dice DECLINED: no se marca pagado.
+    assert.equal((await sendEvent(wompiEvent(tx), { ...tx, status: "DECLINED", currency: "COP" })).status, 200);
+    assert.equal((await track(order.code)).status, "pendiente");
+    // Wompi no conoce la transacción: se ignora.
+    setWompiFetch(async () => new Response("{}", { status: 404 }));
+    assert.equal((await call(app, { method: "POST", url: "/v1/payments/wompi/events", payload: wompiEvent(tx) })).status, 200);
+    assert.equal((await track(order.code)).status, "pendiente");
+    setWompiFetch(async () => {
+      throw new Error("sin conexión");
+    });
+    assert.equal((await call(app, { method: "POST", url: "/v1/payments/wompi/events", payload: wompiEvent(tx) })).status, 500);
+    assert.equal((await track(order.code)).status, "pendiente");
   });
 
   test("pago rechazado → sigue pendiente; reintento con nuevo link (solo el dueño)", async () => {

@@ -67,7 +67,9 @@ describe("empleados (API-18)", () => {
 
   test("desbloquear, restablecer clave y desactivar", async () => {
     for (let i = 0; i < 5; i++) await login("vendedora@tiendacelu.co", "mala");
-    assert.equal((await login("vendedora@tiendacelu.co", "clave-nueva-456")).status, 403); // bloqueada
+    assert.equal((await login("vendedora@tiendacelu.co", "clave-nueva-456")).status, 401); // bloqueada desde esta IP
+    // Bloqueo de la cuenta entera (en la base): el panel lo muestra.
+    await db.staffUser.update({ where: { id: vendedoraId }, data: { lockedUntil: new Date(Date.now() + 15 * 60_000) } });
     const list = StaffListResponse.parse((await as(adminToken, "GET", "/v1/admin/users")).body);
     assert.ok(list.items.find((u) => u.id === vendedoraId)!.lockedUntil);
 
@@ -130,14 +132,15 @@ test("cambiar clave: 5 intentos con la clave actual equivocada bloquean la cuent
   // Se cierran todas sus sesiones y tampoco puede entrar con la clave correcta.
   assert.equal((await as(token, "GET", "/v1/admin/auth/me")).status, 401);
   assert.equal((await as(other, "GET", "/v1/admin/auth/me")).status, 401);
-  assert.equal((await login(email, password)).status, 403);
+  assert.equal((await login(email, password)).status, 401); // el login responde el 401 genérico
 });
 
 test("los intentos fallidos se cuentan bien aunque lleguen en paralelo", async () => {
   const email = "paralelo@tiendacelu.co";
   await db.staffUser.create({ data: { email, name: "Paralelo", role: "staff", passwordHash: await hashPassword("clave-correcta-123") } });
   const results = await Promise.all(Array.from({ length: 8 }, () => login(email, "mala")));
-  // Con 8 intentos simultáneos la cuenta queda bloqueada: nunca se "pierden" fallos.
-  assert.ok(results.some((r) => r.status === 403), JSON.stringify(results.map((r) => r.status)));
-  assert.equal((await login(email, "clave-correcta-123")).status, 403);
+  assert.deepEqual(results.map((r) => r.status), Array(8).fill(401));
+  // Nunca se "pierden" fallos: la base cuenta los 8 y esta IP queda bloqueada para esa cuenta.
+  assert.equal((await db.staffUser.findUniqueOrThrow({ where: { email } })).failedLoginCount, 8);
+  assert.equal((await login(email, "clave-correcta-123")).status, 401);
 });

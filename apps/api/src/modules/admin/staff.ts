@@ -9,7 +9,7 @@ import type {
 import type { z } from "zod";
 import type { Config } from "../../config.ts";
 import { AppError, badRequest, conflict, notFound } from "../../errors.ts";
-import { assertNotLocked, registerFailedAttempt } from "./auth.ts";
+import { assertNotLocked, clearLoginFailures, registerFailedAttempt } from "./auth.ts";
 import { hashPassword, verifyPassword } from "./password.ts";
 
 type CreateInput = z.output<typeof StaffCreateSchema>;
@@ -78,6 +78,7 @@ export async function updateStaff(db: PrismaClient, id: string, input: UpdateInp
       },
     });
     if (input.isActive === false || passwordHash) await tx.staffSession.deleteMany({ where: { userId: id } });
+    if (input.unlock || passwordHash) clearLoginFailures(id);
     return updated;
   });
   return toAccount(row);

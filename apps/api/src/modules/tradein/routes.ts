@@ -70,10 +70,14 @@ export const tradeInRoutes: FastifyPluginAsyncZod = async (app) => {
     e.getRequest.path,
     {
       schema: { tags, summary: "Estado de una solicitud de retoma (sin datos personales)", params: CodeParams, response: { 200: e.getRequest.response, ...errors } },
+      config: { rateLimit: { max: config.rateLimit.trackMax, timeWindow: "1 minute" } },
     },
     async (req) => {
       const view = await getTradeInView(db, config, req.params.code);
-      if (!view) throw notFound("No encontramos una retoma con ese código. Revisa que esté bien escrito (ej. RT-7K3P9Q).");
+      if (!view) {
+        req.log.warn({ code: req.params.code }, "consulta de una retoma que no existe");
+        throw notFound("No encontramos una retoma con ese código. Revisa que esté bien escrito (ej. RT-7K3P9Q).");
+      }
       return view;
     },
   );

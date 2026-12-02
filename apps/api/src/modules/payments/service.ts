@@ -157,9 +157,19 @@ export async function handleWompiEvent(db: PrismaClient, config: Config, event: 
   // Un evento de pruebas nunca debe tocar pedidos de producción, ni al revés.
   const expectedEnv = config.wompi.sandbox ? "test" : "prod";
   if (event.environment && event.environment !== expectedEnv) return { ignored: `ambiente ${event.environment}` };
-  const t = parseTransaction((event.data as { transaction?: unknown }).transaction);
-  if (!t) return { ignored: "transacción sin datos" };
-  return applyWompiTransaction(db, t, event.data.transaction);
+  const fromEvent = parseTransaction((event.data as { transaction?: unknown }).transaction);
+  if (!fromEvent) return { ignored: "transacción sin datos" };
+  // Wompi no firma la referencia del evento (revisión de seguridad I3): se aplica lo que responde su API.
+  let found: { raw: unknown } | null;
+  try {
+    found = await fetchWompiTransaction(config, fromEvent.id);
+  } catch {
+    // 500 → Wompi reintenta el evento más tarde.
+    throw new AppError("INTERNAL_ERROR", "No pudimos consultar la transacción en Wompi.");
+  }
+  const t = found && parseTransaction(found.raw);
+  if (!t || t.id !== fromEvent.id) return { ignored: "la transacción no existe en Wompi" };
+  return applyWompiTransaction(db, t, found!.raw);
 }
 
 // ---------------------------------------------------------------------------
@@ -170,6 +180,17 @@ let fetchImpl: typeof fetch = (...args) => fetch(...args);
 /** Solo tests: reemplaza la consulta HTTP a Wompi. */
 export function setWompiFetch(f: typeof fetch): void {
   fetchImpl = f;
+}
+
+/** Consulta una transacción en la API de Wompi: null si no existe; lanza si Wompi no responde. */
+async function fetchWompiTransaction(config: Config, transactionId: string): Promise<{ raw: unknown } | null> {
+  const res = await fetchImpl(`${config.wompi.apiBase}/transactions/${encodeURIComponent(transactionId)}`, {
+    headers: { authorization: `Bearer ${config.wompi.privateKey || config.wompi.publicKey}` },
+    signal: AbortSignal.timeout(8000),
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`Wompi respondió ${res.status}`);
+  return { raw: ((await res.json()) as { data?: unknown })?.data };
 }
 
 async function trackingByCode(db: PrismaClient, config: Config, code: string): Promise<OrderTracking> {
@@ -185,23 +206,19 @@ async function trackingByCode(db: PrismaClient, config: Config, code: string): P
 export async function verifyWompiTransaction(db: PrismaClient, config: Config, transactionId: string): Promise<OrderTracking> {
   if (!wompiEnabled(config)) throw badRequest("El pago en línea no está activo.");
   const known = await db.paymentAttempt.findUnique({ where: { providerTxId: transactionId }, include: { order: { select: { code: true } } } });
-  let body: unknown;
+  let raw: unknown;
   try {
-    const res = await fetchImpl(`${config.wompi.apiBase}/transactions/${encodeURIComponent(transactionId)}`, {
-      headers: { authorization: `Bearer ${config.wompi.privateKey || config.wompi.publicKey}` },
-      signal: AbortSignal.timeout(8000),
-    });
-    if (res.status === 404) throw notFound("No encontramos ese pago en Wompi.");
-    if (!res.ok) throw new Error(`Wompi respondió ${res.status}`);
-    body = await res.json();
+    const found = await fetchWompiTransaction(config, transactionId);
+    if (!found) throw notFound("No encontramos ese pago en Wompi.");
+    raw = found.raw;
   } catch (e) {
     if (e instanceof AppError) throw e;
     if (known) return trackingByCode(db, config, known.order.code);
     throw new AppError("INTERNAL_ERROR", "No pudimos consultar el pago en este momento. Revisa el estado de tu pedido en unos minutos.");
   }
-  const t = parseTransaction((body as { data?: unknown })?.data);
+  const t = parseTransaction(raw);
   if (!t) throw notFound("No encontramos ese pago en Wompi.");
-  const result = await applyWompiTransaction(db, t, (body as { data?: unknown }).data);
+  const result = await applyWompiTransaction(db, t, raw);
   if ("ignored" in result) throw notFound("Ese pago no corresponde a un pedido de la tienda.");
   return trackingByCode(db, config, result.orderCode);
 }

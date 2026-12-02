@@ -148,7 +148,7 @@ function outOfStock(productName: string, label: string, variantId: string, avail
  * 3. registra cliente, pedido, historial y movimientos de inventario.
  * Si algo falla, Postgres revierte todo (incluido el stock ya descontado).
  */
-export async function checkout(db: PrismaClient, config: Config, req: CheckoutInput): Promise<CheckoutResponse> {
+export async function checkout(db: PrismaClient, config: Config, req: CheckoutInput, ip?: string): Promise<CheckoutResponse> {
   const enabled = enabledPaymentMethods(config);
   if (!enabled.includes(req.paymentMethod)) {
     throw badRequest(
@@ -193,6 +193,8 @@ export async function checkout(db: PrismaClient, config: Config, req: CheckoutIn
       max: MAX_UNITS_PER_PRODUCT,
     });
   }
+
+  await assertOrderLimits(db, config, req.customer.whatsapp, ip);
 
   for (let attempt = 1; ; attempt++) {
     try {
@@ -304,6 +306,7 @@ export async function checkout(db: PrismaClient, config: Config, req: CheckoutIn
         { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted, timeout: 15_000 },
       );
 
+      if (ip) recordOrderFromIp(ip);
       const row = await db.order.findUniqueOrThrow({ where: { id: orderId }, include: orderInclude });
       const order = toOrder(row);
       return {
@@ -316,6 +319,45 @@ export async function checkout(db: PrismaClient, config: Config, req: CheckoutIn
       if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002" && attempt < 3) continue;
       throw e;
     }
+  }
+}
+
+const DAY_MS = 24 * 3_600_000;
+// shortcut: contador en memoria (se reinicia en cada deploy y no se comparte entre réplicas); pasarlo a la base si la API tiene más de una réplica.
+const ordersByIp = new Map<string, number[]>();
+
+function recentOrdersFromIp(ip: string, now = Date.now()): number[] {
+  const recent = (ordersByIp.get(ip) ?? []).filter((t) => now - t < DAY_MS);
+  if (recent.length) ordersByIp.set(ip, recent);
+  else ordersByIp.delete(ip);
+  return recent;
+}
+
+function recordOrderFromIp(ip: string): void {
+  ordersByIp.set(ip, [...recentOrdersFromIp(ip), Date.now()]);
+  if (ordersByIp.size > 10_000) for (const key of ordersByIp.keys()) recentOrdersFromIp(key);
+}
+
+/**
+ * Contra el apartado de inventario con pedidos falsos (revisión de seguridad M1): tope de pedidos
+ * `pendiente` por WhatsApp y de pedidos por IP en 24 h. Se revisa antes de tocar el stock.
+ */
+async function assertOrderLimits(db: PrismaClient, config: Config, whatsapp: string, ip?: string): Promise<void> {
+  const { pendingPerWhatsapp, perIpPerDay } = config.orderLimits;
+  if (pendingPerWhatsapp > 0) {
+    const pending = await db.order.count({ where: { customerWhatsapp: whatsapp, status: "pendiente" } });
+    if (pending >= pendingPerWhatsapp) {
+      throw new AppError(
+        "CONFLICT",
+        `Ya tienes ${pending === 1 ? "un pedido pendiente" : `${pending} pedidos pendientes`} con este WhatsApp. Escríbenos por WhatsApp para terminarlo o agregar productos.`,
+        { pendingOrders: pending, max: pendingPerWhatsapp },
+      );
+    }
+  }
+  if (ip && perIpPerDay > 0 && recentOrdersFromIp(ip).length >= perIpPerDay) {
+    throw new AppError("CONFLICT", "Hiciste muchos pedidos hoy desde esta conexión. Escríbenos por WhatsApp y te ayudamos a terminar tu compra.", {
+      max: perIpPerDay,
+    });
   }
 }
 

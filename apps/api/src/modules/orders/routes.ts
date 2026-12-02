@@ -6,6 +6,7 @@ import { checkout, quoteCart, trackOrder } from "./service.ts";
 import { uploadPaymentProof } from "./payment-proof.ts";
 import { PaymentProofFields } from "@tienda-celu/contracts";
 import { badRequest } from "../../errors.ts";
+import { clientIpOf } from "../../lib/client-ip.ts";
 
 const errors = { 400: ApiError, 404: ApiError, 409: ApiError, 429: ApiError, 500: ApiError };
 
@@ -37,7 +38,12 @@ export const orderRoutes: FastifyPluginAsyncZod = async (app) => {
       },
       config: { rateLimit: { max: app.config.rateLimit.checkoutMax, timeWindow: "1 minute" } },
     },
-    async (req, reply) => reply.status(201).send(await checkout(app.db, app.config, req.body)),
+    async (req, reply) => {
+      // El tope por IP no aplica a la lista blanca del rate limit (el propio equipo en desarrollo).
+      const ip = clientIpOf(req, app.config.clientIpSecret);
+      const limitedIp = app.config.rateLimit.allowList.includes(ip) ? undefined : ip;
+      return reply.status(201).send(await checkout(app.db, app.config, req.body, limitedIp));
+    },
   );
 
   app.get(
@@ -49,10 +55,14 @@ export const orderRoutes: FastifyPluginAsyncZod = async (app) => {
         params: z.object({ code: z.string().min(1).max(20) }),
         response: { 200: endpoints.trackOrder.response, ...errors },
       },
+      config: { rateLimit: { max: app.config.rateLimit.trackMax, timeWindow: "1 minute" } },
     },
     async (req) => {
       const tracking = await trackOrder(app.db, req.params.code);
-      if (!tracking) throw notFound("No encontramos un pedido con ese código. Revisa que esté bien escrito (ej. TC-7K3P9Q).");
+      if (!tracking) {
+        req.log.warn({ code: req.params.code }, "rastreo de un pedido que no existe");
+        throw notFound("No encontramos un pedido con ese código. Revisa que esté bien escrito (ej. TC-7K3P9Q).");
+      }
       return tracking;
     },
   );

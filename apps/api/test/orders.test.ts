@@ -296,3 +296,40 @@ describe("pedidos sin pagar no acaparan el stock (API-14)", () => {
     assert.deepEqual(await expireUnpaidOrders(db, off), []);
   });
 });
+
+describe("topes contra pedidos falsos (revisión de seguridad M1)", () => {
+  const order = (whatsapp: string) => ({
+    ...validCheckout([{ variantId: "var_vidrio9d_ip13", quantity: 1 }]),
+    customer: { name: "Prueba Tope", whatsapp },
+  });
+
+  test("el tercer pedido pendiente con el mismo WhatsApp → 409 y no toca el stock", async () => {
+    await setStock("var_vidrio9d_ip13", 30);
+    const limited = await makeApp((c) => ({ ...c, orderLimits: { pendingPerWhatsapp: 2, perIpPerDay: 0 } }));
+    const send = (whatsapp: string) => call(limited, { method: "POST", url: "/v1/checkout", payload: order(whatsapp) });
+    assert.equal((await send("3119990001")).status, 201);
+    assert.equal((await send("3119990001")).status, 201);
+    const before = await stockOf("var_vidrio9d_ip13");
+    const third = await send("3119990001");
+    assert.equal(third.status, 409);
+    assert.match(third.body.error.message, /pendientes/);
+    assert.equal(await stockOf("var_vidrio9d_ip13"), before);
+    assert.equal((await send("3119990002")).status, 201); // otro WhatsApp sí puede
+    await limited.close();
+  });
+
+  test("tope de pedidos por IP en 24 h; otra IP sigue comprando", async () => {
+    const limited = await makeApp((c) => ({
+      ...c,
+      orderLimits: { pendingPerWhatsapp: 0, perIpPerDay: 2 },
+      rateLimit: { ...c.rateLimit, allowList: [] },
+    }));
+    const send = (remoteAddress: string, whatsapp: string) =>
+      call(limited, { method: "POST", url: "/v1/checkout", payload: order(whatsapp), remoteAddress });
+    assert.equal((await send("10.9.0.1", "3119990003")).status, 201);
+    assert.equal((await send("10.9.0.1", "3119990004")).status, 201);
+    assert.equal((await send("10.9.0.1", "3119990005")).status, 409);
+    assert.equal((await send("10.9.0.2", "3119990005")).status, 201);
+    await limited.close();
+  });
+});
