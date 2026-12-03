@@ -35,7 +35,10 @@ export function CheckoutFlow({ store }: { store: CheckoutStore }) {
   const [tradeInCode, setTradeInCodeState] = useState(() => (store.tradeInEnabled ? (readCheckoutDraft().tradeInCode ?? "") : ""));
   const [couponCode, setCouponCodeState] = useState(() => readCheckoutDraft().couponCode ?? "");
   const [zone, setZoneState] = useState<ShippingZoneId | undefined>(() => readCheckoutDraft().zone);
-  const { items, quote, error, pending } = useCartQuote({ fulfillmentMethod: fulfillment, tradeInCode, couponCode, zone });
+  // Con retoma el cliente entrega su equipo y recibe el nuevo en la tienda: no hay domicilio.
+  const withTradeIn = !!tradeInCode && store.pickupEnabled;
+  const effectiveFulfillment: FulfillmentMethod = withTradeIn ? "recoger_en_tienda" : fulfillment;
+  const { items, quote, error, pending } = useCartQuote({ fulfillmentMethod: effectiveFulfillment, tradeInCode, couponCode, zone });
   const [done, setDone] = useState<CheckoutResponse | null>(null);
   const hydrated = useHydrated();
 
@@ -89,7 +92,7 @@ export function CheckoutFlow({ store }: { store: CheckoutStore }) {
           refreshing={pending}
           onDone={setDone}
           store={store}
-          fulfillment={fulfillment}
+          fulfillment={effectiveFulfillment}
           onFulfillmentChange={setFulfillment}
           tradeInCode={tradeInCode}
           onTradeInCodeChange={setTradeInCode}

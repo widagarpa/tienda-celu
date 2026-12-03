@@ -97,6 +97,7 @@ Notas del FRONT:
 > API-02/03 (2026-12-02, contrato 0.17.0, rama `claude/bold-pascal-41e3fd` sobre `feat/back`): por decisión del usuario las subcategorías se manejan desde el panel. Tabla `Subcategory` (migración `20261202180000_subcategorias`, siembra con SQL la lista de 0.16.0 en el mismo orden). `GET /v1/subcategories` (activas) y `/v1/admin/subcategories` (solo admin): crear, renombrar (la clave no cambia), ordenar, desactivar y borrar (409 si tiene productos). Los productos validan contra la tabla y la búsqueda usa el nombre de la tabla. Falta: `/admin/subcategorias`, el selector del producto, los filtros de /buscar y la portada (FRONT), y unir a `main`.
 > API-13: domicilios solo locales por zona (contrato 0.18.0): Pereira y Cuba $5.000, Dosquebradas y Parque Industrial $10.000, Galicia, Cerritos y Santa Rosa $15.000; gratis desde $200.000 (env). Sin envío nacional. Pacarito descartado (2026-12-02).
 > WEB-21 (zonas): el checkout pide la zona de domicilio (botones con precio, desde StoreInfo.shippingZones) y manda `shipping.zone` y la zona en la cotización; se quitaron los textos de envío a toda Colombia (envíos, portada, SEO, imagen OG, garantía, términos) (2026-12-02).
+> WEB-21 (retoma): la retoma es solo en Pereira; la web hace la revisión inicial y se termina en la tienda (ya no hay "recójanlo en mi casa"). Con código de retoma, el checkout obliga a recoger en tienda (2026-12-02).
 
 ## IA
 
