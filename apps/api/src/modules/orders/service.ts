@@ -157,6 +157,7 @@ export async function quoteCart(db: PrismaClient, config: Config, req: QuoteInpu
 
   let discountCop = coupon?.discountCop ?? 0;
   if (req.tradeInCode) {
+    if (!pickup) warnings.push("Con retoma, el celular nuevo se recoge en la tienda: allí recibimos tu equipo.");
     const t = await findTradeInForDiscount(db, req.tradeInCode);
     if ("error" in t) warnings.push(t.error);
     else discountCop += tradeInDiscount(t.finalOfferCop, subtotalCop, discountCop);
@@ -203,6 +204,7 @@ export async function checkout(db: PrismaClient, config: Config, req: CheckoutIn
   }
   let tradeIn: UsableTradeIn | undefined;
   if (req.tradeInCode) {
+    if (!pickup) throw badRequest("Con retoma, el celular nuevo se recoge en la tienda: allí recibimos tu equipo.", { fulfillmentMethod: "domicilio" });
     const t = await findTradeInForDiscount(db, req.tradeInCode);
     if ("error" in t) throw badRequest(t.error, { tradeInCode: req.tradeInCode });
     if (t.customerWhatsapp !== req.customer.whatsapp) {
