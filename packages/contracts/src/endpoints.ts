@@ -3,6 +3,7 @@ import {
   PhoneModel,
   PhoneModelListResponse,
   Product,
+  SubcategoryListResponse,
   ProductListQuery,
   ProductListResponse,
 } from "./catalog.ts";
@@ -51,6 +52,12 @@ export const endpoints = {
     method: "GET",
     path: "/v1/phone-models/:slug",
     response: PhoneModel,
+  },
+  /** (0.17.0) Subcategorías activas para filtros y menú, por categoría y posición. Sin conteo de productos. */
+  listSubcategories: {
+    method: "GET",
+    path: "/v1/subcategories",
+    response: SubcategoryListResponse,
   },
   quoteCart: {
     method: "POST",

@@ -9,6 +9,8 @@ import { getOrder, listOrders, updateOrderStatus } from "./orders.ts";
 import { readPaymentProof } from "../orders/payment-proof.ts";
 import { listSearchMisses } from "../catalog/search-misses.ts";
 import { changeOwnPassword, createStaff, listStaff, updateStaff } from "./staff.ts";
+import { createCoupon, listCoupons, updateCoupon } from "./coupons.ts";
+import { createSubcategory, deleteSubcategory, listAdminSubcategories, reorderSubcategories, updateSubcategory } from "./subcategories.ts";
 import {
   adjustStock,
   createPhoneModel,
@@ -332,6 +334,88 @@ export const adminRoutes: FastifyPluginAsyncZod = async (app) => {
     },
     async (req) => {
       await changeOwnPassword(db, app.config, req.staff!.id, req.staff!.sessionId, req.body);
+      return { ok: true as const };
+    },
+  );
+
+  // --- Cupones (0.16.0, API-12) ----------------------------------------------------
+  app.get(
+    e.listCoupons.path,
+    { schema: { tags, security, summary: "Listar cupones (solo admin)", response: { 200: e.listCoupons.response, ...errors } }, preValidation: adminOnly },
+    async () => ({ items: await listCoupons(db) }),
+  );
+  app.post(
+    e.createCoupon.path,
+    {
+      schema: { tags, security, summary: "Crear cupón (solo admin)", body: e.createCoupon.body, response: { 201: e.createCoupon.response, ...errors } },
+      preValidation: adminOnly,
+    },
+    async (req, reply) => reply.status(201).send(await createCoupon(db, req.body)),
+  );
+  app.patch(
+    e.updateCoupon.path,
+    {
+      schema: {
+        tags,
+        security,
+        summary: "Editar o desactivar un cupón (solo admin)",
+        params: IdParams,
+        body: e.updateCoupon.body,
+        response: { 200: e.updateCoupon.response, ...errors },
+      },
+      preValidation: adminOnly,
+    },
+    async (req) => updateCoupon(db, req.params.id, req.body),
+  );
+
+  // --- Subcategorías (0.17.0) ------------------------------------------------------
+  app.get(
+    e.listSubcategories.path,
+    {
+      schema: { tags, security, summary: "Listar subcategorías, también inactivas, con su número de productos (solo admin)", response: { 200: e.listSubcategories.response, ...errors } },
+      preValidation: adminOnly,
+    },
+    async () => ({ items: await listAdminSubcategories(db) }),
+  );
+  app.post(
+    e.createSubcategory.path,
+    {
+      schema: { tags, security, summary: "Crear subcategoría; la clave sale del nombre (solo admin)", body: e.createSubcategory.body, response: { 201: e.createSubcategory.response, ...errors } },
+      preValidation: adminOnly,
+    },
+    async (req, reply) => reply.status(201).send(await createSubcategory(db, req.body)),
+  );
+  app.put(
+    e.reorderSubcategories.path,
+    {
+      schema: { tags, security, summary: "Reordenar las subcategorías de una categoría (solo admin)", body: e.reorderSubcategories.body, response: { 200: e.reorderSubcategories.response, ...errors } },
+      preValidation: adminOnly,
+    },
+    async (req) => ({ items: await reorderSubcategories(db, req.body) }),
+  );
+  app.patch(
+    e.updateSubcategory.path,
+    {
+      schema: {
+        tags,
+        security,
+        summary: "Renombrar, mover o desactivar una subcategoría; la clave no cambia (solo admin)",
+        params: IdParams,
+        body: e.updateSubcategory.body,
+        response: { 200: e.updateSubcategory.response, ...errors },
+      },
+      preValidation: adminOnly,
+    },
+    async (req) => updateSubcategory(db, req.params.id, req.body),
+  );
+  app.delete(
+    e.deleteSubcategory.path,
+    {
+      schema: { tags, security, summary: "Borrar una subcategoría sin productos (solo admin)", params: IdParams, response: { 200: e.deleteSubcategory.response, ...errors } },
+      preValidation: adminOnly,
+    },
+    async (req) => {
+      await deleteSubcategory(db, req.params.id);
       return { ok: true as const };
     },
   );

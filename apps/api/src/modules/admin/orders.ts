@@ -10,6 +10,7 @@ import type { z } from "zod";
 import { AppError, notFound } from "../../errors.ts";
 import { orderInclude, statusLabel, toOrder, type OrderRow } from "../orders/mappers.ts";
 import { applyStockDelta } from "./products.ts";
+import { releaseCouponTx } from "../orders/coupons.ts";
 
 type ListQuery = z.output<typeof AdminOrderListQuerySchema>;
 type UpdateStatus = z.output<typeof UpdateOrderStatusSchema>;
@@ -64,8 +65,8 @@ const toAdminOrder = (o: OrderRow): AdminOrder => ({
 const codeOf = (raw: string) => raw.trim().toUpperCase();
 
 /**
- * Al cancelar un pedido: devuelve el stock (con bitácora) y, si tenía una retoma aplicada, la deja
- * libre para otro pedido. Se usa desde el panel y al vencer un pago en línea no completado.
+ * Al cancelar un pedido: devuelve el stock (con bitácora), el uso del cupón y, si tenía una retoma
+ * aplicada, la deja libre para otro pedido. Se usa desde el panel y al vencer un pago en línea no completado.
  */
 export async function releaseCancelledOrderTx(
   tx: Prisma.TransactionClient,
@@ -77,6 +78,8 @@ export async function releaseCancelledOrderTx(
   for (const item of items) {
     await applyStockDelta(tx, item.variantId, item.quantity, "cancelacion", code, userId, orderId);
   }
+  const order = await tx.order.findUniqueOrThrow({ where: { id: orderId }, select: { couponCode: true, createdAt: true } });
+  await releaseCouponTx(tx, order.couponCode, order.createdAt);
   const tradeIn = await tx.tradeInRequest.findUnique({ where: { orderId }, select: { id: true } });
   if (tradeIn) {
     await tx.tradeInRequest.update({ where: { id: tradeIn.id }, data: { orderId: null } });

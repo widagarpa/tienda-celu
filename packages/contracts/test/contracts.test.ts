@@ -393,3 +393,38 @@ test("(0.14.0) un accesorio 'para-ipad' no es universal para celulares", async (
   // Si lista el modelo, manda la lista
   assert.equal(fitsPhoneModel({ category: "accesorios", subcategory: "para-ipad", compatibleModelIds: ["pm_iphone14"] }, iphone14), true);
 });
+
+test("(0.16.0) cupones: código en mayúsculas, PATCH con null para quitar límites y campos opcionales", async () => {
+  const { AdminCouponCreate, AdminCouponUpdate, CartQuote, Order, adminEndpoints } = await import("../src/index.ts");
+  assert.equal(AdminCouponCreate.parse({ code: " bienvenida-10 ", type: "porcentaje", value: 10 }).code, "BIENVENIDA-10");
+  assert.equal(AdminCouponCreate.safeParse({ code: "con espacio", type: "monto", value: 5000 }).success, false);
+  assert.equal(AdminCouponCreate.safeParse({ code: "OK1", type: "monto", value: 0 }).success, false);
+  assert.deepEqual(AdminCouponUpdate.parse({ endsAt: null, maxUses: null }), { endsAt: null, maxUses: null });
+  assert.equal("code" in AdminCouponUpdate.shape, false);
+  // Retrocompatible: una cotización y un pedido sin los campos nuevos siguen siendo válidos.
+  const quote = { lines: [], subtotalCop: 0, shippingCop: 0, discountCop: 0, totalCop: 0 };
+  assert.ok(CartQuote.safeParse(quote).success);
+  assert.ok(CartQuote.safeParse({ ...quote, coupon: { code: "X10", discountCop: 1000 }, couponError: "No aplica" }).success);
+  assert.ok(Order.shape.couponCode.safeParse(undefined).success);
+  assert.equal(adminEndpoints.updateCoupon.path, "/v1/admin/coupons/:id");
+  assert.equal(adminEndpoints.createCoupon.role, "admin");
+});
+
+test("(0.17.0) subcategorías desde el panel: rutas, esquemas y lista inicial de respaldo", async () => {
+  const c = await import("../src/index.ts");
+  assert.equal(c.endpoints.listSubcategories.path, "/v1/subcategories");
+  assert.equal(c.adminEndpoints.reorderSubcategories.path, "/v1/admin/subcategories/order");
+  assert.equal(c.adminEndpoints.deleteSubcategory.method, "DELETE");
+  assert.equal(c.adminEndpoints.createSubcategory.role, "admin");
+  const item = { id: "sc_audio_parlantes", category: "audio", key: "parlantes", label: "Parlantes", position: 1 };
+  assert.ok(c.SubcategoryListResponse.safeParse({ items: [item] }).success);
+  assert.ok(c.AdminSubcategory.safeParse({ ...item, isActive: false, productCount: 3 }).success);
+  assert.equal(c.AdminSubcategoryCreate.parse({ category: "audio", label: "  Micrófonos " }).label, "Micrófonos");
+  assert.equal(c.AdminSubcategoryCreate.safeParse({ category: "audio", label: "x".repeat(41) }).success, false);
+  assert.equal(c.AdminSubcategoryCreate.safeParse({ category: "audio", label: " " }).success, false);
+  assert.equal("key" in c.AdminSubcategoryUpdate.shape, false);
+  assert.deepEqual(c.AdminSubcategoryUpdate.parse({ isActive: false }), { isActive: false });
+  assert.equal(c.AdminSubcategoryOrder.safeParse({ category: "audio", ids: [] }).success, false);
+  // La lista fija sigue de respaldo.
+  assert.equal(c.subcategoryLabel("cargadores", "power-banks"), "Power banks");
+});

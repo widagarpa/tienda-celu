@@ -1,4 +1,4 @@
-import { subcategoryLabel, type Category } from "@tienda-celu/contracts";
+import type { Category } from "@tienda-celu/contracts";
 import { normalize } from "../../lib/text.ts";
 
 /**
@@ -58,8 +58,8 @@ export type SearchableProduct = {
   name: string;
   brand: string;
   category: Category;
-  /** (0.14.0) Clave de la subcategoría: entra su nombre visible ("power-banks" → "Power banks"). */
-  subcategory?: string | null;
+  /** (0.17.0) Nombre visible de la subcategoría, de la tabla del panel ("Power banks"). */
+  subcategoryLabel?: string | null;
   description: string;
   tags: string[];
   variants: { label: string; conditionType: "nuevo" | "reacondicionado" }[];
@@ -85,7 +85,7 @@ export function buildSearchText(p: SearchableProduct): string {
       p.name,
       p.brand,
       p.category,
-      ...(p.subcategory ? [subcategoryLabel(p.category, p.subcategory)] : []),
+      ...(p.subcategoryLabel ? [p.subcategoryLabel] : []),
       p.description,
       ...p.tags,
       ...p.variants.map((v) => v.label),

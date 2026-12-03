@@ -91,8 +91,8 @@ model Product {
   name           String
   description    String      @default("")
   category       Category
-  /// (0.14.0) Clave de SUBCATEGORIES[category] del contrato ("power-banks"). Texto y no enum: una
-  /// subcategoría nueva no pide migración. La API valida que sea de la categoría.
+  /// (0.14.0) Clave de la subcategoría ("power-banks"). Texto y no relación: (0.17.0) es Subcategory.key
+  /// de su categoría; la API valida al crear o editar que sea una activa de la categoría.
   subcategory    String?
   brand          String
   /// Solo accesorios.
@@ -297,9 +297,53 @@ model Order {
 
   @@index([status, createdAt])
   @@index([customerId])
+  @@index([couponCode, customerWhatsapp])
 }
 
 /// Línea del pedido con precio y nombres congelados al momento de comprar.
+/// (0.16.0, API-12) Cupones de descuento. Los pedidos guardan el código en `Order.couponCode`.
+enum CouponType {
+  porcentaje
+  monto
+}
+
+model Coupon {
+  id                 String     @id @default(cuid())
+  /// Siempre en mayúsculas; no se cambia después de creado (los usos por WhatsApp se cuentan por código).
+  code               String     @unique
+  type               CouponType
+  /// porcentaje: 1–100. monto: COP entero.
+  value              Int
+  description        String?
+  startsAt           DateTime?
+  endsAt             DateTime?
+  isActive           Boolean    @default(true)
+  minSubtotalCop     Int?
+  maxUses            Int?
+  maxUsesPerWhatsapp Int?
+  /// Se suma con un UPDATE condicional en la transacción del pedido; un pedido cancelado lo resta.
+  usedCount          Int        @default(0)
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+}
+
+/// (0.17.0) Subcategorías por categoría, administradas desde el panel. La migración sembró las de
+/// SUBCATEGORIES del contrato. `key` sale del nombre al crearla y no cambia al renombrarla.
+model Subcategory {
+  id        String   @id @default(cuid())
+  category  Category
+  key       String
+  label     String
+  position  Int      @default(0)
+  /// Inactiva: sus productos la conservan, pero no sale en filtros ni en el selector del panel.
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([category, key])
+  @@index([category, position])
+}
+
 model OrderItem {
   id           String  @id @default(cuid())
   orderId      String

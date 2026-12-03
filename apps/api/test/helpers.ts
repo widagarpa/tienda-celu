@@ -3,7 +3,7 @@ import type { FastifyInstance, InjectOptions } from "fastify";
 import { buildApp } from "../src/app.ts";
 import { loadConfig, type Config } from "../src/config.ts";
 import { hashPassword } from "../src/modules/admin/password.ts";
-import { seedAdmin, seedCatalog, truncateAll } from "../src/seed/index.ts";
+import { seedAdmin, seedCatalog, seedSubcategories, truncateAll } from "../src/seed/index.ts";
 
 export const ADMIN = { email: "admin@test.co", password: "clave-de-prueba-123" };
 export const STAFF = { email: "staff@test.co", password: "clave-de-staff-456" };
@@ -24,6 +24,7 @@ export function testDb(): PrismaClient {
 export async function resetDb(): Promise<PrismaClient> {
   const client = testDb();
   await truncateAll(client);
+  await seedSubcategories(client);
   await seedCatalog(client);
   await seedAdmin(client, { ...ADMIN, production: false });
   await client.staffUser.create({

@@ -16,7 +16,7 @@ import type {
   InventoryQuery as InventoryQuerySchema,
   StockAdjustment as StockAdjustmentSchema,
 } from "@tienda-celu/contracts";
-import { SUBCATEGORIES, isSubcategoryOf, type Category } from "@tienda-celu/contracts";
+import type { Category } from "@tienda-celu/contracts";
 import type { z } from "zod";
 import { AppError, badRequest, conflict, notFound } from "../../errors.ts";
 import { normalize, slugify } from "../../lib/text.ts";
@@ -200,10 +200,15 @@ async function createVariantRow(
 // Productos
 // ---------------------------------------------------------------------------
 
-/** (0.14.0) La subcategoría tiene que ser de la lista de su categoría (`SUBCATEGORIES` del contrato). */
-function checkSubcategory(category: Category, subcategory: string | null | undefined): void {
-  if (!subcategory || isSubcategoryOf(category, subcategory)) return;
-  const valid = SUBCATEGORIES[category].map((s) => s.key);
+/** (0.17.0) Claves de las subcategorías activas de la categoría (tabla del panel), en su orden. */
+async function activeSubcategoryKeys(tx: Tx, category: Category): Promise<string[]> {
+  const rows = await tx.subcategory.findMany({ where: { category, isActive: true }, orderBy: { position: "asc" }, select: { key: true } });
+  return rows.map((s) => s.key);
+}
+
+/** La subcategoría tiene que ser una activa de su categoría. */
+function checkSubcategory(category: Category, subcategory: string | null | undefined, valid: string[]): void {
+  if (!subcategory || valid.includes(subcategory)) return;
   throw badRequest(
     valid.length
       ? `La subcategoría "${subcategory}" no es de ${category}. Usa una de: ${valid.join(", ")}.`
@@ -216,7 +221,7 @@ export async function createProduct(db: PrismaClient, input: ProductCreate, user
   // Los SKU vacíos los genera la API (únicos); solo se comparan los que escribió el usuario.
   const skus = input.variants.flatMap((v) => (v.sku ? [v.sku] : []));
   if (new Set(skus).size !== skus.length) throw badRequest("Hay SKUs repetidos entre las variantes.", { field: "variants" });
-  checkSubcategory(input.category, input.subcategory);
+  checkSubcategory(input.category, input.subcategory, await activeSubcategoryKeys(db, input.category));
 
   return db.$transaction(async (tx) => {
     await checkModels(tx, [...(input.compatibleModelIds ?? []), ...(input.phoneModelId ? [input.phoneModelId] : [])]);
@@ -253,12 +258,15 @@ export async function updateProduct(db: PrismaClient, id: string, input: Product
     const current = await tx.product.findUnique({ where: { id }, select: { id: true, category: true, subcategory: true } });
     if (!current) throw notFound("No existe ese producto.");
     const category = input.category ?? current.category;
-    checkSubcategory(category, input.subcategory);
+    const categoryChanged = category !== current.category;
+    const valid = await activeSubcategoryKeys(tx, category);
+    // Reenviar la que ya tiene (aunque esté desactivada) sin cambiar de categoría no es un cambio.
+    if (categoryChanged || input.subcategory !== current.subcategory) checkSubcategory(category, input.subcategory, valid);
     // Si cambia la categoría sin mandar subcategoría, la anterior se quita cuando no es de la nueva.
     const subcategory =
       input.subcategory !== undefined
         ? input.subcategory
-        : input.category !== undefined && current.subcategory && !isSubcategoryOf(category, current.subcategory)
+        : categoryChanged && current.subcategory && !valid.includes(current.subcategory)
           ? null
           : undefined;
     await checkModels(tx, [...(input.compatibleModelIds ?? []), ...(input.phoneModelId ? [input.phoneModelId] : [])]);

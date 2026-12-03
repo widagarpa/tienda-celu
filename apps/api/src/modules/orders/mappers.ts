@@ -73,6 +73,7 @@ export function toOrder(o: OrderRow): Order {
     fulfillmentMethod: o.fulfillmentMethod,
     tradeInCode: o.tradeIn?.code,
     payment: paymentSummary(o.payments[0]),
+    couponCode: o.couponCode ?? undefined,
   };
 }
 

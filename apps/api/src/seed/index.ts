@@ -1,5 +1,5 @@
 import type { PrismaClient } from "@prisma/client";
-import { PhoneModel, Product } from "@tienda-celu/contracts";
+import { PhoneModel, Product, SUBCATEGORIES, type Category } from "@tienda-celu/contracts";
 import { reindexProducts } from "../modules/catalog/service.ts";
 import { osFromBrand } from "../modules/catalog/mappers.ts";
 import { hashPassword } from "../modules/admin/password.ts";
@@ -146,6 +146,17 @@ export async function seedAdmin(
 }
 
 /** Solo tests: vacía todas las tablas. */
+/**
+ * (0.17.0) Las subcategorías iniciales, como las siembra la migración 20261202180000_subcategorias. Solo
+ * para los tests (truncateAll las borra); en una base real ya están y las maneja el panel.
+ */
+export async function seedSubcategories(db: PrismaClient): Promise<void> {
+  const data = (Object.entries(SUBCATEGORIES) as [Category, readonly { key: string; label: string }[]][]).flatMap(([category, list]) =>
+    list.map((s, position) => ({ id: `sc_${category}_${s.key}`, category, key: s.key, label: s.label, position })),
+  );
+  await db.subcategory.createMany({ data, skipDuplicates: true });
+}
+
 export async function truncateAll(db: PrismaClient): Promise<void> {
   const tables = await db.$queryRaw<{ tablename: string }[]>`
     SELECT tablename FROM pg_tables WHERE schemaname = current_schema() AND tablename <> '_prisma_migrations'`;
