@@ -162,13 +162,13 @@ export function TradeInFlow({ models, targets, store }: { models: TradeInModelOp
   if (done) return <TradeInDone result={done} />;
 
   return (
-    <div className="grid gap-5 pb-16 md:grid-cols-[1fr_340px] md:items-start md:pb-0">
+    <div className="grid gap-5 pb-20 md:grid-cols-[1fr_340px] md:items-start md:pb-0">
       {/* Celular: el valor siempre a la vista mientras responde (el panel completo queda abajo) */}
       {quote && !showForm && (
         <button
           type="button"
           onClick={() => document.getElementById("valor-retoma")?.scrollIntoView({ behavior: "smooth", block: "start" })}
-          className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 flex items-center justify-between gap-3 border-t bg-card/95 px-4 py-3 text-left backdrop-blur-md md:hidden"
+          className="glass fixed inset-x-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-md items-center justify-between gap-3 rounded-[1.75rem] py-2.5 pr-2.5 pl-4 text-left md:hidden"
         >
           <span className="min-w-0">
             <span className="block text-[11px] font-semibold text-muted-foreground">Tu {quote.device.name} vale aprox.</span>

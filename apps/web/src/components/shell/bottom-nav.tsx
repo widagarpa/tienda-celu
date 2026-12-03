@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { CartCount } from "@/components/cart/cart-count";
 import { navItems } from "./nav-items";
 
-/** Barra inferior tipo app, solo en celular. */
+/** Barra inferior tipo app, solo en celular: una píldora de vidrio flotante, despegada del borde. */
 export function BottomNav() {
   const pathname = usePathname();
   return <BottomNavView activeHref={pathname} />;
@@ -17,9 +17,9 @@ export function BottomNavView({ activeHref }: { activeHref?: string }) {
   return (
     <nav
       aria-label="Principal"
-      className="pb-safe fixed inset-x-0 bottom-0 z-40 border-t bg-card/95 backdrop-blur-md md:hidden"
+      className="glass fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-md rounded-full md:hidden"
     >
-      <ul className="mx-auto grid h-16 max-w-md grid-cols-4">
+      <ul className="grid h-16 grid-cols-4 gap-1 p-1.5">
         {navItems.map(({ href, label, icon: Icon }) => {
           const active = href === "/" ? activeHref === "/" : activeHref?.startsWith(href);
           return (
@@ -28,8 +28,8 @@ export function BottomNavView({ activeHref }: { activeHref?: string }) {
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex h-full flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors",
-                  active ? "text-primary" : "text-muted-foreground",
+                  "flex h-full flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-semibold transition-colors",
+                  active ? "bg-primary/12 text-primary dark:bg-primary/15" : "text-muted-foreground active:bg-primary/5",
                 )}
               >
                 <span className="relative">

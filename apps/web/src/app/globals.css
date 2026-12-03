@@ -59,6 +59,14 @@
   --input: #cfd9de;
   --ring: #00a2bb;
 
+  /* Vidrio (barra inferior flotante, encabezado, barras fijas): blanco translúcido con brillo arriba */
+  --glass: rgb(255 255 255 / 0.62);
+  --glass-border: rgb(255 255 255 / 0.75);
+  --glass-shadow: 0 8px 32px rgb(4 66 91 / 0.14), inset 0 1px 0 rgb(255 255 255 / 0.8);
+  /* Fondo de la página: dos manchas muy suaves para que el vidrio se note al pasar por encima */
+  --ambient-1: rgb(166 224 236 / 0.35);
+  --ambient-2: rgb(231 91 41 / 0.08);
+
   /* Banner principal */
   --hero-from: #04425b;
   --hero-to: #0a5a78;
@@ -113,6 +121,12 @@
     --input: #1d5770;
     --ring: #00a2bb;
 
+    --glass: rgb(6 44 59 / 0.55);
+    --glass-border: rgb(166 224 236 / 0.16);
+    --glass-shadow: 0 8px 32px rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.08);
+    --ambient-1: rgb(0 162 187 / 0.16);
+    --ambient-2: rgb(231 91 41 / 0.07);
+
     --hero-from: #05384d;
     --hero-to: #0a4c66;
 
@@ -159,6 +173,7 @@
   --color-hero-from: var(--hero-from);
   --color-hero-to: var(--hero-to);
   --color-hero-foreground: var(--hero-foreground);
+  --color-glass: var(--glass);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -196,6 +211,17 @@
   body {
     @apply bg-background text-foreground;
     -webkit-tap-highlight-color: transparent;
+  }
+  /* Luz ambiente fija detrás de todo (un ::before fijo: background-attachment: fixed no sirve en iPhone) */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(60% 40% at 0% 0%, var(--ambient-1), transparent 70%),
+      radial-gradient(50% 35% at 100% 100%, var(--ambient-2), transparent 70%);
   }
   button:not(:disabled),
   [role="button"]:not(:disabled) {
@@ -238,9 +264,28 @@
   }
 }
 
-/* Espacio para la barra inferior y el notch del iPhone */
+/* Vidrio esmerilado (glassmorphism). Sin desenfoque disponible o con "reducir transparencia": casi sólido. */
+@utility glass {
+  background-color: var(--glass);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --glass: color-mix(in srgb, var(--card) 96%, transparent);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass: var(--card);
+  }
+}
+
+/* Espacio para la barra inferior flotante (4.75rem) y el notch del iPhone */
 @utility pb-safe-nav {
-  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  padding-bottom: calc(6rem + env(safe-area-inset-bottom));
 }
 @utility pb-safe {
   padding-bottom: env(safe-area-inset-bottom);

@@ -26,7 +26,7 @@ export function WhatsAppFab() {
       rel="noopener noreferrer"
       aria-label="Escríbenos por WhatsApp"
       className={cn(
-        "fixed right-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 grid size-14 place-items-center rounded-full bg-whatsapp text-whatsapp-foreground shadow-lg shadow-black/15 transition-[translate,opacity,scale] duration-200 hover:scale-105 active:scale-95 md:right-6 md:bottom-6",
+        "fixed right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-40 grid size-14 place-items-center rounded-full bg-whatsapp text-whatsapp-foreground shadow-lg shadow-black/15 transition-[translate,opacity,scale] duration-200 hover:scale-105 active:scale-95 md:right-6 md:bottom-6",
         hidden && "pointer-events-none translate-y-4 opacity-0",
       )}
     >
