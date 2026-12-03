@@ -7,11 +7,14 @@ import type {
   PaymentInstructions,
   CartQuoteRequest as CartQuoteRequestSchema,
   CheckoutRequest as CheckoutRequestSchema,
+  ShippingZone,
+  ShippingZoneId,
 } from "@tienda-celu/contracts";
 import type { z } from "zod";
 import type { Config } from "../../config.ts";
 import { AppError, badRequest } from "../../errors.ts";
 import { formatCop } from "../../lib/format.ts";
+import { normalize } from "../../lib/text.ts";
 import { createPaymentAttemptTx, enabledPaymentMethods } from "../payments/service.ts";
 import { claimCouponTx, couponDiscount, findCouponFor } from "./coupons.ts";
 import { orderInclude, paymentLabel, toOrder, toPublicTracking, toTracking } from "./mappers.ts";
@@ -28,9 +31,29 @@ export function newOrderCode(): string {
   return "TC-" + Array.from({ length: 6 }, () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]).join("");
 }
 
-export function shippingFor(config: Config, subtotalCop: number): number {
+/**
+ * Domicilios locales (decisión del usuario, 2026-12-02): no hay envío nacional.
+ * shortcut: precios fijos en código; si cambian seguido, pasarlos al panel.
+ */
+export const SHIPPING_ZONES: (ShippingZone & { places: string[] })[] = [
+  { id: "pereira", name: "Pereira (perímetro urbano) y Cuba", priceCop: 5_000, places: ["pereira", "cuba"] },
+  { id: "dosquebradas", name: "Dosquebradas y Parque Industrial", priceCop: 10_000, places: ["dosquebradas", "parque industrial"] },
+  { id: "cercanias", name: "Galicia, Cerritos y Santa Rosa", priceCop: 15_000, places: ["galicia", "cerritos", "santa rosa", "santa rosa de cabal"] },
+];
+
+export const NOT_LOCAL_MESSAGE =
+  "Por ahora solo hacemos domicilios en Pereira, Dosquebradas, Cerritos y Santa Rosa. También puedes recoger en la tienda.";
+
+/** Zona elegida, o la que corresponde a la ciudad escrita; undefined si queda fuera. */
+export function zoneFor(zone: ShippingZoneId | undefined, city?: string) {
+  if (zone) return SHIPPING_ZONES.find((z) => z.id === zone);
+  const place = normalize(city ?? "").replace(/\s+/g, " ").trim();
+  return SHIPPING_ZONES.find((z) => z.places.includes(place));
+}
+
+export function shippingFor(config: Config, subtotalCop: number, zonePriceCop = SHIPPING_ZONES[0]!.priceCop): number {
   if (subtotalCop === 0) return 0;
-  return subtotalCop >= config.shipping.freeFromCop ? 0 : config.shipping.flatCop;
+  return subtotalCop >= config.shipping.freeFromCop ? 0 : zonePriceCop;
 }
 
 /** Tope por producto en un pedido: el mismo del contrato por línea, ahora también sumando líneas repetidas. */
@@ -128,7 +151,9 @@ export async function quoteCart(db: PrismaClient, config: Config, req: QuoteInpu
   const wantsPickup = req.fulfillmentMethod === "recoger_en_tienda";
   const pickup = wantsPickup && pickupEnabled(config);
   if (wantsPickup && !pickup) warnings.push("Recoger en tienda aún no está disponible; calculamos envío a domicilio.");
-  const shippingCop = pickup || subtotalCop === 0 ? 0 : shippingFor(config, subtotalCop);
+  const zone = req.zone || req.city ? zoneFor(req.zone, req.city) : SHIPPING_ZONES[0];
+  if (!pickup && !zone) warnings.push(NOT_LOCAL_MESSAGE);
+  const shippingCop = pickup || subtotalCop === 0 ? 0 : shippingFor(config, subtotalCop, zone?.priceCop);
 
   let discountCop = coupon?.discountCop ?? 0;
   if (req.tradeInCode) {
@@ -197,6 +222,8 @@ export async function checkout(db: PrismaClient, config: Config, req: CheckoutIn
         notes: `Recoge en ${config.store.name}`,
       }
     : req.shipping;
+  const zone = pickup ? undefined : zoneFor(req.shipping.zone, req.shipping.city);
+  if (!pickup && !zone) throw badRequest(NOT_LOCAL_MESSAGE, { city: req.shipping.city });
 
   // Orden estable por id: dos transacciones bloquean las filas en el mismo orden (sin deadlocks).
   const items = mergeItems(req.items).toSorted((a, b) => a.variantId.localeCompare(b.variantId));
@@ -242,7 +269,7 @@ export async function checkout(db: PrismaClient, config: Config, req: CheckoutIn
           }
 
           const subtotalCop = items.reduce((s, i) => s + byId.get(i.variantId)!.priceCop * i.quantity, 0);
-          const shippingCop = pickup ? 0 : shippingFor(config, subtotalCop);
+          const shippingCop = pickup ? 0 : shippingFor(config, subtotalCop, zone!.priceCop);
           // Cupón: se valida con los precios de ahora y su uso se cuenta en esta misma transacción.
           let couponCode: string | undefined;
           let couponCop = 0;

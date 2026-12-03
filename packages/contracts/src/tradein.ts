@@ -16,7 +16,7 @@
  */
 import { z } from "zod";
 import { OperatingSystem } from "./catalog.ts";
-import { Customer, PaymentMethod, ShippingAddress } from "./orders.ts";
+import { Customer, PaymentMethod, ShippingAddress, ShippingZone } from "./orders.ts";
 import { Cop, Id, IsoDate, Pagination, Slug, paginated } from "./primitives.ts";
 
 // ---------------------------------------------------------------------------
@@ -224,8 +224,10 @@ export const StoreInfo = z.object({
   hours: z.string(),
   pickupEnabled: z.boolean(),
   tradeInEnabled: z.boolean(),
-  /** Envío provisional (API-13 traerá zonas). */
+  /** Envío: flatCop es el domicilio más barato (desde 0.18.0); freeFromCop, el subtotal con envío gratis. */
   shipping: z.object({ flatCop: Cop, freeFromCop: Cop }),
+  /** (0.18.0) Zonas de domicilio con su precio. Solo envíos locales. */
+  shippingZones: z.array(ShippingZone).optional(),
   /** (0.5.0, opcional) Medios de pago activos hoy (wompi aparece cuando hay llaves configuradas). */
   paymentMethods: z.array(PaymentMethod).optional(),
 });

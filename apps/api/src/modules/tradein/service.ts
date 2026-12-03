@@ -26,7 +26,7 @@ import type { Config } from "../../config.ts";
 import { AppError, badRequest, conflict, notFound } from "../../errors.ts";
 import { formatCop } from "../../lib/format.ts";
 import { osFromBrand } from "../catalog/mappers.ts";
-import { pickupEnabled } from "../orders/service.ts";
+import { SHIPPING_ZONES, pickupEnabled } from "../orders/service.ts";
 import { enabledPaymentMethods } from "../payments/service.ts";
 import { DEFAULT_TRADE_IN_SETTINGS, calculateTradeIn } from "./calc.ts";
 import { isValidImei, priceTradeIn } from "@tienda-celu/contracts";
@@ -80,7 +80,8 @@ export function storeInfo(config: Config): StoreInfo {
     hours: config.store.hours,
     pickupEnabled: pickupEnabled(config),
     tradeInEnabled: config.store.tradeInEnabled,
-    shipping: { flatCop: config.shipping.flatCop, freeFromCop: config.shipping.freeFromCop },
+    shipping: { flatCop: SHIPPING_ZONES[0]!.priceCop, freeFromCop: config.shipping.freeFromCop },
+    shippingZones: SHIPPING_ZONES.map(({ id, name, priceCop }) => ({ id, name, priceCop })),
     paymentMethods: enabledPaymentMethods(config),
   };
 }

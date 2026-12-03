@@ -525,3 +525,15 @@ WEB-21 (checkout: domicilio o recoger + código de retoma) y la parte de retomas
 - ⏳ **Envío por zonas** (API-13): hoy regla provisional configurable (`SHIPPING_FLAT_COP` /
   `FREE_SHIPPING_FROM_COP` = 12.000 / 200.000) hasta que el negocio confirme montos. La API devuelve
   el valor en `CartQuote.shippingCop`.
+
+## 0.18.0 — 2026-12-02 (API-13: domicilios por zona)
+
+Retrocompatible (todo opcional). Solo envíos locales: no hay envío nacional.
+
+- `ShippingZoneId` = `pereira` ($5.000, Pereira perímetro urbano y Cuba) | `dosquebradas` ($10.000, Dosquebradas y
+  Parque Industrial) | `cercanias` ($15.000, Galicia, Cerritos y Santa Rosa). `ShippingZone` = `{ id, name, priceCop }`.
+- `ShippingAddress.zone?` y `CartQuoteRequest.zone?`. Sin zona, la API la deduce de `city`; en el checkout, una ciudad
+  fuera de las zonas responde 400, y en la cotización sale un aviso.
+- `StoreInfo.shippingZones?` trae la lista con nombres y precios; `shipping.flatCop` ahora es el domicilio más barato.
+  Sigue el domicilio gratis desde `freeFromCop` (env `FREE_SHIPPING_FROM_COP`); `SHIPPING_FLAT_COP` ya no se usa.
+- **Front:** en el checkout, un selector de zona con `StoreInfo.shippingZones`, enviando `shipping.zone`.

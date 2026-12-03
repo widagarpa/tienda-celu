@@ -54,7 +54,6 @@ export function loadConfig() {
       allowList: list("RATE_LIMIT_ALLOWLIST", env === "production" ? "" : "127.0.0.1,::1,::ffff:127.0.0.1"),
     },
     shipping: {
-      flatCop: int("SHIPPING_FLAT_COP", 12_000),
       freeFromCop: int("FREE_SHIPPING_FROM_COP", 200_000),
     },
     store: {
