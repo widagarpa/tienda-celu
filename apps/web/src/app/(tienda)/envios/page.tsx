@@ -7,21 +7,24 @@ import { DELIVERY_TIME } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Envíos y entregas",
-  description: "Domicilios en Pereira, envíos a toda Colombia y recoger en tienda: tiempos, costos y qué hacer al recibir tu pedido.",
+  description: "Domicilios en Pereira, Dosquebradas y alrededores, y recoger en tienda: zonas, precios, tiempos y qué hacer al recibir tu pedido.",
   alternates: { canonical: "/envios" },
 };
 
 export default async function ShippingPage() {
   const store = await getStoreInfo();
-  const { flatCop, freeFromCop } = store.shipping;
+  const { freeFromCop } = store.shipping;
+  const zones = store.shippingZones ?? [];
   return (
-    <PolicyPage title="Envíos y entregas" intro={`Estamos en ${store.city} (${store.department}) y enviamos a toda Colombia.`}>
-      <Section title="Costo del envío">
+    <PolicyPage title="Envíos y entregas" intro={`Estamos en ${store.city} (${store.department}) y por ahora solo hacemos domicilios locales: no enviamos a otras ciudades.`}>
+      <Section title="Zonas y precio del domicilio">
         <Bullets
           items={[
-            <>
-              Envío: <strong>{formatCop(flatCop)}</strong> por pedido.
-            </>,
+            ...zones.map((z) => (
+              <>
+                {z.name}: <strong>{formatCop(z.priceCop)}</strong>
+              </>
+            )),
             <>
               <strong>Gratis</strong> en compras desde {formatCop(freeFromCop)}.
             </>,
@@ -34,13 +37,10 @@ export default async function ShippingPage() {
         <Bullets
           items={[
             <>
-              <strong>En {store.city}:</strong> domicilio {DELIVERY_TIME.local}.
-            </>,
-            <>
-              <strong>Resto del país:</strong> por transportadora, {DELIVERY_TIME.national} según la ciudad.
+              Domicilio {DELIVERY_TIME.local}.
             </>,
             "Despachamos cuando el pago está confirmado. Con contraentrega, despachamos cuando confirmamos tu pedido por WhatsApp.",
-            "Te enviamos el número de guía por WhatsApp y lo ves también en el rastreo de tu pedido.",
+            "Te avisamos por WhatsApp cuando el domiciliario va en camino y lo ves también en el rastreo de tu pedido.",
           ]}
         />
       </Section>

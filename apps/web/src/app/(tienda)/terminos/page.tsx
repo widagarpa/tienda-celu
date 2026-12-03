@@ -31,7 +31,7 @@ export default async function TermsPage() {
         <Bullets
           items={[
             "Al hacer el pedido recibes un código (TC-…) para seguirlo y te confirmamos por WhatsApp.",
-            "Contraentrega: pagas al recibir, en efectivo, donde la transportadora lo permita.",
+            "Contraentrega: pagas al recibir, en efectivo, al domiciliario.",
             "Transferencia (Nequi o Bre-B): despachamos cuando confirmamos el pago. Envíanos el comprobante con tu código.",
             `Transferencia: si en ${ORDER_HOLD_HOURS.transferencia} horas no recibimos el comprobante, el pedido se cancela solo y los productos quedan libres.`,
             `Contraentrega: si en ${ORDER_HOLD_HOURS.contraentrega} horas no logramos confirmar tu pedido y despacharlo (o tenerlo listo para recoger), se cancela solo. Escríbenos por WhatsApp si aún lo quieres.`,

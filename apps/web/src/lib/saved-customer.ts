@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import type { ShippingZoneId } from "@tienda-celu/contracts";
 
 /**
  * Datos del cliente recordados en SU navegador para no volver a escribirlos
@@ -14,6 +15,7 @@ export type SavedCustomer = {
   city: string;
   neighborhood?: string;
   address: string;
+  zone?: ShippingZoneId;
 };
 
 const KEY = "tc:cliente";
