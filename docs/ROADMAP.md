@@ -120,7 +120,7 @@ Notas del FRONT:
 | WA-03 | WhatsApp Business API: notificaciones de estado del pedido | V2 | P2 | Por hacer | IA-WhatsApp | STORE-26 |
 | WA-04 | Mismo chatbot respondiendo dentro de WhatsApp | V2 | P2 | Bloqueado | IA-WhatsApp | whatsapp_bot.py |
 
-> WA-04 bloqueado: decisión del usuario sobre el camino (coexistencia en el número actual vía proveedor, o Cloud API con número nuevo) y cuentas de Meta. Propuesta con costos y pasos en apps/api/src/modules/whatsapp/PROPUESTA.md (incluye Instagram DM).
+> WA-04 bloqueado: el usuario eligió (2026-12-03) coexistencia en el número actual de la tienda vía proveedor (BSP). Falta que cree las cuentas (portafolio de Meta verificado + proveedor) y deje las claves en el .env; después se programa el webhook. Propuesta con costos y pasos en apps/api/src/modules/whatsapp/PROPUESTA.md (incluye Instagram DM).
 
 ## REVOPS
 

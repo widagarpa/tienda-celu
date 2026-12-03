@@ -1,6 +1,8 @@
 # Llevar el asistente a WhatsApp e Instagram (propuesta, 2026-12-03)
 
-Nada está conectado ni hay cuentas creadas. Esto es para que el usuario decida.
+Nada está conectado ni hay cuentas creadas.
+
+**Decisión del usuario (2026-12-03): camino B, coexistencia en el número actual.** Lo siguiente es que el usuario cree las cuentas (pasos de abajo); el webhook se programa con las claves y la documentación del proveedor elegido.
 
 ## Lo que ya sirve para los dos canales
 
