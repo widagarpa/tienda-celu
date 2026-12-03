@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, Check, Copy, CopyCheck, Loader2, MapPin, Store, Truck } from "lucide-react";
+import { AlertTriangle, ArrowRight, Check, Copy, CopyCheck, Loader2, MapPin, Store } from "lucide-react";
 import type {
   TradeInAnswers,
   TradeInCreateResponse,
@@ -13,7 +13,6 @@ import type {
 import { createTradeInAction, quoteTradeInAction } from "@/actions/tradein";
 import { FieldError, Label, Segmented, TextField, inputClass, selectClass } from "@/components/form/fields";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { departments } from "@/lib/colombia";
 import { formatCop } from "@/lib/format";
 import { loadContracts, loadedContracts, preloadContracts, type Contracts } from "@/lib/lazy-contracts";
 import { useSavedCustomer } from "@/lib/saved-customer";
@@ -485,13 +484,10 @@ export function TradeInFlow({ models, targets, store }: { models: TradeInModelOp
 // Formulario de solicitud
 // ---------------------------------------------------------------------------
 
-type Field = "name" | "whatsapp" | "department" | "city" | "address" | "imei" | "acceptsTerms" | "preferredDate";
+type Field = "name" | "whatsapp" | "imei" | "acceptsTerms" | "preferredDate";
 const fieldMessage: Record<Field, string> = {
   name: "Escribe tu nombre completo.",
   whatsapp: "Escribe un celular colombiano de 10 dígitos (empieza por 3).",
-  department: "Elige el departamento.",
-  city: "Escribe la ciudad o municipio.",
-  address: "Escribe la dirección completa.",
   imei: "Escribe el IMEI de 15 dígitos (márcalo con *#06#).",
   acceptsTerms: "Debes aceptar para continuar.",
   preferredDate: "Revisa la fecha.",
@@ -510,7 +506,6 @@ function TradeInForm({
 }) {
   const saved = useSavedCustomer();
   const [mode, setMode] = useState<TradeInValuationMode>(quote.acceptedOnline ? "en_linea" : "en_tienda");
-  const [handover, setHandover] = useState<TradeInHandover>("en_tienda");
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [serverError, setServerError] = useState<string | null>(null);
   const [sending, startSend] = useTransition();
@@ -533,11 +528,8 @@ function TradeInForm({
       ...payload,
       customer: { name: text("name"), whatsapp: text("whatsapp") },
       valuationMode: effectiveMode,
-      handover,
-      pickupAddress:
-        handover === "domicilio"
-          ? { department: text("department"), city: text("city"), address: text("address"), neighborhood: text("neighborhood") }
-          : undefined,
+      // La retoma es solo en Pereira y se termina en la tienda: el cliente siempre lleva el equipo.
+      handover: "en_tienda" as TradeInHandover,
       preferredDate: text("preferredDate"),
       preferredTimeSlot: (text("slot") as "manana" | "tarde" | undefined) ?? undefined,
       imei: text("imei")?.replace(/\D/g, ""),
@@ -563,7 +555,6 @@ function TradeInForm({
       for (const i of check.error.issues) {
         const last = i.path.at(-1);
         if (typeof last === "string" && last in fieldMessage && !next[last as Field]) next[last as Field] = fieldMessage[last as Field];
-        if (i.path[0] === "pickupAddress" && i.path.length === 1) next.address = fieldMessage.address;
       }
       setErrors(next);
       const first = Object.keys(next)[0];
@@ -613,51 +604,16 @@ function TradeInForm({
           onChange={setMode}
         />
 
-        <Segmented
-          label="¿Cómo nos entregas el equipo?"
-          value={handover}
-          options={[
-            { value: "en_tienda", label: "Lo llevo a la tienda" },
-            { value: "domicilio", label: "Recójanlo en mi casa" },
-          ]}
-          onChange={setHandover}
-        />
-        {handover === "en_tienda" ? (
-          <p className="flex gap-2 rounded-lg bg-secondary p-3 text-[13px]">
-            <Store className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-            <span>
-              {store.address}, {store.city} · {store.hours}
-            </span>
-          </p>
-        ) : (
-          <div className="space-y-3 rounded-lg bg-secondary/60 p-3">
-            <p className="flex items-center gap-2 text-[13px] font-semibold">
-              <Truck className="size-4 text-primary" aria-hidden /> ¿Dónde lo recogemos?
-            </p>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div>
-                <Label htmlFor="department">Departamento</Label>
-                <select id="department" name="department" defaultValue={saved?.department ?? ""} aria-invalid={!!errors.department} className={selectClass}>
-                  <option value="" disabled>
-                    Elige…
-                  </option>
-                  {departments.map((d) => (
-                    <option key={d} value={d}>
-                      {d}
-                    </option>
-                  ))}
-                </select>
-                <FieldError id="department-error" message={errors.department} />
-              </div>
-              <TextField name="city" label="Ciudad o municipio" defaultValue={saved?.city} error={errors.city} />
-            </div>
-            <TextField name="address" label="Dirección" defaultValue={saved?.address} placeholder="Calle 10 # 43-20, apto 301" error={errors.address} />
-            <TextField name="neighborhood" label="Barrio" optional defaultValue={saved?.neighborhood} />
-          </div>
-        )}
+        <p className="flex gap-2 rounded-lg bg-secondary p-3 text-[13px]">
+          <Store className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
+          <span>
+            <strong>La retoma es solo en Pereira.</strong> Aquí hacemos la revisión inicial; para terminarla traes el equipo a la tienda:{" "}
+            {store.address}, {store.city} · {store.hours}
+          </span>
+        </p>
 
         <div className="grid gap-3 sm:grid-cols-2">
-          <TextField name="preferredDate" label="Día que te sirve" optional type="date" min={today} error={errors.preferredDate} />
+          <TextField name="preferredDate" label="Día que vienes a la tienda" optional type="date" min={today} error={errors.preferredDate} />
           <div>
             <Label htmlFor="slot" optional>
               Horario

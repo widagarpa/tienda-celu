@@ -63,7 +63,7 @@ export default async function TermsPage() {
       <Section id="retoma" title="Retoma (tu celular como parte de pago)">
         <Bullets
           items={[
-            "El valor que te da la calculadora es un estimado. La oferta final te la damos cuando revisamos el equipo (por fotos y video o en la tienda).",
+            "La retoma es solo en Pereira. En la web haces la revisión inicial y el valor que te da es un estimado; la retoma se termina en la tienda, donde revisamos el equipo y te damos la oferta final. Con retoma, el celular nuevo lo recibes en la tienda.",
             "Para recibirlo debes ser el dueño, presentar tu documento, y el celular debe tener el IMEI sin reporte de robo o pérdida.",
             "Debes cerrar tu cuenta de iCloud o de Google y restablecerlo de fábrica antes de entregarlo. Haz antes una copia de tus datos.",
             "La oferta final es válida por el tiempo que indica tu solicitud. Si la aceptas, el valor se descuenta de tu compra con el código RT-….",

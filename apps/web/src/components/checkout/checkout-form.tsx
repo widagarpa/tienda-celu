@@ -281,9 +281,10 @@ export function CheckoutForm({
             <Segmented
               label="Forma de entrega"
               value={pickup ? "recoger_en_tienda" : "domicilio"}
+              hint={tradeInCode ? "Con retoma, entregas tu equipo y recibes el nuevo en la tienda." : undefined}
               options={[
-                { value: "domicilio", label: "Envío a domicilio" },
-                { value: "recoger_en_tienda", label: "Recoger en tienda · gratis" },
+                ...(tradeInCode ? [] : [{ value: "domicilio" as const, label: "Envío a domicilio" }]),
+                { value: "recoger_en_tienda" as const, label: "Recoger en tienda · gratis" },
               ]}
               onChange={(v) => onFulfillmentChange(v as FulfillmentMethod)}
             />

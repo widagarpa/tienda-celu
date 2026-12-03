@@ -6,7 +6,7 @@ import { getStoreInfo, listAllProducts, listTradeInModels } from "@/lib/api";
 export const metadata: Metadata = {
   title: "Retoma: usa tu celular como parte de pago",
   description:
-    "Calcula cuánto vale tu celular usado y úsalo como parte de pago de uno nuevo o usado. Valoración en línea o en la tienda.",
+    "Calcula cuánto vale tu celular usado y úsalo como parte de pago de uno nuevo o usado. Solo en Pereira: revisión inicial en línea y se termina en la tienda.",
 };
 
 const byText = new Intl.Collator("es", { numeric: true, sensitivity: "base" });
