@@ -170,10 +170,10 @@ describe("formulario, oferta y descuento (API-16)", () => {
     const off = await createRequest(form({ answers: { ...perfect, turnsOn: false } }));
     assert.equal(off.status, 400);
     assert.match(off.body.error.message, /Elige valoración en la tienda/);
-    assert.equal((await createRequest(form({ handover: "domicilio" }))).status, 400); // sin dirección
-    assert.equal((await createRequest(form({ valuationMode: "en_tienda", handover: "domicilio", pickupAddress: { department: "Antioquia", city: "Medellín", address: "Calle 1 # 2-3" } }))).status, 400);
-    const ok = await createRequest(form({ handover: "domicilio", pickupAddress: { department: "Antioquia", city: "Envigado", address: "Cra 43A # 30-10" } }));
-    assert.equal(ok.status, 201);
+    // La retoma se termina en la tienda: ya no se recogen equipos a domicilio (2026-12-02).
+    const home = await createRequest(form({ handover: "domicilio", pickupAddress: { department: "Risaralda", city: "Pereira", address: "Calle 1 # 2-3" } }));
+    assert.equal(home.status, 400);
+    assert.match(home.body.error.message, /se termina en la tienda/);
     assert.equal((await createRequest(form({ imei: "123" }))).status, 400);
   });
 
@@ -211,11 +211,16 @@ describe("formulario, oferta y descuento (API-16)", () => {
     assert.equal(q.discountCop, 500_000);
     assert.equal(q.totalCop, 3_699_000 - 500_000);
 
-    const otherPhone = await call(app, { method: "POST", url: "/v1/checkout", payload: { ...validCheckout(items), tradeInCode: code } });
+    const athome = await call(app, { method: "POST", url: "/v1/checkout", payload: { ...validCheckout(items), customer: { name: "Andrés Ruiz", whatsapp: "3150001122" }, tradeInCode: code } });
+    assert.equal(athome.status, 400);
+    assert.match(athome.body.error.message, /se recoge en la tienda/);
+
+    const pickup = { fulfillmentMethod: "recoger_en_tienda" };
+    const otherPhone = await call(app, { method: "POST", url: "/v1/checkout", payload: { ...validCheckout(items), ...pickup, tradeInCode: code } });
     assert.equal(otherPhone.status, 400);
     assert.match(otherPhone.body.error.message, /otro WhatsApp/);
 
-    const mine = { ...validCheckout(items), customer: { name: "Andrés Ruiz", whatsapp: "3150001122" }, tradeInCode: code.toLowerCase() };
+    const mine = { ...validCheckout(items), ...pickup, customer: { name: "Andrés Ruiz", whatsapp: "3150001122" }, tradeInCode: code.toLowerCase() };
     const [a, b] = await Promise.all([
       call(app, { method: "POST", url: "/v1/checkout", payload: mine }),
       call(app, { method: "POST", url: "/v1/checkout", payload: mine }),

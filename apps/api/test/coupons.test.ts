@@ -13,7 +13,7 @@ let adminToken: string;
 
 before(async () => {
   db = await resetDb();
-  app = await makeApp();
+  app = await makeApp((c) => ({ ...c, store: { ...c.store, address: "Carrera 7 # 17-60" } })); // retoma = recoger en tienda
   adminToken = await loginAs(app, ADMIN);
 });
 after(() => closeAll(app));
@@ -197,7 +197,7 @@ describe("cupones en la cotización y el checkout", () => {
     const res = await call(app, {
       method: "POST",
       url: "/v1/checkout",
-      payload: { ...validCheckout([{ variantId: VIDRIO, quantity: 2 }]), customer: { name: "Ana", whatsapp: "3003330001" }, couponCode: "COMBO", tradeInCode: "RT-COMBO1" },
+      payload: { ...validCheckout([{ variantId: VIDRIO, quantity: 2 }]), customer: { name: "Ana", whatsapp: "3003330001" }, couponCode: "COMBO", tradeInCode: "RT-COMBO1", fulfillmentMethod: "recoger_en_tienda" },
     });
     assert.equal(res.status, 201, JSON.stringify(res.body));
     const { order } = CheckoutResponse.parse(res.body);

@@ -297,13 +297,9 @@ function whatsappUrl(config: Config, r: Row): string {
 
 export async function createTradeInRequest(db: PrismaClient, config: Config, req: CreateInput): Promise<TradeInCreateResponse> {
   if (!config.store.tradeInEnabled) throw badRequest("La retoma no está disponible en este momento.");
-  if (req.handover === "domicilio" && !req.pickupAddress) {
-    throw badRequest("Indica la dirección donde recogemos el equipo.", { field: "pickupAddress" });
-  }
-  if (req.valuationMode === "en_tienda" && req.handover === "domicilio") {
-    throw badRequest("Para la valoración en la tienda trae el equipo tú mismo, o elige valoración en línea con recogida a domicilio.", {
-      field: "handover",
-    });
+  // Decisión del usuario (2026-12-02): la retoma es solo en Pereira y se termina en la tienda; no recogemos equipos.
+  if (req.handover === "domicilio") {
+    throw badRequest("La retoma se termina en la tienda: trae tu equipo y allí lo revisamos.", { field: "handover" });
   }
   if (req.imei && !isValidImei(req.imei)) {
     throw badRequest("Ese IMEI no es válido. Márcalo con *#06# y cópialo tal cual (15 dígitos).", { field: "imei" });
