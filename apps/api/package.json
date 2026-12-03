@@ -18,6 +18,7 @@
     "db:studio": "node scripts/with-env.ts prisma studio"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
     "@fastify/cors": "^11.4.3",
     "@fastify/helmet": "^13.2.0",
     "@fastify/multipart": "^9.4.0",
