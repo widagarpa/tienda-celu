@@ -14,6 +14,8 @@ import {
   endpoints,
   paymentEndpoints,
   StoreInfo,
+  SubcategoryListResponse,
+  type SubcategoryItem,
   TradeInCreateResponse,
   TradeInModelListResponse,
   TradeInQuote,
@@ -28,6 +30,7 @@ import {
   type TradeInDecisionRequest,
   type TradeInQuoteRequest,
 } from "@tienda-celu/contracts";
+import { SUBCATEGORIES } from "@tienda-celu/contracts/subcategories";
 import type { z } from "zod";
 import * as mock from "./mock";
 import * as mockTradeIn from "./mock-tradein";
@@ -84,6 +87,26 @@ export async function listPhoneModels() {
   cacheTag("catalogo");
   if (USE_MOCKS) return mock.listPhoneModels();
   return request(PhoneModelListResponse, endpoints.listPhoneModels.path);
+}
+
+/**
+ * (0.17.0) Subcategorías activas que maneja el panel, en su orden. Si la API no responde o aún no
+ * las tiene, las del contrato: el buscador nunca se queda sin filtro "Tipo" por esto.
+ */
+export async function listSubcategories(): Promise<SubcategoryItem[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("catalogo");
+  if (!USE_MOCKS) {
+    try {
+      return (await request(SubcategoryListResponse, endpoints.listSubcategories.path)).items;
+    } catch {
+      // cae a la lista del contrato
+    }
+  }
+  return Object.entries(SUBCATEGORIES).flatMap(([category, list]) =>
+    list.map((s, position) => ({ id: s.key, category: category as Category, key: s.key, label: s.label, position })),
+  );
 }
 
 export async function listProducts(query: ProductListQuery = {}) {

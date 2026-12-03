@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
-import { Boxes, ChevronRight, ExternalLink, KeyRound, LogOut, SearchX, Smartphone, Tags, Users } from "lucide-react";
+import { Boxes, ChevronRight, ExternalLink, FolderTree, KeyRound, LogOut, SearchX, Smartphone, Tags, TicketPercent, Users } from "lucide-react";
 import { logoutAction } from "@/actions/admin";
 import { CloudinaryCheck } from "@/components/admin/cloudinary-check";
 import { PageHeader, PageSkeleton } from "@/components/admin/ui";
@@ -25,6 +25,8 @@ async function MorePageView() {
     { href: "/admin/retomas/precios", label: "Precios de retoma", hint: "Cuánto pagamos por cada modelo", icon: Tags },
     ...(user.role === "admin"
       ? [
+          { href: "/admin/cupones", label: "Cupones", hint: "Códigos de descuento con fechas y límites de uso", icon: TicketPercent },
+          { href: "/admin/subcategorias", label: "Subcategorías", hint: "Los “Tipos” de cada categoría: crear, ordenar, desactivar", icon: FolderTree },
           { href: "/admin/modelos", label: "Modelos de celular", hint: "Los de “¿Cuál es tu celular?”: conector y búsqueda", icon: Smartphone },
           { href: "/admin/equipo", label: "Equipo", hint: "Empleados, roles y claves", icon: Users },
         ]

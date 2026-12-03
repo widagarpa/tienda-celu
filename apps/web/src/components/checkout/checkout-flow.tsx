@@ -31,7 +31,8 @@ export function CheckoutFlow({ store }: { store: CheckoutStore }) {
     store.pickupEnabled ? (readCheckoutDraft().fulfillment ?? "domicilio") : "domicilio",
   );
   const [tradeInCode, setTradeInCodeState] = useState(() => (store.tradeInEnabled ? (readCheckoutDraft().tradeInCode ?? "") : ""));
-  const { items, quote, error, pending } = useCartQuote({ fulfillmentMethod: fulfillment, tradeInCode });
+  const [couponCode, setCouponCodeState] = useState(() => readCheckoutDraft().couponCode ?? "");
+  const { items, quote, error, pending } = useCartQuote({ fulfillmentMethod: fulfillment, tradeInCode, couponCode });
   const [done, setDone] = useState<CheckoutResponse | null>(null);
   const hydrated = useHydrated();
 
@@ -42,6 +43,11 @@ export function CheckoutFlow({ store }: { store: CheckoutStore }) {
   function setTradeInCode(code: string) {
     setTradeInCodeState(code);
     updateCheckoutDraft({ tradeInCode: code || undefined });
+  }
+
+  function setCouponCode(code: string) {
+    setCouponCodeState(code);
+    updateCheckoutDraft({ couponCode: code || undefined });
   }
 
   if (done) return <OrderConfirmation result={done} store={store} />;
@@ -79,6 +85,8 @@ export function CheckoutFlow({ store }: { store: CheckoutStore }) {
           onFulfillmentChange={setFulfillment}
           tradeInCode={tradeInCode}
           onTradeInCodeChange={setTradeInCode}
+          couponCode={couponCode}
+          onCouponCodeChange={setCouponCode}
         />
       ) : (
         <p className="mt-10 flex items-center justify-center gap-2 text-sm text-muted-foreground" role="status">

@@ -11,7 +11,7 @@ import { VariantList } from "@/components/admin/variant-list";
 import { adminGetOrNull, getUploadStatus, requireStaff } from "@/lib/admin/api";
 import { formatDateTime } from "@/lib/admin/labels";
 import { contractCategories } from "@/lib/contract-categories";
-import { listPhoneModels } from "@/lib/api";
+import { listPhoneModels, listSubcategories } from "@/lib/api";
 
 export const metadata: Metadata = { title: "Producto" };
 
@@ -24,7 +24,14 @@ export default function AdminProductPage(props: PageProps<"/admin/productos/[id]
 }
 
 async function AdminProductPageView({ params, searchParams }: PageProps<"/admin/productos/[id]">) {
-  const [{ id }, sp, user, models, uploads] = await Promise.all([params, searchParams, requireStaff(), listPhoneModels(), getUploadStatus()]);
+  const [{ id }, sp, user, models, uploads, subcategories] = await Promise.all([
+    params,
+    searchParams,
+    requireStaff(),
+    listPhoneModels(),
+    getUploadStatus(),
+    listSubcategories(),
+  ]);
   const product = await adminGetOrNull(AdminProduct, buildPath(adminEndpoints.getProduct.path, { id }));
   if (!product) notFound();
   const canEdit = user.role === "admin";
@@ -65,6 +72,7 @@ async function AdminProductPageView({ params, searchParams }: PageProps<"/admin/
           <ProductForm
             product={product}
             phoneModels={models.items}
+            subcategories={subcategories}
             categories={contractCategories}
             canEdit={canEdit}
             uploads={{ enabled: uploads.productImages, reason: uploads.reason }}

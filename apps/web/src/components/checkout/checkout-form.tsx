@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
-import { AlertTriangle, Banknote, Check, CreditCard, Loader2, Lock, Repeat, Smartphone, Store, Truck } from "lucide-react";
+import { AlertTriangle, Banknote, Check, CreditCard, Loader2, Lock, Repeat, Smartphone, Store, TicketPercent, Truck } from "lucide-react";
 import type { CartItem, CartQuote, CheckoutResponse, FulfillmentMethod, PaymentMethod } from "@tienda-celu/contracts";
 import { createOrderAction } from "@/actions/checkout";
 import { FieldError, Label, Segmented, TextField, selectClass } from "@/components/form/fields";
@@ -75,6 +75,8 @@ export function CheckoutForm({
   onFulfillmentChange,
   tradeInCode,
   onTradeInCodeChange,
+  couponCode,
+  onCouponCodeChange,
 }: {
   items: CartItem[];
   quote: CartQuote;
@@ -85,6 +87,8 @@ export function CheckoutForm({
   onFulfillmentChange: (f: FulfillmentMethod) => void;
   tradeInCode: string;
   onTradeInCodeChange: (code: string) => void;
+  couponCode: string;
+  onCouponCodeChange: (code: string) => void;
 }) {
   const saved = useSavedCustomer();
   // El formulario aparece después de la cotización (solo en el navegador), así que el borrador
@@ -108,8 +112,14 @@ export function CheckoutForm({
   const pickup = fulfillment === "recoger_en_tienda" && store.pickupEnabled;
   // La retoma no se aplicó si hay código pero no hubo descuento (la API explica por qué en warnings).
   // Mientras llega la cotización nueva no se juzga con la anterior.
+  // (0.16.0) discountCop suma cupón + retoma: la retoma es lo que queda sin el cupón.
+  const couponDiscount = quote.coupon?.discountCop ?? 0;
+  const tradeInDiscount = quote.discountCop - couponDiscount;
   const tradeInProblem =
-    tradeInCode && !refreshing && quote.discountCop === 0 ? (quote.warnings.at(-1) ?? "No pudimos aplicar esa retoma.") : undefined;
+    tradeInCode && !refreshing && tradeInDiscount === 0
+      ? (quote.warnings.filter((w) => w !== quote.couponError).at(-1) ?? "No pudimos aplicar esa retoma.")
+      : undefined;
+  const couponProblem = couponCode && !refreshing && !quote.coupon ? (quote.couponError ?? "No pudimos aplicar ese cupón.") : undefined;
 
   // La validación (zod) llega aparte, cuando el navegador está libre: no frena la carga del checkout.
   useEffect(() => preloadContracts(), []);
@@ -154,6 +164,7 @@ export function CheckoutForm({
       paymentMethod: method ?? undefined,
       fulfillmentMethod: pickup ? ("recoger_en_tienda" as const) : ("domicilio" as const),
       tradeInCode: tradeInCode || undefined,
+      couponCode: couponCode || undefined,
       acceptsTerms: fd.get("acceptsTerms") === "on" ? true : undefined,
     };
 
@@ -414,10 +425,16 @@ export function CheckoutForm({
             <dt className="text-muted-foreground">{pickup ? "Recoger en tienda" : "Envío"}</dt>
             <dd className="font-semibold">{quote.shippingCop === 0 ? "Gratis" : formatCop(quote.shippingCop)}</dd>
           </div>
-          {quote.discountCop > 0 && (
+          {quote.coupon && couponDiscount > 0 && (
+            <div className="flex justify-between text-success">
+              <dt>Cupón {quote.coupon.code}</dt>
+              <dd className="font-semibold">−{formatCop(couponDiscount)}</dd>
+            </div>
+          )}
+          {tradeInDiscount > 0 && (
             <div className="flex justify-between text-success">
               <dt>Retoma {tradeInCode}</dt>
-              <dd className="font-semibold">−{formatCop(quote.discountCop)}</dd>
+              <dd className="font-semibold">−{formatCop(tradeInDiscount)}</dd>
             </div>
           )}
           <div className="flex justify-between border-t pt-2 text-base">
@@ -425,6 +442,8 @@ export function CheckoutForm({
             <dd className="font-extrabold">{formatCop(quote.totalCop)}</dd>
           </div>
         </dl>
+
+        <CouponField code={couponCode} applied={!!quote.coupon} refreshing={refreshing} problem={couponProblem} onChange={onCouponCodeChange} />
 
         {/* Código de retoma (WEB-21) */}
         {store.tradeInEnabled && (
@@ -590,4 +609,85 @@ function parseTradeInCode(input: string): string | null {
   if (inText) return `RT-${inText[1]}`;
   const raw = up.replace(/[^A-Z0-9]/g, "");
   return /^[A-Z0-9]{6}$/.test(raw) ? `RT-${raw}` : null;
+}
+
+/** (0.16.0) Campo de cupón: el servidor decide si aplica y explica por qué no (couponError). */
+function CouponField({
+  code,
+  applied,
+  refreshing,
+  problem,
+  onChange,
+}: {
+  code: string;
+  applied: boolean;
+  refreshing: boolean;
+  problem?: string;
+  onChange: (code: string) => void;
+}) {
+  const [draft, setDraft] = useState(code);
+  const [error, setError] = useState<string | null>(null);
+  if (code && !problem)
+    return (
+      <p className="flex items-center justify-between gap-2 border-t pt-3 text-[13px]">
+        {refreshing || !applied ? (
+          <span className="text-muted-foreground">Aplicando cupón {code}…</span>
+        ) : (
+          <span className="flex items-center gap-1.5 font-semibold text-success">
+            <TicketPercent className="size-4" aria-hidden /> Cupón {code} aplicado
+          </span>
+        )}
+        <button
+          type="button"
+          onClick={() => {
+            onChange("");
+            setDraft("");
+          }}
+          className="text-xs font-semibold text-muted-foreground underline"
+        >
+          Quitar
+        </button>
+      </p>
+    );
+  return (
+    <div className="space-y-2 border-t pt-3">
+      <label htmlFor="coupon" className="block text-[13px] font-semibold">
+        ¿Tienes un cupón?
+      </label>
+      <div className="flex gap-2">
+        <input
+          id="coupon"
+          value={draft}
+          onChange={(e) => {
+            setDraft(e.target.value);
+            setError(null);
+          }}
+          placeholder="BIENVENIDA"
+          autoCapitalize="characters"
+          autoComplete="off"
+          className="h-10 min-w-0 flex-1 rounded-lg border border-input bg-card px-3 font-mono text-sm uppercase outline-none focus:border-primary"
+        />
+        <Button
+          type="button"
+          variant="outline"
+          className="h-10 rounded-lg px-4"
+          onClick={() => {
+            const next = draft.trim().toUpperCase();
+            if (!next) return onChange("");
+            if (!/^[A-Z0-9_-]{3,20}$/.test(next)) return setError("El cupón lleva de 3 a 20 letras o números, sin espacios.");
+            setError(null);
+            setDraft(next);
+            onChange(next);
+          }}
+        >
+          Aplicar
+        </Button>
+      </div>
+      {(error ?? problem) && (
+        <p role="alert" className="text-[12.5px] font-semibold text-destructive">
+          {error ?? problem}
+        </p>
+      )}
+    </div>
+  );
 }

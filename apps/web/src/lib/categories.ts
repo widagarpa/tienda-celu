@@ -13,7 +13,8 @@ import {
   Watch,
   type LucideIcon,
 } from "lucide-react";
-import type { Category } from "@tienda-celu/contracts";
+import type { Category, SubcategoryItem } from "@tienda-celu/contracts";
+import { subcategoryLabel } from "@tienda-celu/contracts/subcategories";
 
 /**
  * Categorías que la web sabe mostrar: las del contrato más las que suma el 0.14.0 (tablets,
@@ -62,3 +63,8 @@ export function categoriesIn(items: readonly { category: Category }[]): Category
 }
 
 export const qualityLabel = { original: "Original", aaa: "AAA", generico: "Genérico" } as const;
+
+/** (0.17.0) Nombre visible de una subcategoría: el del panel; si no está (desactivada), el del contrato o la clave. */
+export function subcategoryName(list: readonly SubcategoryItem[], category: Category, key: string): string {
+  return list.find((s) => s.category === category && s.key === key)?.label ?? subcategoryLabel(category, key);
+}

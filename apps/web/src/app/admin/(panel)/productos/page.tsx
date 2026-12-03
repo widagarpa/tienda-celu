@@ -3,11 +3,11 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { AdminProductListResponse, Category, adminEndpoints } from "@tienda-celu/contracts";
-import { subcategoryLabel } from "@tienda-celu/contracts/subcategories";
 import { ProductThumb } from "@/components/catalog/product-thumb";
 import { EmptyState, FilterChips, PageHeader, Pager, SearchBox, StatusPill, withQuery, PageSkeleton } from "@/components/admin/ui";
 import { adminGet, requireStaff } from "@/lib/admin/api";
-import { categoryMeta } from "@/lib/categories";
+import { listSubcategories } from "@/lib/api";
+import { categoryMeta, subcategoryName } from "@/lib/categories";
 import { contractCategories } from "@/lib/contract-categories";
 import { formatCop } from "@/lib/format";
 
@@ -30,7 +30,10 @@ async function AdminProductsPageView({ searchParams }: PageProps<"/admin/product
   const q = one(sp.q)?.trim() || undefined;
   const page = Math.max(1, Number(one(sp.page)) || 1);
 
-  const data = await adminGet(AdminProductListResponse, adminEndpoints.listProducts.path, { q, category, page, pageSize: 30 });
+  const [data, subcategories] = await Promise.all([
+    adminGet(AdminProductListResponse, adminEndpoints.listProducts.path, { q, category, page, pageSize: 30 }),
+    listSubcategories(),
+  ]);
 
   return (
     <>
@@ -66,7 +69,7 @@ async function AdminProductsPageView({ searchParams }: PageProps<"/admin/product
                   <p className="truncate font-semibold">{p.name}</p>
                   <p className="text-[12.5px] text-muted-foreground">
                     {p.brand}
-                    {p.subcategory && ` · ${subcategoryLabel(p.category, p.subcategory)}`} · {p.variantCount}{" "}
+                    {p.subcategory && ` · ${subcategoryName(subcategories, p.category, p.subcategory)}`} · {p.variantCount}{" "}
                     {p.variantCount === 1 ? "variante" : "variantes"} · desde {formatCop(p.minPriceCop)}
                   </p>
                   <div className="mt-1 flex flex-wrap gap-1.5">

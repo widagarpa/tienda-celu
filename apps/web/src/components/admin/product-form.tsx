@@ -3,13 +3,12 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Trash2 } from "lucide-react";
-import type { AdminProduct, Category, Connector, PhoneModel } from "@tienda-celu/contracts";
+import type { AdminProduct, Category, Connector, PhoneModel, SubcategoryItem } from "@tienda-celu/contracts";
 import { UNIVERSAL_CATEGORIES } from "@tienda-celu/contracts/compatibility";
-import { SUBCATEGORIES, isSubcategoryOf } from "@tienda-celu/contracts/subcategories";
 import { createProductAction, updateProductAction } from "@/actions/admin";
 import { Label, inputClass, selectClass } from "@/components/form/fields";
 import { connectorLabel } from "@/lib/admin/labels";
-import { categoryMeta, qualityLabel } from "@/lib/categories";
+import { categoryMeta, qualityLabel, subcategoryName } from "@/lib/categories";
 import { WARRANTY_MONTHS } from "@/lib/site";
 import { Check, FormMessage, SubmitButton, intField, textField } from "./form-bits";
 import { ModelPicker } from "./model-picker";
@@ -24,12 +23,15 @@ import { VariantFields, readVariant } from "./variant-fields";
 export function ProductForm({
   product,
   phoneModels,
+  subcategories: subcategoryList,
   categories,
   canEdit,
   uploads = { enabled: false },
 }: {
   product?: AdminProduct;
   phoneModels: PhoneModel[];
+  /** (0.17.0) Las activas, del panel ("Subcategorías"). */
+  subcategories: SubcategoryItem[];
   /** Las que acepta el contrato (lib/contract-categories.ts), en orden. */
   categories: Category[];
   canEdit: boolean;
@@ -41,7 +43,13 @@ export function ProductForm({
   const [category, setCategory] = useState<Category>(product?.category ?? "celulares");
   // (0.14.0) La subcategoría depende de la categoría: "" = sin subcategoría.
   const [subcategory, setSubcategory] = useState<string>(product?.subcategory ?? "");
-  const subcategories = SUBCATEGORIES[category];
+  const isSubcategoryOf = (c: Category, key: string) => subcategoryList.some((s) => s.category === c && s.key === key);
+  // La que ya tiene el producto se puede conservar aunque la hayan desactivado en el panel.
+  const current = product?.subcategory && product.category === category && !isSubcategoryOf(category, product.subcategory) ? product.subcategory : null;
+  const subcategories = [
+    ...subcategoryList.filter((s) => s.category === category),
+    ...(current ? [{ key: current, label: `${subcategoryName(subcategoryList, category, current)} (desactivada)` }] : []),
+  ];
   const [compatible, setCompatible] = useState<string[]>(product?.compatibleModelIds ?? []);
   const [variantKeys, setVariantKeys] = useState<number[]>([0]);
   const { run, pending, error, done } = useAdminAction();
@@ -74,7 +82,7 @@ export function ProductForm({
           brand: textField(fd, "brand"),
           category,
           // null = sin subcategoría (también la quita si la categoría no tiene o cambió).
-          subcategory: subcategory && isSubcategoryOf(category, subcategory) ? subcategory : null,
+          subcategory: subcategory && subcategories.some((s) => s.key === subcategory) ? subcategory : null,
           description: String(fd.get("description") ?? "").trim(),
           quality: isPhone ? null : (quality ?? null),
           phoneModelId: isPhone ? (phoneModelId ?? null) : null,

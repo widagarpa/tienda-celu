@@ -14,7 +14,7 @@ const items = [
 ];
 
 /** Rutas que viven dentro de "Más". */
-const underMore = ["/admin/inventario", "/admin/equipo", "/admin/cuenta"];
+const underMore = ["/admin/inventario", "/admin/equipo", "/admin/cuenta", "/admin/cupones", "/admin/subcategorias", "/admin/modelos", "/admin/busquedas"];
 
 function isActive(href: string, path: string | null | undefined) {
   if (!path) return false;

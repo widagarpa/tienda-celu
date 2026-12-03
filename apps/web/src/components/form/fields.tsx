@@ -32,25 +32,28 @@ export function FieldError({ id, message }: { id: string; message?: string }) {
 
 export function TextField({
   name,
+  id = name,
   label,
   optional,
   error,
+  className,
   ...props
 }: { name: string; label: string; optional?: boolean; error?: string } & InputHTMLAttributes<HTMLInputElement>) {
+  // `id` aparte del nombre cuando hay varios formularios iguales en la página (ids únicos).
   return (
     <div>
-      <Label htmlFor={name} optional={optional}>
+      <Label htmlFor={id} optional={optional}>
         {label}
       </Label>
       <input
-        id={name}
+        id={id}
         name={name}
         aria-invalid={!!error}
-        aria-describedby={error ? `${name}-error` : undefined}
-        className={inputClass}
+        aria-describedby={error ? `${id}-error` : undefined}
+        className={cn(inputClass, className)}
         {...props}
       />
-      <FieldError id={`${name}-error`} message={error} />
+      <FieldError id={`${id}-error`} message={error} />
     </div>
   );
 }

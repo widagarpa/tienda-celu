@@ -128,7 +128,7 @@ export function OrderConfirmation({ result, store }: { result: CheckoutResponse;
           </li>
           {order.discountCop > 0 && (
             <li className="flex justify-between text-success">
-              <span>Retoma {order.tradeInCode}</span>
+              <span>{order.couponCode && order.tradeInCode ? "Cupón y retoma" : order.couponCode ? `Cupón ${order.couponCode}` : `Retoma ${order.tradeInCode}`}</span>
               <span className="font-semibold">−{formatCop(order.discountCop)}</span>
             </li>
           )}
