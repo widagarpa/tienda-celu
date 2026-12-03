@@ -14,6 +14,7 @@ import {
 } from "@tienda-celu/contracts";
 import type { FastifyInstance } from "fastify";
 import { buildApp } from "../src/app.ts";
+import { pgAdapter } from "../src/db.ts";
 import { loadConfig } from "../src/config.ts";
 import { buildSearchText, findPhoneModel, searchWords } from "../src/modules/catalog/search.ts";
 import { STAFF, auth, call, closeAll, loginAs, makeApp, resetDb, testDb } from "./helpers.ts";
@@ -232,7 +233,7 @@ describe("listado y filtros (API-03)", () => {
   });
 
   test("sin N+1: las consultas SQL del listado no crecen con la cantidad de productos", async () => {
-    const db = new PrismaClient({ log: [{ emit: "event", level: "query" }] });
+    const db = new PrismaClient({ adapter: pgAdapter(), log: [{ emit: "event", level: "query" }] });
     let queries = 0;
     db.$on("query", () => void queries++);
     const counted = await makeAppWith(db);

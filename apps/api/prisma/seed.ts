@@ -2,10 +2,10 @@
  * npm run db:seed — catálogo inicial (API-10) + primer administrador.
  * Idempotente: se puede correr varias veces sin duplicar ni pisar el stock vendido.
  */
-import { PrismaClient } from "@prisma/client";
+import { createDb } from "../src/db.ts";
 import { seedAdmin, seedCatalog } from "../src/seed/index.ts";
 
-const db = new PrismaClient();
+const db = createDb();
 try {
   const catalog = await seedCatalog(db);
   console.log(`✔ Catálogo: ${catalog.models} modelos, ${catalog.products} productos, ${catalog.variants} variantes.`);

@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import { after, before, describe, test } from "node:test";
 import { ApiError } from "@tienda-celu/contracts";
 import type { FastifyInstance } from "fastify";
-import { STAFF, auth, call, closeAll, loginAs, makeApp, resetDb, validCheckout } from "./helpers.ts";
+import type { PrismaClient } from "@prisma/client";
+import { truncateAll } from "../src/seed/index.ts";
+import { STAFF, auth, call, closeAll, loginAs, makeApp, resetDb, testDb, validCheckout } from "./helpers.ts";
 
 let app: FastifyInstance;
 let limited: FastifyInstance;
@@ -197,5 +199,30 @@ describe("IP real del cliente firmada por la web (INFRA-03, contrato 0.8.0)", ()
       statuses.push((await call(signed, { method: "POST", url: "/v1/checkout", payload: body, remoteAddress: "10.30.0.9", headers: forged(i) })).status);
     }
     assert.deepEqual(statuses, [201, 201, 429]); // cambiar la IP falsa en cada intento no evita el límite
+  });
+});
+
+describe("guardas de la base de tests (Prisma 7)", () => {
+  test("truncateAll no vacía el schema public", async () => {
+    // Cliente falso: la prueba nunca toca una base real, aunque la guarda fallara.
+    let truncated = false;
+    const fake = {
+      $queryRaw: async () => [{ schema: "public" }],
+      $executeRawUnsafe: async () => void (truncated = true),
+    } as unknown as PrismaClient;
+    await assert.rejects(truncateAll(fake), /public/);
+    assert.equal(truncated, false);
+  });
+
+  test("testDb exige un ?schema= distinto de public", () => {
+    const original = process.env.DATABASE_URL;
+    try {
+      for (const url of ["postgresql://u:p@localhost:5433/db", "postgresql://u:p@localhost:5433/db?schema=public"]) {
+        process.env.DATABASE_URL = url;
+        assert.throws(() => testDb(), /schema/, url);
+      }
+    } finally {
+      process.env.DATABASE_URL = original;
+    }
   });
 });

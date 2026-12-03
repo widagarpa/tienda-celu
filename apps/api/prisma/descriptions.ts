@@ -2,10 +2,10 @@
  * npm run db:descriptions — pone las descripciones de src/seed/descriptions.ts en los productos que ya
  * existen (por slug) y reindexa la búsqueda. No toca precios, stock ni fotos. Idempotente.
  */
-import { PrismaClient } from "@prisma/client";
+import { createDb } from "../src/db.ts";
 import { applyProductDescriptions } from "../src/seed/index.ts";
 
-const db = new PrismaClient();
+const db = createDb();
 try {
   const { updated, missing } = await applyProductDescriptions(db);
   console.log(`✔ Descripciones actualizadas: ${updated}.`);

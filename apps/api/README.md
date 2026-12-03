@@ -3,7 +3,7 @@
 Dueño: **Chat BACK** (rama `feat/back`). Los módulos `src/modules/{chat,whatsapp,analytics}`
 y la ruta `/v1/chat` son del **Chat IA & WhatsApp & RevOps** (rama `feat/ia-whatsapp`).
 
-Fastify 5 + Prisma 6 + PostgreSQL 17 + zod 4. Valida **entrada y salida** con los esquemas de
+Fastify 5 + Prisma 7 (driver `pg`) + PostgreSQL 17 + zod 4. Valida **entrada y salida** con los esquemas de
 `@tienda-celu/contracts` y respeta las rutas de `packages/contracts/src/endpoints.ts` (públicas) y
 `packages/contracts/src/admin.ts` (panel). Corre TypeScript directo con Node 24 (sin compilar).
 
