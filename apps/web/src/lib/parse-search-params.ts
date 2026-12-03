@@ -1,6 +1,5 @@
 import "server-only";
 import { Category, ConditionType, OperatingSystem, ProductSort, Quality } from "@tienda-celu/contracts";
-import { isSubcategoryOf } from "@tienda-celu/contracts/subcategories";
 import type { SearchState } from "./search-params";
 
 type RawParams = Record<string, string | string[] | undefined>;
@@ -22,8 +21,8 @@ export function parseSearchParams(raw: RawParams): SearchState {
   return {
     q: first(raw.q)?.slice(0, 100),
     categoria,
-    // Solo si es de la categoría elegida ("power-banks" con cargadores).
-    subcategoria: categoria && subcategoria && isSubcategoryOf(categoria, subcategoria) ? subcategoria : undefined,
+    // (0.17.0) Las crea el panel: aquí solo se exige categoría y forma de clave; la API filtra el resto.
+    subcategoria: categoria && subcategoria && /^[a-z0-9-]{1,60}$/.test(subcategoria) ? subcategoria : undefined,
     marca: first(raw.marca),
     condicion: pick(ConditionType, first(raw.condicion)),
     sistema: pick(OperatingSystem, first(raw.sistema)),

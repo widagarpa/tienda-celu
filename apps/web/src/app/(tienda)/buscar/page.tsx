@@ -7,9 +7,9 @@ import { FiltersPanel } from "@/components/search/filters-panel";
 import { SearchBox } from "@/components/search/search-box";
 import { FiltersSheet, MyPhoneSuggestion, SortSelect } from "@/components/search/search-controls";
 import { buttonVariants } from "@/components/ui/button";
-import { listAllProducts, listPhoneModels, listProducts, toCatalogItems } from "@/lib/api";
-import { SUBCATEGORIES, subcategoryLabel } from "@tienda-celu/contracts/subcategories";
-import { categoriesIn, categoryMeta, qualityLabel } from "@/lib/categories";
+import type { SubcategoryItem } from "@tienda-celu/contracts";
+import { listAllProducts, listPhoneModels, listProducts, listSubcategories, toCatalogItems } from "@/lib/api";
+import { categoriesIn, categoryMeta, qualityLabel, subcategoryName } from "@/lib/categories";
 import { formatCop } from "@/lib/format";
 import { toCard } from "@/lib/product-helpers";
 import { parseSearchParams } from "@/lib/parse-search-params";
@@ -38,7 +38,7 @@ export default function BuscarPage({ searchParams }: PageProps<"/buscar">) {
 
 async function SearchResults({ state }: { state: SearchState }) {
   // Marcas y sugerencias salen de todo el catálogo (cacheado unos minutos), no de los primeros productos.
-  const [models, catalog] = await Promise.all([listPhoneModels(), listAllProducts()]);
+  const [models, catalog, subcategoryList] = await Promise.all([listPhoneModels(), listAllProducts(), listSubcategories()]);
   const model = models.items.find((m) => m.slug === state.modelo);
 
   const result = await listProducts({
@@ -64,15 +64,15 @@ async function SearchResults({ state }: { state: SearchState }) {
 
   const brands = [...new Set(catalog.map((p) => p.brand))].filter((b) => b !== "Genérico").sort();
   const categories = categoriesIn(catalog);
-  // "Tipo": las subcategorías de la categoría elegida que tienen productos, en el orden del contrato.
+  // "Tipo": las subcategorías de la categoría elegida que tienen productos, en el orden del panel.
   const subcategories = state.categoria
-    ? SUBCATEGORIES[state.categoria]
-        .filter((s) => catalog.some((p) => p.category === state.categoria && p.subcategory === s.key))
+    ? subcategoryList
+        .filter((s) => s.category === state.categoria && catalog.some((p) => p.category === s.category && p.subcategory === s.key))
         .map(({ key, label }) => ({ key, label }))
     : [];
   const modelOptions = models.items.map(({ id, slug, name }) => ({ id, slug, name }));
   const suggestions = [...new Set([...models.items.map((m) => m.name), ...catalog.map((p) => p.name)])];
-  const active = activeFilters(state, model?.name);
+  const active = activeFilters(state, model?.name, subcategoryList);
   const page = state.pagina ?? 1;
   const pages = Math.max(1, Math.ceil(result.total / PAGE_SIZE));
 
@@ -219,12 +219,12 @@ function EmptyState({ state }: { state: SearchState }) {
 }
 
 /** Chips de filtros activos, cada uno con el cambio que lo quita. */
-function activeFilters(s: SearchState, modelName?: string): { label: string; remove: Partial<SearchState> }[] {
+function activeFilters(s: SearchState, modelName: string | undefined, subcategoryList: SubcategoryItem[]): { label: string; remove: Partial<SearchState> }[] {
   const out: { label: string; remove: Partial<SearchState> }[] = [];
   if (s.sistema) out.push({ label: s.sistema === "ios" ? "iPhone" : "Android", remove: { sistema: undefined } });
   if (s.modelo) out.push({ label: modelName ?? s.modelo, remove: { modelo: undefined } });
   if (s.categoria) out.push({ label: categoryMeta[s.categoria].label, remove: { categoria: undefined, subcategoria: undefined } });
-  if (s.categoria && s.subcategoria) out.push({ label: subcategoryLabel(s.categoria, s.subcategoria), remove: { subcategoria: undefined } });
+  if (s.categoria && s.subcategoria) out.push({ label: subcategoryName(subcategoryList, s.categoria, s.subcategoria), remove: { subcategoria: undefined } });
   if (s.condicion) out.push({ label: s.condicion === "nuevo" ? "Nuevo" : "Usado", remove: { condicion: undefined } });
   if (s.calidad) out.push({ label: qualityLabel[s.calidad], remove: { calidad: undefined } });
   if (s.marca) out.push({ label: s.marca, remove: { marca: undefined } });

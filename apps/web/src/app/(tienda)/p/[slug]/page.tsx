@@ -9,9 +9,8 @@ import { ProductGallery, type GallerySlide } from "@/components/product/product-
 import { ProductPurchase } from "@/components/product/product-purchase";
 import { SelectedVariantProvider } from "@/components/product/selected-variant";
 import { Badge } from "@/components/ui/badge";
-import { getProduct, listPhoneModels, listProducts, toCatalogItems } from "@/lib/api";
-import { subcategoryLabel } from "@tienda-celu/contracts/subcategories";
-import { categoryMeta, qualityLabel } from "@/lib/categories";
+import { getProduct, listPhoneModels, listProducts, listSubcategories, toCatalogItems } from "@/lib/api";
+import { categoryMeta, qualityLabel, subcategoryName } from "@/lib/categories";
 import { formatCop } from "@/lib/format";
 import { isRealPhoto, photoSizes } from "@/lib/images";
 import { defaultVariant, toCard, type CatalogItem } from "@/lib/product-helpers";
@@ -191,7 +190,7 @@ async function RelatedProducts({ product, phoneModel }: { product: Product; phon
 }
 
 async function ProductDetails({ slug }: { slug: string }) {
-  const [product, models] = await Promise.all([getProduct(slug), listPhoneModels()]);
+  const [product, models, subcategories] = await Promise.all([getProduct(slug), listPhoneModels(), listSubcategories()]);
   if (!product) notFound();
 
   const modelName = new Map(models.items.map((m) => [m.id, m.name]));
@@ -221,7 +220,7 @@ async function ProductDetails({ slug }: { slug: string }) {
                 {product.subcategory && (
                   <>
                     <span aria-hidden>·</span>
-                    <span>{subcategoryLabel(product.category, product.subcategory)}</span>
+                    <span>{subcategoryName(subcategories, product.category, product.subcategory)}</span>
                   </>
                 )}
                 {product.quality && (

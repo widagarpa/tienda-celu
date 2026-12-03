@@ -15,15 +15,15 @@ let lastQuote: { key: string; quote: CartQuote } | null = null;
  * Ítems del carrito + su cotización del servidor, recalculada cada vez que cambian
  * los ítems, la forma de entrega (recoger en tienda = envío $0) o el código de retoma.
  */
-export function useCartQuote(opts: { fulfillmentMethod?: FulfillmentMethod; tradeInCode?: string } = {}): {
+export function useCartQuote(opts: { fulfillmentMethod?: FulfillmentMethod; tradeInCode?: string; couponCode?: string } = {}): {
   items: CartItem[];
   quote: CartQuote | null;
   error: boolean;
   pending: boolean;
 } {
   const items = useCartItems();
-  const { fulfillmentMethod, tradeInCode } = opts;
-  const key = JSON.stringify([items, fulfillmentMethod ?? null, tradeInCode || null]);
+  const { fulfillmentMethod, tradeInCode, couponCode } = opts;
+  const key = JSON.stringify([items, fulfillmentMethod ?? null, tradeInCode || null, couponCode || null]);
   const [quote, setQuote] = useState<CartQuote | null>(() => (lastQuote?.key === key ? lastQuote.quote : null));
   const [error, setError] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -33,8 +33,8 @@ export function useCartQuote(opts: { fulfillmentMethod?: FulfillmentMethod; trad
     let cancelled = false;
     startTransition(async () => {
       try {
-        const q = await quoteCartAction({ items, fulfillmentMethod, tradeInCode: tradeInCode || undefined });
-        lastQuote = { key: JSON.stringify([items, fulfillmentMethod ?? null, tradeInCode || null]), quote: q };
+        const q = await quoteCartAction({ items, fulfillmentMethod, tradeInCode: tradeInCode || undefined, couponCode: couponCode || undefined });
+        lastQuote = { key: JSON.stringify([items, fulfillmentMethod ?? null, tradeInCode || null, couponCode || null]), quote: q };
         if (!cancelled) {
           setQuote(q);
           setError(false);
@@ -46,7 +46,7 @@ export function useCartQuote(opts: { fulfillmentMethod?: FulfillmentMethod; trad
     return () => {
       cancelled = true;
     };
-  }, [items, fulfillmentMethod, tradeInCode]);
+  }, [items, fulfillmentMethod, tradeInCode, couponCode]);
 
   return { items, quote, error, pending };
 }

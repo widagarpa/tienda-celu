@@ -5,6 +5,14 @@ import { redirect } from "next/navigation";
 import { updateTag } from "next/cache";
 import { z } from "zod";
 import {
+  AdminCoupon,
+  AdminCouponCreate,
+  AdminCouponUpdate,
+  AdminSubcategory,
+  AdminSubcategoryCreate,
+  AdminSubcategoryListResponse,
+  AdminSubcategoryOrder,
+  AdminSubcategoryUpdate,
   AdminLoginRequest,
   AdminLoginResponse,
   AdminOrder,
@@ -222,4 +230,38 @@ export async function createStaffAction(input: unknown) {
 
 export async function updateStaffAction(id: string, input: unknown) {
   return send(input, StaffUpdate, StaffAccount, buildPath(e.updateStaff.path, { id }), "PATCH");
+}
+
+// ---------------------------------------------------------------------------
+// (0.17.0) Subcategorías: la tienda las ve de inmediato (etiqueta "catalogo")
+// ---------------------------------------------------------------------------
+
+export async function createSubcategoryAction(input: unknown) {
+  return send(input, AdminSubcategoryCreate, AdminSubcategory, e.createSubcategory.path, "POST", ["catalogo"]);
+}
+
+export async function updateSubcategoryAction(id: string, input: unknown) {
+  return send(input, AdminSubcategoryUpdate, AdminSubcategory, buildPath(e.updateSubcategory.path, { id }), "PATCH", ["catalogo"]);
+}
+
+export async function reorderSubcategoriesAction(input: unknown) {
+  return send(input, AdminSubcategoryOrder, AdminSubcategoryListResponse, e.reorderSubcategories.path, "PUT", ["catalogo"]);
+}
+
+export async function deleteSubcategoryAction(id: string) {
+  const r = await adminSend(OkResponse, buildPath(e.deleteSubcategory.path, { id }), "DELETE");
+  if (r.ok) updateTag("catalogo");
+  return r;
+}
+
+// ---------------------------------------------------------------------------
+// (0.16.0) Cupones
+// ---------------------------------------------------------------------------
+
+export async function createCouponAction(input: unknown) {
+  return send(input, AdminCouponCreate, AdminCoupon, e.createCoupon.path, "POST");
+}
+
+export async function updateCouponAction(id: string, input: unknown) {
+  return send(input, AdminCouponUpdate, AdminCoupon, buildPath(e.updateCoupon.path, { id }), "PATCH");
 }

@@ -18,6 +18,8 @@ export type CheckoutDraft = {
   remember?: boolean;
   fulfillment?: FulfillmentMethod;
   tradeInCode?: string;
+  /** (0.16.0) Cupón aplicado. */
+  couponCode?: string;
 };
 
 const KEY = "tc:checkout-borrador";
