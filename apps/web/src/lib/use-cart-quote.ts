@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import type { CartItem, CartQuote, FulfillmentMethod } from "@tienda-celu/contracts";
+import type { CartItem, CartQuote, FulfillmentMethod, ShippingZoneId } from "@tienda-celu/contracts";
 import { quoteCartAction } from "@/actions/cart";
 import { useCartItems } from "@/lib/cart";
 
@@ -15,15 +15,15 @@ let lastQuote: { key: string; quote: CartQuote } | null = null;
  * Ítems del carrito + su cotización del servidor, recalculada cada vez que cambian
  * los ítems, la forma de entrega (recoger en tienda = envío $0) o el código de retoma.
  */
-export function useCartQuote(opts: { fulfillmentMethod?: FulfillmentMethod; tradeInCode?: string; couponCode?: string } = {}): {
+export function useCartQuote(opts: { fulfillmentMethod?: FulfillmentMethod; tradeInCode?: string; couponCode?: string; zone?: ShippingZoneId } = {}): {
   items: CartItem[];
   quote: CartQuote | null;
   error: boolean;
   pending: boolean;
 } {
   const items = useCartItems();
-  const { fulfillmentMethod, tradeInCode, couponCode } = opts;
-  const key = JSON.stringify([items, fulfillmentMethod ?? null, tradeInCode || null, couponCode || null]);
+  const { fulfillmentMethod, tradeInCode, couponCode, zone } = opts;
+  const key = JSON.stringify([items, fulfillmentMethod ?? null, tradeInCode || null, couponCode || null, zone ?? null]);
   const [quote, setQuote] = useState<CartQuote | null>(() => (lastQuote?.key === key ? lastQuote.quote : null));
   const [error, setError] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -33,8 +33,8 @@ export function useCartQuote(opts: { fulfillmentMethod?: FulfillmentMethod; trad
     let cancelled = false;
     startTransition(async () => {
       try {
-        const q = await quoteCartAction({ items, fulfillmentMethod, tradeInCode: tradeInCode || undefined, couponCode: couponCode || undefined });
-        lastQuote = { key: JSON.stringify([items, fulfillmentMethod ?? null, tradeInCode || null, couponCode || null]), quote: q };
+        const q = await quoteCartAction({ items, fulfillmentMethod, tradeInCode: tradeInCode || undefined, couponCode: couponCode || undefined, zone });
+        lastQuote = { key: JSON.stringify([items, fulfillmentMethod ?? null, tradeInCode || null, couponCode || null, zone ?? null]), quote: q };
         if (!cancelled) {
           setQuote(q);
           setError(false);
@@ -46,7 +46,7 @@ export function useCartQuote(opts: { fulfillmentMethod?: FulfillmentMethod; trad
     return () => {
       cancelled = true;
     };
-  }, [items, fulfillmentMethod, tradeInCode, couponCode]);
+  }, [items, fulfillmentMethod, tradeInCode, couponCode, zone]);
 
   return { items, quote, error, pending };
 }

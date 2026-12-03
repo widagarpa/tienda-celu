@@ -2,7 +2,7 @@ import { MessageCircle, ShieldCheck, Truck } from "lucide-react";
 
 const items = [
   { icon: ShieldCheck, title: "Garantía", text: "En celulares y accesorios" },
-  { icon: Truck, title: "Envíos", text: "A toda Colombia" },
+  { icon: Truck, title: "Domicilios", text: "En Pereira y alrededores" },
   { icon: MessageCircle, title: "Asesoría", text: "Por WhatsApp" },
 ];
 

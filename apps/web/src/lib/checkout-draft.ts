@@ -1,4 +1,4 @@
-import type { FulfillmentMethod, PaymentMethod } from "@tienda-celu/contracts";
+import type { FulfillmentMethod, PaymentMethod, ShippingZoneId } from "@tienda-celu/contracts";
 
 /**
  * Borrador del checkout, guardado en ESTE navegador mientras el cliente escribe.
@@ -8,7 +8,7 @@ import type { FulfillmentMethod, PaymentMethod } from "@tienda-celu/contracts";
  * ya había escrito. Va en sessionStorage: se borra solo al cerrar la pestaña, y aquí al crear el
  * pedido. No guarda la aceptación de términos: esa se marca cada vez.
  */
-export const draftFields = ["name", "whatsapp", "email", "department", "city", "neighborhood", "address", "notes"] as const;
+export const draftFields = ["name", "whatsapp", "email", "neighborhood", "address", "notes"] as const;
 export type DraftField = (typeof draftFields)[number];
 
 export type CheckoutDraft = {
@@ -20,6 +20,8 @@ export type CheckoutDraft = {
   tradeInCode?: string;
   /** (0.16.0) Cupón aplicado. */
   couponCode?: string;
+  /** (0.18.0) Zona de domicilio elegida. */
+  zone?: ShippingZoneId;
 };
 
 const KEY = "tc:checkout-borrador";

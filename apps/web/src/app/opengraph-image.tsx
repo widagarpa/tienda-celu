@@ -21,7 +21,7 @@ export default async function Image() {
           <div style={{ fontSize: 30, color: "#4a6876" }}>Nuevos y usados · Estuches · Vidrio templado · Accesorios</div>
           <div style={{ display: "flex", gap: 14, fontSize: 26, fontWeight: 700 }}>
             <span style={{ background: "#e75b29", color: "#ffffff", padding: "10px 22px", borderRadius: 999 }}>Pereira</span>
-            <span style={{ background: "#f5f5f7", padding: "10px 22px", borderRadius: 999 }}>Envíos a toda Colombia</span>
+            <span style={{ background: "#f5f5f7", padding: "10px 22px", borderRadius: 999 }}>Domicilios en Pereira</span>
           </div>
         </div>
       </div>

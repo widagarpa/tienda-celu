@@ -63,7 +63,7 @@ export default async function WarrantyPage() {
       <Section title="Cómo hacerla válida">
         <ol className="list-decimal space-y-1.5 pl-5 marker:font-bold marker:text-primary">
           <li>Escríbenos por WhatsApp con tu código de pedido (TC-…) y cuéntanos qué pasa. Si puedes, manda una foto o un video corto.</li>
-          <li>Te decimos cómo llevar o enviar el equipo. Si lo compraste fuera de Pereira, te indicamos la transportadora.</li>
+          <li>Te decimos cómo llevar o enviar el equipo.</li>
           <li>Lo revisamos y te damos respuesta en máximo 15 días hábiles.</li>
           <li>
             Si la falla está cubierta, lo reparamos sin costo. Si no se puede reparar o la falla se repite, te lo cambiamos por uno igual o

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, Loader2 } from "lucide-react";
-import type { CheckoutResponse, FulfillmentMethod, PaymentMethod } from "@tienda-celu/contracts";
+import type { CheckoutResponse, FulfillmentMethod, PaymentMethod, ShippingZone, ShippingZoneId } from "@tienda-celu/contracts";
 import { buttonVariants } from "@/components/ui/button";
 import { readCheckoutDraft, updateCheckoutDraft } from "@/lib/checkout-draft";
 import { useCartQuote } from "@/lib/use-cart-quote";
@@ -20,6 +20,8 @@ export type CheckoutStore = {
   hours: string;
   /** Medios de pago activos, en el orden en que se muestran (lib/payment). */
   paymentMethods: PaymentMethod[];
+  /** (0.18.0) Zonas de domicilio con su precio (solo envíos locales). */
+  shippingZones: ShippingZone[];
 };
 
 /** Página de checkout: formulario → confirmación (WEB-09, WEB-21). */
@@ -32,7 +34,8 @@ export function CheckoutFlow({ store }: { store: CheckoutStore }) {
   );
   const [tradeInCode, setTradeInCodeState] = useState(() => (store.tradeInEnabled ? (readCheckoutDraft().tradeInCode ?? "") : ""));
   const [couponCode, setCouponCodeState] = useState(() => readCheckoutDraft().couponCode ?? "");
-  const { items, quote, error, pending } = useCartQuote({ fulfillmentMethod: fulfillment, tradeInCode, couponCode });
+  const [zone, setZoneState] = useState<ShippingZoneId | undefined>(() => readCheckoutDraft().zone);
+  const { items, quote, error, pending } = useCartQuote({ fulfillmentMethod: fulfillment, tradeInCode, couponCode, zone });
   const [done, setDone] = useState<CheckoutResponse | null>(null);
   const hydrated = useHydrated();
 
@@ -48,6 +51,11 @@ export function CheckoutFlow({ store }: { store: CheckoutStore }) {
   function setCouponCode(code: string) {
     setCouponCodeState(code);
     updateCheckoutDraft({ couponCode: code || undefined });
+  }
+
+  function setZone(z: ShippingZoneId) {
+    setZoneState(z);
+    updateCheckoutDraft({ zone: z });
   }
 
   if (done) return <OrderConfirmation result={done} store={store} />;
@@ -87,6 +95,8 @@ export function CheckoutFlow({ store }: { store: CheckoutStore }) {
           onTradeInCodeChange={setTradeInCode}
           couponCode={couponCode}
           onCouponCodeChange={setCouponCode}
+          zone={zone}
+          onZoneChange={setZone}
         />
       ) : (
         <p className="mt-10 flex items-center justify-center gap-2 text-sm text-muted-foreground" role="status">

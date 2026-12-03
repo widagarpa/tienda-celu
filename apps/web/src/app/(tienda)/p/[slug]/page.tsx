@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: PageProps<"/p/[slug]">): Prom
   if (!p) return { title: "Producto no encontrado", robots: { index: false } };
   const min = Math.min(...p.variants.map((v) => v.priceCop));
   const warranty = p.warrantyMonths > 0 ? ` Garantía de ${p.warrantyMonths} ${p.warrantyMonths === 1 ? "mes" : "meses"}.` : "";
-  const description = `${p.name} (${p.brand}) desde ${formatCop(min)}.${warranty} En Pereira, con envíos a toda Colombia. Compra en línea o por WhatsApp.`;
+  const description = `${p.name} (${p.brand}) desde ${formatCop(min)}.${warranty} En Pereira, con domicilio a Dosquebradas y alrededores. Compra en línea o por WhatsApp.`;
   const url = `/p/${p.slug}`;
   return {
     title: p.name,

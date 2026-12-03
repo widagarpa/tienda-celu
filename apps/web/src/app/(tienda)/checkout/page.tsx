@@ -18,6 +18,7 @@ export default async function CheckoutPage() {
           department: store.department,
           hours: store.hours,
           paymentMethods: activePaymentMethods(store.paymentMethods),
+          shippingZones: store.shippingZones ?? [],
         }}
       />
     </div>

@@ -11,7 +11,7 @@
 export const SITE_NAME = "Tienda Celu";
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
 export const SITE_DESCRIPTION =
-  "Celulares nuevos y usados con garantía, estuches, vidrio templado, cargadores y controles para Play en Pereira, con envíos a toda Colombia. Compra en línea o por WhatsApp.";
+  "Celulares nuevos y usados con garantía, estuches, vidrio templado, cargadores y controles para Play en Pereira, con domicilio en Pereira, Dosquebradas y alrededores. Compra en línea o por WhatsApp.";
 
 export const GOOGLE_SITE_VERIFICATION = process.env.GOOGLE_SITE_VERIFICATION || undefined;
 
@@ -27,7 +27,7 @@ export const WARRANTY_MONTHS = { nuevo: 12, reacondicionado: 6 } as const;
  * Tiempos de entrega. La Ley 2439 de 2024 (art. 4, literal h) pide informarlos antes de terminar la
  * compra (si no, se entiende que son 30 días calendario): los usan /envios y el checkout para decir lo mismo.
  */
-export const DELIVERY_TIME = { local: "el mismo día o el siguiente día hábil", national: "de 2 a 5 días hábiles" } as const;
+export const DELIVERY_TIME = { local: "el mismo día o el siguiente día hábil" } as const;
 
 /**
  * Horas que un pedido sin pagar aparta los productos antes de cancelarse solo. Son los valores de la API

@@ -41,6 +41,11 @@ export const mockStore: StoreInfo = {
   pickupEnabled: true,
   tradeInEnabled: true,
   shipping: { flatCop: SHIPPING_FLAT_COP, freeFromCop: FREE_SHIPPING_FROM_COP },
+  shippingZones: [
+    { id: "pereira", name: "Pereira (perímetro urbano) y Cuba", priceCop: 5000 },
+    { id: "dosquebradas", name: "Dosquebradas y Parque Industrial", priceCop: 10000 },
+    { id: "cercanias", name: "Galicia, Cerritos y Santa Rosa", priceCop: 15000 },
+  ],
 };
 
 /**

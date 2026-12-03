@@ -3,14 +3,13 @@
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
 import { AlertTriangle, Banknote, Check, CreditCard, Loader2, Lock, Repeat, Smartphone, Store, TicketPercent, Truck } from "lucide-react";
-import type { CartItem, CartQuote, CheckoutResponse, FulfillmentMethod, PaymentMethod } from "@tienda-celu/contracts";
+import type { CartItem, CartQuote, CheckoutResponse, FulfillmentMethod, PaymentMethod, ShippingZoneId } from "@tienda-celu/contracts";
 import { createOrderAction } from "@/actions/checkout";
-import { FieldError, Label, Segmented, TextField, selectClass } from "@/components/form/fields";
+import { FieldError, Segmented, TextField } from "@/components/form/fields";
 import { Button } from "@/components/ui/button";
 import type { CheckoutStore } from "./checkout-flow";
 import { cart } from "@/lib/cart";
 import { clearCheckoutDraft, draftFields, readCheckoutDraft, updateCheckoutDraft, type DraftField } from "@/lib/checkout-draft";
-import { departments } from "@/lib/colombia";
 import { formatCop } from "@/lib/format";
 import { loadContracts, loadedContracts, preloadContracts, type Contracts } from "@/lib/lazy-contracts";
 import { paymentLabel } from "@/lib/payment";
@@ -22,8 +21,7 @@ type Field =
   | "name"
   | "whatsapp"
   | "email"
-  | "department"
-  | "city"
+  | "zone"
   | "neighborhood"
   | "address"
   | "notes"
@@ -35,8 +33,7 @@ const fieldMessage: Record<Field, string> = {
   name: "Escribe tu nombre completo.",
   whatsapp: "Escribe un celular colombiano de 10 dígitos (empieza por 3).",
   email: "Revisa el correo o déjalo vacío.",
-  department: "Elige el departamento.",
-  city: "Escribe la ciudad o municipio.",
+  zone: "Elige la zona de entrega.",
   neighborhood: "Revisa el barrio.",
   address: "Escribe la dirección completa (calle, número, apto…).",
   notes: "La nota es muy larga (máximo 200 caracteres).",
@@ -77,6 +74,8 @@ export function CheckoutForm({
   onTradeInCodeChange,
   couponCode,
   onCouponCodeChange,
+  zone,
+  onZoneChange,
 }: {
   items: CartItem[];
   quote: CartQuote;
@@ -89,6 +88,8 @@ export function CheckoutForm({
   onTradeInCodeChange: (code: string) => void;
   couponCode: string;
   onCouponCodeChange: (code: string) => void;
+  zone: ShippingZoneId | undefined;
+  onZoneChange: (zone: ShippingZoneId) => void;
 }) {
   const saved = useSavedCustomer();
   // El formulario aparece después de la cotización (solo en el navegador), así que el borrador
@@ -110,6 +111,8 @@ export function CheckoutForm({
 
   const blocked = quote.lines.some((l) => l.available === 0 || l.quantity > l.available);
   const pickup = fulfillment === "recoger_en_tienda" && store.pickupEnabled;
+  const hasZones = store.shippingZones.length > 0;
+  const zoneInfo = store.shippingZones.find((z) => z.id === zone);
   // La retoma no se aplicó si hay código pero no hubo descuento (la API explica por qué en warnings).
   // Mientras llega la cotización nueva no se juzga con la anterior.
   // (0.16.0) discountCop suma cupón + retoma: la retoma es lo que queda sin el cupón.
@@ -154,8 +157,10 @@ export function CheckoutForm({
       shipping: pickup
         ? { department: store.department || store.city, city: store.city, address: store.address }
         : {
-            department: text("department"),
-            city: text("city"),
+            // (0.18.0) Solo domicilios locales: la zona fija el precio; la ciudad es el nombre de la zona.
+            department: "Risaralda",
+            city: zoneInfo?.name ?? store.city,
+            zone,
             address: text("address"),
             neighborhood: text("neighborhood"),
             notes: text("notes"),
@@ -167,6 +172,13 @@ export function CheckoutForm({
       couponCode: couponCode || undefined,
       acceptsTerms: fd.get("acceptsTerms") === "on" ? true : undefined,
     };
+
+    // La zona es opcional en el contrato (la API la deduce de la ciudad), pero aquí se elige siempre.
+    if (!pickup && hasZones && !zone) {
+      setErrors({ zone: fieldMessage.zone });
+      document.getElementById("zone")?.scrollIntoView({ block: "center" });
+      return;
+    }
 
     const contracts = loadedContracts();
     if (contracts) return validateAndSend(contracts, payload, fd);
@@ -207,7 +219,7 @@ export function CheckoutForm({
         // Si recogió en tienda, no se guarda la dirección de la tienda como la suya.
         const addr = pickup
           ? { department: saved?.department ?? "", city: saved?.city ?? "", neighborhood: saved?.neighborhood, address: saved?.address ?? "" }
-          : { department: c.shipping.department, city: c.shipping.city, neighborhood: c.shipping.neighborhood, address: c.shipping.address };
+          : { department: c.shipping.department, city: c.shipping.city, neighborhood: c.shipping.neighborhood, address: c.shipping.address, zone: c.shipping.zone };
         saveCustomer({ name: c.customer.name, whatsapp: c.customer.whatsapp, email: c.customer.email, ...addr });
       }
       clearCheckoutDraft();
@@ -294,36 +306,24 @@ export function CheckoutForm({
           <p className="flex gap-2 rounded-lg bg-secondary p-3 text-[13px] text-secondary-foreground">
             <Truck className="mt-0.5 size-4 shrink-0" aria-hidden />
             <span>
-              <strong>Tiempo de entrega:</strong> en {store.city}, {DELIVERY_TIME.local}; al resto del país, {DELIVERY_TIME.national} por
-              transportadora. Cuenta desde que confirmamos tu pedido.
+              <strong>Domicilios solo en Pereira y alrededores</strong>, {DELIVERY_TIME.local}. Cuenta desde que confirmamos tu pedido.
             </span>
           </p>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <Label htmlFor="department">Departamento</Label>
-              <select
-                id="department"
-                name="department"
-                autoComplete="address-level1"
-                defaultValue={prefill.department ?? ""}
-                aria-invalid={!!errors.department}
-                aria-describedby={errors.department ? "department-error" : undefined}
-                onChange={() => clearError("department")}
-                className={selectClass}
-              >
-                <option value="" disabled>
-                  Elige…
-                </option>
-                {departments.map((d) => (
-                  <option key={d} value={d}>
-                    {d}
-                  </option>
-                ))}
-              </select>
-              <FieldError id="department-error" message={errors.department} />
+          {hasZones && (
+            <div id="zone">
+              <Segmented
+                label="Zona de entrega"
+                hint="El precio del domicilio depende de la zona."
+                value={zone}
+                options={store.shippingZones.map((z) => ({ value: z.id, label: `${z.name} · ${formatCop(z.priceCop)}` }))}
+                onChange={(z) => {
+                  onZoneChange(z);
+                  clearError("zone");
+                }}
+              />
+              <FieldError id="zone-error" message={errors.zone} />
             </div>
-            <TextField name="city" label="Ciudad o municipio" autoComplete="address-level2" defaultValue={prefill.city} error={errors.city} onInput={() => clearError("city")} />
-          </div>
+          )}
           <TextField
             name="address"
             label="Dirección"
