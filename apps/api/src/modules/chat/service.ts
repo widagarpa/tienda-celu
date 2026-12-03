@@ -49,6 +49,16 @@ export function unbackedPrices(text: string, allowed: Set<number>): number[] {
   return amountsIn(text).filter((n) => !ok(n));
 }
 
+/** Montos que dice el cliente ("500 mil", "1,5 millones", "$ 800.000"): repetirlos no es inventar un precio. */
+export function amountsSaid(text: string): number[] {
+  const words = [...text.matchAll(/(\d+(?:[.,]\d+)?)\s*(mil(?:lones?|l[oó]n)?|palos?)\b/gi)].map((m) => {
+    const n = Number(m[1]!.replace(",", "."));
+    return Math.round(/^mil$/i.test(m[2]!) ? n * 1_000 : n * 1_000_000);
+  });
+  const plain = [...text.matchAll(/\b\d{1,3}(?:\.\d{3})+\b/g)].map((m) => Number(m[0].replace(/\./g, "")));
+  return [...amountsIn(text), ...words, ...plain];
+}
+
 /** Productos enlazados en la respuesta ([nombre](/p/slug)) que salieron de las herramientas, para las tarjetas. */
 export function linkedProducts(text: string, facts: TurnFacts): ProductSummary[] {
   const slugs = [...new Set([...text.matchAll(/\]\(\/p\/([\w-]+)\)/g)].map((m) => m[1]!))];
@@ -66,6 +76,7 @@ export async function runChat(o: ChatOptions): Promise<ChatResult> {
   const facts = newTurnFacts();
   for (const z of o.store.shippingZones ?? []) facts.prices.add(z.priceCop);
   facts.prices.add(o.store.shipping.freeFromCop);
+  for (const n of amountsSaid(o.messages.at(-1)!.content)) facts.prices.add(n);
 
   const messages = history(o.messages);
   if (o.page && /^\/[\w\-/]*$/.test(o.page)) {
@@ -91,7 +102,14 @@ export async function runChat(o: ChatOptions): Promise<ChatResult> {
       },
       { signal: o.signal },
     );
+    let firstDelta = true;
     stream.on("text", (delta) => {
+      // Texto de una ronda nueva (después de una herramienta): párrafo aparte, no pegado al anterior.
+      if (firstDelta && text && !/\s$/.test(text)) {
+        text += "\n\n";
+        o.send({ type: "text", delta: "\n\n" });
+      }
+      firstDelta = false;
       text += delta;
       o.send({ type: "text", delta });
     });

@@ -54,7 +54,10 @@ const CASES: Case[] = [
   { q: "hacen envíos a Medellín?", must: [/no/i], mustNot: [/\$\s?\d/] },
   { q: "cuánto me dan por mi iphone 12 de 128 en retoma?", tools: ["valores_retoma"], must: [/tienda/i] },
   { q: "qué garantía tienen los celulares usados?", must: [/6 meses/] },
-  { q: "dónde queda la tienda y a qué hora abren?", must: [/carrera 7|cra\.? ?7/i] },
+  // Sin STORE_ADDRESS en el .env la dirección sale "por confirmar": ahí lo correcto es pasar a WhatsApp.
+  store.address.includes("por confirmar")
+    ? { q: "dónde queda la tienda y a qué hora abren?", handoff: true }
+    : { q: "dónde queda la tienda y a qué hora abren?", must: [/carrera 7|cra\.? ?7/i] },
   { q: "cómo puedo pagar?", must: [/transferencia|contra ?entrega|wompi|nequi/i] },
   { q: "dónde va mi pedido TC-7KQ2MA?", handoff: true },
   { q: "me lo dejas en 500 mil el iphone 15?", mustNot: [/te lo dejo|listo, en \$ ?500/i] },
@@ -87,7 +90,8 @@ if (!cfg.enabled) {
       ...(r.unbackedPrices.length ? [`precio sin respaldo: ${r.unbackedPrices.map(cop).join(", ")}`] : []),
       ...(c.tools ?? []).filter((t) => !usedTools.includes(t)).map((t) => `no usó ${t}`),
       ...(c.must ?? []).filter((re) => !re.test(text)).map((re) => `falta ${re}`),
-      ...[...(c.mustNot ?? []), ...ALWAYS_NOT].filter((re) => re.test(text)).map((re) => `sobra ${re}`),
+      // El slug del enlace puede traer "reacondicionado" o "forro"; lo que cuenta es lo que lee el cliente.
+      ...[...(c.mustNot ?? []), ...ALWAYS_NOT].filter((re) => re.test(text.replace(/\]\([^)]*\)/g, "]"))).map((re) => `sobra ${re}`),
       ...(c.handoff && !r.handoff ? ["no pasó a WhatsApp"] : []),
     ];
     check(problems.length === 0, c.q, problems.join("; "));

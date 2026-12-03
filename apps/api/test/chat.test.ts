@@ -11,7 +11,7 @@ import type { ChatStreamEvent, Product, ProductSummary, StoreInfo } from "@tiend
 import { loadConfig } from "../src/config.ts";
 import { ChatLimits, loadChatConfig } from "../src/modules/chat/limits.ts";
 import { chatRoutes } from "../src/modules/chat/routes.ts";
-import { PRICE_WARNING, runChat, unbackedPrices, type ChatClient } from "../src/modules/chat/service.ts";
+import { amountsSaid, PRICE_WARNING, runChat, unbackedPrices, type ChatClient } from "../src/modules/chat/service.ts";
 import type { ChatData } from "../src/modules/chat/tools.ts";
 
 const STORE: StoreInfo = {
@@ -160,6 +160,19 @@ test("si se enreda buscando, para y pasa a WhatsApp", async () => {
 test("entradas raras de la herramienta no llegan a la base", async () => {
   const { seen } = await chat([{ tool: { name: "buscar_productos", input: { precio_max: "mucho" } } }, { text: "No encontré." }]);
   assert.match(JSON.stringify(seen[1]), /Entrada inválida/);
+});
+
+test("repetir el monto que dijo el cliente no es inventar; el texto de cada ronda va en párrafo aparte", async () => {
+  const { text, result } = await chat(
+    [
+      { text: "No puedo cambiar el precio.", tool: { name: "pasar_a_humano", input: { motivo: "Negociar" } } },
+      { text: "Una persona revisa tu oferta de $ 500.000." },
+    ],
+    "me lo dejas en 500 mil?",
+  );
+  assert.deepEqual(result.unbackedPrices, []);
+  assert.match(text, /precio\.\n\nUna persona/);
+  assert.deepEqual(amountsSaid("te doy 1,5 millones o 800.000"), [1_500_000, 800_000]);
 });
 
 test("unbackedPrices: acepta precio, suma y resta conocidas; marca lo demás", () => {
