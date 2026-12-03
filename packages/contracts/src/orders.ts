@@ -23,6 +23,14 @@ export const Cart = z.object({
  */
 export const FulfillmentMethod = z.enum(["domicilio", "recoger_en_tienda"]);
 
+/**
+ * (0.18.0) Zona de domicilio. Solo envíos locales (no hay envío nacional); la API fija el precio:
+ * pereira = Pereira perímetro urbano y Cuba; dosquebradas = Dosquebradas y Parque Industrial;
+ * cercanias = Galicia, Cerritos y Santa Rosa. La lista con nombres y precios viene en StoreInfo.shippingZones.
+ */
+export const ShippingZoneId = z.enum(["pereira", "dosquebradas", "cercanias"]);
+export const ShippingZone = z.object({ id: ShippingZoneId, name: z.string(), priceCop: Cop });
+
 export const CartQuoteRequest = Cart.extend({
   /** (0.3.0) Recoger en tienda → envío $0. */
   fulfillmentMethod: FulfillmentMethod.optional(),
@@ -30,6 +38,8 @@ export const CartQuoteRequest = Cart.extend({
   tradeInCode: z.string().trim().max(12).optional(),
   city: z.string().optional(),
   couponCode: z.string().trim().max(40).optional(),
+  /** (0.18.0) Zona de domicilio; sin ella se cotiza con la zona más barata. */
+  zone: ShippingZoneId.optional(),
 });
 
 export const QuotedLine = z.object({
@@ -106,6 +116,8 @@ export const ShippingAddress = z.object({
   address: z.string().trim().min(5).max(160),
   neighborhood: z.string().trim().max(80).optional(),
   notes: z.string().trim().max(200).optional(),
+  /** (0.18.0) Zona de domicilio. Si falta, la API la deduce de `city`; fuera de las zonas responde 400. */
+  zone: ShippingZoneId.optional(),
 });
 
 export const Utm = z.object({
@@ -270,6 +282,8 @@ export type PaymentMethod = z.output<typeof PaymentMethod>;
 export type PaymentStatus = z.output<typeof PaymentStatus>;
 export type PaymentSummary = z.output<typeof PaymentSummary>;
 export type FulfillmentMethod = z.output<typeof FulfillmentMethod>;
+export type ShippingZoneId = z.output<typeof ShippingZoneId>;
+export type ShippingZone = z.output<typeof ShippingZone>;
 export type OrderStatus = z.output<typeof OrderStatus>;
 export type Customer = z.output<typeof Customer>;
 export type ShippingAddress = z.output<typeof ShippingAddress>;

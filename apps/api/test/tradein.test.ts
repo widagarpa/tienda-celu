@@ -304,7 +304,7 @@ describe("domicilio o recoger en tienda (API-17)", () => {
   test("sin dirección de tienda: aviso en la cotización y 400 en el checkout", async () => {
     const items = [{ variantId: "var_vidrio9d_ip11", quantity: 1 }];
     const q = (await call(noStore, { method: "POST", url: "/v1/cart/quote", payload: { items, fulfillmentMethod: "recoger_en_tienda" } })).body;
-    assert.equal(q.shippingCop, 12_000);
+    assert.equal(q.shippingCop, 5_000);
     assert.ok(q.warnings.some((w: string) => w.includes("Recoger en tienda aún no está disponible")));
     const res = await call(noStore, { method: "POST", url: "/v1/checkout", payload: { ...validCheckout(items), fulfillmentMethod: "recoger_en_tienda" } });
     assert.equal(res.status, 400);
@@ -314,8 +314,8 @@ describe("domicilio o recoger en tienda (API-17)", () => {
     const res = await call(app, { method: "POST", url: "/v1/checkout", payload: validCheckout([{ variantId: "var_vidrio9d_ip11", quantity: 1 }]) });
     assert.equal(res.status, 201);
     assert.equal(res.body.order.fulfillmentMethod, "domicilio");
-    assert.equal(res.body.order.shipping.city, "Medellín");
-    assert.equal(res.body.order.shippingCop, 12_000);
+    assert.equal(res.body.order.shipping.city, "Pereira");
+    assert.equal(res.body.order.shippingCop, 5_000);
   });
 });
 

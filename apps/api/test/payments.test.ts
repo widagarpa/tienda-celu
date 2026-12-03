@@ -109,7 +109,7 @@ describe("pago en línea con Wompi (API-11)", () => {
     assert.equal(p.get("reference"), `${order.code}-1`);
     assert.equal(p.get("redirect-url"), `https://tiendacelu.test/pedido/${order.code}`);
     assert.equal(p.get("customer-data:phone-number"), "3001234567");
-    assert.equal(p.get("shipping-address:city"), "Medellín");
+    assert.equal(p.get("shipping-address:city"), "Pereira");
     const exp = p.get("expiration-time")!;
     assert.equal(new Date(exp).getTime() - new Date(order.createdAt).getTime(), 60 * 60_000);
     assert.equal(

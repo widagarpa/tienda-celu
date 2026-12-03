@@ -76,7 +76,7 @@ export const auth = (token: string) => ({ authorization: `Bearer ${token}` });
 
 export const validCheckout = (items: { variantId: string; quantity: number }[], paymentMethod = "contraentrega") => ({
   customer: { name: "Laura Gómez", whatsapp: "+57 300 123 4567", email: "laura@example.com" },
-  shipping: { department: "Antioquia", city: "Medellín", address: "Calle 10 # 43-20", neighborhood: "El Poblado" },
+  shipping: { department: "Risaralda", city: "Pereira", address: "Calle 10 # 43-20", neighborhood: "Álamos" },
   items,
   paymentMethod,
   acceptsTerms: true,

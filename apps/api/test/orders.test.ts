@@ -39,8 +39,8 @@ describe("cotización POST /v1/cart/quote", () => {
     assert.equal(q.lines.length, 2);
     assert.equal(q.lines[0]!.lineTotalCop, 30_000);
     assert.equal(q.subtotalCop, 30_000 + 25_000);
-    assert.equal(q.shippingCop, 12_000); // < $200.000
-    assert.equal(q.totalCop, 55_000 + 12_000);
+    assert.equal(q.shippingCop, 5_000); // < $200.000, zona Pereira
+    assert.equal(q.totalCop, 55_000 + 5_000);
     assert.ok(q.warnings.some((w) => w.includes("se agotó")));
     assert.ok(q.warnings.some((w) => w.includes("ya no está disponible")));
     assert.ok(q.warnings.includes("El cupón BIENVENIDA no existe. Revisa que esté bien escrito."));
@@ -55,10 +55,33 @@ describe("cotización POST /v1/cart/quote", () => {
     assert.ok(q.warnings.includes("Solo quedan 3 de Control PS5 DualSense (Blanco)."));
   });
 
-  test("los montos de envío salen de la configuración", async () => {
-    const custom = await makeApp((c) => ({ ...c, shipping: { flatCop: 9_000, freeFromCop: 50_000 } }));
+  test("domicilio por zona: precio por zona o por ciudad, y fuera de zona avisa", async () => {
+    const quote = async (extra: object) =>
+      (await call(app, { method: "POST", url: "/v1/cart/quote", payload: { items: [{ variantId: "var_vidrio9d_ip13", quantity: 1 }], ...extra } })).body;
+    assert.equal((await quote({})).shippingCop, 5_000);
+    assert.equal((await quote({ zone: "dosquebradas" })).shippingCop, 10_000);
+    assert.equal((await quote({ city: " Santa  Rosa de Cabal " })).shippingCop, 15_000);
+    const lejos = await quote({ city: "Bogotá" });
+    assert.ok(lejos.warnings.some((w: string) => /solo hacemos domicilios/.test(w)));
+    const store = (await call(app, { method: "GET", url: "/v1/store" })).body;
+    assert.deepEqual(store.shippingZones.map((z: { priceCop: number }) => z.priceCop), [5_000, 10_000, 15_000]);
+  });
+
+  test("checkout fuera de las zonas → 400; con zona cobra su precio", async () => {
+    const items = [{ variantId: "var_vidrio9d_ip11", quantity: 1 }];
+    const base = validCheckout(items);
+    const lejos = await call(app, { method: "POST", url: "/v1/checkout", payload: { ...base, shipping: { ...base.shipping, city: "Bogotá" } } });
+    assert.equal(lejos.status, 400);
+    assert.match(lejos.body.error.message, /solo hacemos domicilios/);
+    const ok = await call(app, { method: "POST", url: "/v1/checkout", payload: { ...base, shipping: { ...base.shipping, zone: "cercanias" } } });
+    assert.equal(ok.status, 201, JSON.stringify(ok.body));
+    assert.equal(ok.body.order.shippingCop, 15_000);
+  });
+
+  test("el domicilio gratis sale de la configuración", async () => {
+    const custom = await makeApp((c) => ({ ...c, shipping: { freeFromCop: 10_000 } }));
     const q = (await call(custom, { method: "POST", url: "/v1/cart/quote", payload: { items: [{ variantId: "var_vidrio9d_ip13", quantity: 1 }] } })).body;
-    assert.equal(q.shippingCop, 9_000);
+    assert.equal(q.shippingCop, 0);
     await custom.close();
   });
 
@@ -85,14 +108,14 @@ describe("checkout POST /v1/checkout", () => {
     assert.equal(order.customer.whatsapp, "3001234567");
     assert.equal(order.items[0]!.unitPriceCop, 15_000);
     assert.equal(order.subtotalCop, 30_000);
-    assert.equal(order.shippingCop, 12_000);
-    assert.equal(order.totalCop, 42_000);
+    assert.equal(order.shippingCop, 5_000);
+    assert.equal(order.totalCop, 35_000);
     assert.equal(await stockOf("var_vidrio9d_ip13"), 28);
 
     assert.equal(payment.method, "transferencia");
     if (payment.method === "transferencia") {
       assert.equal(payment.uploadProofUrl, `/pedido/${order.code}`);
-      assert.match(payment.instructions, /\$ 42\.000/);
+      assert.match(payment.instructions, /\$ 35\.000/);
       assert.match(payment.instructions, new RegExp(order.code));
     }
     assert.ok(whatsappUrl?.startsWith("https://wa.me/"));
@@ -223,7 +246,7 @@ describe("rastreo /v1/orders/track/:code", () => {
     assert.equal(t.city, undefined);
     assert.ok(t.statusHistory.every((h) => h.note === undefined));
     const raw = JSON.stringify(res.body);
-    assert.doesNotMatch(raw, /Laura|3001234567|Calle 10|Poblado|example\.com|Medellín|Cargador/);
+    assert.doesNotMatch(raw, /Laura|3001234567|Calle 10|Poblado|example\.com|Pereira|Cargador/);
   });
 
   test("con el WhatsApp del pedido: el detalle; con otro WhatsApp, el mismo 404 que un código inexistente", async () => {
@@ -234,7 +257,7 @@ describe("rastreo /v1/orders/track/:code", () => {
     assert.equal(res.status, 200);
     const t = OrderTracking.parse(res.body);
     assert.equal(t.detailHidden, undefined);
-    assert.equal(t.city, "Medellín");
+    assert.equal(t.city, "Pereira");
     assert.deepEqual(t.items, [{ productName: "Cargador carga rápida 25W tipo C", variantLabel: "Cabezal + cable C a C", quantity: 1 }]);
     assert.match(t.statusHistory[0]!.note!, /Pedido creado/);
     assert.doesNotMatch(JSON.stringify(res.body), /Laura|3001234567|Calle 10|Poblado|example\.com/);
