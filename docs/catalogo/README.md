@@ -12,7 +12,7 @@ Hecho a partir de la lista de precios del mayorista (`fuente/Lista_precios_Celu_
 | `fotos/`, `revision-fotos/` | Las 187 fotos listas (WebP, 1200 px) y las páginas para revisarlas. **No van a git** (ver `.gitignore`); viven solo en la carpeta de este chat. |
 | `scripts/` | `normalizar_catalogo.py` (lista → JSON, con correcciones en `overrides.py`), `ganancia.py` (reglas de la ganancia y correcciones fila por fila), `reglas.py` (qué entra en la primera carga: stock, CPO, categorías) y `build_xlsx.py` (JSON + `fotos.json` → Excel). |
 
-Rehacer el JSON y el Excel después de cambiar la lista o las correcciones. **Si el usuario editó el Excel, antes
+Rehacer el JSON y el Excel después de cambiar la lista o las correcciones. El usuario edita el Excel desde un acceso directo en su escritorio: `build_xlsx.py` no lo pisa si tiene cambios sin pasar a git (`--forzar` lo pisa). **Si el usuario editó el Excel, antes
 hay que pasar sus cambios a los scripts** (la ganancia a `GANANCIA_FILAS` en `ganancia.py`, nombres a
 `overrides.py`); si no, se pierden al rehacerlo.
 

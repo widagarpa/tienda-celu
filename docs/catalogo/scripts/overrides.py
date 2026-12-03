@@ -131,4 +131,6 @@ DECIDIDO = {
     "iPhone 18 PRO MAX 256 BORGOÑA, AZUL Y BLACO": {
         "precioLista": 5_999_000, "nota": "Precio de lista estimado (la lista no lo trae): venta $6.199.000, el precio "
         "sugerido en Colombia, decidida por el usuario el 2026-12-01"},
+    # Precio de costo que dio el usuario el 2026-12-02 (la lista decía $2.500.000).
+    "iPhone 15 PRO 256GB CPO": {"precioLista": 3_450_000, "nota": "Precio de lista corregido por el usuario el 2026-12-02"},
 }

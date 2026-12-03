@@ -5041,17 +5041,18 @@
    "producto": "iPhone 15 Pro CPO",
    "variante": "256 GB",
    "condicion": "Usado (CPO)",
-   "precioLista": 2500000,
+   "precioLista": 3450000,
    "revisar": [],
    "notas": [
+    "Precio de lista corregido por el usuario el 2026-12-02",
     "CPO: sale como usado grado A con 100 % de batería"
    ],
    "ganancia": {
     "grupo": "Celular tope de gama",
     "tipo": "fija",
-    "valor": 100000
+    "valor": 150000
    },
-   "precioVenta": 2600000
+   "precioVenta": 3600000
   },
   {
    "fila": 239,

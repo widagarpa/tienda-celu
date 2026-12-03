@@ -75,10 +75,12 @@ Sin precio en la lista (decidido por el usuario el 2026-12-01, después de busca
   un poco por debajo del de 4 GB + 128 GB ($480.000).
 - **iPhone 18 Pro Max 256 GB: $6.199.000**, el precio sugerido en Colombia (Apple no tiene tienda en línea aquí; lo
   publican iShop y Jumbo). Ktronix lo tiene a $5.889.010.
+- **iPhone 15 Pro CPO 256 GB:** precio de lista $3.450.000 (lo dio el usuario el 2026-12-02; la lista decía $2.500.000),
+  venta $3.600.000. El 15 Pro nuevo de 128 GB sigue en $2.350.000 de lista ($2.450.000 de venta).
 - En `overrides.py` el precio de lista queda estimado (venta menos la ganancia fija del tramo). Si el mayorista da
   el precio real, se cambia ahí.
 
-Siguen en "Revisar" (4):
+Siguen en "Revisar" (4), **fuera de la tienda por ahora** (usuario, 2026-12-02):
 - La Fly Go Pad con teclado y mouse aparece dos veces, a $450.000 y a $500.000.
 - Falta el modelo: dron DJI (Fly More Combo), audífonos Honor, reloj Tecno.
 
@@ -119,6 +121,10 @@ subcategoría a los ya cargados. Con ella, el Nokia 110, el Nokia 6300 4G y el A
 y 148 puestos al día, sin errores. **La tienda queda con 182 productos.**
 
 ## Pendiente
+
+Lo hace el usuario a mano (2026-12-02): la ganancia de cada producto, y los estuches y vidrios con sus fotos y sus
+celulares compatibles. Edita el Excel desde el acceso directo de su escritorio; antes de rehacerlo hay que pasar sus
+cambios a los scripts (`build_xlsx.py` se niega a pisarlo si tiene cambios sin pasar a git).
 - Las 4 filas que siguen en "Revisar" (arriba).
 - **Destacados del inicio** (opcional): la portada muestra los 24 primeros: primero los disponibles, luego los
   destacados y luego los más recientes. Sin destacados salen los más recientes, así que no queda vacía. Si el
