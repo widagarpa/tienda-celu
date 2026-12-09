@@ -3,6 +3,7 @@ import { SiteHeader } from "@/components/shell/site-header";
 import { SiteFooter } from "@/components/shell/site-footer";
 import { BottomNav, BottomNavView } from "@/components/shell/bottom-nav";
 import { WhatsAppFab } from "@/components/shell/whatsapp-fab";
+import { ChatWidget } from "@/components/chat/chat-widget";
 
 /** Marco de la tienda: header, pie, botón de WhatsApp y barra inferior en celular. */
 export default function TiendaLayout({ children }: { children: React.ReactNode }) {
@@ -21,6 +22,7 @@ export default function TiendaLayout({ children }: { children: React.ReactNode }
       <SiteFooter />
       <Suspense fallback={<BottomNavView />}>
         <WhatsAppFab />
+        <ChatWidget />
         <BottomNav />
       </Suspense>
     </>

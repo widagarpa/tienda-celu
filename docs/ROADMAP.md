@@ -103,11 +103,13 @@ Notas del FRONT:
 
 | ID | Feature | Fase | Prio | Estado | Chat | Origen x(MAX) |
 |---|---|---|---|---|---|---|
-| IA-01 | Endpoint /chat con Claude Haiku (claude-haiku-5-5) + streaming | MVP | P1 | Por hacer | IA-WhatsApp | CHAT-01 |
-| IA-02 | Contexto del bot: catálogo / compatibilidad / envíos / garantías / pagos | MVP | P1 | Por hacer | IA-WhatsApp | CHAT-02 |
-| IA-03 | Prompt anti-alucinación + paso a humano por WhatsApp | MVP | P1 | Por hacer | IA-WhatsApp | CHAT-05 |
-| IA-04 | Límites de uso y control de costos del bot | MVP | P1 | Por hacer | IA-WhatsApp | CHAT-03 |
-| IA-05 | Bot recomienda productos como tarjetas con link | V1 | P2 | Por hacer | IA-WhatsApp | CHAT-08 |
+| IA-01 | Endpoint /chat con Claude Haiku (claude-haiku-5-5) + streaming | MVP | P1 | Listo | IA-WhatsApp | CHAT-01 |
+| IA-02 | Contexto del bot: catálogo / compatibilidad / envíos / garantías / pagos | MVP | P1 | Listo | IA-WhatsApp | CHAT-02 |
+| IA-03 | Prompt anti-alucinación + paso a humano por WhatsApp | MVP | P1 | Listo | IA-WhatsApp | CHAT-05 |
+| IA-04 | Límites de uso y control de costos del bot | MVP | P1 | Listo | IA-WhatsApp | CHAT-03 |
+| IA-05 | Bot recomienda productos como tarjetas con link | V1 | P2 | Listo | IA-WhatsApp | CHAT-08 |
+
+> IA-01..05 (2026-12-03): POST /v1/chat (SSE) con Claude Haiku 5.5 y herramientas que leen la base en vivo (buscar_productos, ver_producto, valores_retoma, pasar_a_humano); tienda, zonas y pagos salen de storeInfo (= /v1/store). Un control marca cualquier precio de la respuesta que no salió de las herramientas y le muestra un aviso al cliente. Límites: 8/min por IP, 40 por sesión y 150 por IP al día, US$ 3 al día para toda la tienda (CHAT_* en .env.example). Widget en la web (components/chat) por /api/chat. Sin ANTHROPIC_API_KEY responde con el botón de WhatsApp. Pruebas: apps/api/test/chat.test.ts (sin base) y apps/api/src/modules/chat/eval.ts (preguntas reales contra :5433 y, con llave, contra el modelo). **Falta correr eval.ts con la llave real.**
 
 ## WHATSAPP
 
@@ -116,7 +118,9 @@ Notas del FRONT:
 | WA-01 | Links wa.me prellenados (pedido / producto / soporte) | MVP | P0 | Listo | IA-WhatsApp | WEB-07 |
 | WA-02 | Plantillas de mensajes: confirmación / envío / postventa | V1 | P1 | Por hacer | IA-WhatsApp | ADMIN-28 |
 | WA-03 | WhatsApp Business API: notificaciones de estado del pedido | V2 | P2 | Por hacer | IA-WhatsApp | STORE-26 |
-| WA-04 | Mismo chatbot respondiendo dentro de WhatsApp | V2 | P2 | Por hacer | IA-WhatsApp | whatsapp_bot.py |
+| WA-04 | Mismo chatbot respondiendo dentro de WhatsApp | V2 | P2 | Bloqueado | IA-WhatsApp | whatsapp_bot.py |
+
+> WA-04 bloqueado: el usuario eligió (2026-12-03) coexistencia en el número actual de la tienda vía proveedor (BSP). Falta que cree las cuentas (portafolio de Meta verificado + proveedor) y deje las claves en el .env; después se programa el webhook. Propuesta con costos y pasos en apps/api/src/modules/whatsapp/PROPUESTA.md (incluye Instagram DM).
 
 ## REVOPS
 

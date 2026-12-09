@@ -29,6 +29,7 @@ import { catalogRoutes } from "./modules/catalog/routes.ts";
 import { orderRoutes } from "./modules/orders/routes.ts";
 import { tradeInRoutes } from "./modules/tradein/routes.ts";
 import { paymentRoutes } from "./modules/payments/routes.ts";
+import { chatRoutes } from "./modules/chat/routes.ts";
 
 declare module "fastify" {
   interface FastifyInstance {
@@ -220,7 +221,8 @@ export async function buildApp(opts: BuildOptions = {}): Promise<FastifyInstance
   await app.register(adminRoutes);
   await app.register(tradeInRoutes);
   await app.register(paymentRoutes);
-  // El módulo /v1/chat lo implementa el Chat IA (apps/api/src/modules/chat).
+  // /v1/chat: lo mantiene el Chat IA (apps/api/src/modules/chat).
+  await app.register(chatRoutes);
 
   return app;
 }
