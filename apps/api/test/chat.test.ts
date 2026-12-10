@@ -9,7 +9,7 @@ import Fastify from "fastify";
 import { serializerCompiler, validatorCompiler } from "fastify-type-provider-zod";
 import type { ChatStreamEvent, Product, ProductSummary, StoreInfo } from "@tienda-celu/contracts";
 import { loadConfig } from "../src/config.ts";
-import { ChatLimits, loadChatConfig } from "../src/modules/chat/limits.ts";
+import { ChatLimits, loadChatConfig, type SpendStore } from "../src/modules/chat/limits.ts";
 import { chatRoutes } from "../src/modules/chat/routes.ts";
 import { amountsSaid, PRICE_WARNING, runChat, unbackedPrices, type ChatClient } from "../src/modules/chat/service.ts";
 import type { ChatData } from "../src/modules/chat/tools.ts";
@@ -181,7 +181,7 @@ test("unbackedPrices: acepta precio, suma y resta conocidas; marca lo demás", (
   assert.deepEqual(unbackedPrices("unos 12.000 mAh y $ 99.000, o 1.250.000 pesos", ok), [99_000, 1_250_000]);
 });
 
-test("límites: por sesión, por IP y presupuesto diario", () => {
+test("límites: por sesión, por IP y presupuesto diario", async () => {
   const limits = new ChatLimits({ ...loadChatConfig(), perSessionPerDay: 2, perIpPerDay: 3, dailyBudgetUsd: 0.01 });
   const now = new Date("2026-12-03T15:00:00Z");
   assert.equal(limits.take("s1", "ip", now), null);
@@ -189,10 +189,31 @@ test("límites: por sesión, por IP y presupuesto diario", () => {
   assert.equal(limits.take("s1", "ip", now), "quota");
   assert.equal(limits.take("s2", "ip", now), null);
   assert.equal(limits.take("s3", "ip", now), "quota");
-  limits.spend(0.02, now);
+  await limits.spend(0.02, now);
   assert.equal(limits.take("s4", "otra", now), "budget");
   // Al día siguiente vuelve a empezar.
   assert.equal(limits.take("s1", "ip", new Date("2026-12-04T15:00:00Z")), null);
+});
+
+/** Gasto guardado en memoria, como la tabla ChatDailySpend. */
+function memSpend(): SpendStore {
+  const days = new Map<string, number>();
+  return { spent: async (d) => days.get(d) ?? 0, add: async (d, usd) => void days.set(d, (days.get(d) ?? 0) + usd) };
+}
+
+test("límites: el gasto del día sobrevive a un reinicio de la API", async () => {
+  const cfg = { ...loadChatConfig(), dailyBudgetUsd: 0.01 };
+  const store = memSpend();
+  const now = new Date("2026-12-10T15:00:00Z");
+  const antes = new ChatLimits(cfg, store);
+  await antes.load(now);
+  await antes.spend(0.02, now);
+  // Deploy: contadores nuevos, mismo gasto guardado.
+  const despues = new ChatLimits(cfg, store);
+  await despues.load(now);
+  assert.equal(despues.take("s1", "ip", now), "budget");
+  await despues.load(new Date("2026-12-11T15:00:00Z"));
+  assert.equal(despues.take("s1", "ip", new Date("2026-12-11T15:00:00Z")), null);
 });
 
 async function chatApp(opts: Parameters<typeof chatRoutes>[1]) {
@@ -201,7 +222,7 @@ async function chatApp(opts: Parameters<typeof chatRoutes>[1]) {
   app.setSerializerCompiler(serializerCompiler);
   app.decorate("config", { ...loadConfig(), store: { ...loadConfig().store, whatsappNumber: "573001112233" } });
   app.decorate("db", {} as never);
-  await app.register(chatRoutes, opts);
+  await app.register(chatRoutes, { spendStore: memSpend(), ...opts });
   return app;
 }
 

@@ -1,4 +1,5 @@
 /** Límites de uso y costo del asistente (IA-04). */
+import type { PrismaClient } from "@prisma/client";
 
 const num = (name: string, fallback: number): number => {
   const n = Number(process.env[name]);
@@ -27,19 +28,42 @@ export const costUsd = (model: string, input: number, output: number) => {
   return (input * i + output * o) / 1_000_000;
 };
 
+/** Dónde se guarda el gasto del día, para que un deploy no reinicie el presupuesto. */
+export type SpendStore = { spent(day: string): Promise<number>; add(day: string, usd: number): Promise<void> };
+
+export const dbSpendStore = (db: PrismaClient): SpendStore => ({
+  spent: async (day) => (await db.chatDailySpend.findUnique({ where: { day } }))?.usd ?? 0,
+  add: async (day, usd) => {
+    await db.chatDailySpend.upsert({ where: { day }, create: { day, usd }, update: { usd: { increment: usd } } });
+  },
+});
+
 /**
- * Contadores del día en memoria.
- * shortcut: se reinician al reiniciar la API y no se comparten entre réplicas; pasar a la base si hay más de una réplica.
+ * Contadores del día. El gasto se guarda en la base; sesiones e IPs quedan en memoria.
+ * shortcut: sesiones e IPs se reinician con cada deploy, y cada réplica lee el gasto guardado una vez al día;
+ * con más de una réplica, leer el gasto en cada mensaje.
  */
 export class ChatLimits {
   private day = "";
+  private loadedDay = "";
   private sessions = new Map<string, number>();
   private ips = new Map<string, number>();
   spentUsd = 0;
 
   private readonly cfg: ChatConfig;
-  constructor(cfg: ChatConfig) {
+  private readonly store?: SpendStore;
+  constructor(cfg: ChatConfig, store?: SpendStore) {
     this.cfg = cfg;
+    this.store = store;
+  }
+
+  /** Trae el gasto ya guardado del día (una vez por día). */
+  async load(now = new Date()) {
+    this.roll(now);
+    if (!this.store || this.loadedDay === this.day) return;
+    const saved = await this.store.spent(this.day);
+    this.spentUsd = Math.max(this.spentUsd, saved);
+    this.loadedDay = this.day;
   }
 
   private roll(now: Date) {
@@ -63,8 +87,9 @@ export class ChatLimits {
     return null;
   }
 
-  spend(usd: number, now = new Date()) {
+  async spend(usd: number, now = new Date()) {
     this.roll(now);
     this.spentUsd += usd;
+    await this.store?.add(this.day, usd);
   }
 }
