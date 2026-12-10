@@ -13,9 +13,10 @@ import { getProduct, listPhoneModels, listProducts, listSubcategories, toCatalog
 import { categoryMeta, qualityLabel, subcategoryName } from "@/lib/categories";
 import { formatCop } from "@/lib/format";
 import { isRealPhoto, photoSizes } from "@/lib/images";
+import { PROTECTION, accessoriesForModel } from "@/lib/related";
 import { defaultVariant, toCard, type CatalogItem } from "@/lib/product-helpers";
 import { SITE_NAME, absoluteUrl, jsonLd } from "@/lib/site";
-import type { Category, PhoneModel, Product, ProductImage } from "@tienda-celu/contracts";
+import type { PhoneModel, Product, ProductImage } from "@tienda-celu/contracts";
 
 export async function generateStaticParams() {
   const { items } = await listProducts({ pageSize: 60 });
@@ -113,20 +114,7 @@ function ProductSkeleton() {
   );
 }
 
-/** Accesorios para un celular, en este orden: primero lo que lo protege. Gaming no va. */
-const ACCESSORY_ORDER: Category[] = ["forros", "vidrios", "cargadores", "audio", "accesorios"];
-const PROTECTION: Category[] = ["forros", "vidrios"];
 const RELATED = 4;
-
-/** Uno de cada categoría (en el orden de ACCESSORY_ORDER) antes de repetir: estuche, vidrio, cargador… */
-function oneOfEach(items: CatalogItem[]): CatalogItem[] {
-  const queues = ACCESSORY_ORDER.map((c) => items.filter((p) => p.category === c));
-  const out: CatalogItem[] = [];
-  for (let round = 0; queues.some((q) => q.length > round); round++) {
-    for (const q of queues) if (q[round]) out.push(q[round]);
-  }
-  return out;
-}
 
 /**
  * Relacionados de la ficha, pedidos a la API con filtros (no de los primeros productos del catálogo):
@@ -146,15 +134,7 @@ async function relatedFor(product: Product, phoneModel: PhoneModel | undefined):
 
   const inStock = product.variants.some((v) => v.stock > 0);
   if (phoneModel && inStock) {
-    const page = await listProducts({ phoneModelId: phoneModel.id, inStockOnly: true, pageSize: 60 });
-    const candidates = (await toCatalogItems(page.items)).filter((p) => ACCESSORY_ORDER.includes(p.category));
-    // Primero lo hecho para ese modelo y lo universal de su marca o genérico; lo de otras marcas solo
-    // si no alcanza (un cargador de MacBook le sirve a un Galaxy, pero no es lo que conviene ofrecer).
-    const fit = (p: CatalogItem) =>
-      p.compatibleModelIds.includes(phoneModel.id) ? 0 : p.brand === product.brand || p.brand === "Genérico" ? 1 : 2;
-    const fitting = candidates.filter((p) => fit(p) < 2).sort((a, b) => fit(a) - fit(b));
-    const others = candidates.filter((p) => fit(p) === 2);
-    const items = [...oneOfEach(fitting), ...oneOfEach(others)].slice(0, RELATED);
+    const items = (await accessoriesForModel(phoneModel.id, product.brand)).slice(0, RELATED);
     if (items.length > 0) {
       const protects = items.some((p) => PROTECTION.includes(p.category));
       return { title: protects ? "Protégelo desde el primer día" : `Accesorios para el ${phoneModel.name}`, items };

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { AlertTriangle, ArrowRight, Minus, Plus, ShoppingBag, Trash2, Truck } from "lucide-react";
+import { CartSuggestions } from "@/components/cart/cart-suggestions";
 import { buttonVariants } from "@/components/ui/button";
 import { cart } from "@/lib/cart";
 import { useCartQuote } from "@/lib/use-cart-quote";
@@ -48,6 +49,7 @@ export function CartView({ freeShippingFromCop }: { freeShippingFromCop: number 
   const missingForFree = freeShippingFromCop - quote.subtotalCop;
 
   return (
+    <>
     <div className={cn("mt-4 grid gap-5 md:grid-cols-[1fr_320px] md:items-start", pending && "opacity-80 transition-opacity")}>
       <div className="space-y-3">
         {quote.warnings.length > 0 && (
@@ -175,6 +177,9 @@ export function CartView({ freeShippingFromCop }: { freeShippingFromCop: number 
         )}
       </aside>
     </div>
+    {/* Qué más le sirve a lo que lleva: debajo del resumen, para no alejar el botón de comprar en el celular. */}
+    <CartSuggestions variantIds={items.map((i) => i.variantId)} />
+    </>
   );
 }
 

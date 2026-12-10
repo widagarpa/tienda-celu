@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AlertTriangle, Banknote, Check, CreditCard, Loader2, Lock, Repeat, Smartphone, Store, TicketPercent, Truck } from "lucide-react";
 import type { CartItem, CartQuote, CheckoutResponse, FulfillmentMethod, PaymentMethod, ShippingZoneId } from "@tienda-celu/contracts";
 import { createOrderAction } from "@/actions/checkout";
+import { CheckoutSuggestions } from "@/components/cart/cart-suggestions";
 import { FieldError, Segmented, TextField } from "@/components/form/fields";
 import { Button } from "@/components/ui/button";
 import type { CheckoutStore } from "./checkout-flow";
@@ -417,6 +418,7 @@ export function CheckoutForm({
             </li>
           ))}
         </ul>
+        <CheckoutSuggestions variantIds={items.map((i) => i.variantId)} />
         <dl className={cn("space-y-1.5 border-t pt-3 text-sm", refreshing && "opacity-60")}>
           <div className="flex justify-between">
             <dt className="text-muted-foreground">Subtotal</dt>
