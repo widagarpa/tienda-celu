@@ -590,3 +590,14 @@ model PaymentProof {
   note        String?
   uploadedAt  DateTime @default(now())
 }
+
+// ---------------------------------------------------------------------------
+// Gasto diario del asistente (IA-04): sobrevive a los deploys
+// ---------------------------------------------------------------------------
+
+/// Un registro por día UTC ("2026-12-10"). El chat lo suma tras cada respuesta y lo lee al arrancar el día.
+model ChatDailySpend {
+  day       String   @id
+  usd       Float    @default(0)
+  updatedAt DateTime @updatedAt
+}
