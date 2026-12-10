@@ -62,7 +62,10 @@ async function SearchResults({ state }: { state: SearchState }) {
   // Búsqueda sin resultados: productos con casi todas las palabras (contrato 0.10.0).
   const alternatives = cards.length === 0 && result.suggestions?.length ? (await toCatalogItems(result.suggestions)).map(toCard) : [];
 
-  const brands = [...new Set(catalog.map((p) => p.brand))].filter((b) => b !== "Genérico").sort();
+  // Marcas de la que más productos tiene a la que menos (Apple, Xiaomi, Samsung…); empate, alfabético.
+  const brandCount = new Map<string, number>();
+  for (const p of catalog) if (p.brand !== "Genérico") brandCount.set(p.brand, (brandCount.get(p.brand) ?? 0) + 1);
+  const brands = [...brandCount.keys()].sort((a, b) => brandCount.get(b)! - brandCount.get(a)! || a.localeCompare(b, "es"));
   const categories = categoriesIn(catalog);
   // "Tipo": las subcategorías de la categoría elegida que tienen productos, en el orden del panel.
   const subcategories = state.categoria

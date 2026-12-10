@@ -30,6 +30,17 @@ export function FiltersPanel({
 }) {
   return (
     <div className="space-y-6">
+      {/* La marca va primero: es lo primero que la gente busca (Apple, Xiaomi, Samsung…). */}
+      {brands.length > 1 && (
+        <Group title="Marca">
+          {brands.map((b) => (
+            <Chip key={b} on={state.marca === b} href={searchHref(state, { marca: state.marca === b ? undefined : b })}>
+              {b}
+            </Chip>
+          ))}
+        </Group>
+      )}
+
       <Group title="Sistema">
         <Chip on={state.sistema === "ios"} href={searchHref(state, { sistema: state.sistema === "ios" ? undefined : "ios" })}>
           iPhone
@@ -96,16 +107,6 @@ export function FiltersPanel({
           </Chip>
         ))}
       </Group>
-
-      {brands.length > 1 && (
-        <Group title="Marca">
-          {brands.map((b) => (
-            <Chip key={b} on={state.marca === b} href={searchHref(state, { marca: state.marca === b ? undefined : b })}>
-              {b}
-            </Chip>
-          ))}
-        </Group>
-      )}
 
       <Group title="Precio">
         {priceRanges.map((r) => {
