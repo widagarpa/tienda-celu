@@ -84,8 +84,8 @@ export default async function PrivacyPage() {
       <Section title="Lo que guarda tu navegador">
         <p>
           Tu carrito, el celular que elegiste y, si marcas “recordar mis datos”, tu nombre y dirección, se guardan solo en tu propio celular o
-          computador para que no tengas que escribirlos otra vez. No usamos cookies de publicidad. Puedes borrarlos limpiando los datos del
-          navegador.
+          computador para que no tengas que escribirlos otra vez. No usamos cookies de publicidad. Usamos Google Analytics para contar visitas de forma agregada (qué páginas se ven y
+          desde dónde llegan), sin tu nombre ni tu WhatsApp. Puedes borrar todo esto limpiando los datos del navegador.
         </p>
       </Section>
 

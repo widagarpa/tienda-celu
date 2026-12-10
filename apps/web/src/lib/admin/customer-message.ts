@@ -1,6 +1,6 @@
 import type { AdminOrder } from "@tienda-celu/contracts";
 import { formatCop } from "@/lib/format";
-import { SITE_NAME, absoluteUrl } from "@/lib/site";
+import { GOOGLE_REVIEW_URL, SITE_NAME, absoluteUrl } from "@/lib/site";
 
 /** Notas que pone la API cuando se cambia el estado sin escribir nada (apps/api, DEFAULT_NOTE). */
 const AUTO_NOTES = new Set(["Tu pedido va en camino.", "Tu pedido está listo para recoger en la tienda.", "Pedido cancelado."]);
@@ -39,7 +39,9 @@ export function customerWhatsappMessage(order: AdminOrder): string {
         ? `${hi}. ¡Ya está listo para recoger en la tienda!${note} Muestra el código ${order.code} cuando vengas. Estado: ${link}`
         : `${hi}. ¡Tu pedido va en camino!${note} Puedes ver el estado aquí: ${link}`;
     case "entregado":
-      return `${hi}. ¡Gracias por tu compra! Si algo no está bien con tu pedido, escríbenos por aquí y te ayudamos.`;
+      return `${hi}. ¡Gracias por tu compra! Si algo no está bien con tu pedido, escríbenos por aquí y te ayudamos.${
+        GOOGLE_REVIEW_URL ? ` Y si te gustó, ¿nos regalas una reseña en Google? Nos ayuda mucho: ${GOOGLE_REVIEW_URL}` : ""
+      }`;
     case "cancelado":
       return `${hi}. Tu pedido quedó cancelado.${rawNote ? ` Motivo: ${rawNote.replace(/[.\s]+$/, "")}.` : ""} Si quieres retomarlo o tienes alguna pregunta, escríbenos por aquí.`;
   }

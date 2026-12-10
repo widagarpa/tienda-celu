@@ -1,4 +1,6 @@
 import { Suspense } from "react";
+import Script from "next/script";
+import { GA_ID } from "@/lib/site";
 import { SiteHeader } from "@/components/shell/site-header";
 import { SiteFooter } from "@/components/shell/site-footer";
 import { BottomNav, BottomNavView } from "@/components/shell/bottom-nav";
@@ -20,6 +22,15 @@ export default function TiendaLayout({ children }: { children: React.ReactNode }
         {children}
       </main>
       <SiteFooter />
+      {GA_ID && (
+        <>
+          {/* Google Analytics 4: cuenta visitas y, con la medición mejorada, los cambios de página. */}
+          <Script src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`} strategy="afterInteractive" />
+          <Script id="ga4" strategy="afterInteractive">
+            {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag("js",new Date());gtag("config","${GA_ID}")`}
+          </Script>
+        </>
+      )}
       <Suspense fallback={<BottomNavView />}>
         <WhatsAppFab />
         <ChatWidget />

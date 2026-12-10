@@ -7,6 +7,8 @@
  *   NEXT_PUBLIC_FACEBOOK_URL   opcional
  *   NEXT_PUBLIC_TIKTOK_URL     opcional
  *   GOOGLE_SITE_VERIFICATION   código de Google Search Console (método "etiqueta HTML")
+ *   NEXT_PUBLIC_GA_ID          ID de Google Analytics 4, ej. G-ABC123XYZ
+ *   NEXT_PUBLIC_GOOGLE_REVIEW_URL  link "Pedir reseñas" del Perfil de Empresa de Google
  */
 export const SITE_NAME = "Tienda Celu";
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
@@ -55,6 +57,12 @@ export const SOCIAL = {
   facebook: clean(process.env.NEXT_PUBLIC_FACEBOOK_URL),
   tiktok: clean(process.env.NEXT_PUBLIC_TIKTOK_URL),
 };
+
+/** Google Analytics 4: solo se carga en la tienda (no en el panel) si el ID tiene la forma G-XXXX. */
+export const GA_ID = /^G-[A-Z0-9]+$/.test(process.env.NEXT_PUBLIC_GA_ID ?? "") ? process.env.NEXT_PUBLIC_GA_ID : undefined;
+
+/** Link para dejar reseña en Google (se pide cuando el pedido ya se entregó). */
+export const GOOGLE_REVIEW_URL = clean(process.env.NEXT_PUBLIC_GOOGLE_REVIEW_URL);
 
 export const socialProfiles = Object.values(SOCIAL).filter((v): v is string => !!v);
 

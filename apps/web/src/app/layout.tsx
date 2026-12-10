@@ -11,8 +11,9 @@ const jakarta = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Tienda Celu — Celulares, estuches y accesorios en Pereira",
-    template: "%s · Tienda Celu",
+    // Nombre del negocio y lo que vende en todas las páginas (Google muestra unos 60 caracteres).
+    default: "Tienda Celu Pereira | Celulares nuevos y usados, estuches y accesorios",
+    template: "%s | Tienda Celu · Celulares y accesorios en Pereira",
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,

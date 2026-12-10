@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
-import { Ban, Check, ChevronLeft, CircleAlert, CircleCheck, Clock, PackageCheck, Truck, Wallet } from "lucide-react";
+import { Ban, Check, ChevronLeft, CircleAlert, CircleCheck, Clock, PackageCheck, Star, Truck, Wallet } from "lucide-react";
 import { PAYMENT_PROOF_MAX_BYTES, type OrderStatus, type OrderTracking } from "@tienda-celu/contracts";
 import { OrderDetail } from "@/components/order/order-detail";
 import { PaymentProofUpload } from "@/components/order/payment-proof-upload";
@@ -10,6 +10,7 @@ import { WompiRetry } from "@/components/order/wompi-retry";
 import { trackOrder, verifyWompiPayment } from "@/lib/api";
 import { normalizeOrderCode } from "@/lib/order-code";
 import { cn } from "@/lib/utils";
+import { GOOGLE_REVIEW_URL } from "@/lib/site";
 import { whatsappLink } from "@/lib/whatsapp";
 
 export const metadata: Metadata = { title: "Estado de tu pedido", robots: { index: false } };
@@ -233,6 +234,16 @@ function StatusSteps({ order }: { order: OrderTracking }) {
           );
         })}
       </ol>
+      {order.status === "entregado" && GOOGLE_REVIEW_URL && (
+        <a
+          href={GOOGLE_REVIEW_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-4 flex h-11 items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-bold text-primary-foreground hover:bg-primary/90"
+        >
+          <Star className="size-4" aria-hidden /> Déjanos tu reseña en Google
+        </a>
+      )}
     </div>
   );
 }
