@@ -137,8 +137,6 @@ def modelo_celular(item):
     cuerpo = {"brand": marca, "name": nombre}
     if marca == "Apple":
         cuerpo["connector"] = _conector_iphone(nombre)
-    if item["subcategoria"] == "Teléfonos básicos":
-        cuerpo["os"] = None  # no es Android
     return cuerpo
 
 
@@ -147,5 +145,5 @@ assert modelo_celular({"marca": "Samsung", "producto": "Samsung Galaxy A07", "su
 assert modelo_celular({"marca": "Apple", "producto": "iPhone 13 CPO", "subcategoria": "Smartphones"})["name"] == "iPhone 13"
 assert modelo_celular({"marca": "Apple", "producto": "iPhone 14 Plus CPO", "subcategoria": "Smartphones"})["connector"] == "lightning"
 assert modelo_celular({"marca": "Nokia", "producto": "Nokia 110", "subcategoria": "Teléfonos básicos"}) == \
-    {"brand": "Nokia", "name": "Nokia 110", "os": None}
+    {"brand": "Nokia", "name": "Nokia 110"}
 assert modelo_celular({"marca": "Xiaomi", "producto": "Xiaomi 17 Ultra", "subcategoria": "Smartphones"})["name"] == "Xiaomi 17 Ultra"
