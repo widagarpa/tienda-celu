@@ -14,6 +14,7 @@ Las toma el usuario. Aquí queda lo decidido, para el Excel de revisión y para 
 | Estuches y vidrios | Los sube el usuario más adelante, por referencia y con sus fotos. Mientras tanto esas secciones quedan vacías. | 2026-11-25 |
 | Palabra | Se dice **"usado"**, no "reacondicionado", en toda la tienda y en el Excel. El valor interno del contrato (`reacondicionado`) no cambia. | 2026-12-02 |
 | Palabra | Se dice **"estuche"** (o case, funda), nunca "forro": en Pereira suena mal. La clave interna `forros` del contrato no cambia. | 2026-12-02 |
+| Modelo de cada celular | La carga crea el modelo que falte ("¿Cuál es tu celular?") y liga cada celular al suyo: 93 modelos nuevos. Marca aparte y sin "CPO"; conector solo en los iPhone (del 15 en adelante USB-C), los demás se ponen en el panel. Un celular que ya tiene modelo no se toca. | 2026-12-11 |
 
 ## Ganancia
 

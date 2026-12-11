@@ -67,6 +67,8 @@ basta con volver a correr el script: las fotos no se suben otra vez, porque sus 
 Cómo queda cada producto (`scripts/reglas.py`):
 - **Calidad:** "original" en todo lo que no es celular, como pone el panel por defecto.
 - **Conector:** cables, EarPods y adaptador HDMI, para el filtro "¿Cuál es tu celular?".
+- **Modelo de celular:** cada celular queda ligado a su modelo; si no existe, el script lo crea (`reglas.modelo_celular`).
+  Uno que ya tiene modelo puesto en el panel no se toca.
 - **CPO:** cada CPO es un producto aparte, "iPhone 13 CPO".
 - **Garantía:** 12 meses lo nuevo y 6 meses el CPO, según la condición.
 - **Categorías nuevas y subcategoría (contrato 0.14.0):** el script pregunta a la API si ya acepta
