@@ -9,6 +9,8 @@ Uso, desde la raíz del repo:
 
 - Qué carga: las filas con "Sí" en "¿Primera carga?" del Excel (reglas.py), agrupadas por producto, con el precio
   de venta del JSON, 5 unidades, la garantía por condición y el CPO como usado A con 100 % de batería.
+- Cada celular queda ligado a su modelo ("¿Cuál es tu celular?"): si el modelo no existe, lo crea (marca y nombre; el
+  conector solo en los iPhone). Un celular que ya tiene modelo (puesto en el panel) no se toca.
 - Con --actualizar, en los productos que ya existen cambia nombre, categoría, marca, calidad, conector, garantía,
   precio y condición de las variantes, y crea las variantes que falten. Nunca toca el stock ni borra nada: las
   variantes que sobran solo las avisa. Las fotos solo con --fotos, y solo si la que está la puso este script.
@@ -40,7 +42,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)
 from reglas import (  # noqa: E402
     CATEGORIAS_014, CATEGORIAS_TIENDA, CONECTOR, FOTO_LISTA, STOCK_INICIAL, SUBCATEGORIA, calidad, condicion, etiqueta,
-    foto_por_producto, garantia, motivos_sin_carga,
+    foto_por_producto, garantia, modelo_celular, motivos_sin_carga,
 )
 
 CATALOGO = os.path.normpath(os.path.join(AQUI, ".."))  # docs/catalogo
@@ -189,6 +191,8 @@ def armar_productos(catalogo, fotos, con_014=False):
         }
         if CONECTOR.get(nombre):
             cuerpo["connector"] = CONECTOR[nombre]
+        if categoria == "celulares":
+            cuerpo["_modelo"] = modelo_celular(cargables[0])
         if con_014:
             clave = SUBCATEGORIA.get((categoria, cargables[0]["subcategoria"]))
             if not clave:
@@ -216,7 +220,8 @@ CAMPOS_PRODUCTO = ("name", "category", "brand", "quality", "connector", "warrant
 
 def diferencias(actual, c, campos_producto=CAMPOS_PRODUCTO):
     """Qué cambiar en un producto que ya existe para que quede como el catálogo (sin tocar stock ni fotos)."""
-    campos = {k: c.get(k) for k in campos_producto if (actual.get(k) or None) != (c.get(k) or None)}
+    campos = {k: c.get(k) for k in campos_producto if (actual.get(k) or None) != (c.get(k) or None)
+              and (k != "phoneModelId" or (k in c and not actual.get(k)))}  # el modelo puesto en el panel no se toca
     activas = {v["label"]: v for v in actual["variants"] if v.get("isActive", True)}
     cambiar, crear = [], []
     for v in c["variants"]:
@@ -271,7 +276,7 @@ def main():
     # ¿La API ya tiene el contrato 0.14.0? Con 0.13.0, pedir una categoría nueva responde 400.
     st, _ = api.pedir("GET", "/v1/products", consulta={"category": "tablets", "pageSize": 1})
     con_014 = st == 200
-    campos_producto = CAMPOS_PRODUCTO + (("subcategory",) if con_014 else ())
+    campos_producto = CAMPOS_PRODUCTO + (("subcategory",) if con_014 else ()) + ("phoneModelId",)
     productos = armar_productos(catalogo, fotos, con_014)
     if args.producto:
         productos = [p for p in productos if p["cuerpo"]["slug"] in set(args.producto)]
@@ -286,6 +291,20 @@ def main():
         if pagina * r["pageSize"] >= r["total"]:
             break
         pagina += 1
+
+    # Modelo de cada celular: el que ya existe, o uno por crear (se marca "nuevo:<clave>" hasta crearlo).
+    st, r = api.pedir("GET", "/v1/phone-models")
+    if st != 200:
+        sys.exit(f"No pude listar los modelos de celular ({st}): {mensaje(r)}")
+    modelos = {slug(f"{m['brand']} {m['name']}"): m["id"] for m in r["items"]}
+    modelos_nuevos = {}
+    for p in productos:
+        m = p["cuerpo"].pop("_modelo", None)
+        if m:
+            k = slug(f"{m['brand']} {m['name']}")
+            if k not in modelos:
+                modelos_nuevos[k] = m
+            p["cuerpo"]["phoneModelId"] = modelos.get(k, f"nuevo:{k}")
 
     nuevos = [p for p in productos if p["cuerpo"]["slug"] not in existentes]
     ya = [p for p in productos if p["cuerpo"]["slug"] in existentes]
@@ -359,6 +378,8 @@ def main():
     else:
         muestra = ", ".join(p["cuerpo"]["slug"] for p in ya[:8]) + (", …" if len(ya) > 8 else "")
         print(f"Ya existen (se saltan; --actualizar los pone al día): {len(ya)}" + (f": {muestra}" if ya else ""))
+    print(f"Modelos de celular por crear: {len(modelos_nuevos)} (ya hay {len(modelos)})"
+          + (": " + ", ".join(f"{m['brand']} {m['name']}" for m in modelos_nuevos.values()) if modelos_nuevos else ""))
     print(f"Por crear: {len(nuevos)} productos, {variantes} variantes, {STOCK_INICIAL} unidades cada una")
     print(f"Fotos por subir: {len(por_subir)} (ya subidas a esta API: {len(cache)})")
     if nuevos:
@@ -374,7 +395,7 @@ def main():
               "completo (es el mismo, con --cargar al final):\n")
         print("python -I docs/catalogo/scripts/cargar_catalogo.py " + " ".join(sys.argv[1:] + ["--cargar"]))
         return
-    if not nuevos and not cambios:
+    if not nuevos and not cambios and not modelos_nuevos:
         print("\nNo hay nada que hacer.")
         return
 
@@ -383,14 +404,15 @@ def main():
         if st != 200 or not r.get("productImages") or r.get("verified") is False:
             sys.exit(f"La API no puede subir fotos a Cloudinary: {mensaje(r)}")
     if not local:
-        resp = input(f"\nVas a crear {len(nuevos)} productos y poner al día {len(cambios)} en {base}.\n"
+        resp = input(f"\nVas a crear {len(modelos_nuevos)} modelos de celular y {len(nuevos)} productos, y poner al día "
+                     f"{len(cambios)} en {base}.\n"
                      f"Escribe CARGAR aquí mismo y presiona Enter para seguir (cualquier otra cosa cancela): ")
         if resp.strip() != "CARGAR":
             sys.exit("Cancelado: no se subió, ni se creó, ni se cambió nada.")
 
     os.makedirs(CARGAS, exist_ok=True)
     marca = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
-    registro = {"api": base, "fecha": marca, "creados": [], "actualizados": [],
+    registro = {"api": base, "fecha": marca, "modelos": [], "creados": [], "actualizados": [],
                 "existian": [p["cuerpo"]["slug"] for p in ya], "errores": []}
     ruta_registro = os.path.join(CARGAS, f"{marca}-{host.replace(':', '_')}.json")
 
@@ -421,6 +443,25 @@ def main():
     def error(slug_p, paso, st, r):
         registro["errores"].append({"slug": slug_p, "paso": paso, "status": st, "mensaje": mensaje(r)})
         print(f"    ✗ {paso} ({st}): {mensaje(r)}")
+
+    creados_m = {}
+    for k, m in modelos_nuevos.items():
+        # Con el slug del script: la API lo saca del nombre y pierde el "+" ("Pro+" chocaba con "Pro", 2026-12-11).
+        st, r = api.pedir("POST", "/v1/admin/phone-models", {**m, "slug": slug(m["name"])})
+        if st in (200, 201):
+            creados_m[f"nuevo:{k}"] = r["id"]
+            registro["modelos"].append({"slug": r["slug"], "id": r["id"], "nombre": f"{m['brand']} {m['name']}"})
+            print(f"[modelo] {m['brand']} {m['name']} ✓")
+        else:
+            error(k, "crear modelo", st, r)
+    guardar()
+    # Pone el id de verdad; si el modelo no se pudo crear, el celular se carga sin modelo.
+    for d in [p["cuerpo"] for p in nuevos] + [ch["campos"] for ch in cambios]:
+        if str(d.get("phoneModelId", "")).startswith("nuevo:"):
+            if d["phoneModelId"] in creados_m:
+                d["phoneModelId"] = creados_m[d["phoneModelId"]]
+            else:
+                del d["phoneModelId"]
 
     for i, p in enumerate(nuevos, start=1):
         c = p["cuerpo"]

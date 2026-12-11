@@ -105,8 +105,9 @@ OVR = {
 # "publica ambos" (2026-11-25). Nombre exacto en la lista -> [producto de la fila, producto de la copia]. La copia
 # lleva la fila con una letra ("91b") y el mismo precio de la lista.
 AMBOS = {
-    "NUBIA NEO 05 256GB + ACCESORIOS": ["ZTE Nubia Neo 5 5G", "ZTE Nubia Neo 5 Pro"],
-    "POVA 6 5G 8/256GB": ["Tecno Pova 6 Neo", "Tecno Pova 6 Pro 5G"],
+    # 2026-12-02: el usuario dejó uno solo de cada uno (el Neo 5 Pro y el Pova 6 Pro 5G salen de la tienda).
+    "NUBIA NEO 05 256GB + ACCESORIOS": ["ZTE Nubia Neo 5 5G"],
+    "POVA 6 5G 8/256GB": ["Tecno Pova 6 Neo"],
 }
 
 # Decisiones fila por fila (2026-11-25, ver DECISIONES.md). Clave: nombre exacto en la lista, o el número de fila
@@ -131,4 +132,6 @@ DECIDIDO = {
     "iPhone 18 PRO MAX 256 BORGOÑA, AZUL Y BLACO": {
         "precioLista": 5_999_000, "nota": "Precio de lista estimado (la lista no lo trae): venta $6.199.000, el precio "
         "sugerido en Colombia, decidida por el usuario el 2026-12-01"},
+    # Precio de costo que dio el usuario el 2026-12-02 (la lista decía $2.500.000).
+    "iPhone 15 PRO 256GB CPO": {"precioLista": 3_450_000, "nota": "Precio de lista corregido por el usuario el 2026-12-02"},
 }

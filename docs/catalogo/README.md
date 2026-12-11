@@ -12,7 +12,7 @@ Hecho a partir de la lista de precios del mayorista (`fuente/Lista_precios_Celu_
 | `fotos/`, `revision-fotos/` | Las 187 fotos listas (WebP, 1200 px) y las páginas para revisarlas. **No van a git** (ver `.gitignore`); viven solo en la carpeta de este chat. |
 | `scripts/` | `normalizar_catalogo.py` (lista → JSON, con correcciones en `overrides.py`), `ganancia.py` (reglas de la ganancia y correcciones fila por fila), `reglas.py` (qué entra en la primera carga: stock, CPO, categorías) y `build_xlsx.py` (JSON + `fotos.json` → Excel). |
 
-Rehacer el JSON y el Excel después de cambiar la lista o las correcciones. **Si el usuario editó el Excel, antes
+Rehacer el JSON y el Excel después de cambiar la lista o las correcciones. El usuario edita el Excel desde un acceso directo en su escritorio: `build_xlsx.py` no lo pisa si tiene cambios sin pasar a git (`--forzar` lo pisa). **Si el usuario editó el Excel, antes
 hay que pasar sus cambios a los scripts** (la ganancia a `GANANCIA_FILAS` en `ganancia.py`, nombres a
 `overrides.py`); si no, se pierden al rehacerlo.
 
@@ -26,7 +26,7 @@ Las fotos se hacen con la skill `fotos-producto` (`.claude/skills/fotos-producto
 ## Cargar a la tienda
 
 `scripts/cargar_catalogo.py` crea en la tienda, por la API del panel, los productos con "Sí" en "¿Primera carga?"
-(con el contrato 0.14.0: 226 filas, 187 productos). Sube sus fotos a Cloudinary por la API y deja un registro en `cargas/`,
+(con el contrato 0.14.0: 224 filas, 185 productos). Sube sus fotos a Cloudinary por la API y deja un registro en `cargas/`,
 que no va a git. Sin `--cargar` solo simula. No repite: salta los productos que ya existen (mismo slug).
 
 En local (API de :4000, con el usuario de desarrollo del README de la API):
@@ -67,6 +67,8 @@ basta con volver a correr el script: las fotos no se suben otra vez, porque sus 
 Cómo queda cada producto (`scripts/reglas.py`):
 - **Calidad:** "original" en todo lo que no es celular, como pone el panel por defecto.
 - **Conector:** cables, EarPods y adaptador HDMI, para el filtro "¿Cuál es tu celular?".
+- **Modelo de celular:** cada celular queda ligado a su modelo; si no existe, el script lo crea (`reglas.modelo_celular`).
+  Uno que ya tiene modelo puesto en el panel no se toca.
 - **CPO:** cada CPO es un producto aparte, "iPhone 13 CPO".
 - **Garantía:** 12 meses lo nuevo y 6 meses el CPO, según la condición.
 - **Categorías nuevas y subcategoría (contrato 0.14.0):** el script pregunta a la API si ya acepta

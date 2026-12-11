@@ -25,6 +25,11 @@ EN_TIENDA = CATEGORIAS_TIENDA | CATEGORIAS_014
 
 data = json.load(open(sys.argv[1], encoding="utf-8"))
 OUT = sys.argv[2]
+# El usuario edita este Excel a mano (acceso directo en su escritorio): no se pisa si tiene cambios sin pasar a git.
+if os.path.exists(OUT) and "--forzar" not in sys.argv:
+    import subprocess
+    if subprocess.run(["git", "diff", "--quiet", "--", os.path.abspath(OUT)], cwd=os.path.dirname(os.path.abspath(OUT))).returncode == 1:
+        sys.exit(f"{OUT} tiene cambios del usuario: pásalos a overrides.py / ganancia.py antes de rehacerlo (o usa --forzar).")
 fotos = json.load(open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "fotos.json"), encoding="utf-8"))
 foto_de_fila = {f: p for p in fotos["productos"] for f in p["filas"]}
 cats = data["categorias"]

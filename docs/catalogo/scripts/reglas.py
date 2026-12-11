@@ -112,3 +112,38 @@ def motivos_sin_carga(item, foto_estado, categorias=CATEGORIAS_TIENDA):
     if item["revisar"]:
         motivos.append("falta decidir lo de 'Revisar'")
     return motivos
+
+
+# Conector de los iPhone (Apple lo publica): del 15 en adelante USB-C, antes Lightning. De las otras marcas la lista no
+# lo dice: el modelo queda sin conector hasta que se ponga en el panel (usuario, 2026-12-11).
+def _conector_iphone(nombre):
+    import re
+    m = re.match(r"iPhone (\d+)", nombre)
+    if m:
+        return "usb_c" if int(m.group(1)) >= 15 else "lightning"
+    return "usb_c" if nombre.startswith("iPhone") else None  # iPhone Duo (2026)
+
+
+def modelo_celular(item):
+    """Modelo de celular ("¿Cuál es tu celular?") de una fila de celulares: marca aparte, sin " CPO".
+
+    "Samsung Galaxy A07" -> Samsung / "Galaxy A07"; "Nokia 110" y "Xiaomi 17 Ultra" quedan enteros (sin la marca
+    sería solo un número).
+    """
+    marca, nombre = item["marca"], item["producto"].removesuffix(" CPO")
+    resto = nombre[len(marca):].strip() if nombre.lower().startswith(marca.lower() + " ") else ""
+    if resto[:1].isalpha():
+        nombre = resto
+    cuerpo = {"brand": marca, "name": nombre}
+    if marca == "Apple":
+        cuerpo["connector"] = _conector_iphone(nombre)
+    return cuerpo
+
+
+assert modelo_celular({"marca": "Samsung", "producto": "Samsung Galaxy A07", "subcategoria": "Smartphones"}) == \
+    {"brand": "Samsung", "name": "Galaxy A07"}
+assert modelo_celular({"marca": "Apple", "producto": "iPhone 13 CPO", "subcategoria": "Smartphones"})["name"] == "iPhone 13"
+assert modelo_celular({"marca": "Apple", "producto": "iPhone 14 Plus CPO", "subcategoria": "Smartphones"})["connector"] == "lightning"
+assert modelo_celular({"marca": "Nokia", "producto": "Nokia 110", "subcategoria": "Teléfonos básicos"}) == \
+    {"brand": "Nokia", "name": "Nokia 110"}
+assert modelo_celular({"marca": "Xiaomi", "producto": "Xiaomi 17 Ultra", "subcategoria": "Smartphones"})["name"] == "Xiaomi 17 Ultra"

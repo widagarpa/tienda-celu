@@ -3654,13 +3654,13 @@
    "filas": [
     "118b"
    ],
-   "estado": "ok",
+   "estado": "omitido",
    "imagen": "https://d13pvy8xd75yde.cloudfront.net/global/pova6/800%2A800/KJ6_%E6%99%93%E9%9B%BE%E8%B1%A1%E7%89%99%E7%99%BD_V3.1_20231018.png",
    "pagina": "https://www.tecno-mobile.com/phones/tech-specs/techspecs/pova-6-pro-5g/",
    "color": "Gris",
    "archivo": "docs/catalogo/fotos/tecno-pova-6-pro-5g.webp",
    "avisos": [],
-   "nota": "Copia de la fila 118 (\"POVA 6 5G\"): se publican el Pova 6 Neo y el Pova 6 Pro 5G (usuario, 2026-11-25)."
+   "nota": "Copia de la fila 118 (\"POVA 6 5G\"): se publican el Pova 6 Neo y el Pova 6 Pro 5G (usuario, 2026-11-25). Sale de la tienda el 2026-12-02: el usuario dejó solo el Pova 6 Neo."
   },
   {
    "slug": "tecno-pova-slim-5g",
@@ -4914,13 +4914,13 @@
    "filas": [
     "91b"
    ],
-   "estado": "ok",
+   "estado": "omitido",
    "imagen": "https://www.nubia.com/content/dam/zte-devices/global/products/smartphones/nubia/nubia-neo-5-pro/nubia%20Neo%205%20Pro-front.png",
    "pagina": "https://www.nubia.com/en/products/smartphones/nubia/nubia-neo-5-pro.html",
    "color": "Negro",
    "archivo": "docs/catalogo/fotos/zte-nubia-neo-5-pro.webp",
    "avisos": [],
-   "nota": "Copia de la fila 91 (\"NUBIA NEO 05\"): se publican el Neo 5 5G y el Neo 5 Pro (usuario, 2026-11-25)."
+   "nota": "Copia de la fila 91 (\"NUBIA NEO 05\"): se publican el Neo 5 5G y el Neo 5 Pro (usuario, 2026-11-25). Sale de la tienda el 2026-12-02: el usuario dejó solo el Neo 5 5G."
   },
   {
    "slug": "zte-nubia-neo-05-gt",

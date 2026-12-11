@@ -14,6 +14,7 @@ Las toma el usuario. Aquí queda lo decidido, para el Excel de revisión y para 
 | Estuches y vidrios | Los sube el usuario más adelante, por referencia y con sus fotos. Mientras tanto esas secciones quedan vacías. | 2026-11-25 |
 | Palabra | Se dice **"usado"**, no "reacondicionado", en toda la tienda y en el Excel. El valor interno del contrato (`reacondicionado`) no cambia. | 2026-12-02 |
 | Palabra | Se dice **"estuche"** (o case, funda), nunca "forro": en Pereira suena mal. La clave interna `forros` del contrato no cambia. | 2026-12-02 |
+| Modelo de cada celular | La carga crea el modelo que falte ("¿Cuál es tu celular?") y liga cada celular al suyo: 93 modelos nuevos. Marca aparte y sin "CPO"; conector solo en los iPhone (del 15 en adelante USB-C), los demás se ponen en el panel. Un celular que ya tiene modelo no se toca. | 2026-12-11 |
 
 ## Ganancia
 
@@ -75,27 +76,26 @@ Sin precio en la lista (decidido por el usuario el 2026-12-01, después de busca
   un poco por debajo del de 4 GB + 128 GB ($480.000).
 - **iPhone 18 Pro Max 256 GB: $6.199.000**, el precio sugerido en Colombia (Apple no tiene tienda en línea aquí; lo
   publican iShop y Jumbo). Ktronix lo tiene a $5.889.010.
+- **iPhone 15 Pro CPO 256 GB:** precio de lista $3.450.000 (lo dio el usuario el 2026-12-02; la lista decía $2.500.000),
+  venta $3.600.000. El 15 Pro nuevo de 128 GB sigue en $2.350.000 de lista ($2.450.000 de venta).
 - En `overrides.py` el precio de lista queda estimado (venta menos la ganancia fija del tramo). Si el mayorista da
   el precio real, se cambia ahí.
 
-Siguen en "Revisar" (4):
+Siguen en "Revisar" (4), **fuera de la tienda por ahora** (usuario, 2026-12-02):
 - La Fly Go Pad con teclado y mouse aparece dos veces, a $450.000 y a $500.000.
 - Falta el modelo: dron DJI (Fly More Combo), audífonos Honor, reloj Tecno.
 
 ## Modelos dudosos y fotos (2026-11-25)
 
 Lo decidió el usuario después de revisar las fotos:
-- **"NUBIA NEO 05 256GB + ACCESORIOS"** se publica dos veces, como **ZTE Nubia Neo 5 5G** y como **ZTE Nubia Neo 5
-  Pro**. Los dos existen en la página de nubia. Llevan el mismo precio de la lista (`AMBOS` en `overrides.py`; la
-  copia es la fila "91b").
-- **"POVA 6 5G 8/256GB"** se publica dos veces, como **Tecno Pova 6 Neo** y como **Tecno Pova 6 Pro 5G**, con el
-  mismo precio (copia "118b"). Ojo: en la página de Tecno el Pova 6 Neo no dice 5G. Cuando el mayorista confirme
-  cuál es, se deja solo ese.
+- **"NUBIA NEO 05 256GB + ACCESORIOS"** es el **ZTE Nubia Neo 5 5G** y **"POVA 6 5G 8/256GB"** es el **Tecno Pova 6
+  Neo** (usuario, 2026-12-02). Antes se publicaban también como Neo 5 Pro y Pova 6 Pro 5G; esos dos se apagan en el
+  panel ("Visible en la tienda") y el catálogo queda con 185 productos.
 - **"MOTO G5 PLUS"** es el Moto G5 Plus de 2017. No hay foto oficial que sirva, así que queda fuera hasta tener una
   propia.
 - **Fuera por ahora**, hasta tener foto o saber el modelo: Fly Fy 100, Echo Show 8, Echo Kids, ZTE A57 Pro y el
   parlante Xiaomi "Mi Google 2".
-- Fotos nuevas que entran a la carga: iPhone Duo (negro), Nokia 110 (negro), los dos nubia y los dos Pova. Las 4
+- Fotos nuevas que entran a la carga: iPhone Duo (negro), Nokia 110 (negro), el nubia y el Pova. Las 4
   marcadas "por revisar" (Moto G17, G17 Power, Realme C75, ZTE V80 Pro) se cambiaron por fotos oficiales limpias.
 
 ## Qué entra en la primera carga
@@ -119,6 +119,10 @@ subcategoría a los ya cargados. Con ella, el Nokia 110, el Nokia 6300 4G y el A
 y 148 puestos al día, sin errores. **La tienda queda con 182 productos.**
 
 ## Pendiente
+
+Lo hace el usuario a mano (2026-12-02): la ganancia de cada producto, y los estuches y vidrios con sus fotos y sus
+celulares compatibles. Edita el Excel desde el acceso directo de su escritorio; antes de rehacerlo hay que pasar sus
+cambios a los scripts (`build_xlsx.py` se niega a pisarlo si tiene cambios sin pasar a git).
 - Las 4 filas que siguen en "Revisar" (arriba).
 - **Destacados del inicio** (opcional): la portada muestra los 24 primeros: primero los disponibles, luego los
   destacados y luego los más recientes. Sin destacados salen los más recientes, así que no queda vacía. Si el

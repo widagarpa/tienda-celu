@@ -1931,31 +1931,7 @@
    "precioLista": 1050000,
    "revisar": [],
    "notas": [
-    "Nombre ajustado (el original está en 'Nombre en la lista')",
-    "Misma fila de la lista para ZTE Nubia Neo 5 5G y ZTE Nubia Neo 5 Pro: no se sabe cuál es y se publican los dos con el mismo precio (usuario, 2026-11-25)"
-   ],
-   "ganancia": {
-    "grupo": "Celular gama media",
-    "tipo": "fija",
-    "valor": 75000
-   },
-   "precioVenta": 1125000
-  },
-  {
-   "fila": "91b",
-   "grupoLista": "ZTE",
-   "nombreLista": "NUBIA NEO 05 256GB + ACCESORIOS",
-   "categoria": "celulares",
-   "subcategoria": "Smartphones",
-   "marca": "ZTE",
-   "producto": "ZTE Nubia Neo 5 Pro",
-   "variante": "256 GB · Incluye accesorios",
-   "condicion": "Nuevo",
-   "precioLista": 1050000,
-   "revisar": [],
-   "notas": [
-    "Nombre ajustado (el original está en 'Nombre en la lista')",
-    "Misma fila de la lista para ZTE Nubia Neo 5 5G y ZTE Nubia Neo 5 Pro: no se sabe cuál es y se publican los dos con el mismo precio (usuario, 2026-11-25)"
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
    "ganancia": {
     "grupo": "Celular gama media",
@@ -2511,31 +2487,7 @@
    "precioLista": 580000,
    "revisar": [],
    "notas": [
-    "Nombre ajustado (el original está en 'Nombre en la lista')",
-    "Misma fila de la lista para Tecno Pova 6 Neo y Tecno Pova 6 Pro 5G: no se sabe cuál es y se publican los dos con el mismo precio (usuario, 2026-11-25)"
-   ],
-   "ganancia": {
-    "grupo": "Celular gama baja",
-    "tipo": "fija",
-    "valor": 75000
-   },
-   "precioVenta": 655000
-  },
-  {
-   "fila": "118b",
-   "grupoLista": "Tecno",
-   "nombreLista": "POVA 6 5G 8/256GB",
-   "categoria": "celulares",
-   "subcategoria": "Smartphones",
-   "marca": "Tecno",
-   "producto": "Tecno Pova 6 Pro 5G",
-   "variante": "8 GB + 256 GB",
-   "condicion": "Nuevo",
-   "precioLista": 580000,
-   "revisar": [],
-   "notas": [
-    "Nombre ajustado (el original está en 'Nombre en la lista')",
-    "Misma fila de la lista para Tecno Pova 6 Neo y Tecno Pova 6 Pro 5G: no se sabe cuál es y se publican los dos con el mismo precio (usuario, 2026-11-25)"
+    "Nombre ajustado (el original está en 'Nombre en la lista')"
    ],
    "ganancia": {
     "grupo": "Celular gama baja",
@@ -5041,17 +4993,18 @@
    "producto": "iPhone 15 Pro CPO",
    "variante": "256 GB",
    "condicion": "Usado (CPO)",
-   "precioLista": 2500000,
+   "precioLista": 3450000,
    "revisar": [],
    "notas": [
+    "Precio de lista corregido por el usuario el 2026-12-02",
     "CPO: sale como usado grado A con 100 % de batería"
    ],
    "ganancia": {
     "grupo": "Celular tope de gama",
     "tipo": "fija",
-    "valor": 100000
+    "valor": 150000
    },
-   "precioVenta": 2600000
+   "precioVenta": 3600000
   },
   {
    "fila": 239,

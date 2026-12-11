@@ -322,7 +322,7 @@ for r in rows:
         "notas": list(dict.fromkeys(notas + flags)),
         **({"omitir": dec["omitir"]} if dec.get("omitir") else {}),
     })
-    if raw in AMBOS:  # la misma fila, publicada también como el otro modelo
+    if len(AMBOS.get(raw, [])) > 1:  # la misma fila, publicada también como el otro modelo
         base = items[-1]
         base["notas"].append(f"Misma fila de la lista para {' y '.join(AMBOS[raw])}: no se sabe cuál es y se publican "
                              f"los dos con el mismo precio (usuario, 2026-11-25)")
