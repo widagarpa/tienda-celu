@@ -11,7 +11,7 @@ import type { SubcategoryItem } from "@tienda-celu/contracts";
 import { listAllProducts, listPhoneModels, listProducts, listSubcategories, toCatalogItems } from "@/lib/api";
 import { categoriesIn, categoryMeta, qualityLabel, subcategoryName } from "@/lib/categories";
 import { formatCop } from "@/lib/format";
-import { toCard } from "@/lib/product-helpers";
+import { brandsByCount, modelsByBrand, toCard } from "@/lib/product-helpers";
 import { parseSearchParams } from "@/lib/parse-search-params";
 import { hasFilters, searchHref, type SearchState } from "@/lib/search-params";
 import { whatsappLink } from "@/lib/whatsapp";
@@ -22,6 +22,8 @@ export const metadata: Metadata = {
 };
 
 const PAGE_SIZE = 24;
+/** Modelos que se ven en "Para qué celular" sin marca elegida. */
+const FILTER_MODELS = 12;
 
 /** WEB-04 (catálogo con filtros) + WEB-07 (búsqueda con sugerencias). */
 export default function BuscarPage({ searchParams }: PageProps<"/buscar">) {
@@ -62,10 +64,7 @@ async function SearchResults({ state }: { state: SearchState }) {
   // Búsqueda sin resultados: productos con casi todas las palabras (contrato 0.10.0).
   const alternatives = cards.length === 0 && result.suggestions?.length ? (await toCatalogItems(result.suggestions)).map(toCard) : [];
 
-  // Marcas de la que más productos tiene a la que menos (Apple, Xiaomi, Samsung…); empate, alfabético.
-  const brandCount = new Map<string, number>();
-  for (const p of catalog) if (p.brand !== "Genérico") brandCount.set(p.brand, (brandCount.get(p.brand) ?? 0) + 1);
-  const brands = [...brandCount.keys()].sort((a, b) => brandCount.get(b)! - brandCount.get(a)! || a.localeCompare(b, "es"));
+  const brands = brandsByCount(catalog);
   const categories = categoriesIn(catalog);
   // "Tipo": las subcategorías de la categoría elegida que tienen productos, en el orden del panel.
   const subcategories = state.categoria
@@ -73,7 +72,13 @@ async function SearchResults({ state }: { state: SearchState }) {
         .filter((s) => s.category === state.categoria && catalog.some((p) => p.category === s.category && p.subcategory === s.key))
         .map(({ key, label }) => ({ key, label }))
     : [];
-  const modelOptions = models.items.map(({ id, slug, name }) => ({ id, slug, name }));
+  const modelOptions = modelsByBrand(models.items, brands).map(({ id, slug, name, brand }) => ({ id, slug, name, brand }));
+  // "Para qué celular": con marca elegida, sus modelos; sin marca, los primeros (con más de 100 modelos no caben todos).
+  const shown = state.marca
+    ? modelOptions.filter((m) => m.brand.toLowerCase() === state.marca!.toLowerCase())
+    : modelOptions.slice(0, FILTER_MODELS);
+  if (model && !shown.some((m) => m.id === model.id)) shown.push({ id: model.id, slug: model.slug, name: model.name, brand: model.brand });
+  const filterModels = { items: shown, more: !state.marca && modelOptions.length > FILTER_MODELS };
   const suggestions = [...new Set([...models.items.map((m) => m.name), ...catalog.map((p) => p.name)])];
   const active = activeFilters(state, model?.name, subcategoryList);
   const page = state.pagina ?? 1;
@@ -85,7 +90,7 @@ async function SearchResults({ state }: { state: SearchState }) {
 
       <div className="mt-4 md:grid md:grid-cols-[230px_1fr] md:gap-8">
         <aside className="hidden md:block" aria-label="Filtros">
-          <FiltersPanel state={state} brands={brands} models={modelOptions} categories={categories} subcategories={subcategories} />
+          <FiltersPanel state={state} brands={brands} models={filterModels} categories={categories} subcategories={subcategories} />
         </aside>
 
         <section aria-labelledby="resultados" className="min-w-0">
@@ -93,7 +98,7 @@ async function SearchResults({ state }: { state: SearchState }) {
             <FiltersSheet
               state={state}
               brands={brands}
-              models={modelOptions}
+              models={filterModels}
               categories={categories}
               subcategories={subcategories}
               activeCount={active.length}

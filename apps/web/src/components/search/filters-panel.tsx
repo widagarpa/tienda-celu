@@ -6,6 +6,8 @@ import { priceRanges, searchHref, type SearchState } from "@/lib/search-params";
 import { cn } from "@/lib/utils";
 
 export type ModelOption = { id: string; slug: string; name: string };
+/** Los modelos que caben en el filtro y si hay más (entonces se ofrece /mi-celu, que tiene buscador). */
+export type FilterModels = { items: ModelOption[]; more: boolean };
 /** (0.14.0) Subcategoría de la categoría elegida: clave y nombre visible. */
 export type SubcategoryOption = { key: string; label: string };
 
@@ -22,7 +24,7 @@ export function FiltersPanel({
 }: {
   state: SearchState;
   brands: string[];
-  models: ModelOption[];
+  models: FilterModels;
   /** Las que tienen productos (categoriesIn), en orden: nunca una categoría vacía o que la API no conozca. */
   categories: Category[];
   /** Las de la categoría elegida que tienen productos, en orden. Vacío sin categoría. */
@@ -54,11 +56,16 @@ export function FiltersPanel({
       </Group>
 
       <Group title="Para qué celular">
-        {models.map((m) => (
+        {models.items.map((m) => (
           <Chip key={m.id} on={state.modelo === m.slug} href={searchHref(state, { modelo: state.modelo === m.slug ? undefined : m.slug })}>
             {m.name}
           </Chip>
         ))}
+        {models.more && (
+          <Link href="/mi-celu" className="inline-flex h-9 items-center px-2 text-[13px] font-semibold text-primary underline-offset-2 hover:underline">
+            Buscar mi modelo
+          </Link>
+        )}
       </Group>
 
       <Group title="Categoría">

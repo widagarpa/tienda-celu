@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 import type { StoreInfo } from "@tienda-celu/contracts";
 import { getStoreInfo, listAllProducts, listCatalogForHome, listPhoneModels } from "@/lib/api";
 import { categoriesIn } from "@/lib/categories";
-import { toCard } from "@/lib/product-helpers";
+import { brandsByCount, modelsByBrand, toCard } from "@/lib/product-helpers";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, absoluteUrl, jsonLd, socialProfiles } from "@/lib/site";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -62,7 +62,7 @@ export default async function Home() {
         products={catalog.map(toCard)}
         categories={categories}
         defaultCategory={defaultCategory}
-        phoneModels={models.items.map(({ id, slug, name, brand }) => ({ id, slug, name, brand }))}
+        phoneModels={modelsByBrand(models.items, brandsByCount(all)).map(({ id, slug, name, brand }) => ({ id, slug, name, brand }))}
       />
     </div>
   );

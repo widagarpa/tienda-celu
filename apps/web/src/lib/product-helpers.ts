@@ -101,3 +101,19 @@ export const gradeInfo = {
   B: "Muy bueno: marcas leves de uso que no afectan el funcionamiento.",
   C: "Bueno: marcas de uso visibles, funciona perfecto. El mejor precio.",
 } as const;
+
+/** Marcas de la que más productos tiene a la que menos (Apple, Xiaomi, Samsung…); empate, alfabético. Sin "Genérico". */
+export function brandsByCount(items: { brand: string }[]): string[] {
+  const count = new Map<string, number>();
+  for (const p of items) if (p.brand !== "Genérico") count.set(p.brand, (count.get(p.brand) ?? 0) + 1);
+  return [...count.keys()].sort((a, b) => count.get(b)! - count.get(a)! || a.localeCompare(b, "es"));
+}
+
+/** Modelos de celular en el orden de las marcas (brandsByCount); dentro de cada marca, el orden de la API (más nuevos primero). */
+export function modelsByBrand<M extends { brand: string }>(models: M[], brands: string[]): M[] {
+  const rank = (m: M) => {
+    const i = brands.indexOf(m.brand);
+    return i === -1 ? brands.length : i;
+  };
+  return [...models].sort((a, b) => rank(a) - rank(b));
+}

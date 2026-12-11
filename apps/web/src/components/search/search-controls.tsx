@@ -9,7 +9,7 @@ import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle, SheetTrigger
 import { Button } from "@/components/ui/button";
 import { useMyPhoneModel } from "@/lib/my-phone";
 import { searchHref, sortLabels, type SearchState } from "@/lib/search-params";
-import { FiltersPanel, type ModelOption, type SubcategoryOption } from "./filters-panel";
+import { FiltersPanel, type FilterModels, type ModelOption, type SubcategoryOption } from "./filters-panel";
 
 /** Botón "Filtros" + panel inferior en celular. */
 export function FiltersSheet({
@@ -23,7 +23,7 @@ export function FiltersSheet({
 }: {
   state: SearchState;
   brands: string[];
-  models: ModelOption[];
+  models: FilterModels;
   categories: Category[];
   subcategories: SubcategoryOption[];
   activeCount: number;
