@@ -446,7 +446,8 @@ def main():
 
     creados_m = {}
     for k, m in modelos_nuevos.items():
-        st, r = api.pedir("POST", "/v1/admin/phone-models", m)
+        # Con el slug del script: la API lo saca del nombre y pierde el "+" ("Pro+" chocaba con "Pro", 2026-12-11).
+        st, r = api.pedir("POST", "/v1/admin/phone-models", {**m, "slug": slug(m["name"])})
         if st in (200, 201):
             creados_m[f"nuevo:{k}"] = r["id"]
             registro["modelos"].append({"slug": r["slug"], "id": r["id"], "nombre": f"{m['brand']} {m['name']}"})
